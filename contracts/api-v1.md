@@ -35,9 +35,19 @@ Range behavior: full 200; satisfiable single ranges 206 with `Content-Range` and
 
 `capabilities.inline_preview` is additive; clients receiving no flag must retain downloads without issuing preview requests. With `inline=1|true`, a server-side extension allow-list serves supported raster images, audio/video and text-like files using `Content-Disposition: inline`, a specific media type (text is always `text/plain; charset=utf-8`) and `Content-Security-Policy: sandbox; default-src 'none'`. HTML/HTM/XHTML, SVG/SVGZ, PDF, extensionless and unknown files remain octet-stream attachments. The option preserves authentication, download permission, enabled modules, HEAD/range handling and transfer accounting. The browser bounds text reads to 256 KiB and requires explicit loading for images over 32 MiB; those UI limits do not alter the download API. Its optional `rev` query parameter only distinguishes refreshed content URLs and is not an ETag or a server consistency guarantee.
 
-The filesystem provider positions a range on the original opened handle; stream-only providers use a bounded forward-read fallback. Download buffers default to 128 KiB and can be tuned by a native host for subsequent requests. There is no HTTP tuning endpoint. Concurrent single-range requests are supported, but complete ETag/If-Range validation, multi-range responses and durable transfer resume are not promised.
+The filesystem provider positions a range on the original opened handle; stream-only providers use a bounded forward-read fallback. Download buffers default to 128 KiB and can be tuned by a native host for subsequent requests. There is no HTTP tuning endpoint. Concurrent single-range requests are supported, but user-file ETag/If-Range validation, multi-range responses and durable transfer resume are not promised.
 
 Uploads reject collisions, publish only after successful completion, enforce the streamed byte limit and clean unfinished staging files. The protocol does not claim resumability.
+
+## Public resource delivery
+
+Public pages and scripts outside `/api/v1` use an immutable, validated `WebBundle`. GET and HEAD resolve existing page aliases to the same resource. Other methods return 405 with `Allow: GET, HEAD`; a missing resource returns 404. The file-content Range contract above applies to user files; public resources deliver the complete selected representation.
+
+Original and optional gzip representations have separate strong ETags, each a quoted SHA-256 digest of the encoded bytes. Accept-Encoding selects only stored representations using integer quality weights. Explicit coding preferences override wildcards; identity is accepted by default unless explicitly excluded or excluded by `*;q=0`. Conflicting repeated preferences use the lower weight. Missing/empty encoding fields select identity, and gzip wins an equal positive preference when a beneficial stored variant exists. No acceptable stored representation yields 406 with `Vary: Accept-Encoding` and `Cache-Control: no-store`.
+
+Successful 200/HEAD/304 responses carry the selected ETag, MIME, `Vary: Accept-Encoding`, `X-Content-Type-Options: nosniff` and `Cache-Control: public, max-age=0, must-revalidate`. Gzip also carries `Content-Encoding: gzip`. Content-Length on 200/HEAD is the encoded GET body length; HEAD has no body. If-None-Match uses weak comparison for GET/HEAD, supports quoted lists and repeated fields, and accepts `*` as the sole value. Malformed validators do not suppress a required body. A match returns an empty 304; Content-Length may be omitted, and any present value equals the complete selected GET length.
+
+Original plus retained gzip payloads share the 128 MiB resource budget. Small, incompressible or budget-excluded resources remain available as identity. Their content and validators stay fixed for the bundle lifetime; a rebuilt snapshot with different bytes gets new validators. These public validators do not authorize file APIs or provide user-file consistency/resume guarantees.
 
 ## Rust application controls
 

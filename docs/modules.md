@@ -61,6 +61,8 @@ Permissions additionally distinguish `rename` and `delete` from general `manage`
 
 FsStore retains valid unrelated `nsfs` namespace handles as opaque mount roots without disabling filesystem-resource isolation. An active, nested or covered opaque mount within the shared/public subtrees rejects the snapshot. Bind, layered-origin and bounded hard-link checks remain provider responsibilities.
 
+`WebBundle` consumes validated bytes and caches MIME, original/optional gzip representations and their own strong ETags. Private compression and header-parsing modules enforce the shared 128 MiB retained payload budget and GET/HEAD revalidation without opening filesystem paths. Public resource delivery is a fallback, independent of the `files`/`uploads`/`manage` manifests and their authorization. `files()` and `bytes()` continue to report original files and bytes; raw plus retained gzip is the payload limit, not a whole-process memory cap. The [public-resource contract](../contracts/api-v1.md#public-resource-delivery) records negotiation and conditional responses.
+
 An opened download exposes `FileReader`, which preserves optional seeking on its original handle. HTTP ranges call its positioning operation; an asynchronous stream-only provider can retain forward reading without implementing a filesystem path or reopening one. Upload readers keep their existing neutral streaming interface.
 
 The shared HTTP `DownloadControl` validates 16–128 KiB buffers in 16 KiB steps, defaulting to 128 KiB. Hosts receive a clone from the running service. Each GET captures the setting once, so active transfers retain their starting buffer. This application-side control does not add a public HTTP tuning route or per-byte monitoring.

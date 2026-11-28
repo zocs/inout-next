@@ -1,6 +1,6 @@
 # Package size and runtime
 
-Measurements record experimental checkpoints from 2026-11-15–27, with desktop-package comparisons against [FileInfra 0.5.13](https://github.com/zocs/FileInfra/releases/tag/v0.5.13). Sizes use MiB (1,048,576 bytes). Archive size, uncompressed executable size, system dependencies and process memory are different quantities. Local builds, historical [Windows fallback/input CI packages](#windows-fallback-and-input-ci-packages) and the latest [partial embedded-source CI](#embedded-source-ci-packages) retain separate provenance. [Desktop preview.1](preview.md) and [Android preview.2](android-preview.md) distribute their earlier verified CI packages; no stable release is published yet.
+Measurements record experimental checkpoints from 2026-11-15–28, with desktop-package comparisons against [FileInfra 0.5.13](https://github.com/zocs/FileInfra/releases/tag/v0.5.13). Sizes use MiB (1,048,576 bytes). Archive size, uncompressed executable size, system dependencies and process memory are different quantities. Local builds, historical [Windows fallback/input CI packages](#windows-fallback-and-input-ci-packages) and the latest [partial embedded-source CI](#embedded-source-ci-packages) retain separate provenance. [Desktop preview.1](preview.md) and [Android preview.2](android-preview.md) distribute their earlier verified CI packages; no stable release is published yet.
 
 ## Local desktop checkpoint
 
@@ -22,11 +22,32 @@ The 2026-11-27 Linux x64 comparison uses Rust 1.100.0 and identical CLI/HTTP/sto
 | Release executable | Bytes | MiB |
 | --- | ---: | ---: |
 | Before symbol stripping | 4,081,128 | 3.89 |
-| Stripped current CLI | 2,900,520 | 2.77 |
+| Stripped CLI before public-resource gzip | 2,900,520 | 2.77 |
 
 The reduction is 1,180,608 bytes, or **28.9%**. ELF inspection confirms removal of the static symbol table. Each exact executable passes help, public-page/status access, unauthorized rejection, authenticated listing, full/HEAD/Range downloads, upload and download/disk hashes, and Ctrl-C normal exit with listener release. This is a local executable-size and functional comparison; existing CI archives and older-OS/other-target readiness keep their recorded scope. It does not measure transfer speed, process memory or package savings. Stripped builds provide less symbolic backtrace detail; use an unstripped or debug build for diagnosis.
 
 All three Rust lockfiles remove only `tower-http 0.7.1` and its now-unreachable `http-range-header 0.4.2`, preserving every surviving package version/checksum. The Tauri composition retains its separately required `tower-http 0.6.11`.
+
+## Local public resource delivery
+
+The subsequent Linux x64 CLI release uses Rust 1.100.0, the retained stripped/unwind profile and flate2 1.1.11's Rust backend. Its executable is **2,989,928 bytes (2.85 MiB)**, SHA-256 `30a92c351846211e97f6ba941ccb95042cfaba8e7fbeeb83f27c1a9d18826140`, an 89,408-byte increase over the pre-gzip stripped CLI. The root lock adds five codec packages already locked in the native/Tauri compositions; surviving package versions/checksums are unchanged.
+
+All 36 unchanged exported resources pass identity/gzip GET, HEAD and their selected ETag's conditional GET/HEAD through real TCP HTTP. The encoded bodies decode to their exact original lengths and SHA-256 values. Resource payload totals are:
+
+| Payload category | Bytes |
+| --- | ---: |
+| Original export | 1,098,089 |
+| Retained gzip, 23 beneficial variants | 336,431 |
+| Preferred transfer, including identity fallbacks | 339,488 |
+| Original plus retained gzip in the bundle | 1,434,520 |
+
+Preferred transfer saves **758,601 bytes (69.1%)** across the export. Original plus retained gzip stays within the 128 MiB resource payload budget; metadata, temporary compression and complete process memory are outside that limit. These totals are encoded resource bytes, excluding HTTP headers and transport overhead, and do not measure network throughput or startup performance.
+
+The final executable passes **299 real HTTP requests**, including immutable snapshot retention after a resource-file change, 405/Allow, GET/HEAD 406 length metadata, 401, authenticated listing/Range, a 64 KiB upload with matching disk/download hashes and normal Ctrl-C/listener cleanup. A fresh Chromium 158 session verifies HTML/script gzip decoding, wrong/correct key behavior and ordinary reload with document/script 304 revalidation while preserving the authenticated file list. The source passes **96 local HTTP/host tests**, fmt and strict all-target HTTP/host/CLI Clippy. Rust 1.99.1 all-target HTTP/host checks compile Linux x64, Windows MSVC x86/x64 and macOS Intel/ARM64 without executing target tests or GUI.
+
+New CLI/Slint ZIPs retain the full locked codec notices in `LICENSES/public-assets.md`; CLI also includes root attribution. The generated Tauri resource map includes the common notice, Android preflight requires it and APK inspection compares complete bytes. Ten packaging tests and 21 metadata/synthetic-APK/preflight tests pass locally. Existing native/Android executables and CI/released packages precede this delivery change; these checks add no native package, installation/device/signing or new CI acceptance.
+
+The separately inspected local CLI ZIP is **1,656,780 bytes (1.58 MiB)**, SHA-256 `b2d4ab7bda66c7e2d77037f1a8011ff4648991538207b9fad2b0e9f1bd174c8b`. All 43 regular members have verified source/export bytes and file modes; the executable matches the HTTP-tested release, and the checksum sidecar matches the archive. This is archive-content inspection, without an additional relocated execution or publication.
 
 ## Published CLI delivery
 
@@ -91,7 +112,7 @@ The smaller earlier read batches increased download work. Raising capacity impro
 
 These are cache-warm localhost samples, not universal speed guarantees. The earlier engine is an Ubuntu 22.04 CI build; the experiment and current engine use the same local compiler/profile. Authentication and filesystem/publication semantics differ between projects. Sampled peak RSS covers the workload including eight concurrent ranges and is higher in the current engine: larger per-request buffers have a real memory cost. Matching warmed RSS for the experiment and current CLI assesses the core control path, not the native diagnostics panel's total overhead.
 
-The built-in native test separately caps reads at 64 MiB and provides a local timing sample, not this checksum-verified comparison. Tauri GUI startup, total application/child-webview memory, native IPC, physical LAN, cold disk, slow clients and mobile performance still need matched target measurements. FileInfra's server already uses Rust; replacing its Flutter shell does not itself accelerate file transfers. ETag/If-Range validation, durable resume and feature/platform parity remain incomplete.
+The built-in native test separately caps reads at 64 MiB and provides a local timing sample, not this checksum-verified comparison. Tauri GUI startup, total application/child-webview memory, native IPC, physical LAN, cold disk, slow clients and mobile performance still need matched target measurements. FileInfra's server already uses Rust; replacing its Flutter shell does not itself accelerate file transfers. User-file ETag/If-Range validation, durable resume and feature/platform parity remain incomplete.
 
 ## Current source web export
 

@@ -226,6 +226,11 @@ def validate_preview_project(project):
             or resources.get("../../web/out/") != "web/"
             or resources.get("../../../.local/android-assets/web-index.tsv") != "inout-web-index.tsv"):
         raise ValueError("Preview identity/version or raw Android resource mappings cannot be established")
+    if resources.get("../../../LICENSES/public-assets.md") != "LICENSES/public-assets.md":
+        raise ValueError("The public asset compression notice mapping is required")
+    notice = project / "LICENSES/public-assets.md"
+    if notice.is_symlink() or notice.parent.is_symlink() or not notice.is_file():
+        raise ValueError("The public asset compression notice must be a regular source file")
     gradle = (native / "gen/android/app/build.gradle.kts").read_text()
     required = [r'compileSdk\s*=\s*36\b', r'targetSdk\s*=\s*36\b', r'minSdk\s*=\s*24\b',
                 r'buildToolsVersion\s*=\s*"36\.0\.0"', r'ndkVersion\s*=\s*"28\.2\.13676358"',

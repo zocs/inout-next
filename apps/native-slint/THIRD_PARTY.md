@@ -2,6 +2,8 @@
 
 Application source is licensed under the repository's MIT licence. This does not relicense dependencies.
 
+Newly produced native ZIPs also include `LICENSES/public-assets.md`, with the complete selected notices for the public-resource gzip dependencies and the applicable locked zlib-rs desktop notice. The source document is in the repository's root `LICENSES/` directory.
+
 The Slint 1.18.1 desktop trial uses the **Slint Royalty-free Desktop, Mobile, and Web Applications License, version 2.0** for Slint as part of the application. The unmodified licence is included in [LICENSES/Slint-Royalty-free-2.0.md](LICENSES/Slint-Royalty-free-2.0.md). The header About button displays the standard `AboutSlint` widget as attribution. This choice applies to the desktop trial; it is not a F-Droid free-software or Apple store clearance claim.
 
 Slint offers [GPL, royalty-free and commercial alternatives](https://github.com/slint-ui/slint/blob/v1.18.1/LICENSE.md). The included royalty-free2.0 terms also permit general-purpose mobile applications with the required attribution; mobile use alone does not require changing the app's MIT source licence. A future F-Droid/store composition must still choose compatible distribution terms and satisfy actual dependency/source-build and channel requirements. The project's MIT source and stable app/signing identities are preserved.

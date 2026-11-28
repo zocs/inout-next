@@ -91,7 +91,10 @@ def generated_files(product: dict, identity: dict) -> dict[str, dict]:
             "targets": "all",
             "shortDescription": product["description"],
             "category": "Utility",
-            "resources": {"../../web/out/": "web/"},
+            "resources": {
+                "../../web/out/": "web/",
+                "../../../LICENSES/public-assets.md": "LICENSES/public-assets.md",
+            },
             "icon": ["icons/icon.png", "icons/icon.ico", "icons/icon.icns"],
             "windows": {
                 "webviewInstallMode": {"type": "downloadBootstrapper"},

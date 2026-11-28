@@ -9,6 +9,7 @@ share-domain = { path = "../domain" }
 share-storage = { path = "../storage" }
 axum.workspace = true
 bytes.workspace = true
+flate2.workspace = true
 futures-util.workspace = true
 http.workspace = true
 mime_guess = "2"

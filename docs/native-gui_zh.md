@@ -46,6 +46,8 @@ Slint 的 Android 后端实现了 InputConnection 和输入组合状态处理，
 
 此前本地 Linux 功能程序为18,752,320字节（17.88MiB），ZIP为9,216,822字节（8.79MiB），另含36文件/1,084,605字节网页导出。新GUI发布构建内嵌有界网页导出，缺少 `index.html` 或 `_next` 会失败；新原生ZIP不重复打包网页，可在任意工作目录运行并分享包所在的父目录。CLI/Tauri仍使用各自资源布局。运行依赖目标系统图形、字体、显示及桌面服务，不捆绑系统库，也不需要运行时Node/Python/WebView。[体积报告](distribution/size-and-runtime.md)分别记录各检查点。项目源码继续MIT，[第三方说明](../apps/native-slint/THIRD_PARTY.md)包含Slint条款和qrcodegen/tempfile/windows-sys声明。F-Droid自由源码/渠道、Apple分发及移动接入仍是独立关卡。
 
+共享 HTTP 源码现在增加有界公共资源 gzip 和内容 ETag/304；新构建的原生 ZIP 也保留完整的 `LICENSES/public-assets.md` 压缩依赖声明。[分发验证](distribution/size-and-runtime.md#local-public-resource-delivery)使用新的 Linux CLI 与无界面 Chromium，并分别记录 HTTP/宿主目标编译和打包测试；这些结果不增加上述程序的新原生构建、GUI 或目标设备验收。
+
 ## Windows 默认渲染器与输入
 
 Windows 源码在 FemtoVG 无法初始化 OpenGL2 驱动时，使用 Slint 既有的软件渲染后备。锁定版本的 Fluent ComboBox 提供可读值，却未处理写值动作；语言和主题控件现验证启用状态及当前模型值，再使用既有语言回调或主题索引绑定。保留标准鼠标/键盘回调，呈现变化不重建服务所有者。

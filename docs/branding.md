@@ -2,6 +2,8 @@
 
 Edit the display values in `product.json`, then run `python3 scripts/sync_product.py` and rebuild. The sync command owns generated web product metadata, Tauri configuration and distribution metadata. Stable Rust/JavaScript package names remain independent of the display name. The public Product contract keeps its existing six fields.
 
+The generated Tauri resource map also retains the common `LICENSES/public-assets.md` notice beside the separate `web/` tree. Its source/destination paths remain stable across display renames, independently of package IDs, installer labels and signing configuration.
+
 `name`, `slug` and `description` control browser/API text, native window titles and portable/archive distribution text. `application_id` remains explicit. Native installation values additionally come from `config/native-identity.json`:
 
 | Field | Role |

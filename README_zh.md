@@ -44,6 +44,8 @@ cargo run -p share-cli --locked -- \
 
 浏览器顶部明确标注“当前权限”。允许下载时，选择文件可预览：文本最多读取 256 KiB，超过 32 MiB 的图片需主动加载，音视频使用浏览器支持的编解码器。HTML、SVG、PDF 和未知格式仍作为附件下载。刷新会重新读取选中文件，即使大小和修改时间没有改变。独立重命名或删除权限也能选择目录；旧管理请求返回后不会清掉后来选择的条目或新目录草稿。
 
+公共网页与脚本现在按请求协商缓存的 gzip 表示，并使用内容 ETag 进行浏览器重验证。HEAD 返回所选 GET 表示的元数据，匹配 If-None-Match 时返回空的 304。同一份 36 文件导出的本地检查显示，首选资源传输字节减少 69.1%，具体范围见[分发测量](docs/distribution/size-and-runtime.md#local-public-resource-delivery)。用户文件下载和内联预览继续使用经过认证的、未压缩的 Range 路径。
+
 ## 试用原生桌面应用
 
 完成上面的网页导出，并安装目标系统的图形和字体构建依赖，然后执行：
@@ -142,9 +144,9 @@ python3 scripts/package_portable.py --binary target/release/share-server \
   --target linux-x64 --output .local/packages
 ```
 
-CLI release 使用根工作区配置剥离符号，保留 Cargo 默认的 panic 展开行为，并移除 HTTP 库未使用的中间件依赖。本地 Linux x64 对照中程序从 3.89 降到 2.77 MiB；[测量与运行检查](docs/distribution/size-and-runtime.md#local-cli-symbol-stripping)和现有 CI 包分别记录。需要带符号的错误回溯时使用未剥离或 debug 构建。
+CLI release 使用根工作区配置剥离符号，保留 Cargo 默认的 panic 展开行为，并移除 HTTP 库未使用的中间件依赖。加入 gzip 前的 Linux x64 对照中，程序从 3.89 降到 2.77 MiB；新增 gzip/ETag 后的程序为 2.85 MiB。[测量与运行检查](docs/distribution/size-and-runtime.md#local-public-resource-delivery)和现有 CI 包分别记录。需要带符号的错误回溯时使用未剥离或 debug 构建。
 
-ZIP 包含固定名称的服务程序、构建好的 `web/`、产品配置、许可证和运行说明，不包含密钥或构建工具。运行 CLI ZIP 与运行 Tauri 桌面包的依赖不同。
+ZIP 包含固定名称的服务程序、构建好的 `web/`、产品配置、许可证、`THIRD_PARTY.md`、`LICENSES/public-assets.md` 和运行说明。分发应用时保留这些声明。运行 CLI ZIP 与运行 Tauri 桌面包的依赖不同。
 
 ## 从初期准备应用商店
 
@@ -158,4 +160,4 @@ ZIP 包含固定名称的服务程序、构建好的 `web/`、产品配置、许
 
 传输完成或取消后，磁盘上保留空的内部 `INOUTTMP` 目录，避免并发上传竞争临时目录清理。公共列表隐藏该目录，取消操作仍会移除未发布文件；进程或系统崩溃后的恢复仍待实现。
 
-不可变网页 bundle 上限为 128 MiB、10,000 个文件、128 层目录。目录资源拒绝根重叠、符号链接、共享内容硬链接及 Linux bind mount 别名。Linux/Android 通过有界挂载来源检查，让普通单链接资源不必扫描整个共享目录；硬链接或无法读取拓扑时保留最多 100,000 条目的身份扫描。两个子树之外的合法 `nsfs` 命名空间句柄挂载不会迫使扫描，任一子树内的这类不透明来源挂载仍被拒绝。跨设备身份的叠层文件系统无法证明底层隔离，直接拒绝；其他平台保留原有扫描。原生内嵌 bundle 不打开资源目录。目录资源过大或无法证明隔离时拒绝启动，CLI 可省略 `--web-dir` 仅提供 API。完整 ETag/If-Range、持久续传、阻塞存储优化及 HTTPS 代理来源策略仍是后续任务。
+不可变网页 bundle 的原文与保留的 gzip 内容合计不超过 128 MiB，最多 10,000 个文件、128 层目录；元数据和临时压缩分配不属于这个内容预算。目录资源拒绝根重叠、符号链接、共享内容硬链接及 Linux bind mount 别名。Linux/Android 通过有界挂载来源检查，让普通单链接资源不必扫描整个共享目录；硬链接或无法读取拓扑时保留最多 100,000 条目的身份扫描。两个子树之外的合法 `nsfs` 命名空间句柄挂载不会迫使扫描，任一子树内的这类不透明来源挂载仍被拒绝。跨设备身份的叠层文件系统无法证明底层隔离，直接拒绝；其他平台保留原有扫描。原生内嵌 bundle 不打开资源目录。目录资源过大或无法证明隔离时拒绝启动，CLI 可省略 `--web-dir` 仅提供 API。用户文件的 ETag/If-Range、持久续传、阻塞存储优化及 HTTPS 代理来源策略仍是后续任务。

@@ -50,12 +50,17 @@ class AndroidArchiveTests(unittest.TestCase):
         (self.web / "index.html").write_bytes(b"<title>Raw preview</title>")
         (self.web / "_next/app.js").write_bytes(b"console.log('raw')")
         self.index = build_index(self.web)
+        self.notice = self.root / "LICENSES/public-assets.md"
+        self.notice.parent.mkdir()
+        self.notice_bytes = b"Complete public asset compression notice fixture\n"
+        self.notice.write_bytes(self.notice_bytes)
 
     def archive(self, extras=(), changed=None, abi="arm64-v8a", native=None, aligned=True, omitted=()):
         contents = {"AndroidManifest.xml": b"binary manifest fixture",
                     "assets/inout-web-index.tsv": self.index,
                     "assets/web/index.html": (self.web / "index.html").read_bytes(),
                     "assets/web/_next/app.js": (self.web / "_next/app.js").read_bytes(),
+                    "assets/LICENSES/public-assets.md": self.notice_bytes,
                     f"lib/{abi}/libapp.so": elf() if native is None else native}
         if changed:
             contents.update(changed)
@@ -78,13 +83,14 @@ class AndroidArchiveTests(unittest.TestCase):
 
     def check(self, data):
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
-            return inspect.inspect_archive(archive, "arm64-v8a", self.index)
+            return inspect.inspect_archive(archive, "arm64-v8a", self.index, self.notice_bytes)
 
     def test_complete_raw_resource_snapshot_and_abi_are_verified(self):
         result = self.check(self.archive())
         self.assertEqual(result["resource_count"], 2)
         self.assertEqual(result["abis"], ["arm64-v8a"])
         self.assertEqual(result["libraries"][0]["sha256"], hashlib.sha256(elf()).hexdigest())
+        self.assertEqual(result["public_asset_notice"]["sha256"], hashlib.sha256(self.notice_bytes).hexdigest())
 
     def test_changed_missing_extra_or_duplicate_resources_fail(self):
         fixtures = [self.archive(changed={"assets/web/index.html": b"different"}),
@@ -153,6 +159,25 @@ class AndroidArchiveTests(unittest.TestCase):
         align = self.fake_tool("zipalign")
         with self.assertRaises(ValueError):
             inspect.inspect_apk(apk, "arm64-v8a", self.web, index, product, aapt, align)
+
+    def inspect_candidate(self, data):
+        apk = self.root / "notice-candidate.apk"
+        apk.write_bytes(data)
+        index = self.root / "notice-index.tsv"
+        index.write_bytes(self.index)
+        product = self.root / "product.json"
+        product.write_text(json.dumps({"application_id": "io.github.zocs.inoutnext", "version": "0.1.0", "name": "inout"}))
+        aapt = self.fake_tool("notice-aapt", AndroidManifestTests().badging())
+        align = self.fake_tool("notice-zipalign")
+        return inspect.inspect_apk(apk, "arm64-v8a", self.web, index, product, aapt, align)
+
+    def test_missing_compression_notice_prevents_apk_acceptance(self):
+        with self.assertRaisesRegex(ValueError, "notice"):
+            self.inspect_candidate(self.archive(omitted=["assets/LICENSES/public-assets.md"]))
+
+    def test_changed_compression_notice_prevents_apk_acceptance(self):
+        with self.assertRaisesRegex(ValueError, "notice"):
+            self.inspect_candidate(self.archive(changed={"assets/LICENSES/public-assets.md": b"Incomplete notice"}))
 
     def test_index_checksum_count_and_file_directory_conflict_fail(self):
         bad = self.index.replace(b"INOUTWEB1", b"OTHERWEB1")

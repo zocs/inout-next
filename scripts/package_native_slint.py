@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import sys
 
-from package_portable import TARGETS, write_archive
+from package_portable import TARGETS, public_asset_notices, write_archive
 from sync_product import load_product
 
 
@@ -26,6 +26,7 @@ def native_inputs(root: Path, binary: Path, target: str) -> dict[str, tuple[byte
         if path.is_symlink() or not path.is_file():
             raise ValueError(f"Native trial {name} is required for packaging")
         inputs[name] = (path.read_bytes(), 0o644)
+    inputs.update(public_asset_notices(root))
     command = f".\\{executable}" if windows else f"./{executable}"
     instructions = f"""Native desktop interface trial
 

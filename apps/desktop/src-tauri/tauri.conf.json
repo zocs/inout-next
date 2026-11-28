@@ -30,7 +30,8 @@
     "shortDescription": "Local file sharing across your devices",
     "category": "Utility",
     "resources": {
-      "../../web/out/": "web/"
+      "../../web/out/": "web/",
+      "../../../LICENSES/public-assets.md": "LICENSES/public-assets.md"
     },
     "icon": [
       "icons/icon.png",

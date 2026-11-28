@@ -36,6 +36,9 @@ class NativeTrialPackagingTests(unittest.TestCase):
         (app / "THIRD_PARTY.md").write_text("Native framework attribution\n")
         self.notice = app / "LICENSES/Slint-Royalty-free-2.0.md"
         self.notice.write_text("Unmodified dependency licence fixture\n")
+        (self.root / "LICENSES").mkdir()
+        self.compression_notice = self.root / "LICENSES/public-assets.md"
+        self.compression_notice.write_text("Compression dependency licence fixture\n")
         (self.root / "private-key.txt").write_text("this must stay private")
         self.binary = self.root / "built-client"
         self.binary.write_bytes(b"Native executable fixture")
@@ -59,11 +62,13 @@ class NativeTrialPackagingTests(unittest.TestCase):
                 "share-native-slint",
                 "LICENSE", "README.md", "QUICKSTART.txt", "product.json",
                 "THIRD_PARTY.md", "LICENSES/Slint-Royalty-free-2.0.md",
+                "LICENSES/public-assets.md",
             })
             self.assertEqual(bundle.read("share-native-slint"), b"Native executable fixture")
             self.assertEqual(json.loads(bundle.read("product.json")), self.product)
             self.assertEqual(bundle.read("README.md"), b"Native desktop trial usage\n")
             self.assertEqual(bundle.read("LICENSES/Slint-Royalty-free-2.0.md"), self.notice.read_bytes())
+            self.assertEqual(bundle.read("LICENSES/public-assets.md"), self.compression_notice.read_bytes())
             self.assertEqual((bundle.getinfo("share-native-slint").external_attr >> 16) & 0o777, 0o755)
         contents = archive.read_bytes()
         self.assertEqual(contents, (second / archive.name).read_bytes())
@@ -91,6 +96,28 @@ class NativeTrialPackagingTests(unittest.TestCase):
         output = Path(self.temporary.name) / "incomplete"
         result = self.package(output)
         self.assertEqual(result.returncode, 1)
+        self.assertFalse(output.exists())
+
+    def test_missing_compression_notice_prevents_a_partial_archive(self):
+        self.compression_notice.unlink()
+        output = Path(self.temporary.name) / "missing-compression"
+        result = self.package(output)
+        self.assertEqual(result.returncode, 1, result.stderr + result.stdout)
+        self.assertIn("public-assets.md", result.stderr)
+        self.assertFalse(output.exists())
+
+    def test_linked_compression_notice_is_not_read_into_the_archive(self):
+        self.compression_notice.unlink()
+        private = Path(self.temporary.name) / "private-notice.txt"
+        private.write_text("Must not follow this link")
+        try:
+            self.compression_notice.symlink_to(private)
+        except OSError:
+            self.skipTest("host does not permit creating symlinks")
+        output = Path(self.temporary.name) / "linked-compression"
+        result = self.package(output)
+        self.assertEqual(result.returncode, 1, result.stderr + result.stdout)
+        self.assertIn("public-assets.md", result.stderr)
         self.assertFalse(output.exists())
 
 

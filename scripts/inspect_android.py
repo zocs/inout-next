@@ -116,7 +116,7 @@ def native_zip_offset(archive, info):
     return info.header_offset + 30 + name_length + extra_length
 
 
-def inspect_archive(archive, abi, index):
+def inspect_archive(archive, abi, index, public_asset_notice):
     indexed = parse_index(index)
     infos = archive.infolist()
     if len(infos) > 50_000 or sum(info.file_size for info in infos) > MAX_APK_BYTES:
@@ -131,6 +131,12 @@ def inspect_archive(archive, abi, index):
         raise ValueError("APK lacks its manifest or indexed resource contract")
     if archive.read("assets/inout-web-index.tsv") != index:
         raise ValueError("The APK resource index differs from the prepared export index")
+    notice_name = "assets/LICENSES/public-assets.md"
+    if notice_name not in names:
+        raise ValueError("APK compression notice is missing")
+    notice = archive.getinfo(notice_name)
+    if notice.file_size != len(public_asset_notice) or archive.read(notice) != public_asset_notice:
+        raise ValueError("APK compression notice differs from its complete source document")
     expected = {"assets/web/" + name for name in indexed["entries"]}
     actual = {info.filename for info in infos if info.filename.startswith("assets/web/") and not info.is_dir()}
     if expected != actual:
@@ -164,7 +170,9 @@ def inspect_archive(archive, abi, index):
     if abis != {abi} or not libraries:
         raise ValueError("APK must contain exactly the requested ABI and at least one native library")
     return {"resource_count": len(expected), "resource_bytes": indexed["total_bytes"],
-            "resource_snapshot": indexed["snapshot"], "abis": sorted(abis), "libraries": libraries}
+            "resource_snapshot": indexed["snapshot"], "abis": sorted(abis), "libraries": libraries,
+            "public_asset_notice": {"path": notice_name, "bytes": len(public_asset_notice),
+                                    "sha256": sha256(public_asset_notice)}}
 
 
 def parse_badging(text, label, abi):
@@ -199,10 +207,14 @@ def inspect_apk(apk, abi, web_dir, index_path, product_path, aapt2, zipalign, ap
     product = json.loads(product_path.read_text())
     if product.get("application_id") != "io.github.zocs.inoutnext" or product.get("version") != "0.1.0":
         raise ValueError("Product identity/version differs from this preview profile")
+    notice = product_path.parent / "LICENSES/public-assets.md"
+    if notice.is_symlink() or notice.parent.is_symlink() or not notice.is_file():
+        raise ValueError("Compression notice source must be a regular file beside the product source")
+    public_asset_notice = notice.read_bytes()
     if apk.stat().st_size > MAX_APK_BYTES:
         raise ValueError("APK exceeds inspection size bounds")
     with zipfile.ZipFile(apk) as archive:
-        archive_result = inspect_archive(archive, abi, index)
+        archive_result = inspect_archive(archive, abi, index, public_asset_notice)
     badging = run_tool([aapt2, "dump", "badging", apk])
     if badging["exit_code"]:
         raise ValueError("aapt2 could not inspect the actual APK manifest: " + badging["stderr"])

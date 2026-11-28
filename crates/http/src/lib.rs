@@ -233,9 +233,10 @@ fn build_router(
     let public_assets = if let Some(bundle) = &config.web_bundle {
         Some(bundle.clone())
     } else if let Some(web_dir) = &config.web_dir {
-        Some(WebBundle::from_snapshot(
-            store.web_assets(web_dir).map_err(ServerError::Assets)?,
-        ))
+        Some(
+            WebBundle::from_snapshot(store.web_assets(web_dir).map_err(ServerError::Assets)?)
+                .map_err(ServerError::Assets)?,
+        )
     } else {
         None
     };

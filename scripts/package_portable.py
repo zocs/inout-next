@@ -19,6 +19,15 @@ MAX_WEB_BYTES = 128 * 1024 * 1024
 MAX_WEB_FILES = 10_000
 
 
+def public_asset_notices(root: Path) -> dict[str, tuple[bytes, int]]:
+    """Keep the complete compression notices in every standalone runtime ZIP."""
+    directory = root / "LICENSES"
+    path = directory / "public-assets.md"
+    if directory.is_symlink() or path.is_symlink() or not path.is_file():
+        raise ValueError("The current LICENSES/public-assets.md is required and must not contain a symlink")
+    return {"LICENSES/public-assets.md": (path.read_bytes(), 0o644)}
+
+
 def runtime_inputs(root: Path, binary: Path, target: str) -> dict[str, tuple[bytes, int]]:
     web = root / "apps/web/out"
     if not web.is_dir() or not (web / "index.html").is_file() or not (web / "_next").is_dir():
@@ -42,11 +51,12 @@ def runtime_inputs(root: Path, binary: Path, target: str) -> dict[str, tuple[byt
         raise ValueError("The server binary must be a regular file, not a symlink")
     name = "share-server.exe" if target.startswith("windows-") else "share-server"
     inputs[name] = (binary.read_bytes(), 0o755)
-    for name in ("LICENSE", "README.md"):
+    for name in ("LICENSE", "README.md", "THIRD_PARTY.md"):
         path = root / name
         if path.is_symlink() or not path.is_file():
             raise ValueError(f"The current {name} is required for packaging")
         inputs[name] = (path.read_bytes(), 0o644)
+    inputs.update(public_asset_notices(root))
     command = ".\\share-server.exe" if target.startswith("windows-") else "./share-server"
     instructions = f"""Standalone file service
 
@@ -66,6 +76,7 @@ HTTP on a LAN does not encrypt transferred files or access keys.
 The web UI is already built. Node and Python are not required to run this server.
 This archive is the CLI host, not the Tauri desktop installer. See README.md
 for filesystem/platform limitations and validated targets.
+Retain THIRD_PARTY.md and LICENSES/public-assets.md with the application.
 """
     inputs["QUICKSTART.txt"] = (instructions.encode("utf-8"), 0o644)
     return inputs
