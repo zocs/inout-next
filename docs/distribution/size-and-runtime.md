@@ -43,11 +43,23 @@ All 36 unchanged exported resources pass identity/gzip GET, HEAD and their selec
 
 Preferred transfer saves **758,601 bytes (69.1%)** across the export. Original plus retained gzip stays within the 128 MiB resource payload budget; metadata, temporary compression and complete process memory are outside that limit. These totals are encoded resource bytes, excluding HTTP headers and transport overhead, and do not measure network throughput or startup performance.
 
-The final executable passes **299 real HTTP requests**, including immutable snapshot retention after a resource-file change, 405/Allow, GET/HEAD 406 length metadata, 401, authenticated listing/Range, a 64 KiB upload with matching disk/download hashes and normal Ctrl-C/listener cleanup. A fresh Chromium 158 session verifies HTML/script gzip decoding, wrong/correct key behavior and ordinary reload with document/script 304 revalidation while preserving the authenticated file list. The source passes **96 local HTTP/host tests**, fmt and strict all-target HTTP/host/CLI Clippy. Rust 1.99.1 all-target HTTP/host checks compile Linux x64, Windows MSVC x86/x64 and macOS Intel/ARM64 without executing target tests or GUI.
+The public-resource executable passes **299 real HTTP requests**, including immutable snapshot retention after a resource-file change, 405/Allow, GET/HEAD 406 length metadata, 401, authenticated listing/Range, a 64 KiB upload with matching disk/download hashes and normal Ctrl-C/listener cleanup. A fresh Chromium 158 session verifies HTML/script gzip decoding, wrong/correct key behavior and ordinary reload with document/script 304 revalidation while preserving the authenticated file list. The source passes **96 local HTTP/host tests**, fmt and strict all-target HTTP/host/CLI Clippy. Rust 1.99.1 all-target HTTP/host checks compile Linux x64, Windows MSVC x86/x64 and macOS Intel/ARM64 without executing target tests or GUI.
 
 New CLI/Slint ZIPs retain the full locked codec notices in `LICENSES/public-assets.md`; CLI also includes root attribution. The generated Tauri resource map includes the common notice, Android preflight requires it and APK inspection compares complete bytes. Ten packaging tests and 21 metadata/synthetic-APK/preflight tests pass locally. Existing native/Android executables and CI/released packages precede this delivery change; these checks add no native package, installation/device/signing or new CI acceptance.
 
 The separately inspected local CLI ZIP is **1,656,780 bytes (1.58 MiB)**, SHA-256 `b2d4ab7bda66c7e2d77037f1a8011ff4648991538207b9fad2b0e9f1bd174c8b`. All 43 regular members have verified source/export bytes and file modes; the executable matches the HTTP-tested release, and the checksum sidecar matches the archive. This is archive-content inspection, without an additional relocated execution or publication.
+
+## Local storage I/O
+
+The subsequent Linux x64 CLI uses Rust 1.100.0 and the same stripped/unwind release profile. Its executable is **3,068,448 bytes (2.93 MiB)**, SHA-256 `3179f2b1b4983ac3d8ec5218ad439817c9d97c7ef74b953975874c8e18f5f062`, an increase of 78,520 bytes over the public-resource executable. This change adds no production dependency or lockfile update. The browser export and existing native/Android/CI/released packages retain their own bytes and measured scope; no new archive or release is produced here.
+
+Filesystem listing traversal/metadata/sorting and upload setup, writes and flush/fsync/close run through operation-owned blocking jobs. Upload keeps one 64 KiB buffer, transfers Stage/buffer ownership for each write and performs exclusive publication on the owning future. Cancellation joins pending work and destroys unpublished stages before future drop ends. Multithread cleanup hands off its worker; current-thread drop can block, kernel calls remain uninterruptible and other filesystem metadata/mutations/publication remain synchronous. A shutdown timeout remains an error rather than proof of completed disk cleanup.
+
+Five controlled Linux cases use real FsStore operations and a real TCP status server on two Tokio workers: two concurrent held writes, two fsyncs, two 4,096-entry listings, and cancellation during write or fsync. All obtain a status response within the 400 ms fixture limit while operations remain pending; uploads preserve exact 128 KiB contents and cancellation leaves no published target or stage file. Three targeted ownership probes cover cancellation of a queued job, worker panic cleanup and current-thread drop. The affected source passes **122 storage/HTTP/host/CLI tests**, fmt and strict all-target Clippy. Five instrumented latency cases run separately from the ordinary suite; three existing namespace cases remain ignored in that suite.
+
+The exact new CLI passes **17 real HTTP requests** across fresh processes. The normal case verifies authentication/origin rejection, a 262,267-byte Unicode-path upload and copy, collision preservation, listing, full/HEAD and uncompressed single/suffix ranges with matching disk/download hashes. Separate held write/fsync cases close admission on Ctrl-C, wait for owned I/O before completing Stop, leave no target/stage file and exit zero with listener release. Unread-body teardown returns an error response rather than a publication receipt. These are local correctness and responsiveness checks, without a throughput, full-process memory, arbitrary-disk deadline or GUI/device-performance claim.
+
+Rust 1.99.1 all-target HTTP/host checks compile the changed storage consumers for Linux x64, Windows MSVC x86/x64 and macOS Intel/ARM64 on the Linux host. They compile regression targets without running target tests or GUI. Existing package and CI readiness remains separate.
 
 ## Published CLI delivery
 
@@ -91,9 +103,11 @@ Separate local validation builds measure 16,151,507 bytes (15.40 MiB) for signed
 
 ## Current core measurements
 
+These transfer samples precede the operation-owned storage-job change described above. They measure the buffer/seek checkpoint; upload scheduling cost and throughput after offloading have not been measured.
+
 Three rotating rounds used a fresh process for each of four engines on one Linux x64 host: 12 processes in total. Each used authenticated localhost HTTP, a 1 MiB warmup, 128 MiB upload/full download, a 37-byte suffix, and reassembled downloads over 1/4/8 single-range connections. Deterministic indexed SHAKE-256 blocks avoided repeated aligned contents; every uploaded file, full download, suffix and reassembled range body passed integrity checks. All test processes, listeners and temporary fixtures were removed. FileInfra's released `libdufs.so` ran in a minimal C FFI host; neither Flutter nor Tauri GUI was running.
 
-| Median of 3 samples | Earlier 4 KiB engine | Buffer-only 128 KiB experiment | Current 128 KiB + same-handle seek | FileInfra bundled dufs |
+| Median of 3 samples | Earlier 4 KiB engine | Buffer-only 128 KiB experiment | 128 KiB + same-handle seek checkpoint | FileInfra bundled dufs |
 | --- | ---: | ---: | ---: | ---: |
 | 128 MiB upload, seconds | 0.098348 | 0.107092 | 0.107404 | 0.452953 |
 | 128 MiB full GET, seconds | 0.411646 | 0.086644 | 0.063696 | 0.094227 |
@@ -102,7 +116,7 @@ Three rotating rounds used a fresh process for each of four engines on one Linux
 | Warmed server RSS, MiB | 7.05 | 7.38 | 7.38 | 7.13 |
 | Sampled peak RSS, MiB | 8.83 | 12.57 | 14.88 | 10.06 |
 
-| Reassembled 128 MiB range download, seconds | Earlier engine | Buffer-only experiment | Current engine | FileInfra bundled dufs |
+| Reassembled 128 MiB range download, seconds | Earlier engine | Buffer-only experiment | Seek-aware checkpoint | FileInfra bundled dufs |
 | --- | ---: | ---: | ---: | ---: |
 | 1 connection | 0.526513 | 0.073184 | 0.068066 | 0.463366 |
 | 4 connections | 0.335631 | 0.259625 | 0.048639 | 0.169106 |

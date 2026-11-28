@@ -39,6 +39,8 @@ The filesystem provider positions a range on the original opened handle; stream-
 
 Uploads reject collisions, publish only after successful completion, enforce the streamed byte limit and clean unfinished staging files. The protocol does not claim resumability.
 
+The filesystem provider offloads listings and upload setup, writes and durability preparation to operation-owned jobs. Dropping a pending operation joins its actual disk work and cleans its unpublished stage before drop ends; the owning upload future alone performs exclusive publication. Explicit service Stop cancels/drains request futures. Kernel calls cannot be interrupted, current-thread drop can wait synchronously, and a missed drain deadline reports a shutdown error rather than proof of completed cleanup. Dropping an unread HTTP body can close the transport or return a protocol/error response; Stop does not promise one upload error status. These implementation changes add no HTTP endpoint or resumability guarantee.
+
 ## Public resource delivery
 
 Public pages and scripts outside `/api/v1` use an immutable, validated `WebBundle`. GET and HEAD resolve existing page aliases to the same resource. Other methods return 405 with `Allow: GET, HEAD`; a missing resource returns 404. The file-content Range contract above applies to user files; public resources deliver the complete selected representation.

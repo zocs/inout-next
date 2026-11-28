@@ -3,7 +3,7 @@
 ## Stable layers
 
 - Domain: entry, relative path, permission, product and error models.
-- Storage: asynchronous `FileStore` operations and neutral streaming readers; no HTTP/native UI dependencies.
+- Storage: asynchronous `FileStore` operations, owned blocking disk jobs and neutral streaming readers; no HTTP/native UI dependencies.
 - HTTP modules: descriptors, dependencies and route registration against shared auth/policy/storage state.
 - Web modules: provider, view, toolbar, inspector, selection-associated panel and ordinary panel contributions; shared context and typed API client.
 - Hosts: CLI service configuration plus renderer-free `share-host` controller/session/diagnostics, consumed by Slint and transitional Tauri; no duplicated file operation implementation.
@@ -58,6 +58,8 @@ Permissions additionally distinguish `rename` and `delete` from general `manage`
 `PolicyControl` is an application-owned atomic admission authority, with revision-checked immutable permission/auth snapshots and no HTTP update route. It cannot enable absent modules. `TransferControl` retains stream/provider leases, bounded to 1,024 active and 200 terminal observations without an idle sampler. Admitted work survives policy changes; published/served receipts do not establish durable recovery or recipient saving. Native controls and browser ownership across authentication changes are pending integration, rather than implemented hot-unloading of modules.
 
 `FileStore` uses neutral readers and typed metadata/errors for list/open/upload/mkdir/move/copy/remove. It reports move support and can return proven-isolated `WebAsset` snapshots; that asset method defaults to unsupported. Injection does not open `ServerConfig.root`. Providers must keep work owned by their futures so cancellation releases readers, unpublished stages and resources. FsStore closes a child inspection capability before parent-relative nonrecursive deletion, preserving Windows directory-handle semantics. Platform/provider limits are in [platforms](platforms.md).
+
+FsStore's private blocking helper owns each listing or upload setup/write/prepare job and joins it on future drop. Capability handles, Stage and the 64 KiB upload buffer move with that job; exclusive publication stays on the async upload future. Listing checks cooperative cancellation between entries. Multithread cleanup hands off its worker, while current-thread drop may wait synchronously for kernel I/O. The helper changes no public provider/reader interface or module registration. Other filesystem metadata/mutations remain synchronous; [architecture](architecture.md) records those limits.
 
 FsStore retains valid unrelated `nsfs` namespace handles as opaque mount roots without disabling filesystem-resource isolation. An active, nested or covered opaque mount within the shared/public subtrees rejects the snapshot. Bind, layered-origin and bounded hard-link checks remain provider responsibilities.
 
