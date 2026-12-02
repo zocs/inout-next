@@ -13,9 +13,11 @@ mod lifecycle_tests;
 mod mounts;
 mod protected;
 mod reader;
+mod write_ancestors;
 pub use assets::{MAX_ASSET_BYTES, MAX_ASSET_FILES};
 use protected::{ProtectedObjects, Protection};
 pub use reader::FileReader;
+use write_ancestors::{Reservation, WriteAncestors};
 
 /// A provider-validated immutable public asset; no live user-file paths remain.
 pub struct WebAsset {
@@ -62,8 +64,9 @@ pub trait FileStore: Send + Sync {
 
 pub struct FsStore {
     root: Arc<Dir>,
-    mutations: tokio::sync::Mutex<()>,
+    mutations: Arc<tokio::sync::Mutex<()>>,
     protected: Arc<ProtectedObjects>,
+    write_ancestors: Arc<WriteAncestors>,
     root_path: std::path::PathBuf,
 }
 impl FsStore {
@@ -73,8 +76,9 @@ impl FsStore {
             .map_err(io_error)?;
         Ok(Self {
             root: Arc::new(root),
-            mutations: tokio::sync::Mutex::new(()),
+            mutations: Arc::new(tokio::sync::Mutex::new(())),
             protected: Arc::new(ProtectedObjects::default()),
+            write_ancestors: Arc::new(WriteAncestors::default()),
             root_path,
         })
     }
@@ -192,6 +196,9 @@ struct Stage {
     name: String,
     file: Option<File>,
     _protection: Protection,
+    // Released after Drop removes any unpublished stage, including when the
+    // stage is owned by an in-flight blocking job.
+    _reservation: Option<Reservation>,
     published: bool,
 }
 impl Stage {
@@ -242,6 +249,7 @@ impl Stage {
                         name,
                         file: Some(file),
                         _protection: protection,
+                        _reservation: None,
                         published: false,
                     });
                 }
@@ -380,10 +388,15 @@ impl FileStore for FsStore {
         let root = self.root.clone();
         let protected = self.protected.clone();
         let destination = path.clone();
+        let ancestors = self.write_ancestors.clone();
+        let admission = self.mutations.clone().lock_owned().await;
         let (dir, name, mut stage) = blocking::run(move |_| {
-            let (dir, name) = parent(&root, &protected, &destination)?;
+            let _admission = admission;
+            let (dir, name, reservation) =
+                ancestors.reserve_parent(&root, &protected, &destination)?;
             Self::absent(&dir, &name)?;
-            let stage = Stage::new(&dir, &protected)?;
+            let mut stage = Stage::new(&dir, &protected)?;
+            stage._reservation = Some(reservation);
             Ok((dir, name, stage))
         })
         .await?;
@@ -414,9 +427,15 @@ impl FileStore for FsStore {
             Ok(stage)
         })
         .await?;
+        // Final publication and receipt metadata share mutation admission.
+        // Waiting retains Stage protection and the ancestor reservation.
+        let _publication = self.mutations.lock().await;
         // Only the still-owned upload future can publish. A cancelled blocking
         // write/fsync job can return or clean Stage, but can never publish it.
         stage.publish(&name)?;
+        // Keep ancestor identity reservations until receipt metadata is read,
+        // after releasing the separate staging-file read protection.
+        let _reservation = stage._reservation.take();
         // Published inode remains protected until the guard leaves this scope.
         drop(stage);
         Ok(entry(path, &self.metadata(&dir, &name)?))
@@ -442,7 +461,14 @@ impl FileStore for FsStore {
         }
         let (source_dir, source_name) = self.parent(source)?;
         let (destination_dir, destination_name) = self.parent(destination)?;
-        self.metadata(&source_dir, &source_name)?;
+        let source_metadata = self.metadata(&source_dir, &source_name)?;
+        if source_metadata.is_dir() {
+            self.write_ancestors.check(
+                &source_dir
+                    .open_dir_nofollow(&source_name)
+                    .map_err(io_error)?,
+            )?;
+        }
         Self::absent(&destination_dir, &destination_name)?;
         move_exclusively(
             &source_dir,
@@ -469,6 +495,8 @@ impl FileStore for FsStore {
         let (dir, name) = self.parent(path)?;
         let metadata = self.metadata(&dir, &name)?;
         if metadata.is_dir() {
+            self.write_ancestors
+                .check(&dir.open_dir_nofollow(&name).map_err(io_error)?)?;
             if recursive {
                 dir.remove_dir_all(&name).map_err(io_error)
             } else {

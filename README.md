@@ -123,7 +123,9 @@ npm --prefix apps/web run test:e2e
 python3 scripts/verify_runtime.py --mib 128
 ```
 
-The current Vite source passes a clean install, typecheck/build, one Node build test, 68 Python cases and all 149 Chromium cases (146 existing plus startup and two malformed-context recovery cases). These local checks are separate from the historical CI and native/Android target acceptance below.
+The new same-provider upload/ancestor coordination passes 130 workspace tests, fmt and strict all-target Clippy, plus six actual CLI/TCP HTTP requests covering conflicts, sibling movement, upload/download integrity and mutation after completion. These Linux checks are separate from native, Android, target-device and CI acceptance.
+
+The preceding Vite migration passes a clean install, typecheck/build, one Node build test, 68 Python cases and all 149 Chromium cases (146 existing plus startup and two malformed-context recovery cases). These local checks are separate from the historical CI and native/Android target acceptance below.
 
 Browser tests use Chromium and the actual Rust service/filesystem. Native command-boundary fixtures are separate from target-device tests. Install Chromium locally or run `npx playwright install --with-deps chromium` from `apps/web`; `PLAYWRIGHT_CHROMIUM_EXECUTABLE` selects another installed binary.
 
@@ -163,7 +165,7 @@ Google Play, F-Droid, iOS/iPadOS App Store and Mac App Store have separate dated
 
 There is no dufs dependency, copied server or sidecar. Vite exports static React assets; Rust implements the file operations. Configuration and compiled module interfaces provide replaceable components; a dynamic third-party plugin ABI is not implemented. Display branding comes from `product.json`, while `config/native-identity.json` preserves native package/install names and the explicit WiX upgrade UUID. Window/browser names and portable filenames can change while OS installation labels remain stable; changing installation identity requires a deliberate migration.
 
-Uploads default to a 2 GiB limit and stream continuously; resume and crash recovery are unfinished. Directory copying is unsupported. Windows file/folder move and rename are conservatively disabled until a validated exclusive implementation exists; uploads/copies require a filesystem supporting hard links there. Linux/Android/Apple publication and moves require native exclusive rename support. Root mutation, traversal, symlink sharing and implicit overwrite are rejected.
+Uploads default to a 2 GiB limit and stream continuously; resume and crash recovery are unfinished. Within one FsStore filesystem provider, active uploads reserve their parent-directory chain: rename, move or delete of those directories returns a busy conflict until completion or owned cancellation cleanup. Reads and unrelated sibling moves remain available. Separate provider instances, processes and external filesystem changes are outside this coordination. Directory copying is unsupported. Windows file/folder move and rename are conservatively disabled until a validated exclusive implementation exists; uploads/copies require a filesystem supporting hard links there. Linux/Android/Apple publication and moves require native exclusive rename support. Root mutation, traversal, symlink sharing and implicit overwrite are rejected.
 
 Empty reserved `INOUTTMP` directories persist physically after transfers to avoid races between concurrent uploads. Public listings hide them, and cancellation removes unpublished files. A process or OS crash can leave internal files; recovery is a later milestone.
 

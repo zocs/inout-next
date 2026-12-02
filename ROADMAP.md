@@ -82,7 +82,7 @@ Remaining Android milestones:
 
 ## 4. Transfer reliability and optional modules
 
-- Coordinate active uploads with ancestor rename/move. Current source retains the upload destination directory handle, so a concurrent parent rename can make its completion path stale; runtime reproduction and a focused correction remain pending.
+- Same-FsStore upload/ancestor coordination is implemented: refcounted directory identities block active-ancestor rename/move/removal through owned completion or cancellation cleanup, while reads and unrelated sibling moves continue. Local Linux storage/CLI checks retain their bounded scope. External-process and separate-provider coordination, and target-device acceptance, remain separate work.
 
 Current source supplies atomic Rust permission/key updates, independent rename/delete authorization and bounded process-local transfer observations. Already-admitted bodies/provider work retain their policy. The HTTP manager and Slint trial have English/Simplified/Traditional catalogs and four themes; language/theme changes preserve task state. Slint supplies current-run receipts and confirmed Stop/close with cancellation that preserves sharing. Existing release packages precede these source updates.
 

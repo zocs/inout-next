@@ -36,6 +36,7 @@ fn finishing_stage_keeps_a_second_providers_acquired_container_attached() {
             destination: destination.try_clone().unwrap(),
             name: "B0000001".into(),
             _protection: protection_b.register(&acquired_b, &b_file).unwrap(),
+            _reservation: None,
             file: Some(b_file),
             published: false,
         };
