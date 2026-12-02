@@ -128,7 +128,8 @@ export function sendFile(file: File, path: string, onProgress: (progress: Upload
       try { body = JSON.parse(xhr.responseText); } catch { body = null; }
       if (xhr.status !== 201) { reject(errorFromBody(body, xhr.status)); return; }
       const entry = (body as { entry?: Entry } | null)?.entry;
-      if (!validEntry(entry) || !matchesPath(entry, path)) { reject(new ApiError("invalid_response", "The server did not confirm that the file was saved.")); return; }
+      if (!validEntry(entry) || !matchesPath(entry, path) || entry.kind !== "file"
+        || (entry.size !== null && entry.size !== file.size)) { reject(new ApiError("invalid_response", "The server did not confirm that the file was saved.")); return; }
       resolve(entry);
     };
     xhr.onerror = () => reject(new ApiError("connection_lost", "Upload interrupted. Refresh the folder to check whether it was saved, then try again."));

@@ -177,3 +177,37 @@ test("an operation receipt for another destination retains copy recovery", async
   expect(readFileSync(join(service.root, "copy.txt"), "utf8")).toBe("Files stay on the sharing device.\n");
   expect(existsSync(join(service.root, "other.txt"))).toBe(false);
 });
+
+for (const wrong of [{ kind: "directory", size: null }, { kind: "file", size: 1 }]) {
+  test(`an upload receipt with incompatible metadata (${JSON.stringify(wrong)}) stays failed`, async ({ page, service }) => {
+    await page.route("**/api/v1/content?path=metadata.bin", async route => {
+      const response = await route.fetch();
+      expect(response.status()).toBe(201);
+      const body = await response.json();
+      await route.fulfill({ response, json: { entry: { ...body.entry, ...wrong } } });
+    });
+    await page.goto(service.url);
+    await page.getByLabel("Access key", { exact: true }).fill(service.key);
+    await page.getByRole("button", { name: "Unlock files", exact: true }).click();
+    await page.getByLabel("Upload files", { exact: true }).setInputFiles({ name: "metadata.bin", mimeType: "application/octet-stream", buffer: Buffer.from("metadata receipt") });
+    const transfers = page.getByRole("region", { name: "Transfers", exact: true });
+    await expect(transfers.getByText("Failed", { exact: true })).toBeVisible();
+    await expect(transfers.getByText("Saved", { exact: true })).toHaveCount(0);
+    expect(readFileSync(join(service.root, "metadata.bin"), "utf8")).toBe("metadata receipt");
+  });
+}
+
+test("an upload receipt with unknown file size remains compatible", async ({ page, service }) => {
+  await page.route("**/api/v1/content?path=unknown-size.bin", async route => {
+    const response = await route.fetch();
+    expect(response.status()).toBe(201);
+    const body = await response.json();
+    await route.fulfill({ response, json: { entry: { ...body.entry, size: null } } });
+  });
+  await page.goto(service.url);
+  await page.getByLabel("Access key", { exact: true }).fill(service.key);
+  await page.getByRole("button", { name: "Unlock files", exact: true }).click();
+  await page.getByLabel("Upload files", { exact: true }).setInputFiles({ name: "unknown-size.bin", mimeType: "application/octet-stream", buffer: Buffer.from("unknown size receipt") });
+  await expect(page.getByRole("region", { name: "Transfers", exact: true }).getByText("Saved", { exact: true })).toBeVisible();
+  expect(readFileSync(join(service.root, "unknown-size.bin"), "utf8")).toBe("unknown size receipt");
+});

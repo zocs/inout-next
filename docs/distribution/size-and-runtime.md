@@ -163,6 +163,7 @@ The checkpoints below retain their measured exports and verification scope. Byte
 | Diagnostic-panel loader | 6 | 348,489 | 317,533 | 99,020 | Typecheck/build; 72 affected cases; localized loading/failure Close and no enable before panel mount |
 | Native status-error recovery (`f5f49c6`) | 6 | 348,548 | 317,592 | 99,042 | Typecheck/build; 74 affected and 168 integrated cases; recovered connection errors preserve explicit-action errors |
 | Mutation receipts | 6 | 348,695 | 317,739 | 99,086 | Typecheck/build; 68 affected cases; four requested destination/path/name receipt checks, with real server publication retained |
+| Upload receipt metadata | 6 | 348,744 | 317,788 | 99,107 | Typecheck/build; 58 affected and 175 integrated cases; reject directory/wrong known size receipts and preserve null-size compatibility |
 
 The native-host chunk checkpoint reduced the HTTP manager’s main script from 306,547 raw / 94,346 gzip bytes to 295,272 raw / 91,369 gzip bytes: 11,275 raw bytes (3.7%) and 2,977 gzip bytes (3.2%) fewer. Its total export grew by 698 original bytes and 1,065 JavaScript gzip bytes. Splitting the native controls changes which scripts an HTTP page loads; it does not reduce the whole export.
 
