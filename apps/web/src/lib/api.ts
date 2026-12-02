@@ -1,4 +1,5 @@
 import type { Entry, EntryList, Operation, ServerContext, ServerStatus } from "./contracts";
+import { entry as validEntry, entryList, entryResult, serverContext, serverStatus } from "./response-shapes";
 
 export class ApiError extends Error {
   constructor(public code: string, message: string, public status = 0) {
@@ -16,7 +17,7 @@ function errorFromBody(body: unknown, status: number): ApiError {
 }
 
 export class FileApi {
-  private async request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  private async request<T>(path: string, options: RequestInit = {}, validate?: (value: unknown) => value is T): Promise<T> {
     let response: Response;
     try {
       response = await fetch("/api/v1" + path, { ...options, credentials: "same-origin" });
@@ -37,19 +38,22 @@ export class FileApi {
     if (response.status !== 204 && (body === null || typeof body !== "object" || Array.isArray(body))) {
       throw new ApiError("unreadable_response", "The device returned an unreadable response. Refresh and try again.", response.status);
     }
+    if (validate && !validate(body)) {
+      throw new ApiError("unreadable_response", "The device returned an unreadable response. Refresh and try again.", response.status);
+    }
     return body as T;
   }
 
-  status(): Promise<ServerStatus> { return this.request("/status"); }
-  context(): Promise<ServerContext> { return this.request("/context"); }
+  status(): Promise<ServerStatus> { return this.request("/status", {}, serverStatus); }
+  context(): Promise<ServerContext> { return this.request("/context", {}, serverContext); }
   login(key: string): Promise<void> { return this.json("/session", "POST", { key }); }
   logout(): Promise<void> { return this.request("/session", { method: "DELETE" }); }
   entries(path: string, signal?: AbortSignal): Promise<EntryList> {
-    return this.request("/entries?path=" + encodeURIComponent(path), { signal });
+    return this.request("/entries?path=" + encodeURIComponent(path), { signal }, entryList);
   }
-  mkdir(path: string): Promise<{ entry: Entry }> { return this.json("/directories", "POST", { path }); }
+  mkdir(path: string): Promise<{ entry: Entry }> { return this.json("/directories", "POST", { path }, entryResult); }
   operate(action: Operation, source: string, destination: string): Promise<{ entry: Entry }> {
-    return this.json("/operations", "POST", { action, source, destination });
+    return this.json("/operations", "POST", { action, source, destination }, entryResult);
   }
   remove(path: string, recursive: boolean): Promise<void> {
     return this.request("/entries?path=" + encodeURIComponent(path) + "&recursive=" + recursive, { method: "DELETE" });
@@ -91,8 +95,8 @@ export class FileApi {
     return { text: new TextDecoder("utf-8").decode(content, { stream: true }), truncated: Number.isFinite(total) ? total > length : !complete };
   }
 
-  private json<T>(path: string, method: string, body: unknown): Promise<T> {
-    return this.request(path, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  private json<T>(path: string, method: string, body: unknown, validate?: (value: unknown) => value is T): Promise<T> {
+    return this.request(path, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) }, validate);
   }
 }
 
@@ -113,7 +117,7 @@ export function sendFile(file: File, path: string, onProgress: (progress: Upload
       try { body = JSON.parse(xhr.responseText); } catch { body = null; }
       if (xhr.status !== 201) { reject(errorFromBody(body, xhr.status)); return; }
       const entry = (body as { entry?: Entry } | null)?.entry;
-      if (!entry) { reject(new ApiError("invalid_response", "The server did not confirm that the file was saved.")); return; }
+      if (!validEntry(entry)) { reject(new ApiError("invalid_response", "The server did not confirm that the file was saved.")); return; }
       resolve(entry);
     };
     xhr.onerror = () => reject(new ApiError("connection_lost", "Upload interrupted. Refresh the folder to check whether it was saved, then try again."));

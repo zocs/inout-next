@@ -1,5 +1,7 @@
 import { expect } from "@playwright/test";
 import { test } from "./service";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 test.describe("static application export", () => {
   test.use({ serviceOptions: { writable: false, modules: "files" } });
@@ -28,7 +30,7 @@ test.describe("static application export", () => {
     } finally { await context.close(); }
   });
 
-  for (const body of ["{incomplete", "null"]) {
+  for (const body of ["{incomplete", "null", "{}", '{"modules":[],"permissions":{}}']) {
     test(`an unreadable successful context (${body}) exposes recovery and can retry`, async ({ page, service }) => {
       let corrupt = true;
       await page.route("**/api/v1/context", async route => {
@@ -45,4 +47,49 @@ test.describe("static application export", () => {
       await expect(page.getByRole("table", { name: "Shared files", exact: true })).toBeVisible();
     });
   }
+
+  test("invalid listing entries expose folder recovery without actionable stale rows", async ({ page, service }) => {
+    let corrupt = true;
+    await page.route("**/api/v1/entries?path=", async route => {
+      const response = await route.fetch();
+      if (corrupt) await route.fulfill({ response, json: { path: "", entries: [{ name: null, path: "welcome.txt", kind: "file", size: 33, modified: null }] } });
+      else await route.fulfill({ response });
+    });
+    await page.goto(service.url);
+    const retry = page.getByRole("button", { name: "Retry folder", exact: true });
+    await expect(retry).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Select welcome.txt", exact: true })).toHaveCount(0);
+    corrupt = false;
+    await retry.click();
+    await expect(page.getByRole("button", { name: "Select welcome.txt", exact: true })).toBeVisible();
+  });
+
+  test("additional fields and omitted optional capability flags remain compatible", async ({ page, service }) => {
+    await page.route("**/api/v1/context", async route => {
+      const response = await route.fetch();
+      const context = await response.json();
+      delete context.permissions.rename;
+      delete context.permissions.delete;
+      delete context.capabilities.inline_preview;
+      await route.fulfill({ response, json: { ...context, future_field: { supported: true } } });
+    });
+    await page.goto(service.url);
+    await expect(page.getByRole("table", { name: "Shared files", exact: true })).toBeVisible();
+  });
+
+});
+
+test("an invalid upload receipt stays failed even after the real file was published", async ({ page, service }) => {
+  await page.route("**/api/v1/content?path=receipt.bin", async route => {
+    const response = await route.fetch();
+    expect(response.status()).toBe(201);
+    await route.fulfill({ response, json: { entry: {} } });
+  });
+  await page.goto(service.url);
+  await page.getByLabel("Access key", { exact: true }).fill(service.key);
+  await page.getByRole("button", { name: "Unlock files", exact: true }).click();
+  await page.getByLabel("Upload files", { exact: true }).setInputFiles({ name: "receipt.bin", mimeType: "application/octet-stream", buffer: Buffer.from("receipt validation") });
+  await expect(page.getByRole("region", { name: "Transfers", exact: true }).getByText("Failed", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved", { exact: true })).toHaveCount(0);
+  expect(readFileSync(join(service.root, "receipt.bin"), "utf8")).toBe("receipt validation");
 });
