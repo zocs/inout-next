@@ -55,7 +55,9 @@ The preceding local Vite migration preserves `out/index.html`, `_next/`, develop
 
 The management-focus checkpoint passes all 153 integrated Chromium cases against its Rust TCP service, with zero skipped, unexpected or flaky results. Coverage includes the 146 baseline cases plus startup/recovery, passive-status ownership, queued-file reference release and slow-renderer Copy focus recovery. The response-validation checkpoint passes all 158 integrated Chromium cases, adding five invalid-field/recovery/optional-compatibility checks against the current Rust service. This local integration scope adds no target-native GUI, Android APK/device, installed/offline, CI or signing acceptance.
 
-The separate native-host chunk passes typecheck/build, one Node build test, 36 affected browser cases and all 163 integrated Chromium cases against the Rust TCP service, with zero skipped, unexpected or flaky results. Actual native build-script/standalone-consumer checks verify the six exact resources, alongside Android index and portable-resource inputs. This establishes local browser/resource compatibility, with no new native GUI compilation, target runtime, APK, CI, installed/offline or signing acceptance.
+The native-host chunk checkpoint passes typecheck/build, one Node build test, 36 affected browser cases and all 163 integrated Chromium cases against the Rust TCP service, with zero skipped, unexpected or flaky results. Actual native build-script/standalone-consumer checks verify the six exact resources, alongside Android index and portable-resource inputs. This establishes local browser/resource compatibility, with no new native GUI compilation, target runtime, APK, CI, installed/offline or signing acceptance.
+
+The passive diagnostic-status update passes typecheck/build and 37 affected browser cases, including held status, independently applied settings, obsolete reply rejection and Stop/Close cleanup. This local browser-boundary scope adds no full-suite, target-native, Android APK/device or CI acceptance.
 
 ## CI
 

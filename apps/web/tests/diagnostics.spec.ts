@@ -120,6 +120,46 @@ test.describe("native local diagnostics", () => {
     await expect(page.getByText("Current buffer: 32 KiB",{exact:true})).toBeVisible();
   });
 
+  test("pending passive diagnostics status coalesces timers without blocking actions", async ({ page, service }) => {
+    const boundary = await installNativeBoundary(page, service.url);
+    await page.clock.install({ time: new Date("2030-01-01T00:00:00Z") });
+    await page.goto("http://tauri.localhost");
+    await page.getByRole("button", { name: "Choose folder", exact: true }).click();
+    await page.getByRole("button", { name: "Start sharing", exact: true }).click();
+    await openDiagnostics(page);
+    const panel = page.getByRole("region", { name: "Local diagnostics", exact: true });
+    const buffer = panel.getByRole("combobox", { name: "Download buffer", exact: true });
+    await expect(buffer).toBeEnabled();
+    await page.clock.pauseAt(new Date("2030-01-01T00:01:00Z"));
+    const pollsBefore = boundary.calls.filter(call => call.command === "diagnostic_status").length;
+    const deliveredBefore = await page.evaluate(() => (window as unknown as { fixtureDeliveredReplies: string[] }).fixtureDeliveredReplies.filter(command => command === "diagnostic_status").length);
+    boundary.holdDiagnosticStatus = true;
+    await page.clock.runFor(1_000);
+    await expect.poll(() => boundary.calls.filter(call => call.command === "diagnostic_status").length).toBe(pollsBefore + 1);
+    await page.clock.runFor(4_000);
+    expect(boundary.calls.filter(call => call.command === "diagnostic_status")).toHaveLength(pollsBefore + 1);
+    await buffer.selectOption("64");
+    await panel.getByRole("button", { name: "Apply buffer", exact: true }).click();
+    await expect(panel.getByText("Current buffer: 64 KiB", { exact: true })).toBeVisible();
+    boundary.holdDiagnosticStatus = false;
+    boundary.releaseStatus();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { fixtureDeliveredReplies: string[] }).fixtureDeliveredReplies.filter(command => command === "diagnostic_status").length)).toBe(deliveredBefore + 1);
+    await expect(panel.getByText("Current buffer: 64 KiB", { exact: true })).toBeVisible();
+    await page.clock.runFor(1_000);
+    await expect.poll(() => boundary.calls.filter(call => call.command === "diagnostic_status").length).toBe(pollsBefore + 2);
+    boundary.holdDiagnosticStatus = true;
+    await page.clock.runFor(1_000);
+    await expect.poll(() => boundary.calls.filter(call => call.command === "diagnostic_status").length).toBe(pollsBefore + 3);
+    await page.getByRole("button", { name: "Stop sharing", exact: true }).click();
+    await expect(panel.getByText("Start sharing to use local diagnostics.", { exact: true })).toBeVisible();
+    await panel.getByRole("button", { name: "Close diagnostics", exact: true }).click();
+    await expect(panel).toHaveCount(0);
+    boundary.releaseStatus();
+    await page.clock.runFor(3_000);
+    expect(boundary.calls.filter(call => call.command === "diagnostic_status")).toHaveLength(pollsBefore + 4);
+    await expect(panel).toHaveCount(0);
+  });
+
   for (const action of ["buffer", "probe"] as const) {
     for (const delivery of ["stopped", "restarted"] as const) {
       test(`completed ${action} reply delivered while ${delivery} cannot reclaim diagnostic activity`, async ({ page, service }) => {
