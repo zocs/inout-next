@@ -134,7 +134,7 @@ Current source now uses Vite + React. The local measurements below are separate 
 
 ### Local Vite browser build
 
-The 2026-12-03 local build uses Node 26.13.1, Vite 8.4.1, React plugin 6.3.1 and React 19.3.1. It preserves `apps/web/out/index.html`, `_next/`, development `http://localhost:3100` and the same React component/module contracts. Build-time React rendering supplies the initial startup and escaped product metadata; `hydrateRoot` uses that same initial tree. The production build renderer uses middleware mode with WebSocket listening disabled, opens no network listener and closes after rendering. Delivered requests require only the Rust HTTP service.
+The 2026-12-03 Vite migration checkpoint at `1c1eaa` uses Node 26.13.1, Vite 8.4.1, React plugin 6.3.1 and React 19.3.1. It preserves `apps/web/out/index.html`, `_next/`, development `http://localhost:3100` and the same React component/module contracts. Build-time React rendering supplies the initial startup and escaped product metadata; `hydrateRoot` uses that same initial tree. The production build renderer uses middleware mode with WebSocket listening disabled, opens no network listener and closes after rendering. Delivered requests require only the Rust HTTP service.
 
 | Export measure | Preceding local Next export | Local Vite export |
 | --- | ---: | ---: |
@@ -148,6 +148,8 @@ The Vite export has **68.5% fewer original bytes**, **69.2% fewer raw JavaScript
 A clean dependency install, typecheck and production build complete without warnings. One Node build regression verifies that prerendering cannot create a network listener, and all 68 Python tool tests pass. The local Chromium suite passes all 149 cases against the actual Rust TCP service, with zero skipped, unexpected or flaky results: 146 existing cases plus static-startup and two malformed-context recovery cases. These local checks do not establish native GUI, Android APK/runtime, installed/offline, device, CI, signing or release acceptance. Existing CI/releases retain their historical Next exports.
 
 A separate local CLI build using Rust 1.100.1 is 3,068,384 bytes, with a 1,445,390-byte portable ZIP. Its 12 members contain the exact five-file Vite export, executable, product metadata, usage and licence notices; resource/byte inspection passes. This adds no relocated execution or native GUI/Android acceptance. Compiler and export changes prevent attributing the archive difference to the bundler alone.
+
+The subsequent transitional-host polling build totals 345,799 original bytes across five files, with 314,843 raw JavaScript bytes and 97,326 per-file level-9 JavaScript gzip bytes. Typecheck and the warning-free build pass. Browser fixtures pass 33 affected host/startup/diagnostic/Android cases and a separate overlapping four-case native-boundary check, including two new passive-refresh contracts; these counts are not an aggregate or a full-suite rerun. They add no target-native IPC, GUI, Android APK/runtime or CI acceptance. The earlier migration measurements above retain their original export.
 
 ### Historical Next exports
 

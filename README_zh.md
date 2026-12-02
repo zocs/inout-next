@@ -29,7 +29,7 @@ cargo run -p share-cli --locked -- \
 
 把 `/path/to/shared-folder` 换成已有目录，再打开 `http://127.0.0.1:5000`。共享目录必须与网页资源目录分开。默认只读，Ctrl-C 停止服务。
 
-网页构建保留 `apps/web/out/index.html` 和 `_next/` 资源目录，供 CLI、原生内嵌网页及 Android 流程使用。开发运行 `npm --prefix apps/web run dev`，地址为 `http://localhost:3100`。React 在构建时预渲染初始页面，浏览器复用同一组件树完成 hydration；生产请求只由 Rust 服务处理。本地五文件导出共 345,731 字节，原始 JavaScript 比前一份 Next 导出减少 69.2%。[网页构建测量](docs/distribution/size-and-runtime.md#local-vite-browser-build)分别记录本地验证、历史 CI／发布包与待完成的目标验收。
+网页构建保留 `apps/web/out/index.html` 和 `_next/` 资源目录，供 CLI、原生内嵌网页及 Android 流程使用。开发运行 `npm --prefix apps/web run dev`，地址为 `http://localhost:3100`。React 在构建时预渲染初始页面，浏览器复用同一组件树完成 hydration；生产请求只由 Rust 服务处理。`1c1eaa` 的 Vite 迁移导出包含五文件，共 345,731 字节，原始 JavaScript 比前一份 Next 导出减少 69.2%。[网页构建测量](docs/distribution/size-and-runtime.md#local-vite-browser-build)分别记录本地验证、历史 CI／发布包与待完成的目标验收。
 
 添加 `--writable` 可明确启用上传、创建目录及存储提供者支持的重命名、移动、复制，无须强制设置访问密钥。不设置密钥时，已发布文件的删除权限保持关闭。如果需要保护全部文件访问并启用删除，在共享目录外生成密钥文件，读取后填入浏览器：
 
@@ -81,7 +81,7 @@ npm ci --prefix apps/desktop
 npm --prefix apps/desktop run dev
 ```
 
-桌面宿主通过系统对话框选择目录，设置仅本机或局域网访问、上传和管理权限、访问密钥，再启动服务并打开文件管理窗口。页面重载后显示实际运行设置，状态接口不会返回访问密钥。关闭文件管理窗口会停止共享。
+桌面宿主通过系统对话框选择目录，设置仅本机或局域网访问、上传和管理权限、访问密钥，再启动服务并打开文件管理窗口。页面重载后显示实际运行设置，状态接口不会返回访问密钥。定时和窗口聚焦触发的被动刷新共用一个在途状态请求，启动／停止仍可使用，并使旧回复失效。关闭文件管理窗口会停止共享。
 
 Rust 服务库已支持运行期间原子更新权限和密钥，并提供有界传输记录。已接纳的任务保留开始时的权限快照。原生实时设置控件，以及认证状态切换时浏览器传输任务的完整所有权处理仍待实现；当前宿主仍在停止共享后修改访问设置。
 
@@ -124,6 +124,8 @@ python3 scripts/verify_runtime.py --mib 128
 ```
 
 新的同一提供者上传／父目录协调通过 130 项工作区测试、格式及严格 all-target Clippy，以及六次实际 CLI/TCP HTTP 请求，覆盖冲突、同级目录移动、上传／下载完整性及上传完成后的修改。这些 Linux 检查与原生、Android、目标设备和 CI 验收分开。
+
+过渡宿主的被动状态更新通过类型检查、无警告构建、33 项受影响浏览器用例及单独四项原生命令边界检查。这些相互重叠的检查覆盖两项新增轮询契约，不代表目标系统原生 IPC 或设备验收。
 
 此前 Vite 迁移通过干净依赖安装、类型检查／构建、一项 Node 构建测试、68 项 Python 和全部 149 项 Chromium 用例（146 项既有用例，加启动和两项异常上下文恢复）。这些本地检查与下方历史 CI、原生／Android 目标验收分别记录。
 

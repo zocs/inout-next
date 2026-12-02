@@ -69,6 +69,7 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
   const [error, setError] = useState<PresentationMessage>("");
   const readinessReported = useRef(false);
   const inFlight = useRef(false);
+  const refreshing = useRef(false);
   const revision = useRef(0);
   const mounted = useRef(true);
   const folderControl = useRef<HTMLButtonElement>(null);
@@ -87,7 +88,8 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
   }, [status, error, onReady]);
 
   const refresh = useCallback(async () => {
-    if (inFlight.current) return;
+    if (inFlight.current || refreshing.current) return;
+    refreshing.current = true;
     const current = revision.current;
     try {
       const next = await invoke<HostStatus>("host_status");
@@ -97,6 +99,8 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
       }
     } catch (error) {
       if (mounted.current && current === revision.current) setError(nativeError(error));
+    } finally {
+      refreshing.current = false;
     }
   }, []);
 

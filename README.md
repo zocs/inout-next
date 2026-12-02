@@ -29,7 +29,7 @@ cargo run -p share-cli --locked -- \
 
 Open `http://127.0.0.1:5000`. The selected folder must exist and must be separate from the exported UI assets. The default is read-only. Ctrl-C stops the service.
 
-The web build keeps `apps/web/out/index.html` and `_next/` resources for the CLI, embedded native export and Android pipeline. Development uses `npm --prefix apps/web run dev` at `http://localhost:3100`. React renders the initial page at build time and hydrates the same tree in the browser; production requests use only the Rust service. The local five-file export has 345,731 bytes and 69.2% fewer raw JavaScript bytes than the preceding Next build. [Browser-build measurements](docs/distribution/size-and-runtime.md#local-vite-browser-build) distinguish these local checks from earlier CI/released packages and pending target validation.
+The web build keeps `apps/web/out/index.html` and `_next/` resources for the CLI, embedded native export and Android pipeline. Development uses `npm --prefix apps/web run dev` at `http://localhost:3100`. React renders the initial page at build time and hydrates the same tree in the browser; production requests use only the Rust service. The Vite migration export at `1c1eaa` has five files and 345,731 bytes and 69.2% fewer raw JavaScript bytes than the preceding Next build. [Browser-build measurements](docs/distribution/size-and-runtime.md#local-vite-browser-build) distinguish these local checks from earlier CI/released packages and pending target validation.
 
 Add `--writable` to explicitly allow uploads, directory creation and supported rename/move/copy operations without requiring an access key. Published-file deletion remains disabled without a key. To protect all file access and enable deletion, create a private key outside the shared folder, read it locally, and enter it in the browser:
 
@@ -81,7 +81,7 @@ npm ci --prefix apps/desktop
 npm --prefix apps/desktop run dev
 ```
 
-The desktop host selects a folder through the native dialog, configures local or LAN access and write permissions, generates an optional access key, starts/stops the shared Rust service and opens its file manager. Reloaded controls display the effective running settings; the status never returns the access key. Closing the manager stops sharing.
+The desktop host selects a folder through the native dialog, configures local or LAN access and write permissions, generates an optional access key, starts/stops the shared Rust service and opens its file manager. Reloaded controls display the effective running settings; the status never returns the access key. Passive timer/focus refreshes share one pending status request; Start/Stop remain available and invalidate older replies. Closing the manager stops sharing.
 
 The Rust service library supports atomic runtime permission/key updates and bounded transfer observations. Already-admitted work retains its policy snapshot. Native live-setting controls and browser transfer ownership through authentication changes remain pending; the current host still changes access settings between service sessions.
 
@@ -124,6 +124,8 @@ python3 scripts/verify_runtime.py --mib 128
 ```
 
 The new same-provider upload/ancestor coordination passes 130 workspace tests, fmt and strict all-target Clippy, plus six actual CLI/TCP HTTP requests covering conflicts, sibling movement, upload/download integrity and mutation after completion. These Linux checks are separate from native, Android, target-device and CI acceptance.
+
+The transitional host’s passive-status update passes typecheck and a warning-free build, 33 affected browser cases and a separate four-case native-boundary check. These overlapping checks cover the two new polling contracts and do not establish target-native IPC or device acceptance.
 
 The preceding Vite migration passes a clean install, typecheck/build, one Node build test, 68 Python cases and all 149 Chromium cases (146 existing plus startup and two malformed-context recovery cases). These local checks are separate from the historical CI and native/Android target acceptance below.
 
