@@ -61,7 +61,7 @@ These results establish that emulator/release-APK combination. Physical arm64, a
 
 ## Build from source
 
-Current source builds the static React manager with Vite, preserving `out/index.html`, underscore-prefixed `_next/` assets, the bounded raw-resource index and existing installation/signing values. Local build/browser/tool checks do not produce or validate a new Android APK. The signed preview and historical Android CI/runtime results above retain their Next-built resources.
+Current source builds the static React manager with Vite, preserving `out/index.html`, underscore-prefixed `_next/` assets, the bounded raw-resource index and existing installation/signing values. The index includes the separately loaded native-host chunk; local checks verify all six exported resources without producing or validating a new Android APK. The signed preview and historical Android CI/runtime results above retain their Next-built resources.
 
 Use pinned Rust1.99.1, Node26.13.1, JDK17, Android API36/build-tools36.0.0 and NDK28.2.13676358. The committed text scaffold uses AGP8.13.1, Kotlin2.2.20 and Gradle8.14. Install the `aarch64-linux-android` Rust target and the corresponding SDK/NDK tools first. CI provisions Android command-line tools build13114758 and platform tools in an isolated SDK directory through a fixed-commit setup action before the locked target build.
 

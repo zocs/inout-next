@@ -80,6 +80,32 @@ test.describe("native host entry", () => {
     await expect(page.getByRole("button", { name: "Choose folder", exact: true })).toHaveCount(0);
   });
 
+  test("HTTP manager loads its own scripts without native host commands", async ({ page, service, request }) => {
+    const scripts = new Set<string>();
+    page.on("request", request => { if (request.resourceType() === "script") scripts.add(request.url()); });
+    await page.goto(service.url);
+    await expect(page.getByRole("table", { name: "Shared files", exact: true })).toBeVisible();
+    expect(scripts.size).toBeGreaterThan(0);
+    for (const script of scripts) {
+      const response = await request.get(script);
+      expect(response.ok()).toBe(true);
+      expect(await response.text()).not.toContain("choose_folder");
+    }
+  });
+
+  test("native chunk load failure releases startup and retry restores host controls", async ({ page, service }) => {
+    await installNativeBoundary(page, service.url);
+    let blocked = true;
+    await page.route("**/native-host-*.js", route => blocked ? route.abort() : route.fallback());
+    await page.goto("http://tauri.localhost");
+    await expect(page.getByRole("heading", { name: "Cannot connect", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Try again", exact: true })).toBeEnabled();
+    await expect(page.locator(".startup-screen")).toHaveCount(0);
+    blocked = false;
+    await page.getByRole("button", { name: "Try again", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Choose folder", exact: true })).toBeEnabled();
+  });
+
   test("pending passive status refresh coalesces timer and focus events", async ({ page, service }) => {
     const boundary = await installNativeBoundary(page, service.url, { holdInitialStatus: true });
     await page.clock.install();
