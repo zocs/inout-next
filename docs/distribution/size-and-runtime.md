@@ -163,6 +163,8 @@ The native-host chunk export contains six files / 347,919 original bytes / 316,9
 
 The passive diagnostic-poll build contains six files / 347,983 original bytes / 317,027 raw JavaScript bytes / 98,870 per-file level-9 JavaScript gzip bytes. Typecheck/build and 37 affected browser cases verify coalesced pending status requests without blocking explicit diagnostic actions. Earlier native-chunk/export and full-suite measurements retain their own checkpoint scopes; this local update adds no target-runtime, APK, CI or performance measurement.
 
+The diagnostic-panel loader export contains six files / 348,489 original bytes / 317,533 raw JavaScript bytes / 99,020 per-file level-9 JavaScript gzip bytes. Typecheck/build and 72 affected browser cases pass. The loader preserves host controls and localized Close during panel loading/failure, without enabling diagnostics before the panel mounts. Previous export and full-suite measurements retain their checkpoint scopes; this change adds no target-runtime, APK, CI or performance measurement.
+
 ### Historical Next exports
 
 The latest [CI at da7a770](https://github.com/zocs/inout-next/actions/runs/45864654594) exports **36 files / 1,098,091 bytes**, with **1,020,555 raw JavaScript bytes** and **315,543 gzip bytes**, measured separately per file. Its Linux browser suite passes146 cases with no skipped, unexpected or flaky results. The accepted Linux, Windows x86/x64, macOS x64 and Android artifacts below match that exact export; this is a separate build from the local checkpoint.

@@ -4,13 +4,12 @@ import { useI18n } from "@/i18n/provider";
 
 import { invoke } from "@tauri-apps/api/core";
 import { Eye, EyeOff, FolderOpen, Play, Square } from "lucide-react";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import product from "@/generated/product.json";
 import { Header } from "./file-manager";
 import { Wordmark } from "./branding";
 import { presentError, type PresentationMessage } from "@/i18n/catalog";
-
-const DiagnosticPanel = lazy(() => import("@/features/diagnostics/panel"));
+import DiagnosticLoader from "@/features/diagnostics/loader";
 
 interface HostStatus {
   root: string | null;
@@ -244,7 +243,7 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
           </> : <p>{privateStorage ? t("Start sharing, then upload files from another device. Files stay in this app.") : t("Select a folder and start sharing. Files stay on this device.")}</p>}
         </aside>
       </div>}
-      {diagnosticsOpen && <Suspense fallback={<p role="status">{t("Loading local diagnostics…")}</p>}><DiagnosticPanel serviceRunning={!!status?.running} onClose={closeDiagnostics} /></Suspense>}
+      {diagnosticsOpen && <DiagnosticLoader serviceRunning={!!status?.running} onClose={closeDiagnostics} />}
     </main>
     <footer className="app-footer"><span><Wordmark name={product.name} /> {product.version}</span><span>{t("Local file sharing")}</span></footer>
   </>;

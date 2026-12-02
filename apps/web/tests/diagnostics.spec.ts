@@ -32,6 +32,57 @@ test.describe("native local diagnostics", () => {
     await expect(brand).toBeFocused();
   });
 
+  test("failed diagnostics chunk keeps sharing controls and close recovery available", async ({ page, service }) => {
+    const boundary = await installNativeBoundary(page, service.url);
+    await page.goto("http://tauri.localhost");
+    await page.getByRole("button", { name: "Choose folder", exact: true }).click();
+    await page.getByRole("button", { name: "Start sharing", exact: true }).click();
+    await page.route("**/panel-*.js", route => route.abort());
+    const brand = page.getByRole("button", { name: product.name, exact: true });
+    for (let index = 0; index < 5; index++) await brand.click();
+    await expect(page.getByRole("alert")).toContainText("Could not load local diagnostics.");
+    await expect(page.getByRole("button", { name: "Stop sharing", exact: true })).toBeEnabled();
+    for (const [locale, language, error, close] of [
+      ["zh-Hans", "Language", "无法加载本地诊断。", "关闭诊断"],
+      ["zh-Hant", "语言", "無法載入本機診斷。", "關閉診斷"],
+      ["en", "語言", "Could not load local diagnostics.", "Close diagnostics"],
+    ]) {
+      await page.getByLabel(language, { exact: true }).selectOption(locale);
+      await expect(page.getByRole("alert")).toHaveText(error);
+      await expect(page.getByRole("button", { name: close, exact: true })).toBeEnabled();
+    }
+    await page.getByRole("button", { name: "Close diagnostics", exact: true }).click();
+    await expect(brand).toBeFocused();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    expect(boundary.calls.filter(call => call.command === "set_diagnostic_mode")).toHaveLength(0);
+    await page.getByRole("button", { name: "Stop sharing", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Start sharing", exact: true })).toBeEnabled();
+  });
+
+  test("closing pending diagnostics ignores late chunk completion", async ({ page, service }) => {
+    const boundary = await installNativeBoundary(page, service.url);
+    await page.goto("http://tauri.localhost");
+    await page.getByRole("button", { name: "Choose folder", exact: true }).click();
+    await page.getByRole("button", { name: "Start sharing", exact: true }).click();
+    let release!: () => void;
+    const held = new Promise<void>(resolve => { release = resolve; });
+    await page.route("**/panel-*.js", async route => { await held; await route.fallback(); });
+    const brand = page.getByRole("button", { name: product.name, exact: true });
+    try {
+      for (let index = 0; index < 5; index++) await brand.click();
+      await expect(page.getByRole("status", { exact: true }).filter({ hasText: "Loading local diagnostics…" })).toBeVisible();
+      await page.getByRole("button", { name: "Close diagnostics", exact: true }).click();
+      await expect(brand).toBeFocused();
+      const received = page.waitForResponse(response => /\/panel-[^/]+\.js$/.test(response.url()));
+      release();
+      expect((await received).ok()).toBe(true);
+      await page.getByRole("button", { name: "Stop sharing", exact: true }).click();
+      await expect(page.getByRole("button", { name: "Start sharing", exact: true })).toBeEnabled();
+      await expect(page.getByRole("region", { name: "Local diagnostics", exact: true })).toHaveCount(0);
+      expect(boundary.calls.filter(call => call.command === "set_diagnostic_mode")).toHaveLength(0);
+    } finally { release(); }
+  });
+
   test("buffer apply/reset and local sample states keep sharing controls usable", async ({ page, service }) => {
     const boundary = await installNativeBoundary(page,service.url);
     await page.goto("http://tauri.localhost");

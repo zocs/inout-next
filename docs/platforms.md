@@ -57,7 +57,9 @@ The management-focus checkpoint passes all 153 integrated Chromium cases against
 
 The native-host chunk checkpoint passes typecheck/build, one Node build test, 36 affected browser cases and all 163 integrated Chromium cases against the Rust TCP service, with zero skipped, unexpected or flaky results. Actual native build-script/standalone-consumer checks verify the six exact resources, alongside Android index and portable-resource inputs. This establishes local browser/resource compatibility, with no new native GUI compilation, target runtime, APK, CI, installed/offline or signing acceptance.
 
-The passive diagnostic-status update passes typecheck/build and 37 affected browser cases, including held status, independently applied settings, obsolete reply rejection and Stop/Close cleanup. This local browser-boundary scope adds no full-suite, target-native, Android APK/device or CI acceptance.
+The passive diagnostic-status checkpoint passes typecheck/build and 37 affected browser cases, including held status, independently applied settings, obsolete reply rejection and Stop/Close cleanup. This local browser-boundary scope adds no full-suite, target-native, Android APK/device or CI acceptance.
+
+The diagnostic-panel loader passes typecheck/build and 72 affected browser cases, including localized chunk failure and pending-load Close with late completion ignored. These browser-boundary checks add no full-suite, native target, Android APK/device or CI acceptance.
 
 ## CI
 
