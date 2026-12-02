@@ -110,6 +110,46 @@ test("canceling a throttled upload publishes no partial file", async ({ page, se
   expect(listedNames).toEqual(initialEntries);
 });
 
+test("clearing a canceled queued upload releases its File while an earlier transfer is pending", async ({ page, service }) => {
+  await page.goto(service.url);
+  await page.getByLabel("Access key", { exact: true }).fill(service.key);
+  await page.getByRole("button", { name: "Unlock files" }).click();
+  await expect(page.getByRole("table", { name: "Shared files" })).toBeVisible();
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  let arrived!: () => void;
+  const pending = new Promise<void>(resolve => { arrived = resolve; });
+  await page.route("**/api/v1/content?path=first.bin", async route => {
+    arrived(); await gate; await route.continue();
+  });
+  await page.evaluate(() => {
+    const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
+    input.addEventListener("change", () => {
+      const file = [...input.files!].find(file => file.name === "queued.bin");
+      if (file) Object.assign(window, { queuedFileReference: new WeakRef(file) });
+    });
+  });
+  const session = await page.context().newCDPSession(page);
+  try {
+    await page.getByLabel("Upload files", { exact: true }).setInputFiles([
+      { name: "first.bin", mimeType: "application/octet-stream", buffer: Buffer.from("first transfer") },
+      { name: "queued.bin", mimeType: "application/octet-stream", buffer: Buffer.alloc(1024 * 1024) },
+    ]);
+    await pending;
+    await page.getByRole("button", { name: "Cancel queued.bin", exact: true }).click();
+    await page.getByRole("button", { name: "Clear finished", exact: true }).click();
+    // Advance the provider's state once more so React's previous render is not
+    // the owner being measured. The active first transfer still cannot finish.
+    await page.getByLabel("Upload files", { exact: true }).setInputFiles({ name: "later.bin", mimeType: "application/octet-stream", buffer: Buffer.from("later") });
+    await session.send("HeapProfiler.collectGarbage");
+    expect(await page.evaluate(() => (window as unknown as { queuedFileReference: WeakRef<File> }).queuedFileReference.deref() === undefined)).toBe(true);
+    expect(existsSync(join(service.root, "queued.bin"))).toBe(false);
+  } finally {
+    release();
+    await session.detach();
+  }
+});
+
 test.describe("read-only files module", () => {
   test.use({ serviceOptions: { writable: false, modules: "files" } });
   test("only available actions appear and keyboard/mobile layouts remain usable", async ({ page, service }) => {

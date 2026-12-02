@@ -151,6 +151,8 @@ A separate local CLI build using Rust 1.100.1 is 3,068,384 bytes, with a 1,445,3
 
 The transitional-host passive-refresh build totals 345,799 original bytes across five files, with 314,843 raw JavaScript bytes and 97,326 per-file level-9 JavaScript gzip bytes. Typecheck and the warning-free build pass. Browser fixtures pass 33 affected host/startup/diagnostic/Android cases and a separate overlapping four-case native-boundary check, including two new passive-refresh contracts. These browser checks have separate scope from target-native IPC, GUI, Android APK/runtime and CI acceptance; the migration measurements above retain their original export.
 
+The current upload-queue lifetime build totals 345,880 original bytes across five files, with 314,924 raw JavaScript bytes and 97,342 per-file level-9 JavaScript gzip bytes. Typecheck/build, 74 affected browser cases and all 152 integrated Chromium cases against the current Rust service pass. A queued-file regression verifies release after cancellation and Clear finished while an earlier transfer remains pending; it does not measure retained memory bytes or device performance. Earlier migration and passive-refresh metrics keep their own exports, with no new native/Android package or target-device acceptance.
+
 ### Historical Next exports
 
 The latest [CI at da7a770](https://github.com/zocs/inout-next/actions/runs/45864654594) exports **36 files / 1,098,091 bytes**, with **1,020,555 raw JavaScript bytes** and **315,543 gzip bytes**, measured separately per file. Its Linux browser suite passes146 cases with no skipped, unexpected or flaky results. The accepted Linux, Windows x86/x64, macOS x64 and Android artifacts below match that exact export; this is a separate build from the local checkpoint.

@@ -25,7 +25,6 @@ function UploadProvider({ runtime, children }: ModuleProviderProps) {
   const queue = useRef<Job[]>([]);
   const active = useRef(new Map<number, ReturnType<typeof sendFile>>());
   const phases = useRef(new Map<number, Phase>());
-  const canceled = useRef(new Set<number>());
   const sequence = useRef(0);
   const running = useRef(false);
   const mounted = useRef(true);
@@ -34,13 +33,15 @@ function UploadProvider({ runtime, children }: ModuleProviderProps) {
     return () => {
       mounted.current = false;
       queue.current = [];
+      phases.current.clear();
       for (const transfer of active.current.values()) transfer.cancel();
     };
   }, []);
 
   function patch(id: number, values: Partial<Job>) {
+    if (!mounted.current) return;
     if (values.phase) phases.current.set(id, values.phase);
-    if (mounted.current) setJobs((current) => current.map((job) => job.id === id ? { ...job, ...values } : job));
+    setJobs((current) => current.map((job) => job.id === id ? { ...job, ...values } : job));
   }
 
   async function pump() {
@@ -49,7 +50,6 @@ function UploadProvider({ runtime, children }: ModuleProviderProps) {
     try {
       while (mounted.current && queue.current.length) {
         const job = queue.current.shift()!;
-        if (canceled.current.has(job.id)) continue;
         patch(job.id, { phase: "sending" });
         const transfer = sendFile(job.file, job.path, (progress) => patch(job.id, {
           phase: progress.finalizing ? "finalizing" : "sending",
@@ -86,12 +86,20 @@ function UploadProvider({ runtime, children }: ModuleProviderProps) {
 
   function cancel(id: number) {
     if (phases.current.get(id) === "finalizing") return;
-    canceled.current.add(id);
-    if (active.current.has(id)) active.current.get(id)!.cancel();
-    else patch(id, { phase: "canceled" });
+    if (active.current.has(id)) {
+      active.current.get(id)!.cancel();
+    } else {
+      queue.current = queue.current.filter(job => job.id !== id);
+      patch(id, { phase: "canceled" });
+    }
   }
 
   function clear() {
+    for (const [id, phase] of phases.current) {
+      if (!["queued", "sending", "finalizing"].includes(phase)) {
+        phases.current.delete(id);
+      }
+    }
     setJobs((current) => current.filter((job) => ["queued", "sending", "finalizing"].includes(job.phase)));
   }
 

@@ -46,6 +46,8 @@ Current source includes English, Simplified Chinese and Traditional Chinese, sys
 
 An unreadable successful JSON reply exposes a localized recovery action; retry can restore the file manager without reloading the page.
 
+Canceling a queued upload removes it from the pending queue immediately. Finished and canceled rows retain their selected File references until Clear finished removes them; clearing a canceled queued row releases it even while an earlier transfer is still pending.
+
 The browser header labels the current permissions. Selecting a file opens an inline preview when downloading is allowed: text reads at most 256 KiB, images above 32 MiB wait for an explicit request, and audio/video use the browser's supported codecs. HTML, SVG, PDF and unknown formats remain downloads. Refresh reloads selected content even if its size and modification time are unchanged. Directory Details remains available with an independent rename or delete permission, and delayed management replies preserve a later selection or folder draft.
 
 Public pages and scripts now negotiate cached gzip representations and use content ETags for browser revalidation. HEAD describes the selected GET representation, and matching If-None-Match requests return an empty 304. The earlier local check of the 36-file Next export reduced preferred resource transfer bytes by 69.1%; [delivery measurements](docs/distribution/size-and-runtime.md#local-public-resource-delivery) retain that exact scope separately from the new Vite export. File downloads and inline previews retain authenticated, uncompressed Range behavior.
@@ -126,6 +128,8 @@ python3 scripts/verify_runtime.py --mib 128
 The new same-provider upload/ancestor coordination passes 130 workspace tests, fmt and strict all-target Clippy, plus six actual CLI/TCP HTTP requests covering conflicts, sibling movement, upload/download integrity and mutation after completion. These Linux checks are separate from native, Android, target-device and CI acceptance.
 
 The transitional host’s passive-status update passes typecheck and a warning-free build, 33 affected browser cases and a separate four-case native-boundary check. These overlapping checks cover the two new polling contracts and do not establish target-native IPC or device acceptance.
+
+Current web source passes typecheck, a warning-free build, 74 affected upload/interaction cases and all 152 integrated Chromium cases against the current Rust service, with zero skipped, unexpected or flaky results. The full suite includes the 146 baseline cases plus startup/recovery, passive status ownership and queued-file release. Reference-release verification makes no memory-byte or target-device claim.
 
 The preceding Vite migration passes a clean install, typecheck/build, one Node build test, 68 Python cases and all 149 Chromium cases (146 existing plus startup and two malformed-context recovery cases). These local checks are separate from the historical CI and native/Android target acceptance below.
 

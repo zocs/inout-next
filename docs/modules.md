@@ -71,7 +71,7 @@ An opened download exposes `FileReader`, which preserves optional seeking on its
 
 The shared HTTP `DownloadControl` validates 16–128 KiB buffers in 16 KiB steps, defaulting to 128 KiB. Hosts receive a clone from the running service. Each GET captures the setting once, so active transfers retain their starting buffer. This application-side control does not add a public HTTP tuning route or per-byte monitoring.
 
-Uploads use a module-owned sequential XHR queue with progress, cancellation, error, finalizing and saved states. Management owns its folder/operation forms and delete confirmation. Native host commands configure the enabled modules and consume the same HTTP lifecycle; they do not duplicate file operations or expose a JavaScript arbitrary-path setter.
+Uploads use a module-owned sequential XHR queue with progress, cancellation, error, finalizing and saved states. Queued cancellation removes the job from pending scheduling immediately; terminal rows keep their File reference until Clear finished removes them and their phase entries. Unmount clears queue/phase ownership and late patches cannot recreate that state. Active transfer abort and disabled cancellation during finalization retain their behavior. Management owns its folder/operation forms and delete confirmation. Native host commands configure the enabled modules and consume the same HTTP lifecycle; they do not duplicate file operations or expose a JavaScript arbitrary-path setter.
 
 This is composition through stable interfaces plus configurable availability. Native ABI plugin loading, hot-unloading active transfer modules and third-party executable plugins require a separate lifecycle/security design.
 
