@@ -149,7 +149,7 @@ A clean dependency install, typecheck and production build complete without warn
 
 A separate local CLI build using Rust 1.100.1 is 3,068,384 bytes, with a 1,445,390-byte portable ZIP. Its 12 members contain the exact five-file Vite export, executable, product metadata, usage and licence notices; resource/byte inspection passes. This adds no relocated execution or native GUI/Android acceptance. Compiler and export changes prevent attributing the archive difference to the bundler alone.
 
-The subsequent transitional-host polling build totals 345,799 original bytes across five files, with 314,843 raw JavaScript bytes and 97,326 per-file level-9 JavaScript gzip bytes. Typecheck and the warning-free build pass. Browser fixtures pass 33 affected host/startup/diagnostic/Android cases and a separate overlapping four-case native-boundary check, including two new passive-refresh contracts; these counts are not an aggregate or a full-suite rerun. They add no target-native IPC, GUI, Android APK/runtime or CI acceptance. The earlier migration measurements above retain their original export.
+The transitional-host passive-refresh build totals 345,799 original bytes across five files, with 314,843 raw JavaScript bytes and 97,326 per-file level-9 JavaScript gzip bytes. Typecheck and the warning-free build pass. Browser fixtures pass 33 affected host/startup/diagnostic/Android cases and a separate overlapping four-case native-boundary check, including two new passive-refresh contracts. These browser checks have separate scope from target-native IPC, GUI, Android APK/runtime and CI acceptance; the migration measurements above retain their original export.
 
 ### Historical Next exports
 
