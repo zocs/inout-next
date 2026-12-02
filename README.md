@@ -50,7 +50,7 @@ The browser checks required status, context, listing and entry-result fields bef
 
 A listing that names another folder or mismatched child paths exposes Retry folder instead of file actions; 30 affected browser checks verify the current recovery behavior.
 
-Canceling a queued upload removes it from the pending queue immediately. Finished and canceled rows retain their selected File references until Clear finished removes them; clearing a canceled queued row releases it even while an earlier transfer is still pending.
+A transfer setup error marks that upload Failed and lets the next queued file proceed. Canceling a queued upload removes it from the pending queue immediately. Finished and canceled rows retain their selected File references until Clear finished removes them; clearing a canceled queued row releases it even while an earlier transfer is still pending.
 
 The browser header labels the current permissions. Selecting a file opens an inline preview when downloading is allowed: text reads at most 256 KiB, images above 32 MiB wait for an explicit request, and audio/video use the browser's supported codecs. HTML, SVG, PDF and unknown formats remain downloads. Refresh reloads selected content even if its size and modification time are unchanged. Directory Details remains available with an independent rename or delete permission, and delayed management replies preserve a later selection or folder draft.
 

@@ -157,7 +157,7 @@ The management-focus checkpoint totals 345,895 original bytes across five files,
 
 The browser response-validation checkpoint totals 347,105 original bytes across five files, with 316,149 raw JavaScript bytes and 97,739 per-file level-9 JavaScript gzip bytes. All 158 integrated Chromium cases pass against the current Rust service, including five new invalid-context/listing, optional-field compatibility and upload-receipt cases. These are local functional browser checks, with no new native package, Android APK, device, CI or memory/performance acceptance; previous export measurements retain their exact checkpoint scopes.
 
-The current listing-path validation build totals 347,221 original bytes across five files, with 316,265 raw JavaScript bytes and 97,790 per-file level-9 JavaScript gzip bytes. Typecheck/build and 30 affected browser cases pass, including wrong-folder and wrong-child-path recovery. This is local functional browser verification, with no new full-suite, target-native, Android or device acceptance; preceding exports retain their measured checkpoint scopes.
+The listing-path validation checkpoint totals 347,221 original bytes across five files, with 316,265 raw JavaScript bytes and 97,790 per-file level-9 JavaScript gzip bytes. Typecheck/build and 30 affected browser cases pass, including wrong-folder and wrong-child-path recovery. This is local functional browser verification, with no new full-suite, target-native, Android or device acceptance; preceding exports retain their measured checkpoint scopes.
 
 ### Historical Next exports
 

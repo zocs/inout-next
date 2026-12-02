@@ -150,6 +150,31 @@ test("clearing a canceled queued upload releases its File while an earlier trans
   }
 });
 
+test("a synchronous transfer setup failure marks its job failed and continues the queue", async ({ page, service }) => {
+  await page.goto(service.url);
+  await page.getByLabel("Access key", { exact: true }).fill(service.key);
+  await page.getByRole("button", { name: "Unlock files" }).click();
+  await expect(page.getByRole("table", { name: "Shared files" })).toBeVisible();
+  await page.evaluate(() => {
+    const Original = window.XMLHttpRequest;
+    let fail = true;
+    window.XMLHttpRequest = class extends Original {
+      constructor() {
+        if (fail) { fail = false; throw new Error("Transfer could not be initialized"); }
+        super();
+      }
+    };
+  });
+  await page.getByLabel("Upload files", { exact: true }).setInputFiles([
+    { name: "setup-failed.txt", mimeType: "text/plain", buffer: Buffer.from("never sent") },
+    { name: "next.txt", mimeType: "text/plain", buffer: Buffer.from("next upload succeeds") },
+  ]);
+  await expect(page.getByRole("region", { name: "Transfers", exact: true }).getByText("Failed", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Transfers", exact: true }).getByText("Saved", { exact: true })).toBeVisible();
+  expect(existsSync(join(service.root, "setup-failed.txt"))).toBe(false);
+  expect(readFileSync(join(service.root, "next.txt"), "utf8")).toBe("next upload succeeds");
+});
+
 test.describe("read-only files module", () => {
   test.use({ serviceOptions: { writable: false, modules: "files" } });
   test("only available actions appear and keyboard/mobile layouts remain usable", async ({ page, service }) => {

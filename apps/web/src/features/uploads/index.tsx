@@ -51,12 +51,12 @@ function UploadProvider({ runtime, children }: ModuleProviderProps) {
       while (mounted.current && queue.current.length) {
         const job = queue.current.shift()!;
         patch(job.id, { phase: "sending" });
-        const transfer = sendFile(job.file, job.path, (progress) => patch(job.id, {
-          phase: progress.finalizing ? "finalizing" : "sending",
-          percent: progress.total ? Math.min(100, Math.round(progress.sent / progress.total * 100)) : 0,
-        }));
-        active.current.set(job.id, transfer);
         try {
+          const transfer = sendFile(job.file, job.path, (progress) => patch(job.id, {
+            phase: progress.finalizing ? "finalizing" : "sending",
+            percent: progress.total ? Math.min(100, Math.round(progress.sent / progress.total * 100)) : 0,
+          }));
+          active.current.set(job.id, transfer);
           await transfer.promise;
           patch(job.id, { phase: "saved", percent: 100 });
           runtimeRef.current.refresh();
