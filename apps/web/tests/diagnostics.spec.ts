@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { test } from "./service";
 import { installNativeBoundary } from "./native-boundary";
-import product from "../src/generated/product.json";
+import product from "../src/generated/product.json" with { type: "json" };
 
 async function openDiagnostics(page: import("@playwright/test").Page, keyboard = false) {
   const brand = page.getByRole("button", { name: product.name, exact: true });

@@ -1,10 +1,10 @@
 # 原生 GUI 评估
 
-inout 的应用方向是 Rust 原生绘制的 GUI，Next.js 当前构建通过 HTTP 访问的浏览器文件管理器；[技术路线](../ROADMAP.md#technology-direction)计划保留 React 组件，迁移到 Vite 构建。目前已经有可独立构建、控制真实文件服务的 Slint 桌面试验版，不嵌入 WebView。现有 Tauri 桌面和 Android 安装包仍属于过渡预览，Slint 试验尚未替换这些发布产物。
+inout 的应用方向是 Rust 原生绘制的 GUI，Vite 现在构建通过 HTTP 访问的 React 浏览器文件管理器；[技术路线](../ROADMAP.md#technology-direction)保留组件、预渲染启动画面及资源契约。既有 CI 与发布包保留各自历史 Next 导出。目前已经有可独立构建、控制真实文件服务的 Slint 桌面试验版，不嵌入 WebView。现有 Tauri 桌面和 Android 安装包仍属于过渡预览，Slint 试验尚未替换这些发布产物。
 
 按照用户选择，当前验证顺序是 **先试 Slint，无法满足要求时再切换到 egui/eframe**；Iced 保留为单独评估的桌面方向备选。正式采用前仍需通过各目标平台的实际检查。控制器和会话所有权已经独立于渲染器，切换 Rust GUI 可以复用同一服务和传输契约。
 
-原生 GUI 可以独立设计布局、组件和动画。Next.js 管理器提供审美参考，应用的页面结构可以围绕分享任务及平台操作习惯重新组织。保留可配置的点阵品牌、易读的本地语言界面以及传输和二次确认契约；当前试验的配色与双栏布局属于已实现的选择，后续可以独立于浏览器管理器演进。
+原生 GUI 可以独立设计布局、组件和动画。浏览器管理器提供审美参考，应用的页面结构可以围绕分享任务及平台操作习惯重新组织。保留可配置的点阵品牌、易读的本地语言界面以及传输和二次确认契约；当前试验的配色与双栏布局属于已实现的选择，后续可以独立于浏览器管理器演进。
 
 ## 三个候选的适配情况
 
@@ -47,6 +47,8 @@ Slint 的 Android 后端实现了 InputConnection 和输入组合状态处理，
 此前本地 Linux 功能程序为18,752,320字节（17.88MiB），ZIP为9,216,822字节（8.79MiB），另含36文件/1,084,605字节网页导出。新GUI发布构建内嵌有界网页导出，缺少 `index.html` 或 `_next` 会失败；新原生ZIP不重复打包网页，可在任意工作目录运行并分享包所在的父目录。CLI/Tauri仍使用各自资源布局。运行依赖目标系统图形、字体、显示及桌面服务，不捆绑系统库，也不需要运行时Node/Python/WebView。[体积报告](distribution/size-and-runtime.md)分别记录各检查点。项目源码继续MIT，[第三方说明](../apps/native-slint/THIRD_PARTY.md)包含Slint条款和qrcodegen/tempfile/windows-sys声明。F-Droid自由源码/渠道、Apple分发及移动接入仍是独立关卡。
 
 共享 HTTP 源码现在增加有界公共资源 gzip 和内容 ETag/304；新构建的原生 ZIP 也保留完整的 `LICENSES/public-assets.md` 压缩依赖声明。[分发验证](distribution/size-and-runtime.md#local-public-resource-delivery)使用新的 Linux CLI 与无界面 Chromium，并分别记录 HTTP/宿主目标编译和打包测试；这些结果不增加上述程序的新原生构建、GUI 或目标设备验收。
+
+本地 Vite 导出保留 `out/index.html`、`_next/` 以及 hydration 前的启动标记。[网页构建测量](distribution/size-and-runtime.md#local-vite-browser-build)将缩小后的导出与上述原生程序、历史包分开记录；本次网页构建不增加 Slint 目标、GUI、安装／离线、Android 或实际显示帧验收。
 
 ## Windows 默认渲染器与输入
 

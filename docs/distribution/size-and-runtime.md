@@ -1,6 +1,6 @@
 # Package size and runtime
 
-Measurements record experimental checkpoints from 2026-11-15–28, with desktop-package comparisons against [FileInfra 0.5.13](https://github.com/zocs/FileInfra/releases/tag/v0.5.13). Sizes use MiB (1,048,576 bytes). Archive size, uncompressed executable size, system dependencies and process memory are different quantities. Local builds, historical [Windows fallback/input CI packages](#windows-fallback-and-input-ci-packages) and the latest [partial embedded-source CI](#embedded-source-ci-packages) retain separate provenance. [Desktop preview.1](preview.md) and [Android preview.2](android-preview.md) distribute their earlier verified CI packages; no stable release is published yet.
+Measurements record experimental checkpoints from 2026-11-15 to 2026-12-03, with desktop-package comparisons against [FileInfra 0.5.13](https://github.com/zocs/FileInfra/releases/tag/v0.5.13). Sizes use MiB (1,048,576 bytes). Archive size, uncompressed executable size, system dependencies and process memory are different quantities. Local builds, historical [Windows fallback/input CI packages](#windows-fallback-and-input-ci-packages) and the latest [partial embedded-source CI](#embedded-source-ci-packages) retain separate provenance. [Desktop preview.1](preview.md) and [Android preview.2](android-preview.md) distribute their earlier verified CI packages; no stable release is published yet.
 
 ## Local desktop checkpoint
 
@@ -129,6 +129,27 @@ These are cache-warm localhost samples, not universal speed guarantees. The earl
 The built-in native test separately caps reads at 64 MiB and provides a local timing sample, not this checksum-verified comparison. Tauri GUI startup, total application/child-webview memory, native IPC, physical LAN, cold disk, slow clients and mobile performance still need matched target measurements. FileInfra's server already uses Rust; replacing its Flutter shell does not itself accelerate file transfers. User-file ETag/If-Range validation, durable resume and feature/platform parity remain incomplete.
 
 ## Current source web export
+
+Current source now uses Vite + React. The local measurements below are separate from the historical Next exports and their CI/native acceptance.
+
+### Local Vite browser build
+
+The 2026-12-03 local build uses Node 26.13.1, Vite 8.4.1, React plugin 6.3.1 and React 19.3.1. It preserves `apps/web/out/index.html`, `_next/`, development `http://localhost:3100` and the same React component/module contracts. Build-time React rendering supplies the initial startup and escaped product metadata; `hydrateRoot` uses that same initial tree. The production build renderer uses middleware mode with WebSocket listening disabled, opens no network listener and closes after rendering. Delivered requests require only the Rust HTTP service.
+
+| Export measure | Preceding local Next export | Local Vite export |
+| --- | ---: | ---: |
+| Regular files | 36 | 5 |
+| Total original bytes | 1,098,089 | 345,731 |
+| Raw JavaScript bytes | 1,020,553 | 314,775 |
+| JavaScript gzip bytes, per file at level 9 | 315,532 | 97,301 |
+
+The Vite export has **68.5% fewer original bytes**, **69.2% fewer raw JavaScript bytes** and **69.2% fewer JavaScript gzip bytes**. Gzip figures use Python compression at level 9 for each JavaScript file; they are separate from Vite's console estimate and the Rust bundle's negotiated gzip representations. File counts and build-size reductions do not measure network throughput, startup latency, full-process memory, native package savings or older-device compatibility.
+
+A clean dependency install, typecheck and production build complete without warnings. One Node build regression verifies that prerendering cannot create a network listener, and all 68 Python tool tests pass. The local Chromium suite passes all 149 cases against the actual Rust TCP service, with zero skipped, unexpected or flaky results: 146 existing cases plus static-startup and two malformed-context recovery cases. These local checks do not establish native GUI, Android APK/runtime, installed/offline, device, CI, signing or release acceptance. Existing CI/releases retain their historical Next exports.
+
+A separate local CLI build using Rust 1.100.1 is 3,068,384 bytes, with a 1,445,390-byte portable ZIP. Its 12 members contain the exact five-file Vite export, executable, product metadata, usage and licence notices; resource/byte inspection passes. This adds no relocated execution or native GUI/Android acceptance. Compiler and export changes prevent attributing the archive difference to the bundler alone.
+
+### Historical Next exports
 
 The latest [CI at da7a770](https://github.com/zocs/inout-next/actions/runs/45864654594) exports **36 files / 1,098,091 bytes**, with **1,020,555 raw JavaScript bytes** and **315,543 gzip bytes**, measured separately per file. Its Linux browser suite passes146 cases with no skipped, unexpected or flaky results. The accepted Linux, Windows x86/x64, macOS x64 and Android artifacts below match that exact export; this is a separate build from the local checkpoint.
 
@@ -311,6 +332,6 @@ Populated render-callback medians are 125.96/181.08 ms, before OS presentation. 
 
 ## Python and repository language percentages
 
-Python supports product/configuration synchronization, key/icon generation, packaging, identity/runtime checks and tool tests. These files are development tools, not HTTP request handlers. Node builds the static Next assets. Transitional Tauri uses local assets with its platform webview; Slint renders its own native controls and serves the packaged export to external browsers.
+Python supports product/configuration synchronization, key/icon generation, packaging, identity/runtime checks and tool tests. These files are development tools, not HTTP request handlers. Node now builds the static React assets with Vite; historical package measurements retain their Next exports. Transitional Tauri uses local assets with its platform webview; Slint renders its own native controls and serves the packaged export to external browsers.
 
 GitHub's language percentages describe detected source-code volume. They do not measure executable composition, memory, CPU time or request latency. Moving a build helper from Python to Rust would not accelerate a download path that never executes that helper. Keep runtime profiling and archive contents as the evidence for performance/size decisions.

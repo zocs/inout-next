@@ -24,8 +24,19 @@ export class FileApi {
       if (error instanceof DOMException && error.name === "AbortError") throw error;
       throw new ApiError("connection_lost", "Cannot reach the sharing device. Check the connection and try again.");
     }
-    const body: unknown = response.status === 204 ? undefined : await response.json().catch(() => null);
+    let body: unknown;
+    if (response.status !== 204) {
+      try { body = await response.json(); }
+      catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") throw error;
+        if (response.ok) throw new ApiError("unreadable_response", "The device returned an unreadable response. Refresh and try again.", response.status);
+        body = null;
+      }
+    }
     if (!response.ok) throw errorFromBody(body, response.status);
+    if (response.status !== 204 && (body === null || typeof body !== "object" || Array.isArray(body))) {
+      throw new ApiError("unreadable_response", "The device returned an unreadable response. Refresh and try again.", response.status);
+    }
     return body as T;
   }
 

@@ -10,6 +10,8 @@ Current filesystem source offloads listing/upload disk work and joins pending jo
 
 [Historical CI 44239092778 at d42048d](https://github.com/zocs/inout-next/actions/runs/44239092778) provides inspected Slint trial ZIPs for all five desktop targets after passing locked tests, strict Clippy and optimized builds. Those older ZIPs carry the exact `web/` export beside the executable and precede the current embedded-export composition. They include the Windows software-fallback and language/theme value-write fixes; both exact Windows packaged programs pass startup/choices/theme retention and normal close without starting sharing. [Local Windows source validation](../native-gui.md#windows-default-renderer-and-input) separately covers CJK-root files and original-upload continuity. Download that earlier trial from the run's platform artifact using the native guide; [its measurements](size-and-runtime.md#windows-fallback-and-input-ci-packages) retain the same package scope. The release links and installation instructions below still describe preview.1's Tauri packages. Trial artifacts have not replaced that release.
 
+Current browser source uses Vite + React, preserving the static `out/index.html`, `_next/` resource layout and prerendered startup. [Local browser-build measurements](size-and-runtime.md#local-vite-browser-build) are separate from the Next-built preview downloads and historical CI artifacts; this migration produces no replacement native package, target-runtime, installed/offline or signing acceptance.
+
 ## Choose a GUI package
 
 | System | Release asset | Runtime requirement |

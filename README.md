@@ -1,8 +1,8 @@
 # inout
 
-An independent Rust HTTP file service, a static Next.js file manager and an opt-in Slint native desktop trial. Existing Tauri desktop/Android packages remain transitional previews. Share a folder on desktop or app-private files in the Android foreground preview, then browse, upload, download or manage them from another device's browser. Product branding, storage providers, feature modules and native lifecycle have separate interfaces. The app is **inout**; the repository and distribution slug remain **inout-next**.
+An independent Rust HTTP file service, a static Vite + React file manager and an opt-in Slint native desktop trial. Existing Tauri desktop/Android packages remain transitional previews. Share a folder on desktop or app-private files in the Android foreground preview, then browse, upload, download or manage them from another device's browser. Product branding, storage providers, feature modules and native lifecycle have separate interfaces. The app is **inout**; the repository and distribution slug remain **inout-next**.
 
-The final application uses a Rust-rendered native GUI. Next.js currently builds the HTTP/browser manager; a [planned Vite + React migration](ROADMAP.md#technology-direction) keeps its components and file-service contracts. **Slint is tried first; egui is the fallback** if required platform, accessibility, distribution or measured performance gates cannot be met. The functional desktop trial controls the real Rust service without WebView. [Native GUI evaluation](docs/native-gui.md) distinguishes this trial, exploratory comparisons and adoption; no replacement native release is published yet.
+The final application uses a Rust-rendered native GUI. Vite now builds the React HTTP/browser manager, preserving its components, prerendered startup and file-service contracts. **Slint is tried first; egui is the fallback** if required platform, accessibility, distribution or measured performance gates cannot be met. The functional desktop trial controls the real Rust service without WebView. [Native GUI evaluation](docs/native-gui.md) distinguishes this trial, exploratory comparisons and adoption; no replacement native release is published yet.
 
 This is an experimental **0.1.0 preview**. Download [desktop preview.1](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.1) or [Android arm64 preview.2](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.2), with separate [desktop](docs/distribution/preview.md) and [Android](docs/distribution/android-preview.md) usage guides. [CI](https://github.com/zocs/inout-next/actions) covers Linux x64, Android arm64 packaging, Windows x86/x64 and macOS ARM64/x64 in one serial queue. Android runtime checks use an API 36 x86_64 emulator with 4 KiB pages; physical arm64, 16 KiB operation and two-device Wi-Fi remain unverified. Installation, offline distribution and store acceptance have separate milestones in the [platform matrix](docs/platforms.md). iOS adaptation is scheduled later. No stable release is published yet.
 
@@ -17,7 +17,7 @@ This is an experimental **0.1.0 preview**. Download [desktop preview.1](https://
 
 ## Run the file service
 
-Rust 1.99.1 and Node 26.13.1 are pinned for building. Python scripts generate configuration, package artifacts and run checks. The delivered CLI and exported pages require neither Node nor Python.
+Rust 1.99.1 and Node 26.13.1 are pinned for building. The web build pins Vite 8.4.1, its React plugin 6.3.1 and React 19.3.1. Python scripts generate configuration, package artifacts and run checks. The delivered CLI and exported pages require neither Node nor Python.
 
 ```sh
 npm ci --prefix apps/web
@@ -28,6 +28,8 @@ cargo run -p share-cli --locked -- \
 ```
 
 Open `http://127.0.0.1:5000`. The selected folder must exist and must be separate from the exported UI assets. The default is read-only. Ctrl-C stops the service.
+
+The web build keeps `apps/web/out/index.html` and `_next/` resources for the CLI, embedded native export and Android pipeline. Development uses `npm --prefix apps/web run dev` at `http://localhost:3100`. React renders the initial page at build time and hydrates the same tree in the browser; production requests use only the Rust service. The local five-file export has 345,731 bytes and 69.2% fewer raw JavaScript bytes than the preceding Next build. [Browser-build measurements](docs/distribution/size-and-runtime.md#local-vite-browser-build) distinguish these local checks from earlier CI/released packages and pending target validation.
 
 Add `--writable` to explicitly allow uploads, directory creation and supported rename/move/copy operations without requiring an access key. Published-file deletion remains disabled without a key. To protect all file access and enable deletion, create a private key outside the shared folder, read it locally, and enter it in the browser:
 
@@ -42,9 +44,11 @@ Other devices use the sharing computer's LAN address. An access key protects all
 
 Current source includes English, Simplified Chinese and Traditional Chinese, system-language selection and four local themes. Changing language/theme preserves file and transfer state. These additions and the optional-key write policy are unreleased source changes; the existing preview downloads retain their earlier behavior.
 
+An unreadable successful JSON reply exposes a localized recovery action; retry can restore the file manager without reloading the page.
+
 The browser header labels the current permissions. Selecting a file opens an inline preview when downloading is allowed: text reads at most 256 KiB, images above 32 MiB wait for an explicit request, and audio/video use the browser's supported codecs. HTML, SVG, PDF and unknown formats remain downloads. Refresh reloads selected content even if its size and modification time are unchanged. Directory Details remains available with an independent rename or delete permission, and delayed management replies preserve a later selection or folder draft.
 
-Public pages and scripts now negotiate cached gzip representations and use content ETags for browser revalidation. HEAD describes the selected GET representation, and matching If-None-Match requests return an empty 304. A local check of the unchanged 36-file export reduces preferred resource transfer bytes by 69.1%; [delivery measurements](docs/distribution/size-and-runtime.md#local-public-resource-delivery) record the exact scope. File downloads and inline previews retain authenticated, uncompressed Range behavior.
+Public pages and scripts now negotiate cached gzip representations and use content ETags for browser revalidation. HEAD describes the selected GET representation, and matching If-None-Match requests return an empty 304. The earlier local check of the 36-file Next export reduced preferred resource transfer bytes by 69.1%; [delivery measurements](docs/distribution/size-and-runtime.md#local-public-resource-delivery) retain that exact scope separately from the new Vite export. File downloads and inline previews retain authenticated, uncompressed Range behavior.
 
 ## Try the native desktop app
 
@@ -103,6 +107,7 @@ Keep the app on screen. Home or system Back stops sharing and cancels incomplete
 python3 scripts/sync_product.py --check
 python3 -m unittest discover -s tests -v
 npm --prefix apps/web run typecheck
+npm --prefix apps/web run test:build
 npm --prefix apps/web run build
 cargo fmt --all -- --check
 cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml -- --check
@@ -117,6 +122,8 @@ cargo build -p share-cli --locked
 npm --prefix apps/web run test:e2e
 python3 scripts/verify_runtime.py --mib 128
 ```
+
+The current Vite source passes a clean install, typecheck/build, one Node build test, 68 Python cases and all 149 Chromium cases (146 existing plus startup and two malformed-context recovery cases). These local checks are separate from the historical CI and native/Android target acceptance below.
 
 Browser tests use Chromium and the actual Rust service/filesystem. Native command-boundary fixtures are separate from target-device tests. Install Chromium locally or run `npx playwright install --with-deps chromium` from `apps/web`; `PLAYWRIGHT_CHROMIUM_EXECUTABLE` selects another installed binary.
 
@@ -154,7 +161,7 @@ Google Play, F-Droid, iOS/iPadOS App Store and Mac App Store have separate dated
 
 ## Current boundaries
 
-There is no dufs dependency, copied server or sidecar. Next.js exports static assets; Rust implements the file operations. Configuration and compiled module interfaces provide replaceable components; a dynamic third-party plugin ABI is not implemented. Display branding comes from `product.json`, while `config/native-identity.json` preserves native package/install names and the explicit WiX upgrade UUID. Window/browser names and portable filenames can change while OS installation labels remain stable; changing installation identity requires a deliberate migration.
+There is no dufs dependency, copied server or sidecar. Vite exports static React assets; Rust implements the file operations. Configuration and compiled module interfaces provide replaceable components; a dynamic third-party plugin ABI is not implemented. Display branding comes from `product.json`, while `config/native-identity.json` preserves native package/install names and the explicit WiX upgrade UUID. Window/browser names and portable filenames can change while OS installation labels remain stable; changing installation identity requires a deliberate migration.
 
 Uploads default to a 2 GiB limit and stream continuously; resume and crash recovery are unfinished. Directory copying is unsupported. Windows file/folder move and rename are conservatively disabled until a validated exclusive implementation exists; uploads/copies require a filesystem supporting hard links there. Linux/Android/Apple publication and moves require native exclusive rename support. Root mutation, traversal, symlink sharing and implicit overwrite are rejected.
 

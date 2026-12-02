@@ -1,10 +1,10 @@
 # 应用商店前期准备：Google Play、Apple App Store、F-Droid
 
-政策核查日期：**2026-11-14**；实现状态更新：**2026-11-16**。对应实验性 **0.1.0 preview**。已有 Android 应用私有存储前台 APK 和模拟器验证，尚无移动商店候选包或审核结果。本报告记录官方政策、早期设计要求和当前平台差距。官方来源清单见 [store-sources.json](store-sources.json)，政策变动及正式候选版前须重新核查。
+政策核查日期：**2026-11-14**；实现状态更新：**2026-12-03**。对应实验性 **0.1.0 preview**。已有 Android 应用私有存储前台 APK 和模拟器验证，尚无移动商店候选包或审核结果。本报告记录官方政策、早期设计要求和当前平台差距。官方来源清单见 [store-sources.json](store-sources.json)，政策变动及正式候选版前须重新核查。
 
 ## 结论与渠道划分
 
-最终应用计划采用 Rust 原生 GUI，静态 Next.js 用于 HTTP 浏览器文件管理器。现有 Tauri 属于过渡预览，其官方 [Google Play](https://v2.tauri.app/distribute/google-play/) 和 [Apple App Store](https://v2.tauri.app/distribute/app-store/) 打包指南仅作为现有宿主参考。新渲染器需要独立的平台适配、许可核对、隐私资料和真实构建/运行证据。当前 preview 尚未完成商店收录条件。
+最终应用计划采用 Rust 原生 GUI，Vite 构建静态 React HTTP 浏览器文件管理器；既有发布包保留各自历史 Next 导出。现有 Tauri 属于过渡预览，其官方 [Google Play](https://v2.tauri.app/distribute/google-play/) 和 [Apple App Store](https://v2.tauri.app/distribute/app-store/) 打包指南仅作为现有宿主参考。新渲染器需要独立的平台适配、许可核对、隐私资料和真实构建/运行证据。当前 preview 尚未完成商店收录条件。
 
 | 渠道 | 目标产物与用途 | inout 当前差距 |
 | --- | --- | --- |
@@ -53,7 +53,7 @@
 
 首个 iOS 设计应提供：用户选择目录、显式开始共享、前台有效状态、可理解的中断/停止、取消和重新开始。退到后台时允许的有限任务完成与清理须按真实系统行为设计和验证；不要宣称整晚后台共享。通过 [目录选择 API](https://developer.apple.com/documentation/uikit/providing-access-to-directories) 获取 security-scoped URL，并在提供者/授权对象中管理访问生命周期；不能把外部目录 URL 当成无限有效的普通 POSIX 路径。
 
-[2.5.5](https://developer.apple.com/app-store/review/guidelines/#software-requirements) 要求 IPv6-only 可用：现有 native/CLI 的 IPv4 假设须在 Apple 候选版验证 IPv6 地址显示、绑定、URL、连接和下载。静态 Next 页面继续用于 HTTP 浏览器文件管理器，最终应用计划采用 Rust 原生 GUI，现有 WebKit/Tauri 宿主属于过渡预览；[4.2](https://developer.apple.com/app-store/review/guidelines/#minimum-functionality) 要求超过网站包装的实际用途。真实原生目录选择、共享服务控制、停止/权限和平台文件交互是应交付的产品能力，单纯加载网页不构成通过。
+[2.5.5](https://developer.apple.com/app-store/review/guidelines/#software-requirements) 要求 IPv6-only 可用：现有 native/CLI 的 IPv4 假设须在 Apple 候选版验证 IPv6 地址显示、绑定、URL、连接和下载。静态 React 页面继续用于 HTTP 浏览器文件管理器，最终应用计划采用 Rust 原生 GUI，现有 WebKit/Tauri 宿主属于过渡预览；[4.2](https://developer.apple.com/app-store/review/guidelines/#minimum-functionality) 要求超过网站包装的实际用途。真实原生目录选择、共享服务控制、停止/权限和平台文件交互是应交付的产品能力，单纯加载网页不构成通过。
 
 Rust GUI 选型另见[原生评估](../native-gui.md)，当前按用户选择先试 Slint，不满足要求时再切换 egui。Slint 桌面试验已控制真实 Rust 服务，不嵌入 WebView；项目源码继续使用 MIT，另附 Slint 无版税桌面条款和关于窗口署名，不代表 F-Droid/Apple 渠道已获许可验收。锁定的 AT-SPI 适配缺少 EditableText 且错误报告禁用按钮状态，完整辅助输入/读屏仍有独立关卡。Slint 的 Android API26 下限、强制 Skia、Android 无障碍桥接及 GPL/royalty-free/commercial 分发选择都需要提前解决，不能沿用 Tauri 的设备和签名检查作为新渲染器的验收，也不静默提高现有 Android API24 下限。egui 的回退路线同样需要 Android GameActivity/AccessKit 与单独的 iOS Metal 宿主验收。F-Droid 要验证实际自由软件依赖和源码构建，免版税费用为零不等于已满足收录许可；Apple 分发同样需要对应渠道条款和产物验证。
 
@@ -73,7 +73,7 @@ Rust GUI 选型另见[原生评估](../native-gui.md)，当前按用户选择先
 | [Privacy manifests](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files)、[required-reason APIs](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api)、[指定第三方 SDK](https://developer.apple.com/support/third-party-SDK-requirements/) | iOS 等列明平台的实际 required-reason API 需要准确的理由和各自 bundle 内 `PrivacyInfo.xcprivacy`；文件时间、磁盘空间、UserDefaults/启动时间等是待核对类别，不能凭模板填写理由。逐项检查 Tauri、插件及间接库、资源位置和 Xcode privacy report。当前官方 required-reason 说明列明移动/设备平台，不把这条自动宣称为 macOS 相同的强制规则；macOS 数据披露和适用 SDK 要求仍需处理 |
 | [Local network privacy / TN3179](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy) | 原生访问局域网按操作添加 `NSLocalNetworkUsageDescription`；注册/浏览 Bonjour 时列 `NSBonjourServices`，iOS 某些 multicast/broadcast 另需 entitlement。官方区分入站 TCP、原生出站 TCP 和 WKWebView 等豁免，不能假设打开入站 HTTP 监听一定触发授权，也不能把 Android 规则套用到 Apple。macOS 15+ 的隐私行为另测 |
 | [ATS 本地网络](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowslocalnetworking) | 按实际 URL/WebKit/原生请求验证最小例外；不以全局 `NSAllowsArbitraryLoads` 代替传输安全设计。ATS 例外不等于局域网隐私授权或加密 |
-| [2.5.2 软件完整性](https://developer.apple.com/app-store/review/guidelines/#software-requirements) | Next 页面在构建时导出并随已签名包提供，Rust 内嵌共享服务；商店版采用编译时模块组合。禁止下载可执行插件/服务、远程脚本改变原生功能或把共享用户文件执行为应用代码。已有未实现的动态插件 ABI 不进入商店基线 |
+| [2.5.2 软件完整性](https://developer.apple.com/app-store/review/guidelines/#software-requirements) | React 页面由 Vite 在构建时预渲染、导出并随已签名包提供，Rust 内嵌共享服务；商店版采用编译时模块组合。禁止下载可执行插件/服务、远程脚本改变原生功能或把共享用户文件执行为应用代码。已有未实现的动态插件 ABI 不进入商店基线 |
 | [加密出口合规](https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance/) | 按实际加密实现、系统/第三方库及分发地区判断 `ITSAppUsesNonExemptEncryption` 和需要的材料；不能因为用 Rust、HTTP 或示例写 `false` 就认定已豁免 |
 | [完整性与测试](https://developer.apple.com/app-store/review/guidelines/#performance) | 正式商店不接收 demo/beta；使用 TestFlight。给审核者可执行的目录选择、共享和浏览器操作步骤以及可复现测试数据；资料、设备行为、权限描述和实际功能一致 |
 
@@ -85,14 +85,14 @@ Rust GUI 选型另见[原生评估](../native-gui.md)，当前按用户选择先
 
 当前 MIT 项目许可、独立 Rust 核心、静态本地网页和无商店依赖的方向适合继续。完整依赖与资产许可核对仍未完成，不能用根目录 MIT 代替所有第三方义务。禁止依赖 Firebase/GMS/Crashlytics 或专有广告/追踪 SDK；若未来确实增加渠道功能，依赖保持在独立宿主/编译配置内，并提供完整可构建的自由软件版本。
 
-政策当前允许有条件使用 Rust/Rustup、Node 等预编译自由软件构建工具，优先 Debian 可用工具；这是**可能获准的构建输入**，不是任意 npm 二进制或 `.so` 的通行证。Next/SWC、Tauri CLI、Gradle wrapper、NDK 以及每项原生库都要记录来源、版本、校验值和许可；对 SWC 等预编译工具明确源码构建路径或获准使用的依据，不能用整个 `node_modules` 的 `scanignore` 隐藏问题。
+政策当前允许有条件使用 Rust/Rustup、Node 等预编译自由软件构建工具，优先 Debian 可用工具；这是**可能获准的构建输入**，不是任意 npm 二进制或 `.so` 的通行证。当前锁定 Vite 8.4.1 使用 Rolldown 1.3.4 和 Lightning CSS 1.33.0 原生绑定；它们、Tauri CLI、Gradle wrapper、NDK 以及每项原生库都要记录来源、版本、校验值和许可，并明确预编译工具的源码构建路径或获准使用依据。历史 Next/SWC 构建保留其原有来源范围；不能用整个 `node_modules` 的 `scanignore` 隐藏问题。
 
 [官方贡献指南](https://gitlab.com/fdroid/fdroiddata/-/blob/master/CONTRIBUTING.md) 明确支持 GitHub 上游；**无需把 inout-next 主仓库迁往 GitLab**。F-Droid 的 recipe/MR 位于其 GitLab fdroiddata，源代码仍可以是 GitHub。
 
 ### 第一份 recipe 的验收顺序
 
 1. 完成拟提交版本的真实 Android 功能、存储/权限和产物。当前 app-private 前台服务宿主已有直接 APK；SAF、原生前台 Service 和本机导入仍是后续范围。保留可维护的原生源码和可重复的命令行构建步骤：Android 文本骨架已从 `**/gen/` 中明确放行，两个子级 ignore 保持生成配置、资源、原生库、缓存和私钥排除，不能让 clean checkout 缺少必要 recipe 输入。
-2. 固定工具链、SDK/NDK/JDK/Gradle/Rust/Node/npm 和所有 lockfiles，记录获取阶段；在 recipe 中从同一公开提交构建 **Next 导出和 Rust 原生库**，不下载 GitHub 已编译 ZIP/web-export 当作应用源码替代品。无需 Node 运行时或私有密钥/API token。
+2. 固定工具链、SDK/NDK/JDK/Gradle/Rust/Node/npm 和所有 lockfiles，记录获取阶段；在 recipe 中从同一公开提交构建 **Vite/React 导出和 Rust 原生库**，不下载 GitHub 已编译 ZIP/web-export 当作应用源码替代品。无需 Node 运行时或私有密钥/API token。
 3. 在 `metadata/io.github.zocs.inoutnext.yml` 的真实构建块中填写提交、原生目录、版本、ABI、Gradle/手动步骤和实际 APK 输出。这个文件名是沿用现有身份的候选；先核对包名可用性及归属。没有真实 Android 源码和输出前，不提交伪造的可运行 recipe。
 4. 用固定版本 fdroidserver/构建环境执行 `fdroid readmeta`、`fdroid rewritemeta <appid>`、`fdroid lint <appid>`、`fdroid checkupdates <appid>` 和实际 `fdroid build -v -l <appid>`；记录各自成功/失败阶段。官方 [Quick Start](https://f-droid.org/en/docs/Submitting_to_F-Droid_Quick_Start_Guide/) 的旧环境大小/速度示例不是当前资源保证，容器及工具版本在实际试验时再固定。
 5. 用第二个干净环境按同一 recipe 重建；将 APK 和编译输入差异定位到 ZIP 顺序/时间、native ELF、DEX、资源、路径或版本，而不是连续盲目重试远程 CI。只有本地/容器 recipe 跑通后才推进一项 GitLab 验证和 MR，仍不和 GitHub CI 重叠。
@@ -104,7 +104,7 @@ Rust GUI 选型另见[原生评估](../native-gui.md)，当前按用户选择先
 
 [F-Droid FAQ](https://f-droid.org/en/docs/FAQ_-_App_Developers/#are-reproducible-builds-required) 明确可复现构建**并非全部收录的硬性要求**，但鼓励新项目从一开始做。[Reproducible Builds](https://f-droid.org/en/docs/Reproducible_Builds/) 解释了验证上游 APK 并保留上游签名的方式；现代 APK v2/v3 签名需要匹配相应未签名前的完整字节，而不只是抽出的文件内容。
 
-准备时控制源/构建路径、文件顺序、时间、Rust/NDK 工具版本、编译并行/代码生成差异和 Next build ID。只在真实差异需要时调整 `SOURCE_DATE_EPOCH`、路径 remap 或 Rust `codegen-units` 等；不宣称现有桌面 ZIP/export 已达到 APK 可复现。
+准备时控制源/构建路径、文件顺序、时间、Rust/NDK 工具版本、编译并行/代码生成差异及网页产物的文件名与内容。当前 Vite 构建不生成 Next build ID，历史 Next 产物保留原构建范围。只在真实差异需要时调整 `SOURCE_DATE_EPOCH`、路径 remap 或 Rust `codegen-units` 等；不宣称现有桌面 ZIP/export 已达到 APK 可复现。
 
 默认 F-Droid 为应用创建自己的签名；同一个 Android ID、不同签名通常不能相互覆盖升级。推荐先评估由开发者保留应用签名密钥、Play App Signing 使用对应密钥、Play upload key 单独管理，再通过 F-Droid 验证上游签名。密钥选择、Play 加密导入、密钥轮换与跨渠道实际升级要独立验证。若采用 F-Droid 自签名，须在首次分发前明确渠道身份/迁移及用户影响，不通过更换产品名或 keystore alias 解决签名不匹配。
 

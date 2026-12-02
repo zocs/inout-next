@@ -1,8 +1,8 @@
 # inout
 
-独立实现的 Rust HTTP 文件服务、静态 Next.js 文件管理页面和可独立构建的 Slint 原生桌面试验。现有 Tauri 桌面/Android 安装包保留为过渡预览。桌面端选择共享目录，Android 前台预览版使用应用私有存储，其他设备通过浏览器上传、下载和管理文件。品牌配置、存储提供者、功能模块和原生生命周期分开设计，便于替换名称或扩展平台。应用显示名为 **inout**，仓库及分发 slug 保留 **inout-next**。
+独立实现的 Rust HTTP 文件服务、静态 Vite + React 文件管理页面和可独立构建的 Slint 原生桌面试验。现有 Tauri 桌面/Android 安装包保留为过渡预览。桌面端选择共享目录，Android 前台预览版使用应用私有存储，其他设备通过浏览器上传、下载和管理文件。品牌配置、存储提供者、功能模块和原生生命周期分开设计，便于替换名称或扩展平台。应用显示名为 **inout**，仓库及分发 slug 保留 **inout-next**。
 
-最终应用采用 Rust 原生绘制的 GUI。Next.js 当前负责构建 HTTP 浏览器文件管理器，[计划迁移到 Vite + React](ROADMAP.md#technology-direction)，保留组件与文件服务契约。**先验证 Slint，不合适再切换 egui**；平台、无障碍、分发许可及实际性能是采用条件。当前桌面试验已直接控制真实 Rust 服务，不嵌入 WebView。[原生 GUI 评估](docs/native-gui_zh.md)区分功能试验、初测和正式选型，目前尚未发布替代原生应用。
+最终应用采用 Rust 原生绘制的 GUI。Vite 现在构建 React HTTP 浏览器文件管理器，保留组件、预渲染启动画面与文件服务契约。**先验证 Slint，不合适再切换 egui**；平台、无障碍、分发许可及实际性能是采用条件。当前桌面试验已直接控制真实 Rust 服务，不嵌入 WebView。[原生 GUI 评估](docs/native-gui_zh.md)区分功能试验、初测和正式选型，目前尚未发布替代原生应用。
 
 目前是实验性 **0.1.0 preview**。可下载[桌面 preview.1](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.1) 或 [Android arm64 preview.2](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.2)，使用说明分别见[桌面预览指南](docs/distribution/preview.md)和 [Android 预览指南](docs/distribution/android-preview.md)。[CI](https://github.com/zocs/inout-next/actions) 在同一串行队列中覆盖 Linux x64、Android arm64 打包、Windows x86/x64 和 macOS ARM64/x64。Android 运行检查使用 API 36、4 KiB 页面、x86_64 模拟器；arm64 实机、16 KiB 实际运行及两台设备 Wi-Fi 传输尚未验证。安装、离线运行和商店验收分别记录，具体见[平台状态](docs/platforms.md)。iOS 适配安排在后续。尚无稳定正式版本。
 
@@ -17,7 +17,7 @@
 
 ## 启动文件服务
 
-构建固定使用 Rust 1.99.1、Node 26.13.1；Python 脚本用于配置生成、打包和验证。运行已打包的 CLI 文件服务及静态网页不需要 Node 或 Python。
+构建固定使用 Rust 1.99.1、Node 26.13.1，网页锁定 Vite 8.4.1、React 插件 6.3.1 和 React 19.3.1；Python 脚本用于配置生成、打包和验证。运行已打包的 CLI 文件服务及静态网页不需要 Node 或 Python。
 
 ```sh
 npm ci --prefix apps/web
@@ -28,6 +28,8 @@ cargo run -p share-cli --locked -- \
 ```
 
 把 `/path/to/shared-folder` 换成已有目录，再打开 `http://127.0.0.1:5000`。共享目录必须与网页资源目录分开。默认只读，Ctrl-C 停止服务。
+
+网页构建保留 `apps/web/out/index.html` 和 `_next/` 资源目录，供 CLI、原生内嵌网页及 Android 流程使用。开发运行 `npm --prefix apps/web run dev`，地址为 `http://localhost:3100`。React 在构建时预渲染初始页面，浏览器复用同一组件树完成 hydration；生产请求只由 Rust 服务处理。本地五文件导出共 345,731 字节，原始 JavaScript 比前一份 Next 导出减少 69.2%。[网页构建测量](docs/distribution/size-and-runtime.md#local-vite-browser-build)分别记录本地验证、历史 CI／发布包与待完成的目标验收。
 
 添加 `--writable` 可明确启用上传、创建目录及存储提供者支持的重命名、移动、复制，无须强制设置访问密钥。不设置密钥时，已发布文件的删除权限保持关闭。如果需要保护全部文件访问并启用删除，在共享目录外生成密钥文件，读取后填入浏览器：
 
@@ -42,9 +44,11 @@ cargo run -p share-cli --locked -- \
 
 当前源码支持英语、简体中文、繁体中文、跟随系统语言及四种本地主题。切换语言或主题保留文件操作与传输状态。这些功能及可不设密钥的写入策略属于尚未发布的源码更新；现有 preview 下载包保留原先行为。
 
+成功响应中的 JSON 无法读取时，页面显示本地化恢复操作，重试可恢复文件管理器，无须重新加载页面。
+
 浏览器顶部明确标注“当前权限”。允许下载时，选择文件可预览：文本最多读取 256 KiB，超过 32 MiB 的图片需主动加载，音视频使用浏览器支持的编解码器。HTML、SVG、PDF 和未知格式仍作为附件下载。刷新会重新读取选中文件，即使大小和修改时间没有改变。独立重命名或删除权限也能选择目录；旧管理请求返回后不会清掉后来选择的条目或新目录草稿。
 
-公共网页与脚本现在按请求协商缓存的 gzip 表示，并使用内容 ETag 进行浏览器重验证。HEAD 返回所选 GET 表示的元数据，匹配 If-None-Match 时返回空的 304。同一份 36 文件导出的本地检查显示，首选资源传输字节减少 69.1%，具体范围见[分发测量](docs/distribution/size-and-runtime.md#local-public-resource-delivery)。用户文件下载和内联预览继续使用经过认证的、未压缩的 Range 路径。
+公共网页与脚本现在按请求协商缓存的 gzip 表示，并使用内容 ETag 进行浏览器重验证。HEAD 返回所选 GET 表示的元数据，匹配 If-None-Match 时返回空的 304。此前 36 文件 Next 导出的本地检查显示，首选资源传输字节减少 69.1%，[分发测量](docs/distribution/size-and-runtime.md#local-public-resource-delivery)保留该范围，并与新 Vite 导出分开。用户文件下载和内联预览继续使用经过认证的、未压缩的 Range 路径。
 
 ## 试用原生桌面应用
 
@@ -103,6 +107,7 @@ Android 宿主将应用自己的存储共享给另一台设备的浏览器。启
 python3 scripts/sync_product.py --check
 python3 -m unittest discover -s tests -v
 npm --prefix apps/web run typecheck
+npm --prefix apps/web run test:build
 npm --prefix apps/web run build
 cargo fmt --all -- --check
 cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml -- --check
@@ -117,6 +122,8 @@ cargo build -p share-cli --locked
 npm --prefix apps/web run test:e2e
 python3 scripts/verify_runtime.py --mib 128
 ```
+
+当前 Vite 源码通过干净依赖安装、类型检查／构建、一项 Node 构建测试、68 项 Python 和全部 149 项 Chromium 用例（146 项既有用例，加启动和两项异常上下文恢复）。这些本地检查与下方历史 CI、原生／Android 目标验收分别记录。
 
 浏览器测试使用真实 Rust 服务和文件系统，原生命令边界模拟与实际设备测试分别记录。可在 `apps/web` 中运行 `npx playwright install --with-deps chromium` 安装测试浏览器，或通过 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` 指定已有 Chromium。
 
@@ -154,7 +161,7 @@ ZIP 包含固定名称的服务程序、构建好的 `web/`、产品配置、许
 
 ## 当前范围
 
-新项目没有 dufs 依赖、复制的服务端或 sidecar；文件操作由 Rust 实现，Next.js 只导出静态网页。模块使用明确接口和配置注册，尚未实现动态第三方插件 ABI。修改 `product.json` 后同步和重建即可更换网页、窗口显示名称及便携包文件名；`config/native-identity.json` 单独保存关联的应用 ID、稳定安装名和 WiX 升级 UUID。显示改名时，系统安装名保持稳定；更换安装身份需要明确迁移和平台升级验证。
+新项目没有 dufs 依赖、复制的服务端或 sidecar；文件操作由 Rust 实现，Vite 只导出静态 React 网页。模块使用明确接口和配置注册，尚未实现动态第三方插件 ABI。修改 `product.json` 后同步和重建即可更换网页、窗口显示名称及便携包文件名；`config/native-identity.json` 单独保存关联的应用 ID、稳定安装名和 WiX 升级 UUID。显示改名时，系统安装名保持稳定；更换安装身份需要明确迁移和平台升级验证。
 
 上传默认上限 2 GiB，支持连续流式传输，尚无断点续传和崩溃恢复。目录复制未实现。Windows 的文件及目录移动、重命名暂时关闭，上传和复制需要支持硬链接的文件系统；Linux/Android/Apple 使用原生排他重命名。服务端拒绝根目录修改、路径越界、符号链接分享和隐式覆盖。
 

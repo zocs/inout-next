@@ -2,11 +2,11 @@
 
 [简体中文](native-gui_zh.md)
 
-The application direction is a Rust-rendered GUI. Next.js currently exports the HTTP file manager used by connecting browsers; the [technology direction](../ROADMAP.md#technology-direction) plans to preserve React components with a Vite build. An opt-in Slint desktop trial now controls the real file service without a WebView. The existing Tauri desktop and Android releases are transitional previews; the Slint trial has not replaced those releases.
+The application direction is a Rust-rendered GUI. Vite now exports the React HTTP file manager used by connecting browsers; the [technology direction](../ROADMAP.md#technology-direction) preserves its components, prerendered startup and resource contracts. Existing CI and released packages retain their historical Next exports. An opt-in Slint desktop trial now controls the real file service without a WebView. The existing Tauri desktop and Android releases are transitional previews; the Slint trial has not replaced those releases.
 
 The selected evaluation order is **Slint first, then egui/eframe if Slint cannot meet the requirements**. **Iced** remains a separately assessed desktop alternative. This order does not establish final adoption or complete platform support. The renderer-free service/session boundary allows another Rust renderer to reuse the same ownership and transfer contracts.
 
-The native GUI can use its own layout, components and motion. The Next.js manager is an aesthetic reference; it does not prescribe the application's page structure. Favor native sharing tasks and platform interaction conventions, preserving configurable pixel branding, readable local languages and transfer/confirmation contracts. The current trial's palette and two-column layout are implemented choices, and may evolve independently of the browser manager.
+The native GUI can use its own layout, components and motion. The browser manager is an aesthetic reference; it does not prescribe the application's page structure. Favor native sharing tasks and platform interaction conventions, preserving configurable pixel branding, readable local languages and transfer/confirmation contracts. The current trial's palette and two-column layout are implemented choices, and may evolve independently of the browser manager.
 
 ## Candidate fit
 
@@ -47,6 +47,8 @@ Show exposes displayed key text through the tested AT-SPI interface despite empt
 The earlier local functional executable is 18,752,320 bytes (17.88 MiB), with a 9,216,822-byte (8.79 MiB) ZIP and separate 36-file / 1,084,605-byte export. New GUI release builds embed the bounded browser export and fail when `index.html` or `_next` is absent; their native ZIP omits duplicate web files and can run/share an enclosing folder. CLI/Tauri resources retain separate packaging. Native runtime still needs target OS graphics, fonts, display and desktop services, without bundled system libraries or runtime Node/Python/WebView. [Package measurements](distribution/size-and-runtime.md) distinguish checkpoints. Source remains MIT; [THIRD_PARTY.md](../apps/native-slint/THIRD_PARTY.md) includes Slint distribution terms plus qrcodegen/tempfile/windows-sys notices. F-Droid free-source/channel selection, Apple obligations and actual mobile integration remain independent gates.
 
 Current shared HTTP source adds bounded public-resource gzip and content ETag/304. New native ZIPs also retain the complete common `LICENSES/public-assets.md` codec notices. [Delivery verification](distribution/size-and-runtime.md#local-public-resource-delivery) uses a new Linux CLI and headless Chromium, with separate HTTP/host target compilation and packaging tests; it adds no new native build, GUI or target-device acceptance to the executables measured above.
+
+The local Vite export retains `out/index.html` and `_next/`, including the startup markup before hydration. [Browser-build measurements](distribution/size-and-runtime.md#local-vite-browser-build) report the smaller export separately from the native executable and historical package figures above. This browser build supplies no new Slint target, GUI, installed/offline, Android or presented-frame acceptance.
 
 ## Windows default renderer and input
 

@@ -8,7 +8,7 @@
 - Web modules: provider, view, toolbar, inspector, selection-associated panel and ordinary panel contributions; shared context and typed API client.
 - Hosts: CLI service configuration plus renderer-free `share-host` controller/session/diagnostics, consumed by Slint and transitional Tauri; no duplicated file operation implementation.
 
-The target native app uses a Rust renderer; Next.js remains the HTTP manager. [Candidate evaluation](native-gui.md) follows Slint first with egui as the fallback. `share-host` extraction is complete; its controller/session have no toolkit dependency. Slint's opt-in workspace and bounded Tokio bridge are replaceable presentation adapters. Platform picker/grant adapters remain separate from session ownership; existing Tauri packages are transitional.
+The target native app uses a Rust renderer; Vite builds the React HTTP manager. [Candidate evaluation](native-gui.md) follows Slint first with egui as the fallback. `share-host` extraction is complete; its controller/session have no toolkit dependency. Slint's opt-in workspace and bounded Tokio bridge are replaceable presentation adapters. Platform picker/grant adapters remain separate from session ownership; existing Tauri packages are transitional.
 
 Windows renderer fallback and validated language/theme accessibility actions belong to that presentation adapter. They neither register HTTP modules nor replace the running controller/session. The native value-write path updates the existing catalog/theme binding; enabled state and current model values constrain the action.
 
@@ -83,6 +83,8 @@ The Rust module owns temporary buffer validation, a private authentication handl
 
 ## Brand and startup presentation
 
+Vite replaces the browser build tool while retaining the React module registry, shared runtime, providers and slots. Build-time rendering and `hydrateRoot` share the same `App`; the exported initial startup is available before scripts execute. `out/index.html`, `_next/`, same-origin API use and development `localhost:3100` remain stable. This changes no HTTP manifest, storage capability or native command authority.
+
 `Wordmark({name})` is a memoized presentation component used by the header, footer and startup. Its local 5×7 ASCII letter/digit glyphs support up to eight characters; unsupported or longer names fall back to wrapped text. It owns neither installation identity nor a diagnostic command. `Header` exposes an optional native-only activation callback with the initiating button, preserving keyboard and focus ownership independently of the rendered brand.
 
 The page owns first readiness. `FileManager.onReady(product)` reports the first usable context, authentication or recovery screen; `NativeHost.onReady()` reports initial native status or error, including setup before a service runs. These optional callbacks are independent of file-feature state and `HostStatus.running`. `Startup({ready,name})` owns visual dismissal and computed CSS-duration/delay cleanup with a one-second ceiling; initial/live reduced motion completes it immediately at readiness. Later navigation and service changes do not reopen it, and controls do not depend on animation completion. Product substitution needs no change to storage, feature registries or lifecycle algorithms.
@@ -90,6 +92,8 @@ The page owns first readiness. `FileManager.onReady(product)` reports the first 
 Slint compiles its product-aware matrix geometry and ordinary-text fallback through separate Rust/Slint presentation modules. It uses controller readiness, a bounded opacity exit and an explicit launch-time reduced-motion setting without delaying ready controls. This presentation remains independent of the session and native identity. Native OS motion detection and displayed-frame/assistive acceptance are pending; the browser component's CSS/DOM checks do not certify the native renderer.
 
 ## Localized HTTP presentation
+
+The shared JSON client converts malformed JSON, null, arrays and primitive non-204 success bodies into a local `unreadable_response` error. Its recovery text uses all three catalogs, so an unreadable context releases startup and offers retry. Explicit cancellation, 204 success and typed server error envelopes keep their existing behavior. This is a response-shape guard, rather than complete validation of every endpoint field.
 
 The HTTP manager uses typed local `en`, `zh-Hans` and `zh-Hant` catalogs, without an i18n runtime dependency. `resolveLocale(languages, preference)` walks the ordered system languages, parses language/script/region with `Intl.Locale`, resolves explicit Chinese Hans/Hant scripts before region hints, uses Traditional Chinese for scriptless TW/HK/MO tags and falls back to English. Extension and private-use tokens do not supply a script or region. Underscore separators are normalized; tags rejected by `Intl.Locale` are skipped so the next supported language can resolve. Explicit locale preferences take precedence over system languages. `useI18n()` exposes the effective locale, preference, catalog, preference setter and known-error rendering. Browser preferences use `share-ui.locale` and `share-ui.theme`, independent of product branding, and reject unsupported values or recover from denied storage.
 

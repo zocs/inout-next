@@ -2,6 +2,7 @@ export const locales = ["en", "zh-Hans", "zh-Hant"] as const;
 export type Locale = typeof locales[number];
 // Complete phrases keep copy and word order explicit; data stays in arguments.
 const messages = [
+ ["The device returned an unreadable response. Refresh and try again.", "设备返回了无法读取的响应。请刷新后重试。", "裝置傳回無法讀取的回應。請重新整理後重試。"],
  ["Language", "语言", "語言"], ["Theme", "主题", "主題"], ["System", "跟随系统", "跟隨系統"],
  ["Evergreen", "常青", "常青"], ["Tangerine", "橘光", "橘光"], ["Ocean", "海蓝", "海藍"], ["Berry", "莓紫", "莓紫"],
  ["Opening…", "正在打开…", "正在開啟…"], ["Opening {0}", "正在打开 {0}", "正在開啟 {0}"],

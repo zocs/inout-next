@@ -78,6 +78,7 @@ jobs:
           npm ci --prefix apps/web
           npm ci --prefix apps/desktop
           npm --prefix apps/web run typecheck
+          npm --prefix apps/web run test:build
           npm --prefix apps/web run build
       - name: Rust core and native host verification
         run: |

@@ -6,7 +6,7 @@ This release uses the transitional Tauri/System WebView host. The separate [Slin
 
 Pinned Slint Android uses native-activity and source-level IME/Back forwarding. Its included royalty-free2.0 terms permit general-purpose mobile apps with attribution; actual app input/TalkBack, persistent Service/SAF, device/API26/16KiB, F-Droid free-source/channel selection and store checks remain separate. The [Windows source fixes](../native-gui.md#windows-default-renderer-and-input) do not add a Slint APK or alter this preview's signing/installation identity.
 
-The latest [serial CI at d42048d](https://github.com/zocs/inout-next/actions/runs/44239092778) still builds the Tauri arm64 composition. Its 16,149,852-byte APK has 36 exact web resources and one 13,304,800-byte Rust library. The package is unsigned and has no signature-based installation clearance; [current CI measurements](size-and-runtime.md#windows-fallback-and-input-ci-packages) retain its separate provenance. It does not replace the signed preview.2 download or establish a Slint Android build, new emulator/device validation or store acceptance.
+Historical [serial CI at d42048d](https://github.com/zocs/inout-next/actions/runs/44239092778) built the Tauri arm64 composition. Its 16,149,852-byte APK has 36 exact web resources and one 13,304,800-byte Rust library. The package is unsigned and has no signature-based installation clearance; [historical CI measurements](size-and-runtime.md#windows-fallback-and-input-ci-packages) retain its separate provenance. It does not replace the signed preview.2 download or establish a Slint Android build, new emulator/device validation or store acceptance.
 
 ## Install and connect
 
@@ -60,6 +60,8 @@ Actual runtime verification uses a separate locally built optimized x86_64 APK w
 These results establish that emulator/release-APK combination. Physical arm64, actual 16 KiB operation, two-device Wi-Fi, API24/other WebView combinations, installed upgrades, AAB and store acceptance remain unverified. The [platform matrix](../platforms.md), [roadmap](../../ROADMAP.md) and [store gates](store-readiness.md) track those milestones. iOS has no released artifact.
 
 ## Build from source
+
+Current source builds the static React manager with Vite, preserving `out/index.html`, underscore-prefixed `_next/` assets, the bounded raw-resource index and existing installation/signing values. Local build/browser/tool checks do not produce or validate a new Android APK. The signed preview and historical Android CI/runtime results above retain their Next-built resources.
 
 Use pinned Rust1.99.1, Node26.13.1, JDK17, Android API36/build-tools36.0.0 and NDK28.2.13676358. The committed text scaffold uses AGP8.13.1, Kotlin2.2.20 and Gradle8.14. Install the `aarch64-linux-android` Rust target and the corresponding SDK/NDK tools first. CI provisions Android command-line tools build13114758 and platform tools in an isolated SDK directory through a fixed-commit setup action before the locked target build.
 
