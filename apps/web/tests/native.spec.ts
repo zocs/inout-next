@@ -140,4 +140,34 @@ test.describe("native host entry", () => {
     await expect(page.getByRole("button", { name: "Stop sharing", exact: true })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Start sharing", exact: true })).toBeEnabled();
   });
+
+  test("successful passive status clears its earlier connection error", async ({ page, service }) => {
+    await installNativeBoundary(page, service.url, { initialStatusError: "Native status temporarily unavailable" });
+    await page.clock.install();
+    await page.goto("http://tauri.localhost");
+    await expect(page.getByRole("alert")).toContainText("Native status temporarily unavailable");
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect(page.getByRole("button", { name: "Choose folder", exact: true })).toBeEnabled();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+  });
+
+  test("successful passive status preserves an unrelated action error", async ({ page, service }) => {
+    const boundary = await installNativeBoundary(page, service.url);
+    await page.clock.install();
+    await page.goto("http://tauri.localhost");
+    await page.getByRole("button", { name: "Choose folder", exact: true }).click();
+    await page.getByRole("button", { name: "Start sharing", exact: true }).click();
+    boundary.commandErrors.set("open_manager", "The local manager could not open");
+    await page.getByRole("button", { name: "Open file manager", exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText("The local manager could not open");
+    const deliveredBefore = await page.evaluate(() => (window as unknown as { fixtureDeliveredReplies: string[] }).fixtureDeliveredReplies.filter(command => command === "host_status").length);
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect.poll(() => page.evaluate(() => (window as unknown as { fixtureDeliveredReplies: string[] }).fixtureDeliveredReplies.filter(command => command === "host_status").length)).toBe(deliveredBefore + 1);
+    await expect(page.getByRole("alert")).toContainText("The local manager could not open");
+    boundary.commandErrors.set("host_status", "Native status temporarily unavailable");
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect.poll(() => page.evaluate(() => (window as unknown as { fixtureDeliveredReplies: string[] }).fixtureDeliveredReplies.filter(command => command === "host_status").length)).toBe(deliveredBefore + 2);
+    await expect(page.getByRole("alert")).toContainText("The local manager could not open");
+    await expect(page.getByRole("button", { name: "Stop sharing", exact: true })).toBeEnabled();
+  });
 });

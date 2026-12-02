@@ -56,6 +56,7 @@ export async function installNativeBoundary(page: Page, managerUrl: string, opti
   let firstStatus = true;
   const boundary = {
     state, calls,
+    commandErrors: new Map<string, string>(),
     holdCompletedReplies: new Set<string>(),
     completedReplyCount: (command: string) => completedReplies.get(command)?.length ?? 0,
     releaseCompletedReply: (command: string) => completedReplies.get(command)?.shift()?.(),
@@ -70,6 +71,8 @@ export async function installNativeBoundary(page: Page, managerUrl: string, opti
   };
   let rejectProbe: ((error: Error) => void) | undefined;
   async function nativeInvoke(command: string, args?: { options?: StartOptions; enabled?: boolean; kib?: number; path?: string; connections?: number }) {
+    const commandError = boundary.commandErrors.get(command);
+    if (commandError) throw new Error(commandError);
     switch (command) {
       case "diagnostic_status": {
         const snapshot = structuredClone(diagnostic);

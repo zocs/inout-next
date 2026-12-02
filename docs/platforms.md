@@ -59,7 +59,9 @@ The native-host chunk checkpoint passes typecheck/build, one Node build test, 36
 
 The passive diagnostic-status checkpoint passes typecheck/build and 37 affected browser cases, including held status, independently applied settings, obsolete reply rejection and Stop/Close cleanup. This local browser-boundary scope adds no full-suite, target-native, Android APK/device or CI acceptance.
 
-The diagnostic-panel loader passes typecheck/build and 72 affected browser cases, including localized chunk failure and pending-load Close with late completion ignored. These browser-boundary checks add no full-suite, native target, Android APK/device or CI acceptance.
+The diagnostic-panel loader checkpoint passes typecheck/build and 72 affected browser cases, including localized chunk failure and pending-load Close with late completion ignored. These browser-boundary checks add no full-suite, native target, Android APK/device or CI acceptance.
+
+Current native-host status recovery passes typecheck/build and 74 affected browser cases, covering recovered status errors and preserved explicit-action errors across passive success/failure. These local command-boundary fixtures add no full-suite, target-native IPC, Android APK/device or CI acceptance.
 
 ## CI
 

@@ -66,6 +66,7 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
   const [showKey, setShowKey] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<PresentationMessage>("");
+  const [statusError, setStatusError] = useState<PresentationMessage>("");
   const readinessReported = useRef(false);
   const inFlight = useRef(false);
   const refreshing = useRef(false);
@@ -81,10 +82,10 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
   useEffect(() => {
     // A stopped host (including no selected folder) is usable setup. An initial
     // IPC failure must expose recovery rather than hold the startup screen.
-    if ((!status && !error) || readinessReported.current) return;
+    if ((!status && !error && !statusError) || readinessReported.current) return;
     readinessReported.current = true;
     onReady?.();
-  }, [status, error, onReady]);
+  }, [status, error, statusError, onReady]);
 
   const refresh = useCallback(async () => {
     if (inFlight.current || refreshing.current) return;
@@ -94,10 +95,11 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
       const next = await invoke<HostStatus>("host_status");
       if (mounted.current && current === revision.current) {
         setStatus(next);
+        setStatusError("");
         if (!next.running) setActiveKey(null);
       }
     } catch (error) {
-      if (mounted.current && current === revision.current) setError(nativeError(error));
+      if (mounted.current && current === revision.current) setStatusError(nativeError(error));
     } finally {
       refreshing.current = false;
     }
@@ -130,7 +132,7 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
 
   async function act(action: () => Promise<void>) {
     if (inFlight.current) return;
-    inFlight.current = true; revision.current += 1; setBusy(true); setError("");
+    inFlight.current = true; revision.current += 1; setBusy(true); setError(""); setStatusError("");
     try { await action(); }
     catch (error) { if (mounted.current) setError(nativeError(error)); }
     finally { inFlight.current = false; if (mounted.current) setBusy(false); }
@@ -203,8 +205,8 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
         : t("Choose the files this device makes available, then open the file manager or connect from another device.")}</p></div>
       {capabilities.foregroundOnly && <p className="notice" role="note">{t("Keep this app on screen. Sharing stops when it goes into the background. Return here and start sharing again.")}</p>}
       <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">{status ? status.running ? t("Sharing is active.") : t("Sharing is stopped.") : ""}</p>
-      {error && <p className="notice error" role="alert">{renderMessage(error)}</p>}
-      {!status ? <>{error || busy ? <button ref={retryControl} type="button" className="button button-secondary" disabled={busy} onClick={(event) => void retry(event.currentTarget)}>{busy ? t("Connecting…") : t("Try again")}</button>
+      {(error || statusError) && <p className="notice error" role="alert">{renderMessage(error || statusError)}</p>}
+      {!status ? <>{error || statusError || busy ? <button ref={retryControl} type="button" className="button button-secondary" disabled={busy} onClick={(event) => void retry(event.currentTarget)}>{busy ? t("Connecting…") : t("Try again")}</button>
         : <p role="status">{t("Connecting to native controls…")}</p>}</> : <div className="host-layout">
         <form className="host-settings" onSubmit={start}>
           <section className="host-section" aria-labelledby="host-folder-title"><h3 id="host-folder-title">{privateStorage ? t("App storage") : t("Shared folder")}</h3>
