@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { test } from "./service";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 test.describe("static application export", () => {
@@ -113,4 +113,67 @@ test("an invalid upload receipt stays failed even after the real file was publis
   await expect(page.getByRole("region", { name: "Transfers", exact: true }).getByText("Failed", { exact: true })).toBeVisible();
   await expect(page.getByText("Saved", { exact: true })).toHaveCount(0);
   expect(readFileSync(join(service.root, "receipt.bin"), "utf8")).toBe("receipt validation");
+});
+
+for (const wrong of [{ name: "other.bin", path: "other.bin" }, { name: "other.bin", path: "receipt.bin" }]) {
+  test(`an upload receipt with mismatched path/name (${JSON.stringify(wrong)}) cannot mark the requested file saved`, async ({ page, service }) => {
+    await page.route("**/api/v1/content?path=receipt.bin", async route => {
+      const response = await route.fetch();
+      expect(response.status()).toBe(201);
+      const body = await response.json();
+      await route.fulfill({ response, json: { entry: { ...body.entry, ...wrong } } });
+    });
+    await page.goto(service.url);
+    await page.getByLabel("Access key", { exact: true }).fill(service.key);
+    await page.getByRole("button", { name: "Unlock files", exact: true }).click();
+    await page.getByLabel("Upload files", { exact: true }).setInputFiles({ name: "receipt.bin", mimeType: "application/octet-stream", buffer: Buffer.from("destination receipt") });
+    const transfers = page.getByRole("region", { name: "Transfers", exact: true });
+    await expect(transfers.getByText("Failed", { exact: true })).toBeVisible();
+    await expect(transfers.getByText("Saved", { exact: true })).toHaveCount(0);
+    expect(readFileSync(join(service.root, "receipt.bin"), "utf8")).toBe("destination receipt");
+    expect(existsSync(join(service.root, "other.bin"))).toBe(false);
+  });
+}
+
+test("a directory receipt for another destination retains creation recovery", async ({ page, service }) => {
+  await page.route("**/api/v1/directories", async route => {
+    const response = await route.fetch();
+    expect(response.status()).toBe(201);
+    const body = await response.json();
+    await route.fulfill({ response, json: { entry: { ...body.entry, name: "Other", path: "Other" } } });
+  });
+  await page.goto(service.url);
+  await page.getByLabel("Access key", { exact: true }).fill(service.key);
+  await page.getByRole("button", { name: "Unlock files", exact: true }).click();
+  await page.getByRole("button", { name: "New folder", exact: true }).click();
+  const input = page.getByLabel("Folder name", { exact: true });
+  await input.fill("Created");
+  await page.getByRole("button", { name: "Create folder", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("unreadable response");
+  await expect(input).toHaveValue("Created");
+  await expect(input).toBeEnabled();
+  expect(existsSync(join(service.root, "Created"))).toBe(true);
+  expect(existsSync(join(service.root, "Other"))).toBe(false);
+});
+
+test("an operation receipt for another destination retains copy recovery", async ({ page, service }) => {
+  await page.route("**/api/v1/operations", async route => {
+    const response = await route.fetch();
+    expect(response.status()).toBe(200);
+    const body = await response.json();
+    await route.fulfill({ response, json: { entry: { ...body.entry, name: "other.txt", path: "other.txt" } } });
+  });
+  await page.goto(service.url);
+  await page.getByLabel("Access key", { exact: true }).fill(service.key);
+  await page.getByRole("button", { name: "Unlock files", exact: true }).click();
+  await page.getByRole("button", { name: "Select welcome.txt", exact: true }).click();
+  await page.getByRole("button", { name: "Copy", exact: true }).click();
+  const input = page.getByLabel("Destination path", { exact: true });
+  await input.fill("copy.txt");
+  await page.getByRole("button", { name: "Copy file", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("unreadable response");
+  await expect(input).toHaveValue("copy.txt");
+  await expect(input).toBeEnabled();
+  expect(readFileSync(join(service.root, "copy.txt"), "utf8")).toBe("Files stay on the sharing device.\n");
+  expect(existsSync(join(service.root, "other.txt"))).toBe(false);
 });

@@ -16,6 +16,14 @@ function errorFromBody(body: unknown, status: number): ApiError {
   return new ApiError("request_failed", "The request failed. Refresh the folder and try again.", status);
 }
 
+function matchesPath(entry: Entry, path: string): boolean {
+  return entry.path === path && entry.name === path.slice(path.lastIndexOf("/") + 1);
+}
+
+function resultAt(path: string) {
+  return (value: unknown): value is { entry: Entry } => entryResult(value) && matchesPath(value.entry, path);
+}
+
 export class FileApi {
   private async request<T>(path: string, options: RequestInit = {}, validate?: (value: unknown) => value is T): Promise<T> {
     let response: Response;
@@ -54,9 +62,9 @@ export class FileApi {
         entry.name.length > 0 && !entry.name.includes("/")
         && entry.path === (path ? `${path}/${entry.name}` : entry.name)));
   }
-  mkdir(path: string): Promise<{ entry: Entry }> { return this.json("/directories", "POST", { path }, entryResult); }
+  mkdir(path: string): Promise<{ entry: Entry }> { return this.json("/directories", "POST", { path }, resultAt(path)); }
   operate(action: Operation, source: string, destination: string): Promise<{ entry: Entry }> {
-    return this.json("/operations", "POST", { action, source, destination }, entryResult);
+    return this.json("/operations", "POST", { action, source, destination }, resultAt(destination));
   }
   remove(path: string, recursive: boolean): Promise<void> {
     return this.request("/entries?path=" + encodeURIComponent(path) + "&recursive=" + recursive, { method: "DELETE" });
@@ -120,7 +128,7 @@ export function sendFile(file: File, path: string, onProgress: (progress: Upload
       try { body = JSON.parse(xhr.responseText); } catch { body = null; }
       if (xhr.status !== 201) { reject(errorFromBody(body, xhr.status)); return; }
       const entry = (body as { entry?: Entry } | null)?.entry;
-      if (!validEntry(entry)) { reject(new ApiError("invalid_response", "The server did not confirm that the file was saved.")); return; }
+      if (!validEntry(entry) || !matchesPath(entry, path)) { reject(new ApiError("invalid_response", "The server did not confirm that the file was saved.")); return; }
       resolve(entry);
     };
     xhr.onerror = () => reject(new ApiError("connection_lost", "Upload interrupted. Refresh the folder to check whether it was saved, then try again."));

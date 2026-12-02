@@ -46,7 +46,7 @@ Current source includes English, Simplified Chinese and Traditional Chinese, sys
 
 After a failed management action, retained controls become enabled before task-owned keyboard focus returns. The browser preserves deliberately chosen outside focus and the handoff after a successful form disappears.
 
-The browser checks required status, context, listing and entry-result fields before using successful JSON replies. Invalid data exposes localized recovery; unknown additive fields and omitted older optional capability flags remain compatible. An invalid upload receipt stays Failed even if the server saved the file, so refresh and check the destination before retrying.
+The browser checks required status, context, listing and entry-result fields before using successful JSON replies. Invalid data exposes localized recovery; unknown additive fields and omitted older optional capability flags remain compatible. Creation, operation and upload receipts must name the exact requested destination and its basename. Invalid receipts retain recovery/Failed state even if the server performed the operation, so refresh and check the destination before retrying.
 
 A listing that names another folder or mismatched child paths exposes Retry folder instead of file actions.
 
@@ -131,7 +131,7 @@ python3 scripts/verify_runtime.py --mib 128
 
 The new same-provider upload/ancestor coordination passes 130 workspace tests, fmt and strict all-target Clippy, plus six actual CLI/TCP HTTP requests covering conflicts, sibling movement, upload/download integrity and mutation after completion. These Linux checks are separate from native, Android, target-device and CI acceptance.
 
-Current browser source passes all 168 Chromium cases against the actual Rust TCP service/filesystem, with zero skipped, unexpected or flaky results; [checkpoint measurements](docs/distribution/size-and-runtime.md#local-vite-browser-build) and [platform guidance](docs/platforms.md) separate this functional integration from native/device, packaging and CI acceptance.
+The `f5f49c6` browser checkpoint passes all 168 Chromium cases against the actual Rust TCP service/filesystem, with zero skipped, unexpected or flaky results; [checkpoint measurements](docs/distribution/size-and-runtime.md#local-vite-browser-build) and [platform guidance](docs/platforms.md) separate this functional integration from native/device, packaging and CI acceptance.
 
 Browser tests use Chromium and the actual Rust service/filesystem. Native command-boundary fixtures are separate from target-device tests. Install Chromium locally or run `npx playwright install --with-deps chromium` from `apps/web`; `PLAYWRIGHT_CHROMIUM_EXECUTABLE` selects another installed binary.
 

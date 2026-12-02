@@ -161,11 +161,12 @@ The checkpoints below retain their measured exports and verification scope. Byte
 | Native-host chunk (`53bbdc0`) | 6 | 347,919 | 316,963 | 98,852 | Typecheck/build; one Node build test; 36 affected and 163 integrated cases; exact resource checks described below |
 | Diagnostic passive status | 6 | 347,983 | 317,027 | 98,870 | Typecheck/build; 37 affected cases; bounded pending polls and independent actions |
 | Diagnostic-panel loader | 6 | 348,489 | 317,533 | 99,020 | Typecheck/build; 72 affected cases; localized loading/failure Close and no enable before panel mount |
-| Native status-error recovery (`f5f49c6`) | 6 | 348,548 | 317,592 | 99,042 | Typecheck/build; 74 affected and current 168 integrated cases; recovered connection errors preserve explicit-action errors |
+| Native status-error recovery (`f5f49c6`) | 6 | 348,548 | 317,592 | 99,042 | Typecheck/build; 74 affected and 168 integrated cases; recovered connection errors preserve explicit-action errors |
+| Mutation receipts | 6 | 348,695 | 317,739 | 99,086 | Typecheck/build; 68 affected cases; four requested destination/path/name receipt checks, with real server publication retained |
 
 The native-host chunk checkpoint reduced the HTTP manager’s main script from 306,547 raw / 94,346 gzip bytes to 295,272 raw / 91,369 gzip bytes: 11,275 raw bytes (3.7%) and 2,977 gzip bytes (3.2%) fewer. Its total export grew by 698 original bytes and 1,065 JavaScript gzip bytes. Splitting the native controls changes which scripts an HTTP page loads; it does not reduce the whole export.
 
-At `53bbdc0`, the production native build script and a standalone compiled resource consumer verified all six exact payloads; Android index and portable-resource inputs also matched. That resource acceptance belongs to the named export. Integrated browser suites use the Rust TCP service; the 168-case current run has zero skipped, unexpected or flaky results. Browser/native-command fixtures and resource inspection do not establish target-native GUI/IPC, APK/device, installed/offline, CI or signing readiness. File-reference release and CPU-throttled focus checks verify behavior, without measuring retained memory bytes, throughput, startup speed or native/device performance.
+At `53bbdc0`, the production native build script and a standalone compiled resource consumer verified all six exact payloads; Android index and portable-resource inputs also matched. That resource acceptance belongs to the named export. Integrated browser suites use the Rust TCP service; the `f5f49c6` 168-case run has zero skipped, unexpected or flaky results. Browser/native-command fixtures and resource inspection do not establish target-native GUI/IPC, APK/device, installed/offline, CI or signing readiness. File-reference release and CPU-throttled focus checks verify behavior, without measuring retained memory bytes, throughput, startup speed or native/device performance.
 
 ### Historical Next exports
 
