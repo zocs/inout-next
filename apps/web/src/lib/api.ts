@@ -49,7 +49,10 @@ export class FileApi {
   login(key: string): Promise<void> { return this.json("/session", "POST", { key }); }
   logout(): Promise<void> { return this.request("/session", { method: "DELETE" }); }
   entries(path: string, signal?: AbortSignal): Promise<EntryList> {
-    return this.request("/entries?path=" + encodeURIComponent(path), { signal }, entryList);
+    return this.request("/entries?path=" + encodeURIComponent(path), { signal }, (value): value is EntryList =>
+      entryList(value) && value.path === path && value.entries.every(entry =>
+        entry.name.length > 0 && !entry.name.includes("/")
+        && entry.path === (path ? `${path}/${entry.name}` : entry.name)));
   }
   mkdir(path: string): Promise<{ entry: Entry }> { return this.json("/directories", "POST", { path }, entryResult); }
   operate(action: Operation, source: string, destination: string): Promise<{ entry: Entry }> {

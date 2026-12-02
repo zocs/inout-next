@@ -77,6 +77,27 @@ test.describe("static application export", () => {
     await expect(page.getByRole("table", { name: "Shared files", exact: true })).toBeVisible();
   });
 
+  for (const wrong of [
+    { path: "another-folder", entries: [] },
+    { path: "", entries: [{ name: "welcome.txt", path: "other/welcome.txt", kind: "file", size: 33, modified: null }] },
+  ]) {
+    test(`listing paths must describe the requested folder (${JSON.stringify(wrong)})`, async ({ page, service }) => {
+      let corrupt = true;
+      await page.route("**/api/v1/entries?path=", async route => {
+        const response = await route.fetch();
+        if (corrupt) await route.fulfill({ response, json: wrong });
+        else await route.fulfill({ response });
+      });
+      await page.goto(service.url);
+      const retry = page.getByRole("button", { name: "Retry folder", exact: true });
+      await expect(retry).toBeEnabled();
+      await expect(page.getByRole("button", { name: "Select welcome.txt", exact: true })).toHaveCount(0);
+      corrupt = false;
+      await retry.click();
+      await expect(page.getByRole("button", { name: "Select welcome.txt", exact: true })).toBeVisible();
+    });
+  }
+
 });
 
 test("an invalid upload receipt stays failed even after the real file was published", async ({ page, service }) => {

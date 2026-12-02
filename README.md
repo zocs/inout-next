@@ -46,7 +46,9 @@ Current source includes English, Simplified Chinese and Traditional Chinese, sys
 
 After a failed management action, retained controls become enabled before task-owned keyboard focus returns. The browser preserves deliberately chosen outside focus and the handoff after a successful form disappears. The management-focus checkpoint passes all 153 integrated Chromium cases against the current Rust service, including a slow-renderer Copy regression; these are functional browser results rather than device-performance measurements.
 
-The browser checks required status, context, listing and entry-result fields before using successful JSON replies. Invalid data exposes localized recovery; unknown additive fields and omitted older optional capability flags remain compatible. An invalid upload receipt stays Failed even if the server saved the file, so refresh and check the destination before retrying. Current source passes all 158 integrated Chromium cases against the current Rust service, with zero skipped, unexpected or flaky results; browser validation remains separate from native/device acceptance.
+The browser checks required status, context, listing and entry-result fields before using successful JSON replies. Invalid data exposes localized recovery; unknown additive fields and omitted older optional capability flags remain compatible. An invalid upload receipt stays Failed even if the server saved the file, so refresh and check the destination before retrying. The response-validation checkpoint passes all 158 integrated Chromium cases against the current Rust service, with zero skipped, unexpected or flaky results; browser validation remains separate from native/device acceptance.
+
+A listing that names another folder or mismatched child paths exposes Retry folder instead of file actions; 30 affected browser checks verify the current recovery behavior.
 
 Canceling a queued upload removes it from the pending queue immediately. Finished and canceled rows retain their selected File references until Clear finished removes them; clearing a canceled queued row releases it even while an earlier transfer is still pending.
 
