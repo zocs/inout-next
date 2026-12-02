@@ -6,6 +6,7 @@ import { joinPath, parentPath } from "@/lib/format";
 import type { Entry, Operation } from "@/lib/contracts";
 import type { FeatureModule, ModuleProps, ModuleProviderProps } from "@/ui/modules";
 import { captureTaskFocus } from "@/ui/focus";
+import { flushSync } from "react-dom";
 
 interface ManageState { creating: boolean; creationId: number; setCreating: (value: boolean) => void; createOpener: RefObject<HTMLButtonElement | null> }
 const ManageContext = createContext<ManageState | null>(null);
@@ -44,7 +45,14 @@ function useManagementTask(path: string, entryPath?: string, creationId?: number
       const task = {}; current.current = task; setBusy(true); return task;
     },
     owns: (task: object) => current.current === task,
-    finish: (task: object) => { if (current.current === task) { current.current = null; setBusy(false); } },
+    finish: (task: object) => {
+      if (current.current === task) {
+        current.current = null;
+        // Focus recovery must see enabled controls and the committed success or
+        // error state, even when a concurrent renderer defers the next frame.
+        flushSync(() => setBusy(false));
+      }
+    },
   };
 }
 
@@ -99,7 +107,7 @@ function ManagePanel({ runtime }: ModuleProps) {
       }
       destination = runtime.focusCurrentFolder;
     } catch (error) { if (tasks.owns(task)) setError(presentError(error, "The action failed. Refresh and try again.")); }
-    finally { const owned = tasks.owns(task); tasks.finish(task); finishFocus(owned ? destination : () => {}); }
+    finally { const owned = tasks.owns(task); finishFocus(owned ? destination : () => {}); tasks.finish(task); }
   }
 
   function edit(next: Operation | "delete", opener: HTMLButtonElement) {
@@ -176,7 +184,7 @@ function DeleteDialog({ entry, runtime, close, opener }: ModuleProps & { entry: 
       runtime.select(null); runtime.notify(describe("Entry deleted.")); close(); destination = runtime.focusCurrentFolder;
     }
     catch (error) { if (tasks.owns(task)) setError(presentError(error, "Could not delete this entry.")); }
-    finally { const owned = tasks.owns(task); tasks.finish(task); finishFocus(owned ? destination : () => {}); }
+    finally { const owned = tasks.owns(task); finishFocus(owned ? destination : () => {}); tasks.finish(task); }
   }
   return <dialog ref={dialog} aria-labelledby="delete-title" onCancel={(event) => { event.preventDefault(); if (!busy) cancel(); }}>
     <form onSubmit={remove}><h2 id="delete-title">{t("Delete {0}?", entry.name)}</h2><p>{t(entry.kind === "directory" ? "This permanently removes the folder from the sharing device." : "This permanently removes the file from the sharing device.")}</p>

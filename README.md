@@ -44,6 +44,8 @@ Other devices use the sharing computer's LAN address. An access key protects all
 
 Current source includes English, Simplified Chinese and Traditional Chinese, system-language selection and four local themes. Changing language/theme preserves file and transfer state. These additions and the optional-key write policy are unreleased source changes; the existing preview downloads retain their earlier behavior.
 
+After a failed management action, retained controls become enabled before task-owned keyboard focus returns. The browser preserves deliberately chosen outside focus and the handoff after a successful form disappears. Current source passes all 153 integrated Chromium cases against the current Rust service, including a slow-renderer Copy regression; these are functional browser results rather than device-performance measurements.
+
 An unreadable successful JSON reply exposes a localized recovery action; retry can restore the file manager without reloading the page.
 
 Canceling a queued upload removes it from the pending queue immediately. Finished and canceled rows retain their selected File references until Clear finished removes them; clearing a canceled queued row releases it even while an earlier transfer is still pending.
@@ -129,7 +131,7 @@ The new same-provider upload/ancestor coordination passes 130 workspace tests, f
 
 The transitional host’s passive-status update passes typecheck and a warning-free build, 33 affected browser cases and a separate four-case native-boundary check. These overlapping checks cover the two new polling contracts and do not establish target-native IPC or device acceptance.
 
-Current web source passes typecheck, a warning-free build, 74 affected upload/interaction cases and all 152 integrated Chromium cases against the current Rust service, with zero skipped, unexpected or flaky results. The full suite includes the 146 baseline cases plus startup/recovery, passive status ownership and queued-file release. Reference-release verification makes no memory-byte or target-device claim.
+The upload-queue update passes typecheck, a warning-free build, 74 affected upload/interaction cases and all 152 integrated Chromium cases against the current Rust service, with zero skipped, unexpected or flaky results. The full suite includes the 146 baseline cases plus startup/recovery, passive status ownership and queued-file release. Reference-release verification makes no memory-byte or target-device claim.
 
 The preceding Vite migration passes a clean install, typecheck/build, one Node build test, 68 Python cases and all 149 Chromium cases (146 existing plus startup and two malformed-context recovery cases). These local checks are separate from the historical CI and native/Android target acceptance below.
 

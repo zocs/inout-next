@@ -197,3 +197,22 @@ test("explicit removal activated outside its task preserves unrelated focus", as
   await expect(clear).toHaveCount(0);
   await expect(search).toBeFocused();
 });
+
+test("failed Copy restores focus after controls commit under a slow renderer", async ({ page, service }) => {
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setCPUThrottlingRate", { rate: 12 });
+  try {
+    await unlock(page, service.url, service.key);
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await activate(page, page.getByRole("button", { name: "Select welcome.txt", exact: true }));
+      await activate(page, page.getByRole("button", { name: "Copy", exact: true }));
+      const input = page.getByLabel("Destination path", { exact: true });
+      await input.fill("welcome.txt");
+      await activate(page, page.getByRole("button", { name: "Copy file", exact: true }));
+      await expect(page.getByRole("region", { name: "File actions", exact: true }).getByRole("alert")).toBeVisible();
+      await expect(input).toBeEnabled();
+      await expect(input).toBeFocused();
+      await activate(page, page.getByRole("button", { name: "Cancel", exact: true }));
+    }
+  } finally { await session.detach(); }
+});
