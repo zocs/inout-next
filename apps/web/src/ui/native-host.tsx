@@ -36,7 +36,7 @@ const desktopCapabilities = {
 } as const;
 
 function nativeError(error: unknown): PresentationMessage {
-  return typeof error === "string" ? error : presentError(error, "The native action failed. Try again.");
+  return typeof error === "string" ? error : presentError(error, "Could not complete this action. Try again.");
 }
 
 export default function NativeHost({ onReady }: { onReady?: () => void }) {
@@ -207,7 +207,7 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
       <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">{status ? status.running ? t("Sharing is active.") : t("Sharing is stopped.") : ""}</p>
       {(error || statusError) && <p className="notice error" role="alert">{renderMessage(error || statusError)}</p>}
       {!status ? <>{error || statusError || busy ? <button ref={retryControl} type="button" className="button button-secondary" disabled={busy} onClick={(event) => void retry(event.currentTarget)}>{busy ? t("Connecting…") : t("Try again")}</button>
-        : <p role="status">{t("Connecting to native controls…")}</p>}</> : <div className="host-layout">
+        : <p role="status">{t("Connecting to the app…")}</p>}</> : <div className="host-layout">
         <form className="host-settings" onSubmit={start}>
           <section className="host-section" aria-labelledby="host-folder-title"><h3 id="host-folder-title">{privateStorage ? t("App storage") : t("Shared folder")}</h3>
             <p className="host-root">{privateStorage ? t("Files uploaded here stay in this app. Uninstalling removes them.") : status.root ?? t("No folder selected")}</p>

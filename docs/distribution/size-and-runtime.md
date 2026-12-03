@@ -166,6 +166,9 @@ The checkpoints below retain their measured exports and verification scope. Byte
 | Native status-error recovery (`f5f49c6`) | 6 | 348,548 | 317,592 | 99,042 | Typecheck/build; 74 affected and 168 integrated cases; recovered connection errors preserve explicit-action errors |
 | Mutation receipts | 6 | 348,695 | 317,739 | 99,086 | Typecheck/build; 68 affected cases; four requested destination/path/name receipt checks, with real server publication retained |
 | Upload receipt metadata | 6 | 348,744 | 317,788 | 99,107 | Typecheck/build; 58 affected and 175 integrated cases; reject directory/wrong known size receipts and preserve null-size compatibility |
+| Browser/host copy | 6 | 348,842 | 317,886 | 99,085 | Typecheck/build; one build test; 90 affected cases; password glossary, Saved acknowledgement and local diagnostic wording |
+
+The copy checkpoint uses Node 26.13.1 and per-file Python level-9 JavaScript gzip. Its 90 affected cases have zero skipped, unexpected or flaky results; a separate Chinese DOM probe covers both locales at 320/390/1440 pixels. An unchanged-source Linux native debug rebuild embeds all six exact new resources (348,842 bytes), verified through a compiled resource consumer and each complete payload in the executable. Local relaunch is an availability check, with no new optimized archive, full native-suite replay, foreign-target, physical input/device, memory/frame or throughput measurement. Earlier 175-case and native resource-consumer results remain attached to their original exports.
 
 The native-host chunk checkpoint reduced the HTTP manager’s main script from 306,547 raw / 94,346 gzip bytes to 295,272 raw / 91,369 gzip bytes: 11,275 raw bytes (3.7%) and 2,977 gzip bytes (3.2%) fewer. Its total export grew by 698 original bytes and 1,065 JavaScript gzip bytes. Splitting the native controls changes which scripts an HTTP page loads; it does not reduce the whole export.
 

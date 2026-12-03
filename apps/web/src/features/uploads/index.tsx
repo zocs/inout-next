@@ -124,7 +124,7 @@ function UploadPanel({ runtime }: ModuleProps) {
   const heading = useRef<HTMLHeadingElement>(null);
   return <section className="transfer-panel" aria-label={t("Transfers")}>
     <div className="panel-heading"><h3 ref={heading} tabIndex={-1}>{t("Transfers")}</h3>{jobs.some((job) => ["saved", "error", "canceled"].includes(job.phase)) && <button className="text-button" onClick={(event) => { const finishFocus = captureTaskFocus(event.currentTarget); clear(); finishFocus(() => heading.current?.focus()); }}>{t("Clear finished")}</button>}</div>
-    {jobs.length === 0 ? <p className="muted">{t("Upload up to {0} per file. Files are saved after the device confirms the transfer.", formatBytes(runtime.context.limits.max_upload_bytes, locale))}</p>
+    {jobs.length === 0 ? <p className="muted">{t("Upload up to {0} per file. Saved means the sharing device confirmed that the file was saved.", formatBytes(runtime.context.limits.max_upload_bytes, locale))}</p>
       : <ul className="transfer-list">{jobs.map((job) => <li key={job.id}>
         <div className="transfer-name"><span title={job.path}>{job.file.name}</span>{job.phase === "saved" ? <Check className="saved-mark" size={18} aria-hidden="true" />
           : ["queued", "sending", "finalizing"].includes(job.phase) && <button className="icon-button" onClick={() => cancel(job.id)} disabled={job.phase === "finalizing"} aria-label={t("Cancel {0}", job.file.name)}><X size={16} aria-hidden="true" /></button>}</div>

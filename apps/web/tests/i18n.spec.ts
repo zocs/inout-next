@@ -168,17 +168,17 @@ test("preferences persist and corrupt or denied storage recovers", async ({ page
 });
 test("known errors rerender in the chosen locale and unknown details stay usable", async ({ page, service }) => {
   await page.goto(service.url); await page.getByLabel("Access key", { exact: true }).fill("incorrect-key"); await page.getByRole("button", { name: "Unlock files", exact: true }).click();
-  await expect(page.locator(".unlock-panel").getByRole("alert")).toBeVisible(); await page.getByLabel("Language", { exact: true }).selectOption("zh-Hans"); await expect(page.locator(".unlock-panel").getByRole("alert")).toContainText("访问密钥");
+  await expect(page.locator(".unlock-panel").getByRole("alert")).toBeVisible(); await page.getByLabel("Language", { exact: true }).selectOption("zh-Hans"); await expect(page.locator(".unlock-panel").getByRole("alert")).toContainText("访问密码");
   await page.route("**/api/v1/session", route => route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: { code: "provider_future", message: "Provider detail: 资料" } }) }));
   await page.getByRole("button", { name: "解锁文件", exact: true }).click(); await expect(page.locator(".unlock-panel").getByRole("alert")).toHaveText("Provider detail: 资料");
 });
 test("native settings and lazy diagnostics retain inputs and service across preferences", async ({ page, service }) => {
   const boundary = await installNativeBoundary(page, service.url); await page.goto("http://tauri.localhost"); await page.getByRole("button", { name: "Choose folder", exact: true }).click();
   await page.getByLabel("Port", { exact: true }).fill("0"); await page.getByLabel("Allow uploads", { exact: true }).check(); await page.getByRole("textbox", { name: "Access key", exact: true }).fill("retained-key");
-  await page.getByLabel("Language", { exact: true }).selectOption("zh-Hans"); await expect(page.getByLabel("端口", { exact: true })).toHaveValue("0"); await expect(page.getByRole("textbox", { name: "访问密钥", exact: true })).toHaveValue("retained-key");
+  await page.getByLabel("Language", { exact: true }).selectOption("zh-Hans"); await expect(page.getByLabel("端口", { exact: true })).toHaveValue("0"); await expect(page.getByRole("textbox", { name: "访问密码", exact: true })).toHaveValue("retained-key");
   await page.getByRole("button", { name: "开始共享", exact: true }).click(); await page.getByLabel("语言", { exact: true }).selectOption("zh-Hant"); await page.getByLabel("主題", { exact: true }).selectOption("berry");
   await expect(page.getByRole("button", { name: "停止共享", exact: true })).toBeVisible(); expect(boundary.calls.filter(call => call.command === "start_service")).toHaveLength(1); expect(boundary.calls.filter(call => call.command === "stop_service")).toHaveLength(0);
-  await page.getByRole("heading", { level: 1 }).getByRole("button").click({ clickCount: 5 }); await page.getByLabel("共享檔案相對路徑", { exact: true }).fill("资料/test.bin");
+  await page.getByRole("heading", { level: 1 }).getByRole("button").click({ clickCount: 5 }); await page.getByLabel("共享資料夾內的檔案路徑", { exact: true }).fill("资料/test.bin");
   await page.getByLabel("語言", { exact: true }).selectOption("en"); await expect(page.getByLabel("Relative shared-file path", { exact: true })).toHaveValue("资料/test.bin");
   expect(boundary.calls.filter(call => call.command === "set_diagnostic_mode" && (call.args as { enabled: boolean }).enabled)).toHaveLength(1);
 });
@@ -186,7 +186,7 @@ test("native settings and lazy diagnostics retain inputs and service across pref
 test("unknown API codes matching object property names retain provider details", async ({ page, service }) => {
   await page.goto(service.url);
   await page.getByLabel("Language", { exact: true }).selectOption("zh-Hans");
-  await page.getByLabel("访问密钥", { exact: true }).fill("incorrect-key");
+  await page.getByLabel("访问密码", { exact: true }).fill("incorrect-key");
   for (const code of ["toString", "__proto__"]) {
     await page.route("**/api/v1/session", route => route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: { code, message: `Provider ${code}: 资料` } }) }));
     await page.getByRole("button", { name: "解锁文件", exact: true }).click();
