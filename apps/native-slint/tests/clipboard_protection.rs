@@ -122,47 +122,53 @@ fn control(window: &slint::Window, text: &str) {
     settle();
 }
 
-fn tab(window: &slint::Window, backwards: bool) {
-    if backwards {
-        window.dispatch_event(WindowEvent::KeyPressed {
-            text: Key::Shift.into(),
-        });
-    }
-    let tab_text: slint::SharedString = Key::Tab.into();
-    type_text(window, tab_text.as_str());
-    if backwards {
-        window.dispatch_event(WindowEvent::KeyReleased {
-            text: Key::Shift.into(),
-        });
-    }
-    settle();
-}
-
 fn focused_input(window: &slint::Window) -> Option<ItemRc> {
     let item = WindowInner::from_pub(window).focus_item.borrow().upgrade();
     item.filter(|item| item.downcast::<TextInput>().is_some())
 }
 
 fn focus_input(app: &AppWindow, expected: &str) {
-    if app.get_running() {
-        app.invoke_focus_stop();
-    } else {
-        app.invoke_focus_start();
-    }
-    for _ in 0..64 {
-        if focused_input(app.window()).is_some_and(|item| {
-            item.downcast::<TextInput>()
-                .unwrap()
-                .as_pin_ref()
-                .text()
-                .as_str()
-                == expected
-        }) {
-            return;
+    let item = ItemRc::new_root(WindowInner::from_pub(app.window()).component())
+        .visit_descendants(|item| {
+            if item
+                .downcast::<TextInput>()
+                .is_some_and(|input| input.as_pin_ref().text().as_str() == expected)
+            {
+                core::ops::ControlFlow::Break(item.clone())
+            } else {
+                core::ops::ControlFlow::Continue(())
+            }
+        })
+        .expect("actual field input exists");
+    for _ in 0..24 {
+        let center = item.map_to_native_window(item.geometry().center());
+        if (180. ..560.).contains(&center.y) {
+            break;
         }
-        tab(app.window(), !app.get_running());
+        app.window().dispatch_event(WindowEvent::PointerScrolled {
+            position: LogicalPosition::new(240., 400.),
+            delta_x: 0.,
+            delta_y: if center.y < 180. { 120. } else { -120. },
+        });
+        settle();
     }
-    panic!("the real application input did not receive keyboard focus");
+    let center = item.map_to_native_window(item.geometry().center());
+    let position = LogicalPosition::new(center.x, center.y);
+    app.window()
+        .dispatch_event(WindowEvent::PointerMoved { position });
+    pointer(app.window(), position, true);
+    pointer(app.window(), position, false);
+    settle();
+    assert!(
+        focused_input(app.window()).is_some_and(|item| item
+            .downcast::<TextInput>()
+            .unwrap()
+            .as_pin_ref()
+            .text()
+            .as_str()
+            == expected),
+        "real pointer must focus {expected}"
+    );
 }
 
 fn pointer(window: &slint::Window, position: LogicalPosition, pressed: bool) {

@@ -116,7 +116,7 @@ export component AppWindow inherits Window {
     min-width: 780px;
     min-height: 600px;
     background: Theme.paper;
-    default-font-size: 14px;
+    default-font-size: 16px;
 
     public function connection-enter() {
         arrival-timer.stop();
@@ -150,13 +150,13 @@ export component AppWindow inherits Window {
     VerticalLayout {
         spacing: 0;
         Rectangle {
-            height: root.header-wrap ? brand.content-height + 72px : 60px;
+            height: root.header-wrap ? brand.content-height + 80px : 72px;
             vertical-stretch: 0;
             background: Theme.paper;
             Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
             brand := BrandActivation {
                 x: 24px;
-                y: 12px;
+                y: 14px;
                 width: root.header-wrap ? root.width - 48px : root.brand-width;
                 height: brand.content-height;
                 name: root.product-name;
@@ -168,11 +168,11 @@ export component AppWindow inherits Window {
             header-controls := HorizontalLayout {
                 x: root.header-wrap ? 24px : root.width - self.width - 24px;
                 y: root.header-wrap ? brand.content-height + 24px : 12px;
-                height: 36px;
+                height: 44px;
                 width: self.min-width;
                 spacing: 8px;
                 Select {
-                    width: 132px;
+                    width: 148px;
                     label: Tr.l.language;
                     model: ["English", "简体中文", "繁體中文"];
                     current-index <=> root.locale-index;
@@ -180,7 +180,7 @@ export component AppWindow inherits Window {
                     selected(index) => { root.locale-selected(index); }
                 }
                 Select {
-                    width: 132px;
+                    width: 148px;
                     label: Tr.l.theme;
                     model: [Tr.l.evergreen, Tr.l.tangerine, Tr.l.ocean, Tr.l.berry];
                     swatches: Theme.swatches;
@@ -189,7 +189,7 @@ export component AppWindow inherits Window {
                     selected(index) => { root.accent-selected(index); }
                 }
                 Select {
-                    width: 132px;
+                    width: 148px;
                     label: Tr.l.appearance;
                     model: [Tr.l.follow-system, Tr.l.light, Tr.l.dark];
                     current-index <=> Theme.appearance;
@@ -197,10 +197,56 @@ export component AppWindow inherits Window {
                     selected(index) => { root.appearance-selected(index); }
                 }
                 about-button := ActionButton {
-                    control-height: 36px;
+                    control-height: 44px;
                     text: Tr.l.about;
                     available: root.choices-enabled;
                     activated => { root.show-about(); }
+                }
+            }
+        }
+        Rectangle {
+            height: 88px;
+            vertical-stretch: 0;
+            background: Theme.paper;
+            Rectangle { height: 1px; background: Theme.border; }
+            HorizontalLayout {
+                padding-left: 24px;
+                padding-right: 24px;
+                padding-top: 16px;
+                padding-bottom: 16px;
+                spacing: 16px;
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 4px;
+                    horizontal-stretch: 1;
+                    Body { text: root.running ? Tr.l.running : Tr.l.stopped; font-size: 18px; font-weight: 600; accessible-live-region: polite; }
+                    Hint { text: root.running ? Tr.l.sharing-folder + ": " + root.shared-folder : Tr.l.step-choose; overflow: elide; }
+                }
+                Rectangle {
+                    width: max(190px, start-button.min-width, stop-button.min-width);
+                    height: 56px;
+                    start-button := ActionButton {
+                        width: parent.width;
+                        height: parent.height;
+                        text-size: 18px;
+                        visible: !root.running;
+                        kind: ButtonKind.primary;
+                        control-height: 56px;
+                        text: root.busy ? Tr.l.busy : Tr.l.start;
+                        available: root.controls-enabled && root.resources-ready && !root.running && !root.picker-busy && !root.folder.is-empty;
+                        activated => { root.start-sharing(); }
+                    }
+                    stop-button := ActionButton {
+                        width: parent.width;
+                        height: parent.height;
+                        text-size: 18px;
+                        visible: root.running;
+                        kind: ButtonKind.danger;
+                        control-height: 56px;
+                        text: Tr.l.stop;
+                        available: root.controls-enabled && root.running;
+                        activated => { root.stop-sharing(); }
+                    }
                 }
             }
         }
@@ -216,7 +262,7 @@ export component AppWindow inherits Window {
                     spacing: 24px;
                     alignment: start;
                     setup := SharingSetup {
-                        width: min(360px, max(320px, (root.width - 780px) * 0.182 + 320px));
+                        width: min(420px, max(360px, (root.width - 780px) * 0.273 + 360px));
                         horizontal-stretch: 0;
                         enabled: root.controls-enabled && root.resources-ready;
                         running: root.running;
@@ -288,40 +334,7 @@ export component AppWindow inherits Window {
                 Transfers { records: root.transfers; }
             }
         }
-        Rectangle {
-            height: 64px;
-            vertical-stretch: 0;
-            background: Theme.paper;
-            Rectangle { height: 1px; background: Theme.border; }
-            HorizontalLayout {
-                padding-left: 24px;
-                padding-right: 24px;
-                padding-top: 10px;
-                padding-bottom: 10px;
-                spacing: 16px;
-                Body { text: root.running ? Tr.l.running : Tr.l.stopped; vertical-alignment: center; horizontal-stretch: 1; accessible-live-region: polite; }
-                Rectangle {
-                    width: max(160px, start-button.min-width, stop-button.min-width);
-                    height: 44px;
-                    start-button := ActionButton {
-                        visible: !root.running;
-                        kind: ButtonKind.primary;
-                        control-height: 44px;
-                        text: root.busy ? Tr.l.busy : Tr.l.start;
-                        available: root.controls-enabled && root.resources-ready && !root.running && !root.picker-busy && !root.folder.is-empty;
-                        activated => { root.start-sharing(); }
-                    }
-                    stop-button := ActionButton {
-                        visible: root.running;
-                        kind: ButtonKind.danger;
-                        control-height: 44px;
-                        text: Tr.l.stop;
-                        available: root.controls-enabled && root.running;
-                        activated => { root.stop-sharing(); }
-                    }
-                }
-            }
-        }
+
     }
 
     confirmation := PopupWindow {
@@ -361,10 +374,10 @@ export component AppWindow inherits Window {
                     spacing: 16px;
                     Body {
                         text: root.closing ? Tr.l.confirm-close : Tr.l.confirm-stop;
-                        font-size: 20px;
+                        font-size: 24px;
                         font-weight: 650;
                     }
-                    Hint { text: Tr.l.confirm-message; font-size: 14px; }
+                    Hint { text: Tr.l.confirm-message; font-size: 16px; }
                     HorizontalLayout {
                         spacing: 12px;
                         cancel-button := ActionButton {

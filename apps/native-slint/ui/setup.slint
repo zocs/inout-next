@@ -46,12 +46,15 @@ export component SharingSetup inherits Rectangle {
     }
     private property <bool> editable: root.enabled && !root.running;
 
-    min-width: 320px;
+    min-width: 360px;
     min-height: layout.min-height;
-    background: transparent;
+    background: Theme.surface;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: Theme.border;
 
     layout := VerticalLayout {
-        padding: 0px;
+        padding: 20px;
         spacing: 16px;
         alignment: start;
 
@@ -65,7 +68,7 @@ export component SharingSetup inherits Rectangle {
             VerticalLayout {
                 spacing: 8px;
                 Label { text: Tr.l.folder; }
-                HorizontalLayout {
+                VerticalLayout {
                     spacing: 8px;
                     TextField {
                         text <=> root.folder;
@@ -77,19 +80,26 @@ export component SharingSetup inherits Rectangle {
                     ActionButton {
                         text: Tr.l.choose-folder;
                         available: root.editable && !root.busy;
-                        control-height: 42px;
+                        control-height: 44px;
                         activated => { root.choose-folder(); }
                     }
                 }
-                if root.quick-folders.length > 0: HorizontalLayout {
+                if root.quick-folders.length > 0: VerticalLayout {
                     spacing: 8px;
-                    alignment: start;
-                    for name[index] in root.quick-folders: ActionButton {
-                        kind: ButtonKind.chip;
-                        control-height: 32px;
-                        text: name;
-                        available: root.editable && !root.busy;
-                        activated => { root.quick-folder(index); }
+                    for pair in ceil(root.quick-folders.length / 2): HorizontalLayout {
+                        spacing: 8px;
+                        ActionButton {
+                            text: root.quick-folders[pair * 2];
+                            horizontal-stretch: 1;
+                            available: root.editable && !root.busy;
+                            activated => { root.quick-folder(pair * 2); }
+                        }
+                        if pair * 2 + 1 < root.quick-folders.length: ActionButton {
+                            text: root.quick-folders[pair * 2 + 1];
+                            horizontal-stretch: 1;
+                            available: root.editable && !root.busy;
+                            activated => { root.quick-folder(pair * 2 + 1); }
+                        }
                     }
                 }
             }
@@ -104,7 +114,7 @@ export component SharingSetup inherits Rectangle {
                     secret: true;
                     enabled: root.editable;
                 }
-                Hint { text: Tr.l.key-short-hint; }
+                Hint { text: Tr.l.key-hint; }
             }
 
         }
@@ -123,9 +133,10 @@ export component SharingSetup inherits Rectangle {
         }
 
         VerticalLayout {
-            spacing: 0px;
+            spacing: 8px;
+            Label { text: Tr.l.access; }
             readonly := Choice {
-                compact: true;
+                compact: false;
                 title: Tr.l.readonly;
                 detail: Tr.l.readonly-detail;
                 checked: !root.draft-upload && !root.draft-manage && !root.draft-rename && !root.draft-delete;
@@ -136,7 +147,7 @@ export component SharingSetup inherits Rectangle {
                 }
             }
             uploadable := Choice {
-                compact: true;
+                compact: false;
                 title: Tr.l.uploadable;
                 detail: Tr.l.uploadable-detail;
                 checked: root.draft-upload && !root.draft-manage && !root.draft-rename && !root.draft-delete;
@@ -148,7 +159,7 @@ export component SharingSetup inherits Rectangle {
                 }
             }
             manageable := Choice {
-                compact: true;
+                compact: false;
                 title: Tr.l.manageable;
                 detail: Tr.l.manageable-detail;
                 checked: root.draft-upload && root.draft-manage && root.draft-rename

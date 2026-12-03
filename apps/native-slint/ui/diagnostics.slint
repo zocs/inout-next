@@ -33,7 +33,7 @@ export component DiagnosticsPanel inherits Rectangle {
                 horizontal-stretch: 1;
                 accessible-role: text;
                 accessible-label: Tr.l.diagnostics;
-                Heading { text: Tr.l.diagnostics; font-size: 17px; vertical-alignment: center; accessible-role: none; }
+                Heading { text: Tr.l.diagnostics; font-size: 24px; vertical-alignment: center; accessible-role: none; }
             }
             close-button := ActionButton { text: Tr.l.diagnostic-close; available: root.enabled && !root.pending; activated => { root.close(); } }
         }

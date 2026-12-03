@@ -5,6 +5,17 @@ import { Theme, Heading, Label, Body, Hint } from "theme.slint";
 export struct EndpointRow { url: string, title: string }
 export struct PermissionChip { text: string, state: string, on: bool }
 
+component SharingStep inherits HorizontalLayout {
+    in property <string> number;
+    in property <string> text;
+    spacing: 12px;
+    Rectangle {
+        width: 28px; height: 28px; vertical-stretch: 0;
+        border-radius: 14px; background: Theme.surface;
+        Text { text: root.number; color: Theme.accent; font-size: 16px; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; accessible-role: none; }
+    }
+    Body { text: root.text; }
+}
 export component SharePanel inherits Rectangle {
     in property <bool> running;
     in property <bool> enabled;
@@ -34,22 +45,24 @@ export component SharePanel inherits Rectangle {
         Rectangle {
             min-height: connection.min-height;
             background: root.running ? Theme.shell : Theme.sunken;
-            border-radius: 4px;
+            border-radius: 12px;
+            border-width: 1px;
+            border-color: Theme.border;
             connection := VerticalLayout {
                 alignment: start;
                 padding: 20px;
                 spacing: 12px;
                 Heading {
                     text: Tr.l.connection-heading;
-                    font-size: 22px;
+                    font-size: 24px;
                     color: root.running ? Theme.shell-ink : Theme.ink;
                 }
                 if !root.running: VerticalLayout {
                     spacing: 12px;
                     Hint { text: Tr.l.no-address; }
-                    Body { text: Tr.l.step-choose; }
-                    Body { text: Tr.l.step-start; }
-                    Body { text: Tr.l.step-scan; }
+                    SharingStep { number: "1"; text: Tr.l.step-choose; }
+                    SharingStep { number: "2"; text: Tr.l.step-start; }
+                    SharingStep { number: "3"; text: Tr.l.step-scan; }
                 }
                 if root.running: VerticalLayout {
                     spacing: 12px;
@@ -78,7 +91,7 @@ export component SharePanel inherits Rectangle {
                         read-only: true;
                         enabled: root.enabled;
                     }
-                    HorizontalLayout {
+                    VerticalLayout {
                         spacing: 8px;
                         ActionButton {
                             focus-tint: Theme.shell-ink;
@@ -121,13 +134,21 @@ export component SharePanel inherits Rectangle {
                 }
             }
         }
-        if root.running: VerticalLayout {
-            spacing: 8px;
+        if root.running: Rectangle {
+            min-height: permission-layout.min-height;
+            background: Theme.surface;
+            border-radius: 12px;
+            border-width: 1px;
+            border-color: Theme.border;
+            permission-layout := VerticalLayout {
+            padding: 20px;
+            spacing: 12px;
             accessible-role: groupbox;
             accessible-label: Tr.l.current-permissions;
             Label { text: Tr.l.current-permissions; accessible-role: none; }
             for permission in root.permissions: StateChip { text: permission.text; state: permission.state; on: permission.on; }
             Hint { text: root.access-summary; }
+            }
         }
     }
 }

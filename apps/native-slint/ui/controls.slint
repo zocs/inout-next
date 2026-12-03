@@ -54,7 +54,8 @@ export component ActionButton {
     in property <color> focus-tint: root.kind == ButtonKind.shell ? Theme.shell-ink : Theme.accent;
     in property <bool> available: true;
     in property <ButtonKind> kind: ButtonKind.secondary;
-    in property <length> control-height: 40px;
+    in property <length> control-height: 44px;
+    in property <length> text-size: 16px;
     out property <bool> has-focus: scope.has-focus;
     callback activated();
 
@@ -77,7 +78,7 @@ export component ActionButton {
 
     plate := Rectangle {
         border-radius: root.corner;
-        border-width: root.kind == ButtonKind.secondary || root.kind == ButtonKind.danger ? 1px : 0;
+        border-width: root.kind == ButtonKind.secondary ? 1px : 0;
         border-color: root.kind == ButtonKind.danger
             ? (root.hot ? Theme.error : Theme.error.with-alpha(0.45))
             : (root.hot ? Theme.field-border : Theme.border);
@@ -86,7 +87,7 @@ export component ActionButton {
                 : root.kind == ButtonKind.shell ? Theme.shell-control.with-alpha(0.5)
                 : root.kind == ButtonKind.quiet ? transparent : Theme.sunken.with-alpha(0.6))
             : root.kind == ButtonKind.primary ? (root.down || root.hot ? Theme.accent-strong : Theme.accent)
-            : root.kind == ButtonKind.danger ? Theme.error-bg
+            : root.kind == ButtonKind.danger ? Theme.error
             : root.kind == ButtonKind.quiet ? (root.hot ? Theme.wash : transparent)
             : root.kind == ButtonKind.chip ? (root.hot ? Theme.wash : Theme.sunken)
             : root.kind == ButtonKind.shell ? (root.hot ? Theme.shell-control.mix(Theme.shell-ink, 0.86) : Theme.shell-control)
@@ -107,7 +108,7 @@ export component ActionButton {
         alignment: center;
         Text {
             text: root.text;
-            font-size: root.kind == ButtonKind.chip ? 13px : 14px;
+            font-size: root.text-size;
             font-weight: root.kind == ButtonKind.chip ? 500 : 600;
             vertical-alignment: center;
             horizontal-alignment: center;
@@ -115,7 +116,7 @@ export component ActionButton {
             accessible-role: none;
             color: !root.available ? Theme.muted
                 : root.kind == ButtonKind.primary ? Theme.on-accent
-                : root.kind == ButtonKind.danger ? Theme.error
+                : root.kind == ButtonKind.danger ? Theme.error-bg
                 : root.kind == ButtonKind.quiet ? Theme.accent
                 : root.kind == ButtonKind.shell ? Theme.shell-ink
                 : Theme.ink;
@@ -133,6 +134,7 @@ export component ActionButton {
     scope := FocusScope {
         x: 0;
         width: 0px;
+        height: root.height;
         enabled: root.available;
         key-pressed(event) => {
             if (event.text == " " || event.text == Key.Return) && root.available {
@@ -163,7 +165,7 @@ export component TextField {
     private property <bool> revealed;
     private property <length> inset: 12px;
 
-    min-height: 42px;
+    min-height: 44px;
     min-width: 120px;
     horizontal-stretch: 1;
     vertical-stretch: 0;
@@ -247,7 +249,7 @@ export component TextField {
                     height: 100%;
                     vertical-alignment: center;
                     single-line: true;
-                    font-size: 14px;
+                    font-size: 16px;
                     enabled: root.enabled;
                     read-only: root.read-only;
                     color: root.enabled ? Theme.ink : Theme.muted;
@@ -280,7 +282,7 @@ export component TextField {
             alignment: center;
             ActionButton {
                 kind: ButtonKind.quiet;
-                control-height: 32px;
+                control-height: 44px;
                 text: root.revealed ? Tr.l.hide-key : Tr.l.show-key;
                 available: root.enabled;
                 activated => { root.revealed = !root.revealed; }
@@ -297,14 +299,14 @@ export component Select {
     in property <string> label;
     in property <bool> enabled: true;
     in property <bool> on-shell;
-    in property <length> control-height: 36px;
+    in property <length> control-height: 44px;
     in-out property <int> current-index;
     out property <string> current-value: root.model[root.current-index];
     out property <bool> has-focus: scope.has-focus || root.open;
     callback selected(int);
     callback next-focus() -> bool;
     private property <bool> open;
-    private property <length> item-height: 36px;
+    private property <length> item-height: 44px;
     private property <color> ink: root.on-shell ? Theme.shell-ink : Theme.ink;
 
     function choose(index: int) {
@@ -376,7 +378,7 @@ export component Select {
         Text {
             text: root.current-value;
             color: root.ink;
-            font-size: 13px;
+            font-size: 16px;
             font-weight: 500;
             vertical-alignment: center;
             horizontal-stretch: 1;
@@ -401,6 +403,7 @@ export component Select {
     scope := FocusScope {
         x: 0;
         width: 0px;
+        height: root.height;
         enabled: root.enabled;
         key-pressed(event) => {
             if event.text == Key.Tab && !event.modifiers.shift && root.next-focus() { return accept; }
@@ -484,7 +487,7 @@ export component Select {
                         Text {
                             text: value;
                             color: Theme.ink;
-                            font-size: 13px;
+                            font-size: 16px;
                             font-weight: index == root.current-index ? 600 : 400;
                             vertical-alignment: center;
                             horizontal-stretch: 1;
@@ -521,7 +524,7 @@ export component Choice {
     // Arrow keys ask the owning group to move by one option.
     callback step(int);
 
-    min-height: max(root.compact ? 36px : 52px, content.min-height);
+    min-height: max(root.compact ? 44px : 56px, content.min-height);
     min-width: 200px;
     horizontal-stretch: 1;
     vertical-stretch: 0;
@@ -574,7 +577,7 @@ export component Choice {
             Text {
                 text: root.title;
                 color: Theme.ink;
-                font-size: 14px;
+                font-size: 16px;
                 font-weight: 600;
                 wrap: word-wrap;
                 accessible-role: none;
@@ -582,7 +585,7 @@ export component Choice {
             if !root.compact: Text {
                 text: root.detail;
                 color: Theme.muted;
-                font-size: 13px;
+                font-size: 16px;
                 wrap: word-wrap;
                 accessible-role: none;
             }
@@ -601,6 +604,7 @@ export component Choice {
     scope := FocusScope {
         x: 0;
         width: 0px;
+        height: root.height;
         enabled: root.enabled;
         key-pressed(event) => {
             if event.text == " " || event.text == Key.Return {
@@ -634,7 +638,7 @@ export component Toggle {
         }
     }
 
-    min-height: max(40px, content.min-height);
+    min-height: max(44px, content.min-height);
     horizontal-stretch: 1;
     vertical-stretch: 0;
     forward-focus: scope;
@@ -673,7 +677,7 @@ export component Toggle {
         Text {
             text: root.text;
             color: root.enabled ? Theme.ink : Theme.muted;
-            font-size: 14px;
+            font-size: 16px;
             vertical-alignment: center;
             horizontal-stretch: 1;
             wrap: word-wrap;
@@ -690,6 +694,7 @@ export component Toggle {
     scope := FocusScope {
         x: 0;
         width: 0px;
+        height: root.height;
         enabled: root.enabled;
         key-pressed(event) => {
             if event.text == " " || event.text == Key.Return {
@@ -712,7 +717,7 @@ export component Disclosure {
         if root.enabled { root.open = !root.open; }
     }
 
-    min-height: 36px;
+    min-height: 44px;
     min-width: content.min-width;
     vertical-stretch: 0;
     forward-focus: scope;
@@ -742,7 +747,7 @@ export component Disclosure {
         Text {
             text: root.text;
             color: Theme.accent;
-            font-size: 14px;
+            font-size: 16px;
             font-weight: 600;
             vertical-alignment: center;
             accessible-role: none;
@@ -758,6 +763,7 @@ export component Disclosure {
     scope := FocusScope {
         x: 0;
         width: 0px;
+        height: root.height;
         enabled: root.enabled;
         key-pressed(event) => {
             if event.text == " " || event.text == Key.Return {
@@ -774,7 +780,7 @@ export component StateChip {
     in property <string> text;
     in property <string> state;
     in property <bool> on;
-    min-height: 30px;
+    min-height: 40px;
     min-width: content.min-width;
     vertical-stretch: 0;
     horizontal-stretch: 0;
@@ -797,7 +803,7 @@ export component StateChip {
         Text {
             text: root.text + ": " + root.state;
             color: root.on ? Theme.ink : Theme.muted;
-            font-size: 13px;
+            font-size: 16px;
             font-weight: root.on ? 600 : 400;
             vertical-alignment: center;
             accessible-role: none;

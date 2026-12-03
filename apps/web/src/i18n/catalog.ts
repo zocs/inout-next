@@ -9,7 +9,7 @@ const messages = [
  ["Cannot connect", "无法连接", "無法連線"], ["Opening shared files", "正在打开共享文件", "正在開啟共享檔案"], ["Try again", "重试", "重試"],
  ["Could not load local diagnostics.", "无法加载本地诊断。", "無法載入本機診斷。"], ["Close diagnostics", "关闭诊断", "關閉診斷"],
  ["Places", "位置", "位置"], ["Go to shared folder", "转到共享文件夹", "前往共享資料夾"], ["Shared folder", "共享文件夹", "共享資料夾"],
- ["On the sharing device", "在共享设备上", "在共享裝置上"], ["Files stay in the selected folder. Available actions follow its access settings.", "文件保留在所选文件夹中。可用操作由访问设置决定。", "檔案保留在所選資料夾中。可用操作由存取設定決定。"],
+ ["On the sharing device", "在共享设备上", "在共享裝置上"], ["Files stay in the selected folder.", "文件保留在所选文件夹中。", "檔案保留在所選資料夾中。"], ["Available actions follow its access settings.", "可用操作由访问设置决定。", "可用操作由存取設定決定。"], ["Back to top", "回到顶部", "回到頂端"],
  ["Folder path", "文件夹路径", "資料夾路徑"], ["Shared files", "共享文件", "共享檔案"], ["Browse and transfer files from this device.", "浏览并传输此设备上的文件。", "瀏覽並傳輸此裝置上的檔案。"],
  ["Folder actions", "文件夹操作", "資料夾操作"], ["Refresh folder", "刷新文件夹", "重新整理資料夾"], ["Dismiss message", "关闭消息", "關閉訊息"],
  ["Selected {0}.", "已选择 {0}。", "已選取 {0}。"], ["Selection cleared.", "已清除选择。", "已清除選取。"],

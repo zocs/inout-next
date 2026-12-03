@@ -430,14 +430,14 @@ fn stopped_permission_editor_can_scroll_into_view_and_accept_real_pointer_input(
         settle();
         let item = control(&ui, AccessibleRole::Switch, "Rename");
         let center = item.map_to_native_window(item.geometry().center());
-        if (70. ..526.).contains(&center.y) {
+        if (170. ..590.).contains(&center.y) {
             break;
         }
     }
     let item = control(&ui, AccessibleRole::Switch, "Rename");
     let center = item.map_to_native_window(item.geometry().center());
     assert!(
-        center.y < y_before && (70. ..526.).contains(&center.y),
+        center.y < y_before && (170. ..590.).contains(&center.y),
         "scroll must expose the actual toggle: {y_before} -> {}",
         center.y
     );

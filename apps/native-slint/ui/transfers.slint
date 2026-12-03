@@ -9,7 +9,7 @@ export struct TransferRow {
 
 export component Transfers inherits Rectangle {
     in property <[TransferRow]> records;
-    private property <length> item-height: 68px;
+    private property <length> item-height: 84px;
     min-height: layout.min-height;
     background: transparent;
     Rectangle { height: 1px; background: Theme.border; }
@@ -18,7 +18,7 @@ export component Transfers inherits Rectangle {
         alignment: start;
         padding-top: 20px;
         spacing: 8px;
-        Heading { text: Tr.l.transfers; font-size: 17px; }
+        Heading { text: Tr.l.transfers; font-size: 24px; }
         Hint { text: root.records.length == 0 ? Tr.l.no-transfers : Tr.l.transfer-hint; }
         if root.records.length > 0: ListView {
             preferred-height: min(4 * root.item-height, root.records.length * root.item-height);
@@ -34,7 +34,7 @@ export component Transfers inherits Rectangle {
                     Text {
                         text: record.path;
                         overflow: elide;
-                        font-size: 14px;
+                        font-size: 16px;
                         font-weight: 500;
                         color: Theme.ink;
                         accessible-role: none;
@@ -43,7 +43,7 @@ export component Transfers inherits Rectangle {
                         spacing: 12px;
                         Text {
                             text: record.kind + " · " + record.state;
-                            font-size: 13px;
+                            font-size: 15px;
                             color: record.failed ? Theme.error : record.active ? Theme.accent : Theme.muted;
                             horizontal-stretch: 1;
                             overflow: elide;
@@ -52,7 +52,7 @@ export component Transfers inherits Rectangle {
                         Text {
                             text: record.accounting;
                             horizontal-alignment: right;
-                            font-size: 13px;
+                            font-size: 15px;
                             color: Theme.muted;
                             accessible-role: none;
                         }

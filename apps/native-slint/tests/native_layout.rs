@@ -55,17 +55,17 @@ fn fixture() -> (AppWindow, ViewState) {
     (ui, state)
 }
 #[test]
-fn actual_start_action_stays_in_the_minimum_window_shelf() {
+fn actual_start_action_stays_in_the_prominent_top_band() {
     let (ui, _state) = fixture();
     let item = control(&ui, AccessibleRole::Button, "Start sharing");
     let rect = item.geometry();
     let p = item.map_to_native_window(rect.center());
     assert!(
-        (546. ..590.).contains(&p.y),
-        "persistent Start shelf center: {}",
+        (100. ..160.).contains(&p.y),
+        "persistent Start band center: {}",
         p.y
     );
-    assert_eq!(rect.size.height, 44.);
+    assert_eq!(rect.size.height, 56.);
     ui.hide().unwrap();
 }
 
@@ -139,34 +139,50 @@ fn actual_connection_actions_and_header_fit_all_locales_and_eight_role_sets() {
                     let l = ui.global::<Tr>().get_l();
                     for label in [&l.language, &l.theme, &l.appearance] {
                         let i = control(&ui, AccessibleRole::Combobox, label);
-                        assert_eq!(i.geometry().size.height, 36.);
+                        assert_eq!(i.geometry().size.height, 44.);
                     }
                     assert_eq!(
                         control(&ui, AccessibleRole::Button, &l.about)
                             .geometry()
                             .size
                             .height,
-                        36.
+                        44.
                     );
                     for (role, label) in [
                         (AccessibleRole::TextInput, &l.address),
                         (AccessibleRole::Button, &l.copy_address),
                         (AccessibleRole::Button, &l.open_browser),
                     ] {
+                        for _ in 0..80 {
+                            if focused(&ui) == label.as_str() {
+                                break;
+                            }
+                            ui.window().dispatch_event(WindowEvent::KeyPressed {
+                                text: slint::platform::Key::Tab.into(),
+                            });
+                            ui.window().dispatch_event(WindowEvent::KeyReleased {
+                                text: slint::platform::Key::Tab.into(),
+                            });
+                            settle();
+                        }
                         let i = control(&ui, role, label);
                         let rect = i.geometry();
                         let p = i.map_to_native_window(rect.center());
                         assert!(
-                            p.x > 360.
+                            p.x > 400.
                                 && p.x < size.0 - 24.
-                                && p.y > 60.
-                                && p.y + rect.size.height / 2. <= size.1 - 64.,
+                                && p.y > 160.
+                                && p.y + rect.size.height / 2. <= size.1 - 8.,
                             "{label} {size:?}: {p:?} {rect:?}"
                         );
                     }
                     let stop = control(&ui, AccessibleRole::Button, &l.stop);
+                    assert_eq!(stop.geometry().size.height, 56.);
+                    assert!(stop.geometry().size.width >= 190.);
                     let p = stop.map_to_native_window(stop.geometry().center());
-                    assert!(p.y > size.1 - 64. && p.y < size.1);
+                    assert!((100. ..160.).contains(&p.y));
+                    ui.invoke_focus_stop();
+                    settle();
                     assert_eq!(focused(&ui), l.stop.as_str());
                 }
             }
@@ -316,7 +332,7 @@ fn diagnostic_actual_values_commands_watermarks_drafts_and_close_are_owned() {
 }
 
 #[test]
-fn panel_heading_and_keyboard_controls_scroll_above_the_action_shelf() {
+fn panel_heading_and_keyboard_controls_scroll_below_the_action_band() {
     let (ui, mut state) = fixture();
     let mut s = running();
     s.diagnostics.status.enabled = true;
@@ -355,7 +371,7 @@ fn panel_heading_and_keyboard_controls_scroll_above_the_action_shelf() {
         let item = control(&ui, role, target);
         let p = item.map_to_native_window(item.geometry().center());
         assert!(
-            (60. ..536.).contains(&p.y),
+            (160. ..590.).contains(&p.y),
             "focused {target} obscured at {p:?}"
         );
     }
@@ -399,7 +415,7 @@ fn panel_heading_and_keyboard_controls_scroll_above_the_action_shelf() {
     }
     let item = control(&ui, AccessibleRole::Button, "Run read-only test");
     let p = item.map_to_native_window(item.geometry().center());
-    assert!((60. ..536.).contains(&p.y));
+    assert!((160. ..590.).contains(&p.y));
     let position = slint::LogicalPosition::new(p.x, p.y);
     let button = slint::platform::PointerEventButton::Left;
     ui.window()
@@ -524,11 +540,17 @@ fn long_fallback_name_uses_second_header_row_and_retains_full_accessible_value()
     );
     let language = control(&ui, AccessibleRole::Combobox, "Language");
     let p = language.map_to_native_window(language.geometry().center());
-    assert!(p.y > 60. && p.y < 108.);
-    assert_eq!(language.geometry().size.height, 36.);
+    assert!(p.y > 60. && p.y < 180.);
+    assert_eq!(language.geometry().size.height, 44.);
     let start = control(&ui, AccessibleRole::Button, "Start sharing");
     let p = start.map_to_native_window(start.geometry().center());
-    assert!((546. ..590.).contains(&p.y));
+    assert!(
+        p.y > language
+            .map_to_native_window(language.geometry().center())
+            .y
+            + 44.
+            && p.y < 240.
+    );
     ui.hide().unwrap();
 }
 
@@ -667,7 +689,7 @@ fn real_transfer_binding_names_confirmed_publication_saved_and_delivery_sent() {
 }
 
 #[test]
-fn real_common_folder_controls_and_compact_presets_fit_the_stopped_workflow() {
+fn real_common_folder_controls_and_readable_presets_remain_reachable() {
     let (ui, mut state) = fixture();
     state.common = vec![
         (
@@ -696,19 +718,45 @@ fn real_common_folder_controls_and_compact_presets_fit_the_stopped_workflow() {
             let i = control(&ui, AccessibleRole::Button, label);
             let p = i.map_to_native_window(i.geometry().center());
             assert!(
-                p.x - i.geometry().size.width / 2. >= 24.
-                    && p.x + i.geometry().size.width / 2. <= 344.,
+                p.x - i.geometry().size.width / 2. >= 44.
+                    && p.x + i.geometry().size.width / 2. <= 364.,
                 "{label}: {p:?} {:?}",
                 i.geometry()
             );
         }
         for label in [&l.readonly, &l.uploadable, &l.manageable] {
+            for _ in 0..80 {
+                if focused(&ui) == label.as_str() {
+                    break;
+                }
+                ui.window().dispatch_event(WindowEvent::KeyPressed {
+                    text: slint::platform::Key::Tab.into(),
+                });
+                ui.window().dispatch_event(WindowEvent::KeyReleased {
+                    text: slint::platform::Key::Tab.into(),
+                });
+                settle();
+            }
             let i = control(&ui, AccessibleRole::RadioButton, label);
             let p = i.map_to_native_window(i.geometry().center());
+            assert_eq!(focused(&ui), label.as_str());
             assert!(
-                p.y + i.geometry().size.height / 2. <= 536.,
-                "{label}: {p:?}"
+                p.y >= 160. && p.y < 600.,
+                "focused preset outside document: {label}: {p:?}"
             );
+            assert!(i.geometry().size.height >= 56.);
+            // Readable consequences may extend beyond the viewport; native
+            // scrolling exposes the complete real row while the action stays above.
+            if p.y + i.geometry().size.height / 2. > 592. {
+                ui.window().dispatch_event(WindowEvent::PointerScrolled {
+                    position: slint::LogicalPosition::new(240., 400.),
+                    delta_x: 0.,
+                    delta_y: -120.,
+                });
+                settle();
+                let p = i.map_to_native_window(i.geometry().center());
+                assert!(p.y + i.geometry().size.height / 2. <= 592.);
+            }
         }
     }
     ui.hide().unwrap();
@@ -921,17 +969,47 @@ fn review_shell_controls_use_visible_focus_rings_in_all_themes() {
             settle();
             ui.invoke_focus_stop();
             for target in ["Share address", "Copy address", "Open in browser"] {
-                for _ in 0..60 {
-                    if focused(&ui) == target {
+                let role = if target == "Share address" {
+                    AccessibleRole::TextInput
+                } else {
+                    AccessibleRole::Button
+                };
+                let candidate = control(&ui, role, target);
+                for _ in 0..20 {
+                    let center = candidate.map_to_native_window(candidate.geometry().center());
+                    if (170. ..560.).contains(&center.y) {
                         break;
                     }
-                    ui.window().dispatch_event(WindowEvent::KeyPressed {
-                        text: slint::platform::Key::Tab.into(),
-                    });
-                    ui.window().dispatch_event(WindowEvent::KeyReleased {
-                        text: slint::platform::Key::Tab.into(),
+                    ui.window().dispatch_event(WindowEvent::PointerScrolled {
+                        position: slint::LogicalPosition::new(500., 400.),
+                        delta_x: 0.,
+                        delta_y: if center.y < 170. { 120. } else { -120. },
                     });
                     settle();
+                }
+                let center = candidate.map_to_native_window(candidate.geometry().center());
+                let position = slint::LogicalPosition::new(center.x, center.y);
+                let button = slint::platform::PointerEventButton::Left;
+                ui.window()
+                    .dispatch_event(WindowEvent::PointerMoved { position });
+                ui.window()
+                    .dispatch_event(WindowEvent::PointerPressed { position, button });
+                ui.window()
+                    .dispatch_event(WindowEvent::PointerReleased { position, button });
+                settle();
+                if target != "Share address" {
+                    for _ in 0..80 {
+                        if focused(&ui) == target {
+                            break;
+                        }
+                        ui.window().dispatch_event(WindowEvent::KeyPressed {
+                            text: slint::platform::Key::Tab.into(),
+                        });
+                        ui.window().dispatch_event(WindowEvent::KeyReleased {
+                            text: slint::platform::Key::Tab.into(),
+                        });
+                        settle();
+                    }
                 }
                 assert_eq!(focused(&ui), target);
                 let role = if target == "Share address" {
@@ -1036,5 +1114,118 @@ fn review_eighty_character_name_keeps_real_text_layout_inside_brand_hit_region()
     let language = control(&ui, AccessibleRole::Combobox, "Language");
     let pos = language.map_to_native_window(language.geometry().center());
     assert!(pos.y > brand_origin.y + brand.geometry().size.height);
+    ui.hide().unwrap();
+}
+
+#[test]
+fn readability_primary_action_is_prominent_near_the_top_and_outside_scroll() {
+    let (ui, mut state) = fixture();
+    for size in [(780., 600.), (1000., 780.)] {
+        ui.window()
+            .set_size(slint::LogicalSize::new(size.0, size.1));
+        settle();
+        let item = control(&ui, AccessibleRole::Button, "Start sharing");
+        let rect = item.geometry();
+        let p = item.map_to_native_window(rect.center());
+        assert_eq!(rect.size.height, 56., "primary action needs presence");
+        assert!(rect.size.width >= 190.);
+        assert!(
+            (100. ..160.).contains(&p.y),
+            "primary action belongs below header: {p:?}"
+        );
+        for _ in 0..6 {
+            ui.window().dispatch_event(WindowEvent::PointerScrolled {
+                position: slint::LogicalPosition::new(500., 400.),
+                delta_x: 0.,
+                delta_y: -160.,
+            });
+            settle();
+        }
+        assert_eq!(
+            item.map_to_native_window(item.geometry().center()).y,
+            p.y,
+            "scroll moved primary action"
+        );
+        update(&mut state, &ui, running(), 0);
+        let stop = control(&ui, AccessibleRole::Button, "Stop sharing");
+        assert_eq!(stop.geometry().size.height, 56.);
+        assert_eq!(stop.map_to_native_window(stop.geometry().center()).y, p.y);
+        update(&mut state, &ui, snapshot(), 0);
+    }
+    ui.hide().unwrap();
+}
+fn font_size(item: &ItemRc) -> f32 {
+    item.downcast::<i_slint_core::items::SimpleText>()
+        .map(|text| text.as_pin_ref().font_size().get())
+        .or_else(|| {
+            item.downcast::<i_slint_core::items::ComplexText>()
+                .map(|text| text.as_pin_ref().font_size().get())
+        })
+        .unwrap()
+}
+#[test]
+fn readability_real_text_and_field_metrics_have_readable_native_sizes() {
+    let (ui, _state) = fixture();
+    assert_eq!(font_size(&actual_text(&ui, "Share a folder")), 24.);
+    assert!(font_size(&actual_text(&ui, ui.global::<Tr>().get_l().intro.as_str())) >= 15.);
+    let field = control(&ui, AccessibleRole::TextInput, "Folder");
+    assert!(field.geometry().size.height >= 44.);
+    let input = field
+        .visit_descendants(|item| {
+            if item.downcast::<i_slint_core::items::TextInput>().is_some() {
+                core::ops::ControlFlow::Break(item.clone())
+            } else {
+                core::ops::ControlFlow::Continue(())
+            }
+        })
+        .unwrap();
+    assert_eq!(
+        input
+            .downcast::<i_slint_core::items::TextInput>()
+            .unwrap()
+            .as_pin_ref()
+            .font_size()
+            .get(),
+        16.
+    );
+    assert_eq!(font_size(&actual_text(&ui, "Start sharing")), 18.);
+    assert_eq!(
+        control(&ui, AccessibleRole::Combobox, "Language")
+            .geometry()
+            .size
+            .height,
+        44.
+    );
+    ui.hide().unwrap();
+}
+
+#[test]
+fn readability_palette_keeps_neutral_materials_and_visible_field_boundaries() {
+    let (ui, _state) = fixture();
+    for appearance in [1, 2] {
+        for accent in 0..4 {
+            let theme = ui.global::<Theme>();
+            theme.set_appearance(appearance);
+            theme.set_accent_index(accent);
+            settle();
+            let paper = theme.get_paper();
+            let spread = paper.red().max(paper.green()).max(paper.blue())
+                - paper.red().min(paper.green()).min(paper.blue());
+            assert!(
+                spread <= 3,
+                "paper should stay neutral across themes: {appearance}/{accent}"
+            );
+            assert!(
+                contrast(theme.get_field_border(), theme.get_surface()) >= 3.,
+                "field boundary on surface {appearance}/{accent}"
+            );
+            assert!(
+                contrast(theme.get_field_border(), theme.get_paper()) >= 3.,
+                "field boundary on paper {appearance}/{accent}"
+            );
+            assert!(contrast(theme.get_on_accent(), theme.get_accent()) >= 4.5);
+            assert!(contrast(theme.get_shell_ink(), theme.get_shell()) >= 4.5);
+        }
+    }
     ui.hide().unwrap();
 }
