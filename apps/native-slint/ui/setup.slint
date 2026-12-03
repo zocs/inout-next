@@ -25,15 +25,16 @@ export component SharingSetup inherits Rectangle {
     in-out property <bool> network: true;
     in-out property <int> access-index: 0;
     in-out property <bool> advanced-open;
+    in-out property <bool> permissions-open;
+    changed permissions-dirty => { if root.running && root.permissions-dirty { root.permissions-open = true; } }
+    private property <bool> custom: !readonly.checked && !uploadable.checked && !manageable.checked;
+    changed custom => { if root.custom { root.permissions-open = true; } }
     callback folder-edited();
     callback choose-folder();
     callback quick-folder(int);
-    callback start-sharing();
-    callback stop-sharing();
+
     callback apply-permissions();
-    public function focus-start() { start-button.focus(); }
-    public function focus-stop() { stop-button.focus(); }
-    public function focus-apply() { permissions.focus-apply(); }
+    public function focus-apply() { root.permissions-open = true; permissions.focus-apply(); }
     function preset(index: int) {
         if root.enabled {
             root.access-index = index;
@@ -45,20 +46,17 @@ export component SharingSetup inherits Rectangle {
     }
     private property <bool> editable: root.enabled && !root.running;
 
-    min-width: 340px;
+    min-width: 320px;
     min-height: layout.min-height;
-    background: Theme.surface;
-    border-radius: 16px;
-    border-width: 1px;
-    border-color: Theme.border;
+    background: transparent;
 
     layout := VerticalLayout {
-        padding: 24px;
-        spacing: 18px;
+        padding: 0px;
+        spacing: 16px;
         alignment: start;
 
         if !root.running: VerticalLayout {
-            spacing: 18px;
+            spacing: 16px;
             VerticalLayout {
                 spacing: 4px;
                 Heading { text: Tr.l.share-folder; }
@@ -102,11 +100,86 @@ export component SharingSetup inherits Rectangle {
                     text <=> root.key;
                     label: Tr.l.key;
                     placeholder: Tr.l.key-placeholder;
+                    description: Tr.l.key-hint;
                     secret: true;
                     enabled: root.editable;
                 }
-                Hint { text: Tr.l.key-hint; }
+                Hint { text: Tr.l.key-short-hint; }
             }
+
+        }
+
+        if root.running: VerticalLayout {
+            spacing: 6px;
+            Label { text: Tr.l.sharing-folder; color: Theme.muted; }
+            Body {
+                text: root.shared-folder;
+                font-size: 16px;
+                font-weight: 600;
+                wrap: char-wrap;
+                accessible-label: Tr.l.sharing-folder + ": " + root.shared-folder;
+            }
+            Hint { text: Tr.l.stop-hint; }
+        }
+
+        VerticalLayout {
+            spacing: 0px;
+            readonly := Choice {
+                compact: true;
+                title: Tr.l.readonly;
+                detail: Tr.l.readonly-detail;
+                checked: !root.draft-upload && !root.draft-manage && !root.draft-rename && !root.draft-delete;
+                enabled: root.enabled;
+                chosen => { root.preset(0); }
+                step(delta) => {
+                    if delta > 0 { root.preset(1); uploadable.focus(); }
+                }
+            }
+            uploadable := Choice {
+                compact: true;
+                title: Tr.l.uploadable;
+                detail: Tr.l.uploadable-detail;
+                checked: root.draft-upload && !root.draft-manage && !root.draft-rename && !root.draft-delete;
+                enabled: root.enabled;
+                chosen => { root.preset(1); }
+                step(delta) => {
+                    if delta > 0 { root.preset(2); manageable.focus(); }
+                    else { root.preset(0); readonly.focus(); }
+                }
+            }
+            manageable := Choice {
+                compact: true;
+                title: Tr.l.manageable;
+                detail: Tr.l.manageable-detail;
+                checked: root.draft-upload && root.draft-manage && root.draft-rename
+                    && root.draft-delete == root.key-available;
+                enabled: root.enabled;
+                chosen => { root.preset(2); }
+                step(delta) => {
+                    if delta < 0 { root.preset(1); uploadable.focus(); }
+                }
+            }
+        }
+        Hint { text: readonly.checked ? Tr.l.readonly-detail : uploadable.checked ? Tr.l.uploadable-detail
+            : manageable.checked ? Tr.l.manageable-detail : Tr.l.custom-permissions-detail; }
+        if root.custom: Label { text: Tr.l.custom-permissions; }
+        VerticalLayout {
+            spacing: 8px;
+            Disclosure { text: Tr.l.access; open <=> root.permissions-open; enabled: root.enabled; }
+            permissions := PermissionEditor {
+            visible: root.permissions-open;
+            enabled: root.enabled && !root.busy;
+            running: root.running;
+            dirty: root.permissions-dirty;
+            applying: root.applying-permissions;
+            key-available: root.key-available;
+            upload <=> root.draft-upload;
+            manage <=> root.draft-manage;
+            rename <=> root.draft-rename;
+            delete <=> root.draft-delete;
+            apply-permissions => { root.apply-permissions(); }
+        }
+        }
             VerticalLayout {
                 spacing: 10px;
                 HorizontalLayout {
@@ -139,68 +212,6 @@ export component SharingSetup inherits Rectangle {
                     Hint { text: Tr.l.port-hint; }
                 }
             }
-        }
-
-        if root.running: VerticalLayout {
-            spacing: 6px;
-            Label { text: Tr.l.sharing-folder; color: Theme.muted; }
-            Body {
-                text: root.shared-folder;
-                font-size: 16px;
-                font-weight: 600;
-                wrap: char-wrap;
-                accessible-label: Tr.l.sharing-folder + ": " + root.shared-folder;
-            }
-            Hint { text: Tr.l.stop-hint; }
-        }
-
-        VerticalLayout {
-            spacing: 8px;
-            readonly := Choice {
-                title: Tr.l.readonly;
-                detail: Tr.l.readonly-detail;
-                checked: !root.draft-upload && !root.draft-manage && !root.draft-rename && !root.draft-delete;
-                enabled: root.enabled;
-                chosen => { root.preset(0); }
-                step(delta) => {
-                    if delta > 0 { root.preset(1); uploadable.focus(); }
-                }
-            }
-            uploadable := Choice {
-                title: Tr.l.uploadable;
-                detail: Tr.l.uploadable-detail;
-                checked: root.draft-upload && !root.draft-manage && !root.draft-rename && !root.draft-delete;
-                enabled: root.enabled;
-                chosen => { root.preset(1); }
-                step(delta) => {
-                    if delta > 0 { root.preset(2); manageable.focus(); }
-                    else { root.preset(0); readonly.focus(); }
-                }
-            }
-            manageable := Choice {
-                title: Tr.l.manageable;
-                detail: Tr.l.manageable-detail;
-                checked: root.draft-upload && root.draft-manage && root.draft-rename
-                    && root.draft-delete == root.key-available;
-                enabled: root.enabled;
-                chosen => { root.preset(2); }
-                step(delta) => {
-                    if delta < 0 { root.preset(1); uploadable.focus(); }
-                }
-            }
-        }
-        permissions := PermissionEditor {
-            enabled: root.enabled && !root.busy;
-            running: root.running;
-            dirty: root.permissions-dirty;
-            applying: root.applying-permissions;
-            key-available: root.key-available;
-            upload <=> root.draft-upload;
-            manage <=> root.draft-manage;
-            rename <=> root.draft-rename;
-            delete <=> root.draft-delete;
-            apply-permissions => { root.apply-permissions(); }
-        }
 
         if !root.problem.is-empty: Rectangle {
             min-height: problem-layout.min-height;
@@ -215,28 +226,5 @@ export component SharingSetup inherits Rectangle {
             }
         }
 
-        Rectangle {
-            height: 48px;
-            start-button := ActionButton {
-                width: parent.width;
-                height: parent.height;
-                visible: !root.running;
-                kind: ButtonKind.primary;
-                control-height: 48px;
-                text: root.busy ? Tr.l.busy : Tr.l.start;
-                available: root.editable && !root.busy && !root.folder.is-empty;
-                activated => { root.start-sharing(); }
-            }
-            stop-button := ActionButton {
-                width: parent.width;
-                height: parent.height;
-                visible: root.running;
-                kind: ButtonKind.danger;
-                control-height: 48px;
-                text: Tr.l.stop;
-                available: root.enabled && root.running && !root.busy;
-                activated => { root.stop-sharing(); }
-            }
-        }
     }
 }

@@ -1,5 +1,6 @@
 pub mod branding;
 pub mod bridge;
+pub mod diagnostics;
 pub mod folders;
 #[cfg(feature = "gui")]
 pub mod input_clipboard;

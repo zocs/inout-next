@@ -149,7 +149,7 @@ fn focus_input(app: &AppWindow, expected: &str) {
     } else {
         app.invoke_focus_start();
     }
-    for _ in 0..24 {
+    for _ in 0..64 {
         if focused_input(app.window()).is_some_and(|item| {
             item.downcast::<TextInput>()
                 .unwrap()
@@ -175,6 +175,9 @@ fn pointer(window: &slint::Window, position: LogicalPosition, pressed: bool) {
 }
 
 fn drag_selection(window: &slint::Window, deactivate: bool) {
+    // Begin at the first character even when a narrow field scrolled to its caret.
+    let home: slint::SharedString = Key::Home.into();
+    type_text(window, home.as_str());
     let item = focused_input(window).unwrap();
     let origin = item.map_to_native_window(Default::default());
     // The FixedTestFont hit-test uses the item's top, without the physical

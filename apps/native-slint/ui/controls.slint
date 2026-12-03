@@ -51,6 +51,7 @@ export enum ButtonKind { primary, secondary, quiet, danger, chip, shell }
 export component ActionButton {
     in property <string> text;
     in property <string> description;
+    in property <color> focus-tint: root.kind == ButtonKind.shell ? Theme.shell-ink : Theme.accent;
     in property <bool> available: true;
     in property <ButtonKind> kind: ButtonKind.secondary;
     in property <length> control-height: 40px;
@@ -96,7 +97,7 @@ export component ActionButton {
         FocusRing {
             shown: root.has-focus && root.available;
             corner: root.corner;
-            tint: root.kind == ButtonKind.shell ? Theme.shell-ink : Theme.accent;
+            tint: root.focus-tint;
         }
     }
 
@@ -149,13 +150,16 @@ export component TextField {
     in-out property <string> text <=> input.text;
     in property <string> label;
     in property <string> placeholder;
+    in property <string> description;
     in property <bool> enabled: true;
+    in property <color> focus-tint: Theme.accent;
     in property <bool> secret;
     in property <bool> read-only;
     in property <bool> numeric;
     out property <bool> has-focus: input.has-focus;
     callback edited(string);
     callback accepted(string);
+    callback previous-focus() -> bool;
     private property <bool> revealed;
     private property <length> inset: 12px;
 
@@ -168,6 +172,7 @@ export component TextField {
     accessible-label: root.label;
     accessible-value: root.secret ? "" : root.text;
     accessible-placeholder-text: root.placeholder;
+    accessible-description: root.description;
     accessible-enabled: root.enabled;
     accessible-read-only: root.read-only;
     accessible-action-set-value(value) => {
@@ -178,6 +183,7 @@ export component TextField {
     }
 
     public function select-all() { input.select-all(); }
+    public function focus-input() { input.focus(); }
 
     changed has-focus => {
         if !self.has-focus { root.revealed = false; }
@@ -186,10 +192,10 @@ export component TextField {
     Rectangle {
         border-radius: 8px;
         border-width: 1px;
-        border-color: !root.enabled ? Theme.border : root.has-focus ? Theme.accent : Theme.field-border;
+        border-color: !root.enabled ? Theme.border : root.has-focus ? root.focus-tint : Theme.field-border;
         background: root.enabled ? Theme.surface : Theme.sunken.with-alpha(0.6);
         animate border-color { duration: Theme.quick; easing: ease-out; }
-        FocusRing { shown: root.has-focus && root.enabled; }
+        FocusRing { shown: root.has-focus && root.enabled; tint: root.focus-tint; }
     }
 
     HorizontalLayout {
@@ -251,6 +257,7 @@ export component TextField {
                         : root.numeric ? InputType.number : InputType.text;
                     accessible-role: none;
                     key-pressed(event) => {
+                        if (event.text == Key.Backtab || (event.text == Key.Tab && event.modifiers.shift)) && root.previous-focus() { return accept; }
                         if root.secret && event.modifiers.control
                             && (event.text == "c" || event.text == "C" || event.text == "x" || event.text == "X") {
                             return accept;
@@ -295,6 +302,7 @@ export component Select {
     out property <string> current-value: root.model[root.current-index];
     out property <bool> has-focus: scope.has-focus || root.open;
     callback selected(int);
+    callback next-focus() -> bool;
     private property <bool> open;
     private property <length> item-height: 36px;
     private property <color> ink: root.on-shell ? Theme.shell-ink : Theme.ink;
@@ -329,7 +337,9 @@ export component Select {
                 : value == root.model[2] ? 2
                 : value == root.model[3] ? 3
                 : value == root.model[4] ? 4
-                : value == root.model[5] ? 5 : -1);
+                : value == root.model[5] ? 5
+                : value == root.model[6] ? 6
+                : value == root.model[7] ? 7 : -1);
         }
     }
 
@@ -393,6 +403,7 @@ export component Select {
         width: 0px;
         enabled: root.enabled;
         key-pressed(event) => {
+            if event.text == Key.Tab && !event.modifiers.shift && root.next-focus() { return accept; }
             if event.text == Key.UpArrow {
                 root.choose(max(root.current-index - 1, 0));
                 return accept;
@@ -502,6 +513,7 @@ export component Select {
 export component Choice {
     in property <string> title;
     in property <string> detail;
+    in property <bool> compact;
     in property <bool> checked;
     in property <bool> enabled: true;
     out property <bool> has-focus: scope.has-focus;
@@ -509,7 +521,7 @@ export component Choice {
     // Arrow keys ask the owning group to move by one option.
     callback step(int);
 
-    min-height: max(52px, content.min-height);
+    min-height: max(root.compact ? 36px : 52px, content.min-height);
     min-width: 200px;
     horizontal-stretch: 1;
     vertical-stretch: 0;
@@ -525,8 +537,8 @@ export component Choice {
     }
 
     Rectangle {
-        border-radius: 10px;
-        border-width: root.checked ? 2px : 1px;
+        border-radius: root.compact ? 4px : 10px;
+        border-width: root.compact ? 0 : root.checked ? 2px : 1px;
         border-color: root.checked ? Theme.accent : touch.has-hover && root.enabled ? Theme.field-border : Theme.border;
         background: root.checked ? Theme.wash : Theme.surface;
         opacity: root.enabled ? 1 : 0.6;
@@ -535,8 +547,8 @@ export component Choice {
     }
 
     content := HorizontalLayout {
-        padding: 12px;
-        padding-left: 14px;
+        padding: root.compact ? 6px : 12px;
+        padding-left: root.compact ? 8px : 14px;
         spacing: 12px;
         VerticalLayout {
             alignment: center;
@@ -567,7 +579,7 @@ export component Choice {
                 wrap: word-wrap;
                 accessible-role: none;
             }
-            Text {
+            if !root.compact: Text {
                 text: root.detail;
                 color: Theme.muted;
                 font-size: 13px;
@@ -770,10 +782,7 @@ export component StateChip {
     accessible-label: root.text + ": " + root.state;
 
     Rectangle {
-        border-radius: 15px;
-        background: root.on ? Theme.wash : transparent;
-        border-width: root.on ? 0 : 1px;
-        border-color: Theme.border;
+        background: transparent;
     }
 
     content := HorizontalLayout {
@@ -786,7 +795,7 @@ export component StateChip {
             if !root.on: CrossMark { tint: Theme.muted; weight: 1.6px; width: 14px; height: 14px; }
         }
         Text {
-            text: root.text;
+            text: root.text + ": " + root.state;
             color: root.on ? Theme.ink : Theme.muted;
             font-size: 13px;
             font-weight: root.on ? 600 : 400;

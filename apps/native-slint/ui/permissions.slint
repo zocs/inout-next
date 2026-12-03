@@ -16,13 +16,14 @@ export component PermissionEditor inherits VerticalLayout {
     callback apply-permissions();
     public function focus-apply() { apply.focus(); }
     spacing: 8px;
-    Label { text: Tr.l.access; }
+
     Toggle { text: Tr.l.perm-upload; checked <=> root.upload; enabled: root.enabled; }
     Toggle { text: Tr.l.perm-manage; checked <=> root.manage; enabled: root.enabled; }
     Toggle { text: Tr.l.perm-rename; checked <=> root.rename; enabled: root.enabled; }
     Toggle { text: Tr.l.perm-delete; checked <=> root.delete; enabled: root.enabled && root.key-available; }
     Hint { text: Tr.l.delete-key-hint; }
     if root.running: Hint { text: Tr.l.permission-timing; }
+    if root.running: Hint { text: Tr.l.permissions-browser-hint; }
     apply := ActionButton {
         visible: root.running;
         text: root.applying ? Tr.l.applying-permissions : Tr.l.apply-permissions;

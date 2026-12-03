@@ -1,0 +1,37 @@
+import { MatrixDot, Wordmark } from "wordmark.slint";
+import { FocusRing } from "controls.slint";
+import { Theme } from "theme.slint";
+export component BrandActivation {
+    in property <string> name;
+    in property <[MatrixDot]> dots;
+    in property <int> columns;
+    in property <bool> available;
+    out property <length> fallback-width: name-metric.preferred-width + 8px;
+    out property <length> content-height: root.columns > 0 ? 36px : max(36px, wrap-metric.preferred-height);
+    callback activated();
+    wrap-metric := Text { visible: false; width: root.width; text: root.name; font-size: 21px; font-weight: 650; wrap: word-wrap; accessible-role: none; }
+    name-metric := Text { visible: false; text: root.name; font-size: 21px; font-weight: 650; accessible-role: none; }
+    min-width: columns > 0 ? columns * 3.5px + 8px : min(root.fallback-width, root.width);
+    min-height: root.content-height;
+    vertical-stretch: 0;
+    forward-focus: scope;
+    accessible-role: button;
+    accessible-label: root.name;
+    accessible-enabled: root.available;
+    accessible-action-default => { if root.available { root.activated(); } }
+    FocusRing { shown: scope.has-focus && root.available; corner: 4px; }
+    VerticalLayout {
+        alignment: center;
+        if root.columns > 0: Wordmark { name: root.name; dots: root.dots; columns: root.columns; ink: Theme.accent; }
+        if root.columns == 0: Text { text: root.name; color: Theme.accent; font-size: 21px; font-weight: 650; wrap: word-wrap; accessible-role: none; }
+    }
+    TouchArea { enabled: root.available; mouse-cursor: pointer; clicked => { scope.focus(); root.activated(); } }
+    scope := FocusScope {
+        width: 0px;
+        enabled: root.available;
+        key-pressed(event) => {
+            if root.available && (event.text == " " || event.text == Key.Return) { root.activated(); return accept; }
+            return reject;
+        }
+    }
+}

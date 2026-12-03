@@ -116,6 +116,7 @@ impl Bridge {
         let worker = thread::Builder::new().name("inout-host".into()).spawn(move || {
             runtime.block_on(async move {
                 let mut session = HostSession::new(host);
+                let mut diagnostic_subscription = session.diagnostic_subscription();
                 session.observe().await;
                 let mut subscription = session.transfer_subscription();
                 // Bootstrap adoption with the same subscribe-then-snapshot
@@ -156,6 +157,13 @@ impl Bridge {
                             completed_command = request.id;
                             sink(BridgeUpdate { snapshot: last.clone(), completed_command });
                             next_sample = Instant::now() + Duration::from_millis(250);
+                        },
+                        _ = diagnostic_subscription.changed() => {
+                            // Diagnostic outcomes do not always create transfer
+                            // receipts (for example a rejected HEAD). The owner
+                            // consumes and joins its outcome before publication.
+                            session.observe().await;
+                            publish(&session, &sink, &mut last, completed_command);
                         },
                         changed = wait_for_transfer_change(&mut subscription), if waiting => {
                             dirty = true;

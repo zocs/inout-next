@@ -22,7 +22,7 @@ const MAX_BYTES: u64 = 64 * 1024 * 1024;
 const TIMEOUT: Duration = Duration::from_secs(30);
 const DEFAULT_KIB: usize = DEFAULT_DOWNLOAD_BUFFER_KIB;
 
-#[derive(Clone, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DiagnosticReport {
     pub bytes: u64,
@@ -32,7 +32,7 @@ pub struct DiagnosticReport {
     pub connections: usize,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DiagnosticStatus {
     pub enabled: bool,
@@ -197,6 +197,18 @@ pub(crate) struct Probe {
     path: String,
     connections: usize,
     buffer_kib: usize,
+}
+
+/// Opaque, caller-owned local sample. Dropping this handle or its `run` future
+/// releases the existing probe permit and all of its network work.
+pub struct DiagnosticTask {
+    pub(crate) probe: Probe,
+}
+
+impl DiagnosticTask {
+    pub async fn run(self) -> Result<DiagnosticReport, String> {
+        self.probe.run().await
+    }
 }
 impl Drop for Probe {
     fn drop(&mut self) {

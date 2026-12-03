@@ -25,7 +25,7 @@ use std::{
     },
     time::{Duration, Instant},
 };
-use view::{Pending, ViewState};
+use view::{DiagnosticAction, Pending, ViewState};
 
 slint::include_modules!();
 
@@ -48,6 +48,43 @@ fn send(
             ui.set_applying_permissions(action == Pending::ApplyPermissions);
         }
         Err(_) => state.error(ui, TextKey::ErrorCommand),
+    }
+}
+
+fn send_diagnostic(
+    handle: &BridgeHandle,
+    ui: &AppWindow,
+    state: &mut ViewState,
+    action: DiagnosticAction,
+) {
+    if action == DiagnosticAction::Run && ui.get_diagnostic_path().len() > 4096 {
+        state.diagnostic_local_problem = Some(TextKey::DiagnosticPathError);
+        state.render_diagnostics(ui);
+        return;
+    }
+    let Some(command) = state.diagnostic_command(ui, action) else {
+        return;
+    };
+    if action == DiagnosticAction::Close {
+        state.enable_after_start = false;
+    }
+    match handle.send(command) {
+        Ok(id) => {
+            state.diagnostic_pending.begin(id, action);
+            ui.set_diagnostic_pending(true);
+        }
+        Err(_) => {
+            state.diagnostic_local_problem = Some(match action {
+                DiagnosticAction::Enable => TextKey::DiagnosticEnableError,
+                DiagnosticAction::Apply | DiagnosticAction::Restore => {
+                    TextKey::DiagnosticApplyError
+                }
+                DiagnosticAction::Cancel => TextKey::DiagnosticCancelError,
+                DiagnosticAction::Close => TextKey::DiagnosticCloseError,
+                DiagnosticAction::Run => TextKey::DiagnosticFailure,
+            });
+            state.render_diagnostics(ui);
+        }
     }
 }
 
@@ -191,12 +228,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let opening = opening.clone();
         let ready = ready.clone();
         let preferences = preferences_path.clone();
+        let handle = handle.clone();
         ui.on_refresh(move || {
             let (Some(ui), Some(update)) = (weak.upgrade(), updates.take()) else {
                 return;
             };
             let exit = update.snapshot.exit_ready;
             let accepted = state.borrow_mut().apply(&ui, update);
+            if state.borrow().enable_after_start {
+                state.borrow_mut().enable_after_start = false;
+                send_diagnostic(
+                    &handle,
+                    &ui,
+                    &mut state.borrow_mut(),
+                    DiagnosticAction::Enable,
+                );
+            }
             if accepted {
                 remember(&ui, &state.borrow(), preferences.as_deref());
             }
@@ -228,6 +275,44 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let _ = slint::quit_event_loop();
             }
         });
+    }
+    {
+        let weak = ui.as_weak();
+        let state = state.clone();
+        let handle = handle.clone();
+        ui.on_brand_activated(move || {
+            let Some(ui) = weak.upgrade() else {
+                return;
+            };
+            let mut state = state.borrow_mut();
+            if state.activate_brand(&ui, Instant::now()) {
+                send_diagnostic(&handle, &ui, &mut state, DiagnosticAction::Enable);
+            }
+        });
+    }
+    for action in [
+        DiagnosticAction::Apply,
+        DiagnosticAction::Restore,
+        DiagnosticAction::Run,
+        DiagnosticAction::Cancel,
+        DiagnosticAction::Close,
+    ] {
+        let weak = ui.as_weak();
+        let state = state.clone();
+        let handle = handle.clone();
+        let callback = move || {
+            if let Some(ui) = weak.upgrade() {
+                send_diagnostic(&handle, &ui, &mut state.borrow_mut(), action);
+            }
+        };
+        match action {
+            DiagnosticAction::Apply => ui.on_diagnostic_apply(callback),
+            DiagnosticAction::Restore => ui.on_diagnostic_restore(callback),
+            DiagnosticAction::Run => ui.on_diagnostic_run(callback),
+            DiagnosticAction::Cancel => ui.on_diagnostic_cancel(callback),
+            DiagnosticAction::Close => ui.on_diagnostic_close(callback),
+            _ => unreachable!(),
+        }
     }
     {
         let weak = ui.as_weak();
@@ -307,6 +392,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ui.on_stop_sharing(move || {
             if let Some(ui) = weak.upgrade() {
                 let mut state = state.borrow_mut();
+                if !ui.get_running()
+                    || ui.get_busy()
+                    || ui.get_confirming()
+                    || state.pending.is_pending()
+                {
+                    return;
+                }
                 state.local_problem = None;
                 state.notice = None;
                 send(

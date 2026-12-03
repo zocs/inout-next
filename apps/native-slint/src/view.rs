@@ -6,6 +6,7 @@ use share_host::{
 use share_http::{TransferKind, TransferRecord, TransferState};
 use share_native_slint::{
     bridge::BridgeUpdate,
+    diagnostics::{buffer_from_index, buffer_index, connections_from_index, ActivationTracker},
     folders::CommonFolder,
     presentation::{format_bytes, text, Locale, TextKey},
     qr::Symbol,
@@ -24,6 +25,16 @@ pub enum Pending {
     Cancel,
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum DiagnosticAction {
+    Enable,
+    Apply,
+    Restore,
+    Run,
+    Cancel,
+    Close,
+}
+
 pub struct ViewState {
     pub locale: Locale,
     /// False while the language still follows the system preference.
@@ -36,6 +47,10 @@ pub struct ViewState {
     pub notice: Option<TextKey>,
     pub resources_ready: bool,
     pub common: Vec<(CommonFolder, PathBuf)>,
+    pub diagnostic_pending: CommandCompletion<DiagnosticAction>,
+    pub activations: ActivationTracker,
+    pub diagnostic_local_problem: Option<TextKey>,
+    pub enable_after_start: bool,
     rows: Rc<VecModel<TransferRow>>,
     row_ids: Vec<u64>,
     records: Vec<TransferRecord>,
@@ -63,6 +78,10 @@ impl ViewState {
             notice: None,
             resources_ready,
             common,
+            diagnostic_pending: CommandCompletion::default(),
+            activations: ActivationTracker::default(),
+            diagnostic_local_problem: None,
+            enable_after_start: false,
             rows,
             row_ids: Vec::new(),
             records: Vec::new(),
@@ -73,6 +92,48 @@ impl ViewState {
     /// True only when a completed Start/Apply accepted the published policy.
     pub fn apply(&mut self, ui: &AppWindow, update: BridgeUpdate) -> bool {
         let snapshot = update.snapshot;
+        let diagnostic_action = self
+            .diagnostic_pending
+            .finish_through(update.completed_command);
+        ui.set_diagnostic_pending(self.diagnostic_pending.is_pending());
+        let diagnostic_ok = snapshot.diagnostics.problem.is_none();
+        if diagnostic_action.is_some() && diagnostic_ok {
+            self.diagnostic_local_problem = None;
+        }
+        if !diagnostic_ok && diagnostic_action.is_some() {
+            self.diagnostic_local_problem = match diagnostic_action {
+                Some(DiagnosticAction::Enable) => Some(TextKey::DiagnosticEnableError),
+                Some(DiagnosticAction::Apply | DiagnosticAction::Restore) => {
+                    Some(TextKey::DiagnosticApplyError)
+                }
+                Some(DiagnosticAction::Close) => Some(TextKey::DiagnosticCloseError),
+                Some(DiagnosticAction::Cancel)
+                    if snapshot.diagnostics.problem.as_deref() != Some("Local test canceled") =>
+                {
+                    Some(TextKey::DiagnosticCancelError)
+                }
+                _ => None,
+            };
+        }
+        if matches!(
+            diagnostic_action,
+            Some(DiagnosticAction::Enable | DiagnosticAction::Apply | DiagnosticAction::Restore)
+        ) && diagnostic_ok
+        {
+            ui.set_diagnostic_buffer_index(buffer_index(snapshot.diagnostics.status.buffer_kib));
+        }
+        if diagnostic_action == Some(DiagnosticAction::Close)
+            && diagnostic_ok
+            && !snapshot.diagnostics.status.enabled
+        {
+            ui.set_diagnostics_visible(false);
+            ui.set_diagnostic_path("".into());
+            ui.set_diagnostic_buffer_index(buffer_index(
+                snapshot.diagnostics.status.default_buffer_kib,
+            ));
+            ui.set_diagnostic_connections_index(0);
+            self.enable_after_start = false;
+        }
         let previous_revision = self
             .snapshot
             .as_ref()
@@ -81,7 +142,14 @@ impl ViewState {
         let draft = Self::draft_permissions(ui);
         let previous_confirmation = self.snapshot.as_ref().and_then(|state| state.confirmation);
         let pending = self.pending.finish_through(update.completed_command);
+        let was_running = ui.get_running();
         ui.set_running(snapshot.host.running);
+        if was_running && !ui.get_running() {
+            ui.set_diagnostic_buffer_index(buffer_index(
+                snapshot.diagnostics.status.default_buffer_kib,
+            ));
+            self.diagnostic_local_problem = None;
+        }
         ui.set_busy(self.pending.is_pending());
         if pending.is_some() {
             ui.set_applying_permissions(false);
@@ -118,6 +186,12 @@ impl ViewState {
                 .snapshot
                 .as_ref()
                 .is_some_and(|snapshot| snapshot.policy.is_some());
+        if pending == Some(Pending::Start) && ui.get_running() && ui.get_diagnostics_visible() {
+            self.enable_after_start = true;
+        }
+        if pending == Some(Pending::Start) && ui.get_running() {
+            ui.invoke_connection_enter();
+        }
         if accepted {
             let policy = self
                 .snapshot
@@ -146,12 +220,181 @@ impl ViewState {
             Some(Pending::Start | Pending::Confirm) if !ui.get_running() => ui.invoke_focus_start(),
             Some(Pending::Cancel) if ui.get_running() => ui.invoke_focus_stop(),
             Some(Pending::ApplyPermissions) if accepted => ui.invoke_focus_stop(),
-            Some(Pending::ApplyPermissions) if ui.get_running() && !ui.get_confirming() => {
+            Some(Pending::ApplyPermissions)
+                if ui.get_running() && !ui.get_interaction_blocked() =>
+            {
                 ui.invoke_focus_apply()
             }
             _ => {}
         }
+        if diagnostic_action == Some(DiagnosticAction::Close)
+            && !ui.get_interaction_blocked()
+            && pending.is_none()
+            && !self.pending.is_pending()
+        {
+            if !ui.get_diagnostics_visible() {
+                ui.invoke_focus_brand();
+            } else {
+                ui.invoke_focus_diagnostic_close();
+            }
+        } else if matches!(
+            diagnostic_action,
+            Some(DiagnosticAction::Apply | DiagnosticAction::Restore | DiagnosticAction::Cancel)
+        ) && !ui.get_interaction_blocked()
+            && ui.get_running()
+            && ui.get_diagnostics_visible()
+            && pending.is_none()
+            && !self.pending.is_pending()
+        {
+            if ui.get_diagnostic_running() || ui.get_diagnostic_path().is_empty() {
+                ui.invoke_focus_diagnostic_close();
+            } else {
+                ui.invoke_focus_diagnostic_run();
+            }
+        }
         accepted
+    }
+
+    pub fn activate_brand(&mut self, ui: &AppWindow, now: std::time::Instant) -> bool {
+        if !ui.get_ready()
+            || ui.get_busy()
+            || ui.get_interaction_blocked()
+            || self.pending.is_pending()
+            || self.diagnostic_pending.is_pending()
+        {
+            return false;
+        }
+        if !self.activations.activate(now) {
+            return false;
+        }
+        if !ui.get_diagnostics_visible() {
+            ui.set_diagnostics_visible(true);
+            self.diagnostic_local_problem = None;
+            ui.invoke_focus_diagnostics();
+        }
+        true
+    }
+
+    pub fn diagnostic_command(
+        &self,
+        ui: &AppWindow,
+        action: DiagnosticAction,
+    ) -> Option<SessionCommand> {
+        let snapshot = self.snapshot.as_ref()?;
+        if !ui.get_diagnostics_visible()
+            || snapshot.exit_ready
+            || snapshot.confirmation.is_some()
+            || ui.get_busy()
+            || ui.get_interaction_blocked()
+            || self.pending.is_pending()
+            || self.diagnostic_pending.is_pending()
+        {
+            return None;
+        }
+        if action == DiagnosticAction::Close {
+            return Some(SessionCommand::SetDiagnosticMode(false));
+        }
+        if !snapshot.host.running {
+            return None;
+        }
+        let status = &snapshot.diagnostics.status;
+        if action == DiagnosticAction::Enable {
+            return (!status.enabled).then_some(SessionCommand::SetDiagnosticMode(true));
+        }
+        if action == DiagnosticAction::Cancel {
+            return status
+                .running
+                .then_some(SessionCommand::CancelDiagnosticTest);
+        }
+        if !status.enabled || status.running {
+            return None;
+        }
+        Some(match action {
+            DiagnosticAction::Apply => SessionCommand::SetDownloadBuffer(buffer_from_index(
+                ui.get_diagnostic_buffer_index(),
+            )?),
+            DiagnosticAction::Restore => SessionCommand::ResetDiagnosticSettings,
+            DiagnosticAction::Run => {
+                let path = ui.get_diagnostic_path().to_string();
+                if path.is_empty() || path.len() > 4096 {
+                    return None;
+                }
+                SessionCommand::RunDiagnosticTest {
+                    path,
+                    connections: connections_from_index(ui.get_diagnostic_connections_index())?,
+                }
+            }
+            _ => return None,
+        })
+    }
+
+    pub fn render_diagnostics(&self, ui: &AppWindow) {
+        let Some(snapshot) = &self.snapshot else {
+            return;
+        };
+        let diagnostics = &snapshot.diagnostics;
+        ui.set_diagnostic_current_buffer(
+            text(self.locale, TextKey::DiagnosticCurrentBuffer)
+                .replace("{buffer}", &diagnostics.status.buffer_kib.to_string())
+                .into(),
+        );
+        ui.set_diagnostic_enabled(diagnostics.status.enabled && snapshot.host.running);
+        ui.set_diagnostic_running(diagnostics.status.running && snapshot.host.running);
+        let status = if let Some(key) = self.diagnostic_local_problem {
+            text(self.locale, key)
+        } else if !snapshot.host.running {
+            ""
+        } else {
+            diagnostics
+                .problem
+                .as_deref()
+                .map(|detail| share_native_slint::diagnostics::problem(self.locale, detail))
+                .unwrap_or("")
+        };
+        ui.set_diagnostic_status(status.into());
+        let report = diagnostics.status.result.as_ref().filter(|report| {
+            snapshot.host.running
+                && ui.get_diagnostics_visible()
+                && report.duration_ms.is_finite()
+                && report.duration_ms >= 0.0
+                && report.mib_per_second.is_finite()
+                && report.mib_per_second >= 0.0
+        });
+        ui.set_diagnostic_bytes(
+            report
+                .map(|r| r.bytes.to_string())
+                .unwrap_or_default()
+                .into(),
+        );
+        ui.set_diagnostic_duration(
+            report
+                .map(|r| format!("{:.1} ms", r.duration_ms))
+                .unwrap_or_default()
+                .into(),
+        );
+        ui.set_diagnostic_throughput(
+            report
+                .map(|r| format!("{:.2} MiB/s", r.mib_per_second))
+                .unwrap_or_default()
+                .into(),
+        );
+        ui.set_diagnostic_sample(
+            report
+                .map(|r| match self.locale {
+                    Locale::English => format!(
+                        "{} KiB buffer with {} connections",
+                        r.buffer_kib, r.connections
+                    ),
+                    Locale::Simplified => {
+                        format!("{} KiB 缓冲区，{} 个连接", r.buffer_kib, r.connections)
+                    }
+                    Locale::Traditional => {
+                        format!("{} KiB 緩衝區，{} 個連線", r.buffer_kib, r.connections)
+                    }
+                })
+                .unwrap_or_default()
+                .into(),
+        );
     }
 
     pub fn draft_permissions(ui: &AppWindow) -> SharingPermissions {
@@ -178,7 +421,7 @@ impl ViewState {
             || snapshot.exit_ready
             || self.pending.is_pending()
             || ui.get_busy()
-            || ui.get_confirming()
+            || ui.get_interaction_blocked()
             || !ui.get_permissions_dirty()
         {
             return None;
@@ -191,6 +434,7 @@ impl ViewState {
     }
 
     pub fn render(&mut self, ui: &AppWindow, force_locale: bool) {
+        self.render_diagnostics(ui);
         let locale = self.locale;
         if force_locale {
             ui.global::<Tr>().set_l(labels(locale));
@@ -487,5 +731,6 @@ fn labels(locale: Locale) -> Labels {
         perm_upload: PermUpload, perm_manage: PermManage, perm_rename: PermRename,
         perm_delete: PermDelete, delete_key_hint: DeleteKeyHint, permission_timing: PermissionTiming,
         apply_permissions: ApplyPermissions, applying_permissions: ApplyingPermissions,
+        connection_heading: ConnectionHeading, no_address: NoAddress, key_short_hint: KeyShortHint, custom_permissions: CustomPermissions, custom_permissions_detail: CustomPermissionsDetail, permissions_browser_hint: PermissionsBrowserHint, diagnostics: Diagnostics, diagnostic_close: DiagnosticClose, diagnostic_stopped: DiagnosticStopped, diagnostic_buffer: DiagnosticBuffer, diagnostic_connections: DiagnosticConnections, diagnostic_path: DiagnosticPath, diagnostic_path_hint: DiagnosticPathHint, diagnostic_apply: DiagnosticApply, diagnostic_restore: DiagnosticRestore, diagnostic_run: DiagnosticRun, diagnostic_running: DiagnosticRunning, diagnostic_cancel: DiagnosticCancel, diagnostic_temporary: DiagnosticTemporary, diagnostic_boundary: DiagnosticBoundary, diagnostic_bytes: DiagnosticBytes, diagnostic_duration: DiagnosticDuration, diagnostic_throughput: DiagnosticThroughput,
     }
 }

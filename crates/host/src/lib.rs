@@ -5,14 +5,14 @@ mod session;
 pub use network::{LinkKind, ShareEndpoint};
 pub use permissions::SharingPermissions;
 pub use session::{
-    HostSession, Interrupt, ProblemAction, ProblemReason, SessionCommand, SessionProblem,
-    SessionSnapshot,
+    HostSession, Interrupt, ProblemAction, ProblemReason, SessionCommand, SessionDiagnostics,
+    SessionProblem, SessionSnapshot,
 };
 #[path = "diagnostics.rs"]
 pub(crate) mod diagnostics;
 pub use capabilities::{HostCapabilities, StorageKind};
 use diagnostics::Diagnostics;
-pub use diagnostics::{DiagnosticReport, DiagnosticStatus};
+pub use diagnostics::{DiagnosticReport, DiagnosticStatus, DiagnosticTask};
 use serde::{Deserialize, Serialize};
 pub use share_http::PolicyStatus;
 use share_http::{KeyUpdate, PolicyUpdate, RunningServer, ServerConfig, ServerError, WebBundle};
@@ -428,15 +428,27 @@ impl HostController {
         path: String,
         connections: usize,
     ) -> Result<DiagnosticReport, String> {
-        let probe = {
-            let state = self.state.lock().await;
-            state
+        self.begin_diagnostic_test(path, connections)
+            .await?
+            .run()
+            .await
+    }
+
+    /// Validate and acquire the single probe under lifecycle ownership without
+    /// waiting for any socket work. The returned handle owns that work.
+    pub async fn begin_diagnostic_test(
+        &self,
+        path: String,
+        connections: usize,
+    ) -> Result<DiagnosticTask, String> {
+        let state = self.state.lock().await;
+        Ok(DiagnosticTask {
+            probe: state
                 .diagnostics
                 .as_ref()
                 .ok_or("Start sharing before running a local test")?
-                .begin(path, connections)?
-        };
-        probe.run().await
+                .begin(path, connections)?,
+        })
     }
 
     pub async fn status(&self) -> HostStatus {

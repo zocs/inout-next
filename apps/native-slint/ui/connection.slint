@@ -2,38 +2,14 @@ import { ActionButton, ButtonKind, Choice, Disclosure, StateChip, TextField } fr
 import { CodeModule, ShareCode } from "code.slint";
 import { Tr } from "text.slint";
 import { Theme, Heading, Label, Body, Hint } from "theme.slint";
-
 export struct EndpointRow { url: string, title: string }
 export struct PermissionChip { text: string, state: string, on: bool }
 
-component Step inherits HorizontalLayout {
-    in property <string> number;
-    in property <string> text;
-    spacing: 12px;
-    VerticalLayout {
-        alignment: start;
-        Rectangle {
-            width: 24px;
-            height: 24px;
-            border-radius: 12px;
-            background: Theme.wash;
-            Text {
-                text: root.number;
-                color: Theme.accent;
-                font-size: 13px;
-                font-weight: 700;
-                accessible-role: none;
-            }
-        }
-    }
-    Body { text: root.text; vertical-alignment: center; horizontal-stretch: 1; }
-}
-
-// The address other devices use: a scannable code, the address in words,
-// which connection it belongs to, and what visitors are allowed to do.
 export component SharePanel inherits Rectangle {
     in property <bool> running;
     in property <bool> enabled;
+    in property <length> qr-size: 212px;
+    in property <float> arrival: 1;
     in property <[CodeModule]> code-modules;
     in property <int> code-side;
     in property <[EndpointRow]> endpoints;
@@ -49,152 +25,108 @@ export component SharePanel inherits Rectangle {
     callback endpoint-selected(int);
     callback copy-address();
     callback browser-result(bool);
-
-    min-width: 340px;
+    min-width: 0px;
     min-height: layout.min-height;
-    background: Theme.surface;
-    border-radius: 16px;
-    border-width: 1px;
-    border-color: root.running ? Theme.accent.with-alpha(0.55) : Theme.border;
-    animate border-color { duration: Theme.settle; easing: ease-out; }
-
+    background: transparent;
     layout := VerticalLayout {
         alignment: start;
-        padding: 24px;
-        spacing: 16px;
-
-        HorizontalLayout {
-            spacing: 10px;
-            VerticalLayout {
-                alignment: center;
-                Rectangle {
-                    width: 10px;
-                    height: 10px;
-                    border-radius: 5px;
-                    background: root.running ? Theme.accent : Theme.field-border;
-                    animate background { duration: Theme.settle; easing: ease-out; }
+        spacing: 20px;
+        Rectangle {
+            min-height: connection.min-height;
+            background: root.running ? Theme.shell : Theme.sunken;
+            border-radius: 4px;
+            connection := VerticalLayout {
+                alignment: start;
+                padding: 20px;
+                spacing: 12px;
+                Heading {
+                    text: Tr.l.connection-heading;
+                    font-size: 22px;
+                    color: root.running ? Theme.shell-ink : Theme.ink;
+                }
+                if !root.running: VerticalLayout {
+                    spacing: 12px;
+                    Hint { text: Tr.l.no-address; }
+                    Body { text: Tr.l.step-choose; }
+                    Body { text: Tr.l.step-start; }
+                    Body { text: Tr.l.step-scan; }
+                }
+                if root.running: VerticalLayout {
+                    spacing: 12px;
+                    opacity: root.arrival;
+                    animate opacity { duration: Theme.reduce-motion ? 0ms : 180ms; easing: ease-out; }
+                    Hint { text: root.selected-title; color: Theme.shell-muted; }
+                    if !root.local-only && root.code-side > 0: HorizontalLayout {
+                        alignment: center;
+                        ShareCode {
+                            width: root.qr-size;
+                            height: root.qr-size;
+                            modules: root.code-modules;
+                            side: root.code-side;
+                            label: Tr.l.code + ": " + root.selected-address + ". " + Tr.l.scan;
+                        }
+                    }
+                    if root.local-only: Body {
+                        text: root.lan-missing ? Tr.l.no-lan : Tr.l.local-only-note;
+                        color: Theme.shell-ink;
+                    }
+                    TextField {
+                        focus-tint: Theme.shell-ink;
+                        text: root.selected-address;
+                        label: Tr.l.address;
+                        description: Tr.l.scan;
+                        read-only: true;
+                        enabled: root.enabled;
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        ActionButton {
+                            focus-tint: Theme.shell-ink;
+                            text: Tr.l.copy-address;
+                            available: root.enabled && !root.selected-address.is-empty;
+                            horizontal-stretch: 1;
+                            activated => { root.copy-address(); }
+                        }
+                        ActionButton {
+                            focus-tint: Theme.shell-ink;
+                            text: Tr.l.open-browser;
+                            available: root.enabled && !root.selected-address.is-empty;
+                            horizontal-stretch: 1;
+                            activated => { root.browser-result(Platform.open-url(root.selected-address)); }
+                        }
+                    }
+                    if !root.notice.is-empty: Body {
+                        text: root.notice;
+                        color: Theme.shell-ink;
+                        font-weight: 600;
+                        accessible-live-region: polite;
+                    }
                 }
             }
-            Heading {
-                text: root.running ? Tr.l.running : Tr.l.stopped;
-                horizontal-stretch: 1;
-                accessible-live-region: polite;
-            }
         }
-
-        if !root.running: VerticalLayout {
-            spacing: 14px;
-            Hint { text: Tr.l.scan; }
-            Step { number: "1"; text: Tr.l.step-choose; }
-            Step { number: "2"; text: Tr.l.step-start; }
-            Step { number: "3"; text: Tr.l.step-scan; }
-        }
-
-        if root.running && !root.local-only && root.code-side > 0: VerticalLayout {
-            spacing: 8px;
-            HorizontalLayout {
-                alignment: center;
-                ShareCode {
-                    width: 212px;
-                    height: 212px;
-                    modules: root.code-modules;
-                    side: root.code-side;
-                    label: Tr.l.code + ": " + root.selected-address;
-                    border-width: 1px;
-                    border-color: Theme.border;
-                }
-            }
-            Hint { text: Tr.l.scan; horizontal-alignment: center; }
-        }
-
-        if root.running && root.local-only: Rectangle {
-            min-height: local-layout.min-height;
-            background: Theme.sunken;
-            border-radius: 10px;
-            local-layout := VerticalLayout {
-                padding: 14px;
-                Body { text: root.lan-missing ? Tr.l.no-lan : Tr.l.local-only-note; }
-            }
-        }
-
-        if root.running: VerticalLayout {
-            spacing: 4px;
-            Hint { text: root.selected-title; }
-            TextField {
-                text: root.selected-address;
-                label: Tr.l.address;
-                read-only: true;
-                enabled: root.enabled;
-            }
-        }
-
-        if root.running: HorizontalLayout {
-            spacing: 8px;
-            ActionButton {
-                kind: ButtonKind.primary;
-                text: Tr.l.copy-address;
-                available: root.enabled;
-                horizontal-stretch: 1;
-                activated => { root.copy-address(); }
-            }
-            ActionButton {
-                text: Tr.l.open-browser;
-                available: root.enabled;
-                horizontal-stretch: 1;
-                activated => { root.browser-result(Platform.open-url(root.selected-address)); }
-            }
-        }
-
-        if root.running && !root.notice.is-empty: Body {
-            text: root.notice;
-            color: Theme.accent;
-            font-weight: 600;
-            accessible-live-region: polite;
-        }
-
         if root.running && root.endpoints.length > 1: VerticalLayout {
             spacing: 8px;
-            HorizontalLayout {
-                alignment: start;
-                Disclosure {
-                    text: Tr.l.switch-connection + " (" + root.endpoints.length + ")";
-                    open <=> root.connections-open;
-                    enabled: root.enabled;
-                }
+            Disclosure {
+                text: Tr.l.switch-connection + " (" + root.endpoints.length + ")";
+                open <=> root.connections-open;
+                enabled: root.enabled;
             }
             if root.connections-open: VerticalLayout {
                 spacing: 6px;
                 for endpoint[index] in root.endpoints: Choice {
-                    title: endpoint.title;
-                    detail: endpoint.url;
+                    title: endpoint.title; detail: endpoint.url;
                     checked: index == root.endpoint-index;
                     enabled: root.enabled;
                     chosen => { root.endpoint-selected(index); }
                 }
             }
         }
-
-        if root.running: Rectangle { height: 1px; background: Theme.border; }
-
         if root.running: VerticalLayout {
-            spacing: 10px;
+            spacing: 8px;
             accessible-role: groupbox;
             accessible-label: Tr.l.current-permissions;
             Label { text: Tr.l.current-permissions; accessible-role: none; }
-            for pair in ceil(root.permissions.length / 2): HorizontalLayout {
-                spacing: 8px;
-                alignment: start;
-                StateChip {
-                    text: root.permissions[pair * 2].text;
-                    state: root.permissions[pair * 2].state;
-                    on: root.permissions[pair * 2].on;
-                }
-                if pair * 2 + 1 < root.permissions.length: StateChip {
-                    text: root.permissions[pair * 2 + 1].text;
-                    state: root.permissions[pair * 2 + 1].state;
-                    on: root.permissions[pair * 2 + 1].on;
-                }
-            }
+            for permission in root.permissions: StateChip { text: permission.text; state: permission.state; on: permission.on; }
             Hint { text: root.access-summary; }
         }
     }

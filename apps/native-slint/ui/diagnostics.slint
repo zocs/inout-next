@@ -1,0 +1,91 @@
+import { ActionButton, Select, TextField } from "controls.slint";
+import { Theme, Heading, Label, Body, Hint } from "theme.slint";
+import { Tr } from "text.slint";
+export component DiagnosticsPanel inherits Rectangle {
+    in property <bool> running;
+    in property <bool> enabled;
+    in property <bool> mode-enabled;
+    in property <bool> pending;
+    in property <bool> probe-running;
+    in property <string> status;
+    in property <string> current-buffer;
+    in property <string> bytes;
+    in property <string> duration;
+    in property <string> throughput;
+    in property <string> sample;
+    in-out property <int> buffer-index: 7;
+    in-out property <int> connections-index;
+    in-out property <string> path;
+    callback apply-buffer(); callback restore(); callback run(); callback cancel(); callback close();
+    private property <bool> settings-enabled: root.enabled && root.running && root.mode-enabled && !root.pending && !root.probe-running;
+    min-height: layout.min-height;
+    public function focus-heading() { heading-focus.focus(); }
+    public function focus-run() { run-button.focus(); }
+    public function focus-close() { close-button.focus(); }
+    Rectangle { height: 1px; background: Theme.border; }
+
+    layout := VerticalLayout {
+        padding-top: 20px;
+        spacing: 12px;
+        HorizontalLayout {
+            alignment: start;
+            heading-focus := FocusScope {
+                horizontal-stretch: 1;
+                accessible-role: text;
+                accessible-label: Tr.l.diagnostics;
+                Heading { text: Tr.l.diagnostics; font-size: 17px; vertical-alignment: center; accessible-role: none; }
+            }
+            close-button := ActionButton { text: Tr.l.diagnostic-close; available: root.enabled && !root.pending; activated => { root.close(); } }
+        }
+        if !root.running: Hint { text: Tr.l.diagnostic-stopped; }
+        HorizontalLayout {
+            spacing: 16px;
+            alignment: start;
+            VerticalLayout {
+                spacing: 8px;
+                Label { text: Tr.l.diagnostic-buffer; }
+                Select { width: 180px; model: ["16 KiB", "32 KiB", "48 KiB", "64 KiB", "80 KiB", "96 KiB", "112 KiB", "128 KiB"]; label: Tr.l.diagnostic-buffer; current-index <=> root.buffer-index; enabled: root.settings-enabled; }
+            }
+            VerticalLayout {
+                spacing: 8px;
+                Label { text: Tr.l.diagnostic-connections; }
+                connection-select := Select { width: 132px; model: ["1", "2", "4", "8"]; label: Tr.l.diagnostic-connections; current-index <=> root.connections-index; enabled: root.settings-enabled; next-focus => { path-field.focus-input(); return true; } }
+            }
+        }
+        Hint { text: root.current-buffer; }
+        VerticalLayout {
+            spacing: 8px;
+            Label { text: Tr.l.diagnostic-path; }
+            path-field := TextField { text <=> root.path; label: Tr.l.diagnostic-path; placeholder: Tr.l.diagnostic-path-hint; description: Tr.l.diagnostic-path-hint; enabled: root.settings-enabled; previous-focus => { connection-select.focus(); return true; } }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            ActionButton { text: Tr.l.diagnostic-apply; available: root.settings-enabled; activated => { root.apply-buffer(); } }
+            ActionButton { text: Tr.l.diagnostic-restore; available: root.settings-enabled; activated => { root.restore(); } }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            run-button := ActionButton { text: Tr.l.diagnostic-run; available: root.settings-enabled && !root.path.is-empty; activated => { root.run(); } }
+            ActionButton { text: Tr.l.diagnostic-cancel; available: root.enabled && root.running && root.probe-running && !root.pending; activated => { root.cancel(); } }
+        }
+        Hint { text: Tr.l.diagnostic-temporary; }
+        Hint { text: Tr.l.diagnostic-boundary; }
+        if root.probe-running || !root.status.is-empty: Body {
+            text: root.status.is-empty ? Tr.l.diagnostic-running : root.status;
+            color: Theme.ink;
+            accessible-live-region: polite;
+        }
+        if !root.bytes.is-empty: VerticalLayout {
+            spacing: 8px;
+            HorizontalLayout {
+                spacing: 24px;
+                VerticalLayout { spacing: 4px; Body { text: root.bytes; font-size: 16px; font-weight: 600; } Hint { text: Tr.l.diagnostic-bytes; } }
+                VerticalLayout { spacing: 4px; Body { text: root.duration; font-size: 16px; font-weight: 600; } Hint { text: Tr.l.diagnostic-duration; } }
+                VerticalLayout { spacing: 4px; Body { text: root.throughput; font-size: 16px; font-weight: 600; } Hint { text: Tr.l.diagnostic-throughput; } }
+            }
+            Hint { text: root.sample; }
+        }
+    }
+}

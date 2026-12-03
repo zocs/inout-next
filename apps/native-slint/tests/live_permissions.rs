@@ -49,6 +49,8 @@ fn fixture() -> (AppWindow, ViewState) {
     let mut state = ViewState::new(Locale::English, true, true, vec![], &ui);
     state.render(&ui, true);
     ui.show().unwrap();
+    control(&ui, AccessibleRole::Button, "Permissions")
+        .accessible_action(&AccessibilityAction::Default);
     settle();
     (ui, state)
 }
@@ -96,7 +98,7 @@ fn focused_label(ui: &AppWindow) -> String {
 
 fn focus_by_keyboard(ui: &AppWindow, label: &str) {
     ui.invoke_focus_stop();
-    for _ in 0..24 {
+    for _ in 0..48 {
         if focused_label(ui) == label {
             return;
         }
@@ -149,14 +151,14 @@ fn actual_toggles_are_independent_and_presets_are_only_defaults() {
     );
     ui.set_key("PUBLIC-DUMMY".into());
     settle();
-    activate(&ui, AccessibleRole::RadioButton, "Also manage files");
+    activate(&ui, AccessibleRole::RadioButton, "Allow file management");
     assert_eq!(flags(&ui), [true, true, true, true]);
     activate(&ui, AccessibleRole::Switch, "Manage files");
     assert_eq!(flags(&ui), [true, false, true, true]);
     ui.set_key("".into());
     settle();
     assert_eq!(flags(&ui), [true, false, true, false]);
-    activate(&ui, AccessibleRole::RadioButton, "Also upload");
+    activate(&ui, AccessibleRole::RadioButton, "Allow uploads");
     assert_eq!(flags(&ui), [true, false, false, false]);
     activate(&ui, AccessibleRole::RadioButton, "View and download");
     assert_eq!(flags(&ui), [false, false, false, false]);
@@ -428,14 +430,14 @@ fn stopped_permission_editor_can_scroll_into_view_and_accept_real_pointer_input(
         settle();
         let item = control(&ui, AccessibleRole::Switch, "Rename");
         let center = item.map_to_native_window(item.geometry().center());
-        if (100. ..550.).contains(&center.y) {
+        if (70. ..526.).contains(&center.y) {
             break;
         }
     }
     let item = control(&ui, AccessibleRole::Switch, "Rename");
     let center = item.map_to_native_window(item.geometry().center());
     assert!(
-        center.y < y_before && (100. ..550.).contains(&center.y),
+        center.y < y_before && (70. ..526.).contains(&center.y),
         "scroll must expose the actual toggle: {y_before} -> {}",
         center.y
     );
