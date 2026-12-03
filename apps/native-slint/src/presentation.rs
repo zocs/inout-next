@@ -165,6 +165,15 @@ impl Access {
     pub fn manage(self) -> bool {
         self == Self::Manage
     }
+
+    pub fn permissions(self, keyed: bool) -> share_host::SharingPermissions {
+        share_host::SharingPermissions {
+            upload: self.uploads(),
+            manage: self.manage(),
+            rename: self.manage(),
+            delete: self.manage() && keyed,
+        }
+    }
 }
 
 /// A short size with binary multiples, as file managers show it.
@@ -288,7 +297,7 @@ catalog! {
     HideKey => ("Hide", "隐藏", "隱藏"),
     Advanced => ("Network and port", "网络和端口", "網路和連接埠"),
     SharingFolder => ("Shared folder", "正在分享的文件夹", "正在分享的資料夾"),
-    StopHint => ("Stop sharing to choose another folder or change access.", "停止分享后可以更换文件夹或调整权限。", "停止分享後可以更換資料夾或調整權限。"),
+    StopHint => ("Stop sharing to change the folder, access key, network or port.", "停止分享后可以更换文件夹、口令、网络或端口。", "停止分享後可以更換資料夾、口令、網路或連接埠。"),
     Scan => ("Other devices scan the code or type the address to open it in a browser.", "其他设备扫码或输入地址，即可在浏览器中访问。", "其他裝置掃碼或輸入位址，即可在瀏覽器中存取。"),
     Code => ("QR code", "二维码", "QR 碼"),
     SwitchConnection => ("Other connections", "其他连接", "其他連線"),
@@ -314,7 +323,14 @@ catalog! {
     PermBrowse => ("View and download", "查看和下载", "檢視和下載"),
     PermUpload => ("Upload", "上传", "上傳"),
     PermManage => ("Manage files", "管理文件", "管理檔案"),
+    PermRename => ("Rename", "重命名", "重新命名"),
     PermDelete => ("Delete", "删除", "刪除"),
+    DeleteKeyHint => ("Deleting files needs an access key.", "删除文件需要设置访问口令。", "刪除檔案需要設定存取口令。"),
+    PermissionTiming => ("New requests use the new permissions. Existing transfers finish under their original permissions.", "新请求使用新权限。已有传输仍按原权限完成。", "新請求使用新權限。既有傳輸仍按原權限完成。"),
+    ApplyPermissions => ("Apply permissions", "应用权限", "套用權限"),
+    ApplyingPermissions => ("Applying permissions…", "正在应用权限…", "正在套用權限…"),
+    PermissionsApplied => ("Permissions updated.", "权限已更新。", "權限已更新。"),
+    ErrorPermissions => ("Could not update permissions. Review the current permissions and access key requirement, then try again.", "无法更新权限。请检查当前权限和口令要求后重试。", "無法更新權限。請檢查目前權限和口令要求後重試。"),
     Allowed => ("allowed", "允许", "允許"),
     NotAllowed => ("not allowed", "不允许", "不允許"),
     ErrorResources => ("The web pages are missing or inside the shared folder. Reinstall the complete package or choose another folder.", "网页资源缺失或位于分享的文件夹内。请重新安装完整的包，或选择其他文件夹。", "網頁資源遺失或位於分享的資料夾內。請重新安裝完整套件，或選擇其他資料夾。"),

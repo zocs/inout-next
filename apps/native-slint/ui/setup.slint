@@ -1,13 +1,21 @@
 import { ActionButton, ButtonKind, Choice, Disclosure, TextField, Toggle } from "controls.slint";
 import { Tr } from "text.slint";
 import { Theme, Heading, Label, Body, Hint } from "theme.slint";
+import { PermissionEditor } from "permissions.slint";
 
-// Choosing what to share and how, then the one primary action. While sharing
-// is active the drafts give way to a short summary and Stop.
+// Choose the folder and startup settings, then keep independent permission
+// drafts beside the active folder summary and explicit Apply/Stop actions.
 export component SharingSetup inherits Rectangle {
     in property <bool> enabled;
     in property <bool> running;
     in property <bool> busy;
+    in property <bool> applying-permissions;
+    in property <bool> permissions-dirty;
+    in property <bool> key-available;
+    in-out property <bool> draft-upload;
+    in-out property <bool> draft-manage;
+    in-out property <bool> draft-rename;
+    in-out property <bool> draft-delete;
     in property <string> problem;
     in property <string> shared-folder;
     in property <[string]> quick-folders;
@@ -22,8 +30,19 @@ export component SharingSetup inherits Rectangle {
     callback quick-folder(int);
     callback start-sharing();
     callback stop-sharing();
+    callback apply-permissions();
     public function focus-start() { start-button.focus(); }
     public function focus-stop() { stop-button.focus(); }
+    public function focus-apply() { permissions.focus-apply(); }
+    function preset(index: int) {
+        if root.enabled {
+            root.access-index = index;
+            root.draft-upload = index > 0;
+            root.draft-manage = index == 2;
+            root.draft-rename = index == 2;
+            root.draft-delete = index == 2 && root.key-available;
+        }
+    }
     private property <bool> editable: root.enabled && !root.running;
 
     min-width: 340px;
@@ -73,52 +92,6 @@ export component SharingSetup inherits Rectangle {
                         text: name;
                         available: root.editable && !root.busy;
                         activated => { root.quick-folder(index); }
-                    }
-                }
-            }
-            VerticalLayout {
-                spacing: 8px;
-                Label { text: Tr.l.access; }
-                readonly := Choice {
-                    title: Tr.l.readonly;
-                    detail: Tr.l.readonly-detail;
-                    checked: root.access-index == 0;
-                    enabled: root.editable;
-                    chosen => { root.access-index = 0; }
-                    step(delta) => {
-                        if delta > 0 {
-                            root.access-index = 1;
-                            uploadable.focus();
-                        }
-                    }
-                }
-                uploadable := Choice {
-                    title: Tr.l.uploadable;
-                    detail: Tr.l.uploadable-detail;
-                    checked: root.access-index == 1;
-                    enabled: root.editable;
-                    chosen => { root.access-index = 1; }
-                    step(delta) => {
-                        if delta > 0 {
-                            root.access-index = 2;
-                            manageable.focus();
-                        } else {
-                            root.access-index = 0;
-                            readonly.focus();
-                        }
-                    }
-                }
-                manageable := Choice {
-                    title: Tr.l.manageable;
-                    detail: Tr.l.manageable-detail;
-                    checked: root.access-index == 2;
-                    enabled: root.editable;
-                    chosen => { root.access-index = 2; }
-                    step(delta) => {
-                        if delta < 0 {
-                            root.access-index = 1;
-                            uploadable.focus();
-                        }
                     }
                 }
             }
@@ -179,6 +152,54 @@ export component SharingSetup inherits Rectangle {
                 accessible-label: Tr.l.sharing-folder + ": " + root.shared-folder;
             }
             Hint { text: Tr.l.stop-hint; }
+        }
+
+        VerticalLayout {
+            spacing: 8px;
+            readonly := Choice {
+                title: Tr.l.readonly;
+                detail: Tr.l.readonly-detail;
+                checked: !root.draft-upload && !root.draft-manage && !root.draft-rename && !root.draft-delete;
+                enabled: root.enabled;
+                chosen => { root.preset(0); }
+                step(delta) => {
+                    if delta > 0 { root.preset(1); uploadable.focus(); }
+                }
+            }
+            uploadable := Choice {
+                title: Tr.l.uploadable;
+                detail: Tr.l.uploadable-detail;
+                checked: root.draft-upload && !root.draft-manage && !root.draft-rename && !root.draft-delete;
+                enabled: root.enabled;
+                chosen => { root.preset(1); }
+                step(delta) => {
+                    if delta > 0 { root.preset(2); manageable.focus(); }
+                    else { root.preset(0); readonly.focus(); }
+                }
+            }
+            manageable := Choice {
+                title: Tr.l.manageable;
+                detail: Tr.l.manageable-detail;
+                checked: root.draft-upload && root.draft-manage && root.draft-rename
+                    && root.draft-delete == root.key-available;
+                enabled: root.enabled;
+                chosen => { root.preset(2); }
+                step(delta) => {
+                    if delta < 0 { root.preset(1); uploadable.focus(); }
+                }
+            }
+        }
+        permissions := PermissionEditor {
+            enabled: root.enabled && !root.busy;
+            running: root.running;
+            dirty: root.permissions-dirty;
+            applying: root.applying-permissions;
+            key-available: root.key-available;
+            upload <=> root.draft-upload;
+            manage <=> root.draft-manage;
+            rename <=> root.draft-rename;
+            delete <=> root.draft-delete;
+            apply-permissions => { root.apply-permissions(); }
         }
 
         if !root.problem.is-empty: Rectangle {

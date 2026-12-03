@@ -8,6 +8,144 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[test]
+fn live_permission_completion_retains_the_listener_and_original_paused_upload() {
+    use share_host::SharingPermissions;
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("files");
+    let web = temp.path().join("web");
+    std::fs::create_dir(&root).unwrap();
+    std::fs::create_dir_all(web.join("_next")).unwrap();
+    std::fs::write(
+        web.join("index.html"),
+        "<!doctype html><title>Bridge</title>",
+    )
+    .unwrap();
+    let (sender, receiver) = mpsc::channel();
+    let bridge = Bridge::spawn(
+        HostController::new(web).with_live_permissions(),
+        move |update| {
+            let _ = sender.send(update);
+        },
+    )
+    .unwrap();
+    let handle = bridge.handle();
+    let start = handle
+        .send(SessionCommand::StartWithPermissions {
+            root: root.clone(),
+            options: StartOptions {
+                network: false,
+                port: 0,
+                ..Default::default()
+            },
+            permissions: SharingPermissions {
+                upload: true,
+                ..Default::default()
+            },
+        })
+        .unwrap();
+    let started = next_update_matching(&receiver, |snapshot| snapshot.host.running);
+    assert_eq!(started.completed_command, start);
+    let url = started.snapshot.host.manager_url.clone().unwrap();
+    let address = url.strip_prefix("http://").unwrap();
+    let mut upload = std::net::TcpStream::connect(address).unwrap();
+    upload
+        .set_read_timeout(Some(Duration::from_secs(3)))
+        .unwrap();
+    upload.write_all(format!("PUT /api/v1/content?path=original.bin HTTP/1.1\r\nHost: {address}\r\nContent-Length: 6\r\nConnection: close\r\n\r\nabc").as_bytes()).unwrap();
+    let admitted = next_update_matching(&receiver, |snapshot| {
+        snapshot.transfers.records.iter().any(|record| {
+            record.path == "original.bin"
+                && record.bytes == 3
+                && record.state == TransferState::Active
+        })
+    });
+    let original = admitted
+        .snapshot
+        .transfers
+        .records
+        .iter()
+        .find(|record| record.path == "original.bin")
+        .unwrap()
+        .clone();
+    let revision = started.snapshot.policy.as_ref().unwrap().revision;
+    let apply = handle
+        .send(SessionCommand::UpdatePermissions {
+            expected_revision: revision,
+            permissions: SharingPermissions::default(),
+        })
+        .unwrap();
+    let changed = next_update_matching(&receiver, |snapshot| {
+        snapshot
+            .policy
+            .as_ref()
+            .is_some_and(|policy| policy.revision == revision + 1)
+    });
+    assert_eq!(changed.completed_command, apply);
+    assert_eq!(changed.snapshot.host.manager_url.as_ref(), Some(&url));
+    assert_eq!(changed.snapshot.host.root, started.snapshot.host.root);
+    assert_eq!(changed.snapshot.endpoints, started.snapshot.endpoints);
+    assert!(!changed.snapshot.policy.as_ref().unwrap().permissions.upload);
+    assert!(changed
+        .snapshot
+        .transfers
+        .records
+        .iter()
+        .any(|record| record.id == original.id && record.state == TransferState::Active));
+    let mut rejected = std::net::TcpStream::connect(address).unwrap();
+    rejected
+        .set_read_timeout(Some(Duration::from_secs(3)))
+        .unwrap();
+    rejected.write_all(format!("PUT /api/v1/content?path=rejected.bin HTTP/1.1\r\nHost: {address}\r\nContent-Length: 1\r\nConnection: close\r\n\r\nx").as_bytes()).unwrap();
+    let mut response = String::new();
+    rejected.read_to_string(&mut response).unwrap();
+    assert!(response.starts_with("HTTP/1.1 403"));
+    assert!(!root.join("rejected.bin").exists());
+    upload.write_all(b"def").unwrap();
+    response.clear();
+    upload.read_to_string(&mut response).unwrap();
+    assert!(response.starts_with("HTTP/1.1 201"));
+    assert!(response
+        .to_ascii_lowercase()
+        .contains(&format!("x-policy-revision: {revision}")));
+    let published = next_update_matching(&receiver, |snapshot| {
+        snapshot
+            .transfers
+            .records
+            .iter()
+            .any(|record| record.id == original.id && record.state == TransferState::Published)
+    });
+    assert_eq!(
+        published.completed_command, apply,
+        "passive completion preserves the action watermark"
+    );
+    assert_eq!(published.snapshot.host.manager_url.as_ref(), Some(&url));
+    assert_eq!(std::fs::read(root.join("original.bin")).unwrap(), b"abcdef");
+    let receipt = published
+        .snapshot
+        .transfers
+        .records
+        .iter()
+        .find(|record| record.id == original.id)
+        .unwrap();
+    assert_eq!(receipt.policy_revision, original.policy_revision);
+    assert_eq!(receipt.bytes, 6);
+    let mut pending = CommandCompletion::default();
+    pending.begin(apply, "apply");
+    assert_eq!(pending.finish_through(admitted.completed_command), None);
+    assert!(pending.is_pending());
+    assert_eq!(
+        pending.finish_through(published.completed_command),
+        Some("apply")
+    );
+    assert!(!pending.is_pending());
+    drop(bridge);
+    assert!(
+        std::net::TcpStream::connect(address).is_err(),
+        "bridge shutdown owns the listener"
+    );
+}
+
 fn next_matching(
     receiver: &mpsc::Receiver<BridgeUpdate>,
     matches: impl Fn(&SessionSnapshot) -> bool,

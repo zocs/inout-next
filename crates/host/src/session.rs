@@ -1,6 +1,9 @@
-use crate::{HostController, HostStatus, ShareEndpoint, StartFailure, StartOptions, StartReason};
+use crate::{
+    HostController, HostStatus, ShareEndpoint, SharingPermissions, StartFailure, StartOptions,
+    StartReason,
+};
 use serde::Serialize;
-use share_http::{TransferControl, TransferSnapshot};
+use share_http::{PolicyStatus, TransferControl, TransferSnapshot};
 use std::path::PathBuf;
 use tokio::sync::watch;
 
@@ -18,6 +21,15 @@ pub enum SessionCommand {
         root: PathBuf,
         options: StartOptions,
     },
+    StartWithPermissions {
+        root: PathBuf,
+        options: StartOptions,
+        permissions: SharingPermissions,
+    },
+    UpdatePermissions {
+        expected_revision: u64,
+        permissions: SharingPermissions,
+    },
     RequestStop,
     RequestClose,
     CancelInterrupt,
@@ -30,6 +42,7 @@ pub enum ProblemAction {
     SelectRoot,
     Start,
     Stop,
+    Permissions,
 }
 
 /// The setting a problem points at, so each renderer can localize its advice.
@@ -41,6 +54,7 @@ pub enum ProblemReason {
     Key,
     PortInUse,
     Port,
+    Policy,
     Other,
 }
 
@@ -68,6 +82,8 @@ pub struct SessionProblem {
 #[serde(rename_all = "camelCase")]
 pub struct SessionSnapshot {
     pub host: HostStatus,
+    /// Actual flags and revision of the current service; credentials stay private.
+    pub policy: Option<PolicyStatus>,
     /// Labelled share addresses in recommended order; empty while stopped.
     pub endpoints: Vec<ShareEndpoint>,
     pub transfers: TransferSnapshot,
@@ -100,6 +116,7 @@ impl HostSession {
                     active_settings: None,
                     capabilities,
                 },
+                policy: None,
                 endpoints: Vec::new(),
                 transfers: TransferSnapshot::default(),
                 confirmation: None,
@@ -119,6 +136,7 @@ impl HostSession {
 
     pub async fn observe(&mut self) {
         self.state.host = self.host.status().await;
+        self.state.policy = self.host.policy_status().await;
         self.state.endpoints = self.host.endpoints().await;
         if self.state.host.running && self.transfers.is_none() {
             self.transfers = self.host.transfer_control().await;
@@ -134,6 +152,13 @@ impl HostSession {
         if self.state.exit_ready {
             return;
         }
+        // A queued policy edit cannot change even the view snapshot while an
+        // interruption is awaiting confirmation.
+        if self.state.confirmation.is_some()
+            && matches!(command, SessionCommand::UpdatePermissions { .. })
+        {
+            return;
+        }
         // An existing running controller may be moved into this owner. Never
         // decide interruption from the constructor's provisional empty state.
         self.observe().await;
@@ -143,6 +168,7 @@ impl HostSession {
                 SessionCommand::SelectRoot(_)
                     | SessionCommand::Start(_)
                     | SessionCommand::StartWithRoot { .. }
+                    | SessionCommand::StartWithPermissions { .. }
             )
         {
             return;
@@ -163,6 +189,43 @@ impl HostSession {
                     Err(detail) => Some(Some(folder(detail))),
                 }
             }
+            SessionCommand::StartWithPermissions {
+                root,
+                options,
+                permissions,
+            } => match self.host.select_root(root).await {
+                Ok(_) => Some(
+                    self.start_with_permissions(options, permissions)
+                        .await
+                        .err(),
+                ),
+                Err(detail) => Some(Some(folder(detail))),
+            },
+            SessionCommand::UpdatePermissions {
+                expected_revision,
+                permissions,
+            } => match self
+                .host
+                .update_permissions(expected_revision, permissions)
+                .await
+            {
+                Ok(_) => {
+                    if self
+                        .state
+                        .problem
+                        .as_ref()
+                        .is_some_and(|problem| problem.action == ProblemAction::Permissions)
+                    {
+                        self.state.problem = None;
+                    }
+                    None
+                }
+                Err(detail) => Some(Some(SessionProblem {
+                    action: ProblemAction::Permissions,
+                    reason: ProblemReason::Policy,
+                    detail,
+                })),
+            },
             SessionCommand::RequestStop => {
                 if self.state.host.running && self.state.confirmation != Some(Interrupt::Close) {
                     self.state.confirmation = Some(Interrupt::Stop);
@@ -201,6 +264,25 @@ impl HostSession {
 
     async fn start(&mut self, options: StartOptions) -> Result<HostStatus, SessionProblem> {
         let result = self.host.start_checked(options).await;
+        self.started(result).await
+    }
+
+    async fn start_with_permissions(
+        &mut self,
+        options: StartOptions,
+        permissions: SharingPermissions,
+    ) -> Result<HostStatus, SessionProblem> {
+        let result = self
+            .host
+            .start_with_permissions_checked(options, permissions)
+            .await;
+        self.started(result).await
+    }
+
+    async fn started(
+        &mut self,
+        result: Result<HostStatus, StartFailure>,
+    ) -> Result<HostStatus, SessionProblem> {
         if result.is_ok() {
             self.transfers = self.host.transfer_control().await;
         }

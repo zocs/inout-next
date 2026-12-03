@@ -1,7 +1,9 @@
 mod capabilities;
 mod network;
+mod permissions;
 mod session;
 pub use network::{LinkKind, ShareEndpoint};
+pub use permissions::SharingPermissions;
 pub use session::{
     HostSession, Interrupt, ProblemAction, ProblemReason, SessionCommand, SessionProblem,
     SessionSnapshot,
@@ -12,7 +14,8 @@ pub use capabilities::{HostCapabilities, StorageKind};
 use diagnostics::Diagnostics;
 pub use diagnostics::{DiagnosticReport, DiagnosticStatus};
 use serde::{Deserialize, Serialize};
-use share_http::{RunningServer, ServerConfig, ServerError, WebBundle};
+pub use share_http::PolicyStatus;
+use share_http::{KeyUpdate, PolicyUpdate, RunningServer, ServerConfig, ServerError, WebBundle};
 use std::sync::Arc;
 use std::{
     net::{Ipv4Addr, SocketAddr},
@@ -132,6 +135,7 @@ impl HostState {
 pub struct HostController {
     web: WebSource,
     capabilities: HostCapabilities,
+    live_permissions: bool,
     state: Mutex<HostState>,
     probe_permit: Arc<Semaphore>,
 }
@@ -151,6 +155,7 @@ impl HostController {
         Self {
             web,
             capabilities: HostCapabilities::default(),
+            live_permissions: false,
             state: Mutex::new(HostState::default()),
             probe_permit: Arc::new(Semaphore::new(1)),
         }
@@ -170,6 +175,7 @@ impl HostController {
         Ok(Self {
             web: WebSource::Directory(web_dir),
             capabilities: HostCapabilities::app_private(),
+            live_permissions: false,
             state: Mutex::new(HostState {
                 root: Some(root),
                 ..HostState::default()
@@ -180,6 +186,14 @@ impl HostController {
 
     pub fn capabilities(&self) -> HostCapabilities {
         self.capabilities
+    }
+
+    /// Make upload and management modules available for this host's listeners.
+    /// Availability does not grant permission: each start and subsequent update
+    /// still supplies the independent admission flags.
+    pub fn with_live_permissions(mut self) -> Self {
+        self.live_permissions = true;
+        self
     }
 
     pub async fn select_root(&self, root: PathBuf) -> Result<HostStatus, String> {
@@ -203,6 +217,23 @@ impl HostController {
 
     /// Start, reporting which setting a failure points at.
     pub async fn start_checked(&self, options: StartOptions) -> Result<HostStatus, StartFailure> {
+        let permissions = SharingPermissions {
+            upload: options.uploads,
+            manage: options.manage,
+            rename: options.manage,
+            delete: options.manage && options.key.is_some(),
+        };
+        self.start_with_permissions_checked(options, permissions)
+            .await
+    }
+
+    /// Start with independent permissions. Explicit deletion without a key is
+    /// rejected; module availability is fixed for the lifetime of the listener.
+    pub async fn start_with_permissions_checked(
+        &self,
+        options: StartOptions,
+        permissions: SharingPermissions,
+    ) -> Result<HostStatus, StartFailure> {
         let mut state = self.state.lock().await;
         if state.running.is_some() {
             return Err(StartFailure::new(StartReason::AlreadyRunning));
@@ -211,6 +242,12 @@ impl HostController {
             .root
             .clone()
             .ok_or(StartFailure::new(StartReason::NoFolder))?;
+        if permissions.delete && options.key.is_none() {
+            return Err(StartFailure {
+                reason: StartReason::Key,
+                message: "Set an access key before enabling deletion",
+            });
+        }
         let listen = SocketAddr::from((
             if options.network {
                 Ipv4Addr::UNSPECIFIED
@@ -228,11 +265,12 @@ impl HostController {
         let diagnostic_key = options.key.clone();
         config.key = options.key;
         config.writable = options.uploads || options.manage;
+        config.permissions = Some(permissions.into());
         config.modules = vec!["files".into()];
-        if options.uploads {
+        if self.live_permissions || options.uploads {
             config.modules.push("uploads".into());
         }
-        if options.manage {
+        if self.live_permissions || options.manage {
             config.modules.push("manage".into());
         }
         let running = share_http::start(config).await.map_err(|error| {
@@ -261,8 +299,8 @@ impl HostController {
         state.active_settings = Some(ActiveSettings {
             network: options.network,
             port,
-            uploads: options.uploads,
-            manage: options.manage,
+            uploads: permissions.upload,
+            manage: permissions.manage,
             auth_required,
         });
         state.diagnostics = Some(Diagnostics::new(
@@ -273,6 +311,50 @@ impl HostController {
         ));
         state.running = Some(running);
         Ok(state.status(self.capabilities))
+    }
+
+    pub async fn policy_status(&self) -> Option<PolicyStatus> {
+        self.state
+            .lock()
+            .await
+            .running
+            .as_ref()
+            .map(|running| running.policy_control().status())
+    }
+
+    /// Publish a revision-checked admission policy without replacing the key,
+    /// listener, diagnostics, endpoints, or transfer observation owner.
+    pub async fn update_permissions(
+        &self,
+        expected_revision: u64,
+        permissions: SharingPermissions,
+    ) -> Result<PolicyStatus, String> {
+        let mut state = self.state.lock().await;
+        let policy = state
+            .running
+            .as_ref()
+            .ok_or("Start sharing before changing permissions")?
+            .policy_control()
+            .update(PolicyUpdate {
+                expected_revision,
+                permissions: permissions.into(),
+                key: KeyUpdate::Keep,
+            })
+            .map_err(|error| match error {
+                share_domain::Error::Conflict => {
+                    "The sharing permissions changed; refresh and try again"
+                }
+                share_domain::Error::Forbidden => "Set an access key before enabling deletion",
+                share_domain::Error::Unsupported => {
+                    "Restart sharing with the required feature modules available"
+                }
+                _ => "The sharing permissions could not be changed",
+            })?;
+        if let Some(settings) = &mut state.active_settings {
+            settings.uploads = policy.permissions.upload;
+            settings.manage = policy.permissions.manage;
+        }
+        Ok(policy)
     }
 
     pub async fn stop(&self) -> Result<HostStatus, String> {

@@ -1,6 +1,7 @@
 use crate::{AppWindow, CodeModule, EndpointRow, Labels, PermissionChip, Tr, TransferRow};
 use share_host::{
-    Interrupt, LinkKind, ProblemAction, ProblemReason, SessionSnapshot, ShareEndpoint,
+    Interrupt, LinkKind, ProblemAction, ProblemReason, SessionCommand, SessionSnapshot,
+    ShareEndpoint, SharingPermissions,
 };
 use share_http::{TransferKind, TransferRecord, TransferState};
 use share_native_slint::{
@@ -16,6 +17,7 @@ use std::{path::PathBuf, rc::Rc};
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Pending {
     Start,
+    ApplyPermissions,
     RequestStop,
     RequestClose,
     Confirm,
@@ -68,12 +70,22 @@ impl ViewState {
         }
     }
 
-    pub fn apply(&mut self, ui: &AppWindow, update: BridgeUpdate) {
+    /// True only when a completed Start/Apply accepted the published policy.
+    pub fn apply(&mut self, ui: &AppWindow, update: BridgeUpdate) -> bool {
         let snapshot = update.snapshot;
+        let previous_revision = self
+            .snapshot
+            .as_ref()
+            .and_then(|state| state.policy.as_ref())
+            .map(|policy| policy.revision);
+        let draft = Self::draft_permissions(ui);
         let previous_confirmation = self.snapshot.as_ref().and_then(|state| state.confirmation);
         let pending = self.pending.finish_through(update.completed_command);
         ui.set_running(snapshot.host.running);
         ui.set_busy(self.pending.is_pending());
+        if pending.is_some() {
+            ui.set_applying_permissions(false);
+        }
         ui.set_confirming(snapshot.confirmation.is_some());
         ui.set_closing(snapshot.confirmation == Some(Interrupt::Close));
         if snapshot.confirmation.is_some() && previous_confirmation.is_none() {
@@ -82,6 +94,50 @@ impl ViewState {
             ui.invoke_hide_confirmation();
         }
         self.snapshot = Some(snapshot);
+        let accepted = match pending {
+            Some(Pending::Start) => ui.get_running(),
+            Some(Pending::ApplyPermissions) => self.snapshot.as_ref().is_some_and(|snapshot| {
+                snapshot.host.running
+                    && snapshot.confirmation.is_none()
+                    && !snapshot
+                        .problem
+                        .as_ref()
+                        .is_some_and(|problem| problem.action == ProblemAction::Permissions)
+                    && snapshot.policy.as_ref().is_some_and(|policy| {
+                        previous_revision.is_some_and(|revision| policy.revision > revision)
+                            && policy.permissions.upload == draft.upload
+                            && policy.permissions.manage == draft.manage
+                            && policy.permissions.rename == draft.rename
+                            && policy.permissions.delete == draft.delete
+                    })
+            }),
+            _ => false,
+        };
+        let accepted = accepted
+            && self
+                .snapshot
+                .as_ref()
+                .is_some_and(|snapshot| snapshot.policy.is_some());
+        if accepted {
+            let policy = self
+                .snapshot
+                .as_ref()
+                .and_then(|snapshot| snapshot.policy.as_ref())
+                .unwrap();
+            Self::set_draft_permissions(
+                ui,
+                SharingPermissions {
+                    upload: policy.permissions.upload,
+                    manage: policy.permissions.manage,
+                    rename: policy.permissions.rename,
+                    delete: policy.permissions.delete,
+                },
+            );
+            if pending == Some(Pending::ApplyPermissions) {
+                self.local_problem = None;
+                self.notice = Some(TextKey::PermissionsApplied);
+            }
+        }
         self.render(ui, false);
         // Only the completion of the user's action owns a focus handoff.
         // Passive progress and locale/theme changes preserve the current focus.
@@ -89,8 +145,49 @@ impl ViewState {
             Some(Pending::Start) if ui.get_running() => ui.invoke_focus_stop(),
             Some(Pending::Start | Pending::Confirm) if !ui.get_running() => ui.invoke_focus_start(),
             Some(Pending::Cancel) if ui.get_running() => ui.invoke_focus_stop(),
+            Some(Pending::ApplyPermissions) if accepted => ui.invoke_focus_stop(),
+            Some(Pending::ApplyPermissions) if ui.get_running() && !ui.get_confirming() => {
+                ui.invoke_focus_apply()
+            }
             _ => {}
         }
+        accepted
+    }
+
+    pub fn draft_permissions(ui: &AppWindow) -> SharingPermissions {
+        SharingPermissions {
+            upload: ui.get_draft_upload(),
+            manage: ui.get_draft_manage(),
+            rename: ui.get_draft_rename(),
+            delete: ui.get_draft_delete(),
+        }
+    }
+
+    pub fn set_draft_permissions(ui: &AppWindow, permissions: SharingPermissions) {
+        ui.set_draft_upload(permissions.upload);
+        ui.set_draft_manage(permissions.manage);
+        ui.set_draft_rename(permissions.rename);
+        ui.set_draft_delete(permissions.delete);
+    }
+
+    /// The native action boundary also excludes stale, busy and interrupted UI.
+    pub fn permissions_command(&self, ui: &AppWindow) -> Option<SessionCommand> {
+        let snapshot = self.snapshot.as_ref()?;
+        if !snapshot.host.running
+            || snapshot.confirmation.is_some()
+            || snapshot.exit_ready
+            || self.pending.is_pending()
+            || ui.get_busy()
+            || ui.get_confirming()
+            || !ui.get_permissions_dirty()
+        {
+            return None;
+        }
+        let policy = snapshot.policy.as_ref()?;
+        Some(SessionCommand::UpdatePermissions {
+            expected_revision: policy.revision,
+            permissions: Self::draft_permissions(ui),
+        })
     }
 
     pub fn render(&mut self, ui: &AppWindow, force_locale: bool) {
@@ -123,6 +220,9 @@ impl ViewState {
             self.local_problem.or_else(|| {
                 let problem = self.snapshot.as_ref()?.problem.as_ref()?;
                 Some(match (problem.action, problem.reason) {
+                    (ProblemAction::Permissions, _) | (_, ProblemReason::Policy) => {
+                        TextKey::ErrorPermissions
+                    }
                     (ProblemAction::Stop, _) => TextKey::ErrorStop,
                     (ProblemAction::SelectRoot, _) | (_, ProblemReason::Folder) => {
                         TextKey::ErrorSelect
@@ -152,9 +252,19 @@ impl ViewState {
         };
         ui.set_shared_folder(snapshot.host.root.clone().unwrap_or_default().into());
         let settings = snapshot.host.active_settings.as_ref();
-        let uploads = settings.is_some_and(|settings| settings.uploads);
-        let manage = settings.is_some_and(|settings| settings.manage);
-        let keyed = settings.is_some_and(|settings| settings.auth_required);
+        let policy = snapshot.policy.as_ref();
+        let uploads = policy.is_some_and(|policy| policy.permissions.upload);
+        let manage = policy.is_some_and(|policy| policy.permissions.manage);
+        let rename = policy.is_some_and(|policy| policy.permissions.rename);
+        let delete = policy.is_some_and(|policy| policy.permissions.delete);
+        ui.set_actual_upload(uploads);
+        ui.set_actual_manage(manage);
+        ui.set_actual_rename(rename);
+        ui.set_actual_delete(delete);
+        ui.set_configured_key(policy.is_some_and(|policy| policy.auth_required));
+        if !snapshot.host.running && ui.get_key().is_empty() {
+            ui.set_draft_delete(false);
+        }
         let chip = |key, on: bool| PermissionChip {
             text: text(locale, key).into(),
             state: text(
@@ -168,12 +278,15 @@ impl ViewState {
             .into(),
             on,
         };
-        // Published deletion additionally requires configured-key authentication.
         ui.set_permissions(ModelRc::new(VecModel::from(vec![
-            chip(TextKey::PermBrowse, settings.is_some()),
+            chip(
+                TextKey::PermBrowse,
+                policy.is_some_and(|policy| policy.permissions.list && policy.permissions.download),
+            ),
             chip(TextKey::PermUpload, uploads),
             chip(TextKey::PermManage, manage),
-            chip(TextKey::PermDelete, manage && keyed),
+            chip(TextKey::PermRename, rename),
+            chip(TextKey::PermDelete, delete),
         ])));
         ui.set_access_summary(
             settings
@@ -371,5 +484,8 @@ fn labels(locale: Locale) -> Labels {
         evergreen: Evergreen, tangerine: Tangerine, ocean: Ocean, berry: Berry,
         appearance: Appearance, follow_system: FollowSystem, light: Light, dark: Dark,
         opening: Opening, cut: CutText, copy: CopyText, paste: PasteText, select_all: SelectAll,
+        perm_upload: PermUpload, perm_manage: PermManage, perm_rename: PermRename,
+        perm_delete: PermDelete, delete_key_hint: DeleteKeyHint, permission_timing: PermissionTiming,
+        apply_permissions: ApplyPermissions, applying_permissions: ApplyingPermissions,
     }
 }

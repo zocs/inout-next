@@ -28,6 +28,12 @@ fn candidate(index: usize) -> Preferences {
         } else {
             Access::ReadOnly
         },
+        permissions: Some(share_host::SharingPermissions {
+            upload: index.is_multiple_of(2),
+            manage: index.is_multiple_of(3),
+            rename: !index.is_multiple_of(2),
+            delete: index.is_multiple_of(4),
+        }),
     }
 }
 

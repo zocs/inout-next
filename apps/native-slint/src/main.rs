@@ -45,6 +45,7 @@ fn send(
         Ok(id) => {
             state.pending.begin(id, action);
             ui.set_busy(true);
+            ui.set_applying_permissions(action == Pending::ApplyPermissions);
         }
         Err(_) => state.error(ui, TextKey::ErrorCommand),
     }
@@ -65,6 +66,7 @@ fn remember(ui: &AppWindow, state: &ViewState, path: Option<&Path>) {
         port: ui.get_port().to_string(),
         network: ui.get_network(),
         access: Access::from_index(ui.get_access_index()),
+        permissions: Some(ViewState::draft_permissions(ui)),
     }
     .save(path);
 }
@@ -101,6 +103,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             )
         }
     };
+    let host = host.with_live_permissions();
     let backend = i_slint_backend_selector::create_backend()?;
     slint::platform::set_platform(Box::new(InputClipboardPlatform::new(backend)))?;
     let ui = AppWindow::new()?;
@@ -118,6 +121,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ui.set_port(saved.port.clone().into());
     ui.set_network(saved.network);
     ui.set_access_index(saved.access.index());
+    ViewState::set_draft_permissions(&ui, saved.permissions_for_key(false));
     ui.set_product_name(product.name.clone().into());
     ui.set_product_version(product.version.into());
     ui.set_product_description(product.description.into());
@@ -186,12 +190,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let state = state.clone();
         let opening = opening.clone();
         let ready = ready.clone();
+        let preferences = preferences_path.clone();
         ui.on_refresh(move || {
             let (Some(ui), Some(update)) = (weak.upgrade(), updates.take()) else {
                 return;
             };
             let exit = update.snapshot.exit_ready;
-            state.borrow_mut().apply(&ui, update);
+            let accepted = state.borrow_mut().apply(&ui, update);
+            if accepted {
+                remember(&ui, &state.borrow(), preferences.as_deref());
+            }
             if !ready.swap(true, Ordering::Relaxed) {
                 ui.set_ready(true);
                 ui.set_opening_opacity(0.0);
@@ -231,6 +239,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 return;
             };
             let mut state = state.borrow_mut();
+            if ui.get_running()
+                || ui.get_busy()
+                || ui.get_confirming()
+                || state.pending.is_pending()
+            {
+                return;
+            }
             let Ok(port) = parse_port(&ui.get_port()) else {
                 state.error(&ui, TextKey::ErrorPort);
                 return;
@@ -244,12 +259,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .unwrap_or_else(|| folders::expand(display.as_str(), folders::home().as_deref()));
             state.picker_ticket = state.picker_ticket.wrapping_add(1);
             let key = ui.get_key();
-            let access = Access::from_index(ui.get_access_index());
+            let permissions = ViewState::draft_permissions(&ui);
             let options = StartOptions {
                 network: ui.get_network(),
                 port,
-                uploads: access.uploads(),
-                manage: access.manage(),
+                uploads: permissions.upload,
+                manage: permissions.manage,
                 key: (!key.is_empty()).then(|| key.to_string()),
             };
             remember(&ui, &state, preferences.as_deref());
@@ -259,9 +274,30 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 &handle,
                 &ui,
                 &mut state,
-                SessionCommand::StartWithRoot { root, options },
+                SessionCommand::StartWithPermissions {
+                    root,
+                    options,
+                    permissions,
+                },
                 Pending::Start,
             );
+        });
+    }
+    {
+        let weak = ui.as_weak();
+        let state = state.clone();
+        let handle = handle.clone();
+        ui.on_apply_permissions(move || {
+            let Some(ui) = weak.upgrade() else {
+                return;
+            };
+            let mut state = state.borrow_mut();
+            let Some(command) = state.permissions_command(&ui) else {
+                return;
+            };
+            state.local_problem = None;
+            state.notice = None;
+            send(&handle, &ui, &mut state, command, Pending::ApplyPermissions);
         });
     }
     {

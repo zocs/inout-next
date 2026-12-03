@@ -181,7 +181,7 @@ export component SharePanel inherits Rectangle {
             accessible-role: groupbox;
             accessible-label: Tr.l.current-permissions;
             Label { text: Tr.l.current-permissions; accessible-role: none; }
-            for pair in 2: HorizontalLayout {
+            for pair in ceil(root.permissions.length / 2): HorizontalLayout {
                 spacing: 8px;
                 alignment: start;
                 StateChip {
@@ -189,7 +189,7 @@ export component SharePanel inherits Rectangle {
                     state: root.permissions[pair * 2].state;
                     on: root.permissions[pair * 2].on;
                 }
-                StateChip {
+                if pair * 2 + 1 < root.permissions.length: StateChip {
                     text: root.permissions[pair * 2 + 1].text;
                     state: root.permissions[pair * 2 + 1].state;
                     on: root.permissions[pair * 2 + 1].on;

@@ -19,6 +19,23 @@ export component AppWindow inherits Window {
     in property <bool> ready;
     in property <bool> resources-ready: true;
     in property <bool> running;
+    in property <bool> configured-key;
+    in property <bool> applying-permissions;
+    in-out property <bool> draft-upload;
+    in-out property <bool> draft-manage;
+    in-out property <bool> draft-rename;
+    in-out property <bool> draft-delete;
+    in property <bool> actual-upload;
+    in property <bool> actual-manage;
+    in property <bool> actual-rename;
+    in property <bool> actual-delete;
+    out property <bool> permissions-dirty: root.draft-upload != root.actual-upload
+        || root.draft-manage != root.actual-manage || root.draft-rename != root.actual-rename
+        || root.draft-delete != root.actual-delete;
+    private property <bool> key-available: root.running ? root.configured-key : !root.key.is-empty;
+    changed key-available => {
+        if !root.running && !root.key-available { root.draft-delete = false; }
+    }
     in-out property <bool> busy;
     in-out property <bool> picker-busy;
     in property <bool> confirming;
@@ -51,6 +68,7 @@ export component AppWindow inherits Window {
     private property <bool> choices-enabled: !confirming && !about-visible;
     callback start-sharing();
     callback stop-sharing();
+    callback apply-permissions();
     callback choose-folder();
     callback folder-edited();
     callback quick-folder(int);
@@ -77,6 +95,7 @@ export component AppWindow inherits Window {
     public function hide-confirmation() { confirmation.close(); }
     public function focus-start() { setup.focus-start(); }
     public function focus-stop() { setup.focus-stop(); }
+    public function focus-apply() { setup.focus-apply(); }
     public function show-about() {
         if !root.confirming {
             root.about-visible = true;
@@ -175,6 +194,13 @@ export component AppWindow inherits Window {
                         enabled: root.controls-enabled && root.resources-ready;
                         running: root.running;
                         busy: root.busy || root.picker-busy;
+                        applying-permissions: root.applying-permissions;
+                        permissions-dirty: root.permissions-dirty;
+                        key-available: root.key-available;
+                        draft-upload <=> root.draft-upload;
+                        draft-manage <=> root.draft-manage;
+                        draft-rename <=> root.draft-rename;
+                        draft-delete <=> root.draft-delete;
                         problem: root.problem;
                         shared-folder: root.shared-folder;
                         quick-folders: root.quick-folders;
@@ -188,6 +214,7 @@ export component AppWindow inherits Window {
                         quick-folder(index) => { root.quick-folder(index); }
                         start-sharing => { root.start-sharing(); }
                         stop-sharing => { root.stop-sharing(); }
+                        apply-permissions => { root.apply-permissions(); }
                     }
                     Transfers { records: root.transfers; }
                 }

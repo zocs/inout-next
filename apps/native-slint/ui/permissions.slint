@@ -1,0 +1,32 @@
+import { ActionButton, Toggle } from "controls.slint";
+import { Tr } from "text.slint";
+import { Label, Hint } from "theme.slint";
+
+// Each toggle is its own draft; presets and publication belong to the owner.
+export component PermissionEditor inherits VerticalLayout {
+    in property <bool> enabled;
+    in property <bool> running;
+    in property <bool> dirty;
+    in property <bool> applying;
+    in property <bool> key-available;
+    in-out property <bool> upload;
+    in-out property <bool> manage;
+    in-out property <bool> rename;
+    in-out property <bool> delete;
+    callback apply-permissions();
+    public function focus-apply() { apply.focus(); }
+    spacing: 8px;
+    Label { text: Tr.l.access; }
+    Toggle { text: Tr.l.perm-upload; checked <=> root.upload; enabled: root.enabled; }
+    Toggle { text: Tr.l.perm-manage; checked <=> root.manage; enabled: root.enabled; }
+    Toggle { text: Tr.l.perm-rename; checked <=> root.rename; enabled: root.enabled; }
+    Toggle { text: Tr.l.perm-delete; checked <=> root.delete; enabled: root.enabled && root.key-available; }
+    Hint { text: Tr.l.delete-key-hint; }
+    if root.running: Hint { text: Tr.l.permission-timing; }
+    apply := ActionButton {
+        visible: root.running;
+        text: root.applying ? Tr.l.applying-permissions : Tr.l.apply-permissions;
+        available: root.enabled && root.running && root.dirty && !root.applying;
+        activated => { root.apply-permissions(); }
+    }
+}

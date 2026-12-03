@@ -2,6 +2,8 @@
 
 Measurements record experimental checkpoints from 2026-11-15 to 2026-12-03, with desktop-package comparisons against [FileInfra 0.5.13](https://github.com/zocs/FileInfra/releases/tag/v0.5.13). Sizes use MiB (1,048,576 bytes). Archive size, uncompressed executable size, system dependencies and process memory are different quantities. Local builds, historical [Windows fallback/input CI packages](#windows-fallback-and-input-ci-packages) and the latest [partial embedded-source CI](#embedded-source-ci-packages) retain separate provenance. [Desktop preview.1](preview.md) and [Android preview.2](android-preview.md) distribute their earlier verified CI packages; no stable release is published yet.
 
+The subsequent Slint live-permission feature adds local compiled-control/TCP verification, development builds and pinned five-desktop compilation checks, recorded in [native verification](../native-gui.md#functional-slint-desktop-trial). It rebuilds no optimized release archive and supplies no new export, executable/ZIP size, process-memory or presented-frame measurement. The byte and runtime checkpoints below retain their original source/package scope.
+
 ## Local desktop checkpoint
 
 The Linux x64 desktop checkpoint uses Rust 1.99.1 and Node 26.13.1. Its export and executables were verified together, including a relocated CLI ZIP and a streamed 128 MiB runtime check. These measurements precede the Android adaptation; the Android APK and its own export are measured separately below.

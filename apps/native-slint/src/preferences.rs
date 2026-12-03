@@ -1,5 +1,6 @@
 //! Local presentation and setup preferences. The access key is never stored.
 use crate::presentation::{Access, Locale};
+use share_host::SharingPermissions;
 use std::{
     io::{self, Write},
     path::{Path, PathBuf},
@@ -22,6 +23,8 @@ pub struct Preferences {
     pub port: String,
     pub network: bool,
     pub access: Access,
+    /// Independent next-start flags; absent documents retain preset defaults.
+    pub permissions: Option<SharingPermissions>,
 }
 
 impl Default for Preferences {
@@ -34,6 +37,7 @@ impl Default for Preferences {
             port: "5000".into(),
             network: true,
             access: Access::ReadOnly,
+            permissions: None,
         }
     }
 }
@@ -46,6 +50,7 @@ impl Preferences {
     /// Unknown keys and invalid values keep their defaults.
     pub fn parse(text: &str) -> Self {
         let mut preferences = Self::default();
+        let mut overrides = [None; 4];
         for line in text.lines() {
             let Some((key, value)) = line.split_once('=') else {
                 continue;
@@ -84,10 +89,39 @@ impl Preferences {
                         _ => Access::ReadOnly,
                     }
                 }
+                "upload" | "manage" | "rename" | "delete" => {
+                    let index = match key.trim() {
+                        "upload" => 0,
+                        "manage" => 1,
+                        "rename" => 2,
+                        _ => 3,
+                    };
+                    if let Ok(value) = value.parse::<bool>() {
+                        overrides[index] = Some(value);
+                    }
+                }
                 _ => {}
             }
         }
+        if overrides.iter().any(Option::is_some) {
+            let defaults = preferences.access.permissions(true);
+            preferences.permissions = Some(SharingPermissions {
+                upload: overrides[0].unwrap_or(defaults.upload),
+                manage: overrides[1].unwrap_or(defaults.manage),
+                rename: overrides[2].unwrap_or(defaults.rename),
+                delete: overrides[3].unwrap_or(defaults.delete),
+            });
+        }
         preferences
+    }
+
+    /// A new window has no persisted key, so deletion must be filtered there.
+    pub fn permissions_for_key(&self, keyed: bool) -> SharingPermissions {
+        let mut flags = self
+            .permissions
+            .unwrap_or_else(|| self.access.permissions(keyed));
+        flags.delete &= keyed;
+        flags
     }
 
     pub fn serialize(&self) -> String {
@@ -113,6 +147,12 @@ impl Preferences {
             Access::Upload => "access=upload\n",
             Access::Manage => "access=manage\n",
         });
+        if let Some(flags) = self.permissions {
+            text.push_str(&format!(
+                "upload={}\nmanage={}\nrename={}\ndelete={}\n",
+                flags.upload, flags.manage, flags.rename, flags.delete
+            ));
+        }
         text
     }
 
