@@ -260,6 +260,8 @@ Transfers are a compact separated list with ellipsized visible names, full title
 
 Success notices use selected wash and evergreen; error notices use error wash and error ink. Their dismiss control inherits the notice color and retains ordinary icon-button hover/focus. Empty, loading and recovery states keep named context and honest actions instead of decorative card content.
 
+Empty-folder advice names the next available action in natural language. Chinese upload and creation instructions use 可以上传文件 / 可以上傳檔案 and 可以新建文件夹 / 可以新增資料夾; the combined phrase mentions both. Read-only advice describes files arriving from the sharing device. Filtered-empty and failed-listing states keep their separate recovery.
+
 Explicit Clear finished returns task-owned focus to the surviving Transfers heading (`tabIndex=-1`); dismissing a notice returns to the current-folder breadcrumb. Programmatic removal and async completion preserve deliberately chosen outside focus. The heading remains outside the ordinary Tab order until explicitly focused.
 
 ### Native Sharing Controls

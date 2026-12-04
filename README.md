@@ -56,6 +56,8 @@ On long file pages, TOP appears after scrolling and returns to the document top 
 
 The browser header labels the current permissions. Selecting a file opens an inline preview when downloading is allowed: text reads at most 256 KiB, images above 32 MiB wait for an explicit request, and audio/video use the browser's supported codecs. HTML, SVG, PDF and unknown formats remain downloads. Refresh reloads selected content even if its size and modification time are unchanged. Directory Details remains available with an independent rename or delete permission, and delayed management replies preserve a later selection or folder draft.
 
+Empty folders offer upload or folder-creation advice according to the available permissions. Simplified and Traditional Chinese use direct action wording. The wording update passes 51 affected Chromium cases and 36 real-service language/permission/viewport checks; it preserves the existing file workflow and native layout.
+
 Public pages and scripts now negotiate cached gzip representations and use content ETags for browser revalidation. HEAD describes the selected GET representation, and matching If-None-Match requests return an empty 304. The earlier local check of the 36-file Next export reduced preferred resource transfer bytes by 69.1%; [delivery measurements](docs/distribution/size-and-runtime.md#local-public-resource-delivery) retain that exact scope separately from the new Vite export. File downloads and inline previews retain authenticated, uncompressed Range behavior.
 
 ## Try the native desktop app

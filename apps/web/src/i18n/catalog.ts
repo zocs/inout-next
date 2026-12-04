@@ -23,7 +23,7 @@ const messages = [
  ["Folder contents", "文件夹内容", "資料夾內容"], ["Search this folder", "搜索此文件夹", "搜尋此資料夾"], ["Loading files…", "正在加载文件…", "正在載入檔案…"],
  ["{0} item", "{0} 项", "{0} 項"], ["{0} items", "{0} 项", "{0} 項"], ["Name", "名称", "名稱"], ["Open {0}", "打开 {0}", "開啟 {0}"], ["Select {0}", "选择 {0}", "選取 {0}"], ["Download {0}", "下载 {0}", "下載 {0}"], ["Details", "详情", "詳細資訊"],
  ["No matching files", "没有匹配的文件", "沒有相符的檔案"], ["This folder is empty", "此文件夹为空", "此資料夾是空的"], ["Try another name, or clear the search.", "尝试其他名称，或清除搜索。", "試試其他名稱，或清除搜尋。"],
- ["Upload a file or create a folder to get started.", "上传文件或创建文件夹以开始使用。", "上傳檔案或建立資料夾以開始使用。"], ["Upload a file to get started.", "上传文件以开始使用。", "上傳檔案以開始使用。"], ["Create a folder to get started.", "创建文件夹以开始使用。", "建立資料夾以開始使用。"], ["Files will appear here when the sharing device adds them.", "共享设备添加文件后，文件会显示在这里。", "共享裝置加入檔案後，檔案會顯示在這裡。"],
+ ["Upload a file or create a folder to get started.", "可以上传文件或新建文件夹。", "可以上傳檔案或新增資料夾。"], ["Upload a file to get started.", "可以上传文件。", "可以上傳檔案。"], ["Create a folder to get started.", "可以新建文件夹。", "可以新增資料夾。"], ["Files will appear here when the sharing device adds them.", "共享设备添加文件后，文件会显示在这里。", "共享裝置加入檔案後，檔案會顯示在這裡。"],
  ["Folder", "文件夹", "資料夾"], ["Unavailable", "不可用", "無法使用"], ["New folder", "新建文件夹", "新增資料夾"],
  ["Enter a name without slashes. Use Move to change folders.", "请输入不含斜杠的名称。使用移动操作更换文件夹。", "請輸入不含斜線的名稱。使用移動操作更換資料夾。"], ["Enter a destination relative to the shared folder.", "请输入相对于共享文件夹的目标路径。", "請輸入相對於共享資料夾的目標路徑。"],
  ["Folder created.", "已创建文件夹。", "已建立資料夾。"], ["File copied.", "已复制文件。", "已複製檔案。"], ["Entry updated.", "已更新项目。", "已更新項目。"], ["Entry deleted.", "已删除项目。", "已刪除項目。"],
