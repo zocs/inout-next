@@ -1372,3 +1372,92 @@ fn common_folders_stays_with_folder_selection_before_password_and_permissions() 
     );
     ui.hide().unwrap();
 }
+
+#[test]
+fn selected_compact_permission_focus_stays_inside_its_row() {
+    let (ui, mut state) = fixture();
+    let verify = |ui: &AppWindow, label: &str| {
+        let item = control(ui, AccessibleRole::RadioButton, label);
+        assert_eq!(focused(ui), label);
+        assert_eq!(
+            item.accessible_string_property(Property::Checked).unwrap(),
+            "true"
+        );
+        let ring = item
+            .visit_descendants(|child| {
+                if child
+                    .downcast::<i_slint_core::items::BasicBorderRectangle>()
+                    .is_some_and(|rect| {
+                        rect.as_pin_ref().border_width().get() == 2.
+                            && rect.as_pin_ref().border_color().color().alpha() > 0
+                    })
+                {
+                    core::ops::ControlFlow::Break(child.clone())
+                } else {
+                    core::ops::ControlFlow::Continue(())
+                }
+            })
+            .expect("actual visible permission focus border");
+        let bounds = item.geometry();
+        let center = item.map_to_native_window(bounds.center());
+        let ring_bounds = ring.geometry();
+        let ring_center = ring.map_to_native_window(ring_bounds.center());
+        assert!(
+            ring_center.x - ring_bounds.size.width / 2. >= center.x - bounds.size.width / 2.
+                && ring_center.x + ring_bounds.size.width / 2.
+                    <= center.x + bounds.size.width / 2.
+                && ring_center.y - ring_bounds.size.height / 2.
+                    >= center.y - bounds.size.height / 2.
+                && ring_center.y + ring_bounds.size.height / 2.
+                    <= center.y + bounds.size.height / 2.,
+            "selected {label} focus spills into adjacent painted rows: {ring_bounds:?} at {ring_center:?}, row {bounds:?} at {center:?}"
+        );
+        let color = ring
+            .downcast::<i_slint_core::items::BasicBorderRectangle>()
+            .unwrap()
+            .as_pin_ref()
+            .border_color()
+            .color();
+        assert!(contrast(color, ui.global::<Theme>().get_wash()) >= 3.);
+    };
+    for size in [(780., 600.), (1000., 780.), (817., 993.)] {
+        ui.window()
+            .set_size(slint::LogicalSize::new(size.0, size.1));
+        for locale in [Locale::English, Locale::Simplified, Locale::Traditional] {
+            state.locale = locale;
+            state.render(&ui, true);
+            let l = ui.global::<Tr>().get_l();
+            for appearance in [1, 2] {
+                for accent in 0..4 {
+                    ui.global::<Theme>().set_appearance(appearance);
+                    ui.global::<Theme>().set_accent_index(accent);
+                    for (label, next) in [
+                        (&l.readonly, &l.uploadable),
+                        (&l.uploadable, &l.manageable),
+                        (&l.manageable, &l.manageable),
+                    ] {
+                        let item = control(&ui, AccessibleRole::RadioButton, label);
+                        let p = item.map_to_native_window(item.geometry().center());
+                        let position = slint::LogicalPosition::new(p.x, p.y);
+                        let button = slint::platform::PointerEventButton::Left;
+                        ui.window()
+                            .dispatch_event(WindowEvent::PointerPressed { position, button });
+                        ui.window()
+                            .dispatch_event(WindowEvent::PointerReleased { position, button });
+                        settle();
+                        verify(&ui, label);
+                        ui.window().dispatch_event(WindowEvent::KeyPressed {
+                            text: slint::platform::Key::RightArrow.into(),
+                        });
+                        ui.window().dispatch_event(WindowEvent::KeyReleased {
+                            text: slint::platform::Key::RightArrow.into(),
+                        });
+                        settle();
+                        verify(&ui, next);
+                    }
+                }
+            }
+        }
+    }
+    ui.hide().unwrap();
+}

@@ -6,6 +6,8 @@ The Slint live-permission checkpoint and subsequent native layout/diagnostics wo
 
 ## Local desktop checkpoint
 
+The compact-preset focus correction builds a new Linux development executable with all six complete 350,494-byte browser payloads verified. It preserves the browser export and native row/layout dimensions. This resource/build check adds no optimized ZIP, process-memory, startup/frame or network measurement; historical measurements below retain their original artifacts.
+
 The Linux x64 desktop checkpoint uses Rust 1.99.1 and Node 26.13.1. Its export and executables were verified together, including a relocated CLI ZIP and a streamed 128 MiB runtime check. These measurements precede the Android adaptation; the Android APK and its own export are measured separately below.
 
 | Item | Bytes | MiB |

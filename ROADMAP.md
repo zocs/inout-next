@@ -17,6 +17,8 @@ The earlier unreleased localization/live-policy source passes [six-target serial
 
 ## Native renderer migration
 
+Compact permission-preset focus borders now stay inside their rows, preserving desktop density. Production-AppWindow pointer/arrow-key containment and contrast checks pass; actual device/font/renderer checks remain part of the native adoption gates.
+
 The static browser manager remains the HTTP interface for other devices; its build direction is under [Technology direction](#technology-direction). The final app uses Rust native rendering; current Tauri packages remain transitional previews.
 
 - Evaluate **Slint first, egui as the fallback** through the [native feasibility gates](docs/native-gui.md). Switch on an unresolved required-target, accessibility/distribution or matched-performance failure; an untested platform alone does not establish failure. Iced remains documented for comparison. No toolkit is adopted yet.

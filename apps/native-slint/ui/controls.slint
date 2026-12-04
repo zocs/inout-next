@@ -1,18 +1,20 @@
 import { Theme } from "theme.slint";
 import { Tr } from "text.slint";
 
-// A ring drawn just outside its parent while that control owns keyboard focus.
+// Ordinary controls use an exterior ring; touching rows can inset it to avoid
+// overlap with adjacent backgrounds while retaining the complete focus border.
 export component FocusRing inherits Rectangle {
     in property <bool> shown;
     in property <color> tint: Theme.accent;
     in property <length> corner: 8px;
+    in property <length> outset: 3px;
     accessible-role: none;
     Rectangle {
-        x: -3px;
-        y: -3px;
-        width: root.width + 6px;
-        height: root.height + 6px;
-        border-radius: root.corner + 3px;
+        x: -root.outset;
+        y: -root.outset;
+        width: root.width + 2 * root.outset;
+        height: root.height + 2 * root.outset;
+        border-radius: root.corner + root.outset;
         border-width: 2px;
         border-color: root.shown ? root.tint : transparent;
     }
@@ -546,7 +548,11 @@ export component Choice {
         background: root.checked ? Theme.wash : Theme.surface;
         opacity: root.enabled ? 1 : 0.6;
         animate background, border-color { duration: Theme.quick; easing: ease-out; }
-        FocusRing { shown: root.has-focus && root.enabled; corner: 10px; }
+        FocusRing {
+            shown: root.has-focus && root.enabled;
+            corner: root.compact ? 4px : 10px;
+            outset: root.compact ? -1px : 3px;
+        }
     }
 
     content := HorizontalLayout {
