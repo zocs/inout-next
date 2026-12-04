@@ -54,8 +54,8 @@ export component ActionButton {
     in property <color> focus-tint: root.kind == ButtonKind.shell ? Theme.shell-ink : Theme.accent;
     in property <bool> available: true;
     in property <ButtonKind> kind: ButtonKind.secondary;
-    in property <length> control-height: 44px;
-    in property <length> text-size: 16px;
+    in property <length> control-height: 40px;
+    in property <length> text-size: 15px;
     out property <bool> has-focus: scope.has-focus;
     callback activated();
 
@@ -165,7 +165,7 @@ export component TextField {
     private property <bool> revealed;
     private property <length> inset: 12px;
 
-    min-height: 44px;
+    min-height: 40px;
     min-width: 120px;
     horizontal-stretch: 1;
     vertical-stretch: 0;
@@ -249,7 +249,7 @@ export component TextField {
                     height: 100%;
                     vertical-alignment: center;
                     single-line: true;
-                    font-size: 16px;
+                    font-size: 15px;
                     enabled: root.enabled;
                     read-only: root.read-only;
                     color: root.enabled ? Theme.ink : Theme.muted;
@@ -282,7 +282,7 @@ export component TextField {
             alignment: center;
             ActionButton {
                 kind: ButtonKind.quiet;
-                control-height: 44px;
+                control-height: 40px;
                 text: root.revealed ? Tr.l.hide-key : Tr.l.show-key;
                 available: root.enabled;
                 activated => { root.revealed = !root.revealed; }
@@ -299,14 +299,14 @@ export component Select {
     in property <string> label;
     in property <bool> enabled: true;
     in property <bool> on-shell;
-    in property <length> control-height: 44px;
+    in property <length> control-height: 40px;
     in-out property <int> current-index;
     out property <string> current-value: root.model[root.current-index];
     out property <bool> has-focus: scope.has-focus || root.open;
     callback selected(int);
     callback next-focus() -> bool;
     private property <bool> open;
-    private property <length> item-height: 44px;
+    private property <length> item-height: 40px;
     private property <color> ink: root.on-shell ? Theme.shell-ink : Theme.ink;
 
     function choose(index: int) {
@@ -378,7 +378,7 @@ export component Select {
         Text {
             text: root.current-value;
             color: root.ink;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 500;
             vertical-alignment: center;
             horizontal-stretch: 1;
@@ -487,7 +487,7 @@ export component Select {
                         Text {
                             text: value;
                             color: Theme.ink;
-                            font-size: 16px;
+                            font-size: 15px;
                             font-weight: index == root.current-index ? 600 : 400;
                             vertical-alignment: center;
                             horizontal-stretch: 1;
@@ -524,7 +524,7 @@ export component Choice {
     // Arrow keys ask the owning group to move by one option.
     callback step(int);
 
-    min-height: max(root.compact ? 44px : 56px, content.min-height);
+    min-height: max(root.compact ? 36px : 52px, content.min-height);
     min-width: 200px;
     horizontal-stretch: 1;
     vertical-stretch: 0;
@@ -577,7 +577,7 @@ export component Choice {
             Text {
                 text: root.title;
                 color: Theme.ink;
-                font-size: 16px;
+                font-size: 15px;
                 font-weight: 600;
                 wrap: word-wrap;
                 accessible-role: none;
@@ -585,7 +585,7 @@ export component Choice {
             if !root.compact: Text {
                 text: root.detail;
                 color: Theme.muted;
-                font-size: 16px;
+                font-size: 15px;
                 wrap: word-wrap;
                 accessible-role: none;
             }
@@ -638,7 +638,7 @@ export component Toggle {
         }
     }
 
-    min-height: max(44px, content.min-height);
+    min-height: max(36px, content.min-height);
     horizontal-stretch: 1;
     vertical-stretch: 0;
     forward-focus: scope;
@@ -677,7 +677,7 @@ export component Toggle {
         Text {
             text: root.text;
             color: root.enabled ? Theme.ink : Theme.muted;
-            font-size: 16px;
+            font-size: 15px;
             vertical-alignment: center;
             horizontal-stretch: 1;
             wrap: word-wrap;
@@ -717,7 +717,7 @@ export component Disclosure {
         if root.enabled { root.open = !root.open; }
     }
 
-    min-height: 44px;
+    min-height: 36px;
     min-width: content.min-width;
     vertical-stretch: 0;
     forward-focus: scope;
@@ -747,7 +747,7 @@ export component Disclosure {
         Text {
             text: root.text;
             color: Theme.accent;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 600;
             vertical-alignment: center;
             accessible-role: none;
@@ -780,7 +780,7 @@ export component StateChip {
     in property <string> text;
     in property <string> state;
     in property <bool> on;
-    min-height: 40px;
+    min-height: 36px;
     min-width: content.min-width;
     vertical-stretch: 0;
     horizontal-stretch: 0;
@@ -803,7 +803,7 @@ export component StateChip {
         Text {
             text: root.text + ": " + root.state;
             color: root.on ? Theme.ink : Theme.muted;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: root.on ? 600 : 400;
             vertical-alignment: center;
             accessible-role: none;

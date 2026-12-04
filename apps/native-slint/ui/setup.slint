@@ -9,6 +9,8 @@ export component SharingSetup inherits Rectangle {
     in property <bool> enabled;
     in property <bool> running;
     in property <bool> busy;
+    in property <bool> start-available;
+    in property <bool> stop-available;
     in property <bool> applying-permissions;
     in property <bool> permissions-dirty;
     in property <bool> key-available;
@@ -25,6 +27,7 @@ export component SharingSetup inherits Rectangle {
     in-out property <bool> network: true;
     in-out property <int> access-index: 0;
     in-out property <bool> advanced-open;
+    in-out property <bool> common-open;
     in-out property <bool> permissions-open;
     changed permissions-dirty => { if root.running && root.permissions-dirty { root.permissions-open = true; } }
     private property <bool> custom: !readonly.checked && !uploadable.checked && !manageable.checked;
@@ -33,6 +36,10 @@ export component SharingSetup inherits Rectangle {
     callback choose-folder();
     callback quick-folder(int);
 
+    callback start-sharing();
+    callback stop-sharing();
+    public function focus-start() { start-button.focus(); }
+    public function focus-stop() { stop-button.focus(); }
     callback apply-permissions();
     public function focus-apply() { root.permissions-open = true; permissions.focus-apply(); }
     function preset(index: int) {
@@ -46,7 +53,7 @@ export component SharingSetup inherits Rectangle {
     }
     private property <bool> editable: root.enabled && !root.running;
 
-    min-width: 360px;
+    min-width: 340px;
     min-height: layout.min-height;
     background: Theme.surface;
     border-radius: 12px;
@@ -54,21 +61,29 @@ export component SharingSetup inherits Rectangle {
     border-color: Theme.border;
 
     layout := VerticalLayout {
-        padding: 20px;
-        spacing: 16px;
+        padding: 16px;
+        spacing: 6px;
         alignment: start;
 
         if !root.running: VerticalLayout {
-            spacing: 16px;
+            spacing: 8px;
             VerticalLayout {
                 spacing: 4px;
                 Heading { text: Tr.l.share-folder; }
-                Hint { text: Tr.l.intro; }
+
             }
             VerticalLayout {
                 spacing: 8px;
-                Label { text: Tr.l.folder; }
-                VerticalLayout {
+                HorizontalLayout {
+                    spacing: 8px;
+                    Label { text: Tr.l.folder; vertical-alignment: center; horizontal-stretch: 1; }
+                    if root.quick-folders.length > 0: Disclosure {
+                        text: Tr.l.common-folders;
+                        open <=> root.common-open;
+                        enabled: root.editable;
+                    }
+                }
+                HorizontalLayout {
                     spacing: 8px;
                     TextField {
                         text <=> root.folder;
@@ -80,11 +95,11 @@ export component SharingSetup inherits Rectangle {
                     ActionButton {
                         text: Tr.l.choose-folder;
                         available: root.editable && !root.busy;
-                        control-height: 44px;
+                        control-height: 40px;
                         activated => { root.choose-folder(); }
                     }
                 }
-                if root.quick-folders.length > 0: VerticalLayout {
+                if root.quick-folders.length > 0 && root.common-open: VerticalLayout {
                     spacing: 8px;
                     for pair in ceil(root.quick-folders.length / 2): HorizontalLayout {
                         spacing: 8px;
@@ -102,6 +117,7 @@ export component SharingSetup inherits Rectangle {
                         }
                     }
                 }
+
             }
             VerticalLayout {
                 spacing: 8px;
@@ -114,7 +130,7 @@ export component SharingSetup inherits Rectangle {
                     secret: true;
                     enabled: root.editable;
                 }
-                Hint { text: Tr.l.key-hint; }
+                Hint { text: Tr.l.key-short-hint; }
             }
 
         }
@@ -124,7 +140,7 @@ export component SharingSetup inherits Rectangle {
             Label { text: Tr.l.sharing-folder; color: Theme.muted; }
             Body {
                 text: root.shared-folder;
-                font-size: 16px;
+                font-size: 15px;
                 font-weight: 600;
                 wrap: char-wrap;
                 accessible-label: Tr.l.sharing-folder + ": " + root.shared-folder;
@@ -133,10 +149,10 @@ export component SharingSetup inherits Rectangle {
         }
 
         VerticalLayout {
-            spacing: 8px;
+            spacing: 0px;
             Label { text: Tr.l.access; }
             readonly := Choice {
-                compact: false;
+                compact: true;
                 title: Tr.l.readonly;
                 detail: Tr.l.readonly-detail;
                 checked: !root.draft-upload && !root.draft-manage && !root.draft-rename && !root.draft-delete;
@@ -147,7 +163,7 @@ export component SharingSetup inherits Rectangle {
                 }
             }
             uploadable := Choice {
-                compact: false;
+                compact: true;
                 title: Tr.l.uploadable;
                 detail: Tr.l.uploadable-detail;
                 checked: root.draft-upload && !root.draft-manage && !root.draft-rename && !root.draft-delete;
@@ -159,7 +175,7 @@ export component SharingSetup inherits Rectangle {
                 }
             }
             manageable := Choice {
-                compact: false;
+                compact: true;
                 title: Tr.l.manageable;
                 detail: Tr.l.manageable-detail;
                 checked: root.draft-upload && root.draft-manage && root.draft-rename
@@ -173,6 +189,25 @@ export component SharingSetup inherits Rectangle {
         }
         Hint { text: readonly.checked ? Tr.l.readonly-detail : uploadable.checked ? Tr.l.uploadable-detail
             : manageable.checked ? Tr.l.manageable-detail : Tr.l.custom-permissions-detail; }
+        VerticalLayout {
+            spacing: 6px;
+            Body { text: root.running ? Tr.l.running : Tr.l.stopped; accessible-live-region: polite; }
+            Rectangle {
+                height: 48px;
+                start-button := ActionButton {
+                    width: parent.width; height: parent.height; control-height: 48px; text-size: 16px;
+                    visible: !root.running; kind: ButtonKind.primary; text: root.busy ? Tr.l.busy : Tr.l.start;
+                    available: root.start-available;
+                    activated => { root.start-sharing(); }
+                }
+                stop-button := ActionButton {
+                    width: parent.width; height: parent.height; control-height: 48px; text-size: 16px;
+                    visible: root.running; kind: ButtonKind.danger; text: Tr.l.stop;
+                    available: root.stop-available;
+                    activated => { root.stop-sharing(); }
+                }
+            }
+        }
         if root.custom: Label { text: Tr.l.custom-permissions; }
         VerticalLayout {
             spacing: 8px;

@@ -22,7 +22,7 @@ export component AboutCard inherits Rectangle {
     layout := VerticalLayout {
         padding: 28px;
         spacing: 14px;
-        Body { text: Tr.l.about; font-size: 24px; font-weight: 650; }
+        Body { text: Tr.l.about; font-size: 20px; font-weight: 650; }
         Body { text: root.product-name + " · " + root.product-version; font-weight: 600; }
         Hint { text: root.product-description; }
         // The attribution artwork is drawn for a light background.
@@ -34,7 +34,7 @@ export component AboutCard inherits Rectangle {
         }
         close-button := ActionButton {
             kind: ButtonKind.primary;
-            control-height: 44px;
+            control-height: 40px;
             text: Tr.l.close-about;
             activated => { root.close(); }
         }

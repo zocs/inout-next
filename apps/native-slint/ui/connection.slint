@@ -12,7 +12,7 @@ component SharingStep inherits HorizontalLayout {
     Rectangle {
         width: 28px; height: 28px; vertical-stretch: 0;
         border-radius: 14px; background: Theme.surface;
-        Text { text: root.number; color: Theme.accent; font-size: 16px; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; accessible-role: none; }
+        Text { text: root.number; color: Theme.accent; font-size: 14px; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; accessible-role: none; }
     }
     Body { text: root.text; }
 }
@@ -41,7 +41,7 @@ export component SharePanel inherits Rectangle {
     background: transparent;
     layout := VerticalLayout {
         alignment: start;
-        spacing: 20px;
+        spacing: 12px;
         Rectangle {
             min-height: connection.min-height;
             background: root.running ? Theme.shell : Theme.sunken;
@@ -50,11 +50,11 @@ export component SharePanel inherits Rectangle {
             border-color: Theme.border;
             connection := VerticalLayout {
                 alignment: start;
-                padding: 20px;
+                padding: 16px;
                 spacing: 12px;
                 Heading {
                     text: Tr.l.connection-heading;
-                    font-size: 24px;
+                    font-size: 20px;
                     color: root.running ? Theme.shell-ink : Theme.ink;
                 }
                 if !root.running: VerticalLayout {
@@ -91,7 +91,7 @@ export component SharePanel inherits Rectangle {
                         read-only: true;
                         enabled: root.enabled;
                     }
-                    VerticalLayout {
+                    HorizontalLayout {
                         spacing: 8px;
                         ActionButton {
                             focus-tint: Theme.shell-ink;
@@ -141,12 +141,16 @@ export component SharePanel inherits Rectangle {
             border-width: 1px;
             border-color: Theme.border;
             permission-layout := VerticalLayout {
-            padding: 20px;
+            padding: 16px;
             spacing: 12px;
             accessible-role: groupbox;
             accessible-label: Tr.l.current-permissions;
             Label { text: Tr.l.current-permissions; accessible-role: none; }
-            for permission in root.permissions: StateChip { text: permission.text; state: permission.state; on: permission.on; }
+            for pair in ceil(root.permissions.length / 2): HorizontalLayout {
+                spacing: 8px;
+                StateChip { text: root.permissions[pair * 2].text; state: root.permissions[pair * 2].state; on: root.permissions[pair * 2].on; }
+                if pair * 2 + 1 < root.permissions.length: StateChip { text: root.permissions[pair * 2 + 1].text; state: root.permissions[pair * 2 + 1].state; on: root.permissions[pair * 2 + 1].on; }
+            }
             Hint { text: root.access-summary; }
             }
         }

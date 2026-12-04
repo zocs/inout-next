@@ -116,7 +116,7 @@ export component AppWindow inherits Window {
     min-width: 780px;
     min-height: 600px;
     background: Theme.paper;
-    default-font-size: 16px;
+    default-font-size: 14px;
 
     public function connection-enter() {
         arrival-timer.stop();
@@ -126,8 +126,8 @@ export component AppWindow inherits Window {
     arrival-timer := Timer { interval: 1ms; running: false; triggered => { root.connection-arrival = 1; self.stop(); } }
     public function show-confirmation() { root.hide-about(); confirmation.show(); }
     public function hide-confirmation() { confirmation.close(); }
-    public function focus-start() { start-button.focus(); }
-    public function focus-stop() { stop-button.focus(); }
+    public function focus-start() { setup.focus-start(); }
+    public function focus-stop() { setup.focus-stop(); }
     public function focus-brand() { brand.focus(); }
     public function focus-diagnostics() { diagnostics.focus-heading(); }
     public function focus-diagnostic-run() { diagnostics.focus-run(); }
@@ -150,7 +150,7 @@ export component AppWindow inherits Window {
     VerticalLayout {
         spacing: 0;
         Rectangle {
-            height: root.header-wrap ? brand.content-height + 80px : 72px;
+            height: root.header-wrap ? brand.content-height + 76px : 64px;
             vertical-stretch: 0;
             background: Theme.paper;
             Rectangle { y: parent.height - 1px; height: 1px; background: Theme.border; }
@@ -168,11 +168,11 @@ export component AppWindow inherits Window {
             header-controls := HorizontalLayout {
                 x: root.header-wrap ? 24px : root.width - self.width - 24px;
                 y: root.header-wrap ? brand.content-height + 24px : 12px;
-                height: 44px;
+                height: 40px;
                 width: self.min-width;
                 spacing: 8px;
                 Select {
-                    width: 148px;
+                    width: 140px;
                     label: Tr.l.language;
                     model: ["English", "简体中文", "繁體中文"];
                     current-index <=> root.locale-index;
@@ -180,7 +180,7 @@ export component AppWindow inherits Window {
                     selected(index) => { root.locale-selected(index); }
                 }
                 Select {
-                    width: 148px;
+                    width: 140px;
                     label: Tr.l.theme;
                     model: [Tr.l.evergreen, Tr.l.tangerine, Tr.l.ocean, Tr.l.berry];
                     swatches: Theme.swatches;
@@ -189,7 +189,7 @@ export component AppWindow inherits Window {
                     selected(index) => { root.accent-selected(index); }
                 }
                 Select {
-                    width: 148px;
+                    width: 140px;
                     label: Tr.l.appearance;
                     model: [Tr.l.follow-system, Tr.l.light, Tr.l.dark];
                     current-index <=> Theme.appearance;
@@ -197,56 +197,10 @@ export component AppWindow inherits Window {
                     selected(index) => { root.appearance-selected(index); }
                 }
                 about-button := ActionButton {
-                    control-height: 44px;
+                    control-height: 40px;
                     text: Tr.l.about;
                     available: root.choices-enabled;
                     activated => { root.show-about(); }
-                }
-            }
-        }
-        Rectangle {
-            height: 88px;
-            vertical-stretch: 0;
-            background: Theme.paper;
-            Rectangle { height: 1px; background: Theme.border; }
-            HorizontalLayout {
-                padding-left: 24px;
-                padding-right: 24px;
-                padding-top: 16px;
-                padding-bottom: 16px;
-                spacing: 16px;
-                VerticalLayout {
-                    alignment: center;
-                    spacing: 4px;
-                    horizontal-stretch: 1;
-                    Body { text: root.running ? Tr.l.running : Tr.l.stopped; font-size: 18px; font-weight: 600; accessible-live-region: polite; }
-                    Hint { text: root.running ? Tr.l.sharing-folder + ": " + root.shared-folder : Tr.l.step-choose; overflow: elide; }
-                }
-                Rectangle {
-                    width: max(190px, start-button.min-width, stop-button.min-width);
-                    height: 56px;
-                    start-button := ActionButton {
-                        width: parent.width;
-                        height: parent.height;
-                        text-size: 18px;
-                        visible: !root.running;
-                        kind: ButtonKind.primary;
-                        control-height: 56px;
-                        text: root.busy ? Tr.l.busy : Tr.l.start;
-                        available: root.controls-enabled && root.resources-ready && !root.running && !root.picker-busy && !root.folder.is-empty;
-                        activated => { root.start-sharing(); }
-                    }
-                    stop-button := ActionButton {
-                        width: parent.width;
-                        height: parent.height;
-                        text-size: 18px;
-                        visible: root.running;
-                        kind: ButtonKind.danger;
-                        control-height: 56px;
-                        text: Tr.l.stop;
-                        available: root.controls-enabled && root.running;
-                        activated => { root.stop-sharing(); }
-                    }
                 }
             }
         }
@@ -254,19 +208,21 @@ export component AppWindow inherits Window {
             VerticalLayout {
                 padding-left: 24px;
                 padding-right: 24px;
-                padding-top: 20px;
-                padding-bottom: 20px;
-                spacing: 24px;
+                padding-top: 16px;
+                padding-bottom: 16px;
+                spacing: 16px;
                 alignment: start;
                 HorizontalLayout {
-                    spacing: 24px;
+                    spacing: 16px;
                     alignment: start;
                     setup := SharingSetup {
-                        width: min(420px, max(360px, (root.width - 780px) * 0.273 + 360px));
+                        width: min(400px, max(340px, (root.width - 780px) * 0.273 + 340px));
                         horizontal-stretch: 0;
                         enabled: root.controls-enabled && root.resources-ready;
                         running: root.running;
                         busy: root.busy || root.picker-busy;
+                        start-available: root.controls-enabled && root.resources-ready && !root.running && !root.picker-busy && !root.folder.is-empty;
+                        stop-available: root.controls-enabled && root.running;
                         applying-permissions: root.applying-permissions;
                         permissions-dirty: root.permissions-dirty;
                         key-available: root.key-available;
@@ -286,12 +242,14 @@ export component AppWindow inherits Window {
                         choose-folder => { root.choose-folder(); }
                         quick-folder(index) => { root.quick-folder(index); }
                         apply-permissions => { root.apply-permissions(); }
+                        start-sharing => { root.start-sharing(); }
+                        stop-sharing => { root.stop-sharing(); }
                     }
                     SharePanel {
                         horizontal-stretch: 1;
                         running: root.running;
                         enabled: root.controls-enabled;
-                        qr-size: root.width < 900px || root.height < 700px ? 188px : 212px;
+                        qr-size: root.width < 900px || root.height < 700px ? 168px : 212px;
                         arrival: root.connection-arrival;
                         code-modules: root.code-modules;
                         code-side: root.code-side;
@@ -374,16 +332,16 @@ export component AppWindow inherits Window {
                     spacing: 16px;
                     Body {
                         text: root.closing ? Tr.l.confirm-close : Tr.l.confirm-stop;
-                        font-size: 24px;
+                        font-size: 20px;
                         font-weight: 650;
                     }
-                    Hint { text: Tr.l.confirm-message; font-size: 16px; }
+                    Hint { text: Tr.l.confirm-message; font-size: 14px; }
                     HorizontalLayout {
                         spacing: 12px;
                         cancel-button := ActionButton {
                             text: Tr.l.cancel;
                             available: !root.busy;
-                            control-height: 44px;
+                            control-height: 40px;
                             horizontal-stretch: 1;
                             activated => { root.cancel-interrupt(); }
                         }
@@ -391,7 +349,7 @@ export component AppWindow inherits Window {
                             kind: ButtonKind.danger;
                             text: root.busy ? Tr.l.busy : Tr.l.confirm;
                             available: !root.busy;
-                            control-height: 44px;
+                            control-height: 40px;
                             horizontal-stretch: 1;
                             activated => { root.confirm-interrupt(); }
                         }

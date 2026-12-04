@@ -709,7 +709,7 @@ fn labels(locale: Locale) -> Labels {
         };
     }
     fields! {
-        share_folder: ShareFolder, intro: Intro, folder: Folder, choose_folder: ChooseFolder,
+        common_folders: CommonFolders, share_folder: ShareFolder, intro: Intro, folder: Folder, choose_folder: ChooseFolder,
         folder_placeholder: FolderPlaceholder, home: Home, desktop: Desktop, documents: Documents,
         downloads: Downloads, access: Access, readonly: ReadOnly, readonly_detail: ReadOnlyDetail,
         uploadable: Uploadable, uploadable_detail: UploadableDetail, manageable: Manageable,

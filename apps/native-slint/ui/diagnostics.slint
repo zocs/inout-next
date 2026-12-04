@@ -33,7 +33,7 @@ export component DiagnosticsPanel inherits Rectangle {
                 horizontal-stretch: 1;
                 accessible-role: text;
                 accessible-label: Tr.l.diagnostics;
-                Heading { text: Tr.l.diagnostics; font-size: 24px; vertical-alignment: center; accessible-role: none; }
+                Heading { text: Tr.l.diagnostics; font-size: 20px; vertical-alignment: center; accessible-role: none; }
             }
             close-button := ActionButton { text: Tr.l.diagnostic-close; available: root.enabled && !root.pending; activated => { root.close(); } }
         }
@@ -81,9 +81,9 @@ export component DiagnosticsPanel inherits Rectangle {
             spacing: 8px;
             HorizontalLayout {
                 spacing: 24px;
-                VerticalLayout { spacing: 4px; Body { text: root.bytes; font-size: 16px; font-weight: 600; } Hint { text: Tr.l.diagnostic-bytes; } }
-                VerticalLayout { spacing: 4px; Body { text: root.duration; font-size: 16px; font-weight: 600; } Hint { text: Tr.l.diagnostic-duration; } }
-                VerticalLayout { spacing: 4px; Body { text: root.throughput; font-size: 16px; font-weight: 600; } Hint { text: Tr.l.diagnostic-throughput; } }
+                VerticalLayout { spacing: 4px; Body { text: root.bytes; font-size: 14px; font-weight: 600; } Hint { text: Tr.l.diagnostic-bytes; } }
+                VerticalLayout { spacing: 4px; Body { text: root.duration; font-size: 14px; font-weight: 600; } Hint { text: Tr.l.diagnostic-duration; } }
+                VerticalLayout { spacing: 4px; Body { text: root.throughput; font-size: 14px; font-weight: 600; } Hint { text: Tr.l.diagnostic-throughput; } }
             }
             Hint { text: root.sample; }
         }
