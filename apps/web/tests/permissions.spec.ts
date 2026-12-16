@@ -91,7 +91,7 @@ test.describe("optional native access key", () => {
     await page.getByRole("button", { name: "Start sharing", exact: true }).click();
     await expect(page.getByRole("button", { name: "Stop sharing", exact: true })).toBeVisible();
     expect(boundary.calls.find((call) => call.command === "start_service")?.args).toEqual({ options: {
-      network: false, port: 5000, uploads: true, manage: true, key: null,
+      network: false, port: 5050, uploads: true, manage: true, key: null,
     } });
   });
 });

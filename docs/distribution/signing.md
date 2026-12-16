@@ -26,6 +26,10 @@ The signature is verified on the final APK, separately from its SHA-256 download
 
 CI produces an unsigned single-ABI APK. Direct preview signing occurs after that artifact and its source/export are accepted; private key material and passwords are not build inputs in the public repository. A preview key is separate from an HTTP access key and from a future Play upload key.
 
+## Apple source builds
+
+The local iOS source composition uses the canonical Bundle ID and explicit build number 100001, compiles a statically linked simulator app and uses only local simulator test-runner signing. No production team/profile/certificate, signed device archive or TestFlight upload is established. The Intel macOS source app/DMG and relocated native launch/quit check likewise do not establish publisher signing/notarization, installed upgrades or a sandboxed store profile. See [Apple source validation](apple-preview.md).
+
 ## Channels and platforms
 
 | Platform or channel | Reuse relationship | Identity that must remain explicit |

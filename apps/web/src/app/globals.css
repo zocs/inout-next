@@ -1,22 +1,20 @@
-/* Hallmark checked · 2026-11-14 · scope: app screens, browser manager and native-control rendering.
-   Direction retained: household inventory notebook, paper/ink/evergreen, system UI.
-   Method: manual source, DOM/layout and real-service interaction; baseline 26a086b: HOLD.
-   Current scoped status/evidence: docs/reviews/ui-skills-joint.md.
-   Limits: no detector/render/image, perceived-fidelity, native-device or assistive-device pass. */
+/* Neutral working surfaces and a restrained indigo action accent.
+   Palette reference: Radix Colors slate/indigo (MIT); see DESIGN.md.
+   Layout validation uses DOM, accessibility and actual interaction. */
 :root {
   color-scheme: light;
-  --color-paper: #f6f4ef;
+  --color-paper: #f9f9fb;
   --color-surface: #ffffff;
-  --color-secondary: #e9eee8;
-  --color-ink: #192821;
-  --color-muted: #59645e;
-  --color-shell: #203c33;
-  --color-shell-muted: #cbd7cf;
-  --color-accent: #22624e;
-  --color-accent-hover: #174737;
-  --color-selected: #edf5ef;
-  --color-border: #d8ddd6;
-  --color-input-border: #78867b;
+  --color-secondary: #f0f0f3;
+  --color-ink: #1c2024;
+  --color-muted: #60646c;
+  --color-shell: #1c2024;
+  --color-shell-muted: #d9d9e0;
+  --color-accent: #3a5bc7;
+  --color-accent-hover: #1f2d5c;
+  --color-selected: #edf2fe;
+  --color-border: #d9d9e0;
+  --color-input-border: #80838d;
   --color-error: #a3302a;
   --color-error-bg: #fff1ed;
   --radius-control: 7px;
@@ -25,9 +23,9 @@
   --duration-state: 160ms;
   --ease-state: cubic-bezier(0.16, 1, 0.3, 1);
   --color-error-hover: #7d221e;
-  --color-header-border: #71887b;
-  --color-header-hover: #355449;
-  --color-row-hover: #f8faf7;
+  --color-header-border: #80838d;
+  --color-header-hover: #343a40;
+  --color-row-hover: #f9f9fb;
   --color-dialog-shadow: rgb(25 40 33 / 20%);
   --color-dialog-backdrop: rgb(25 40 33 / 42%);
   --space-micro: 3px;
@@ -218,11 +216,11 @@ progress::-moz-progress-bar { background: var(--color-accent); border-radius: 3p
 .loading-rows div { height: 20px; background: var(--color-secondary); border-radius: 5px; }
 .loading-rows div:nth-child(2) { width: 75%; }
 .loading-rows div:nth-child(3) { width: 85%; }
-.host-main { max-width: 1060px; min-height: calc(100vh - 114px); margin: 0 auto; padding: var(--space-page-bottom) var(--space-main) var(--space-host-columns); }
+.host-main { max-width: 1200px; min-height: calc(100dvh - 114px); margin: 0 auto; padding: var(--space-shell) var(--space-main) var(--space-page-bottom); }
 .host-heading { margin-bottom: var(--space-main); }
 .host-heading p { color: var(--color-muted); margin-top: var(--space-row); max-width: 65ch; }
-.host-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--space-host-columns); align-items: start; }
-.host-settings { min-width: 0; }
+.host-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 300px); gap: var(--space-shell); align-items: start; }
+.host-settings { min-width: 0; grid-column: 1; grid-row: 1; }
 .host-section { margin: 0; padding: var(--space-host) 0; border: 0; border-bottom: 1px solid var(--color-border); min-width: 0; }
 .host-section:first-child { padding-top: 0; }
 .host-section h3, .host-options legend { margin-bottom: var(--space-compact); font-size: 15px; font-weight: 650; }
@@ -233,8 +231,9 @@ progress::-moz-progress-bar { background: var(--color-accent); border-radius: 3p
 .host-port { max-width: 160px; margin-top: var(--space-section); }
 .host-permissions { display: grid; gap: var(--space-detail); margin-top: var(--space-host); }
 .host-key-row { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: var(--space-action); margin: var(--space-detail) 0; }
-.host-connection { padding: var(--space-host); background: var(--color-secondary); border-radius: 10px; }
+.host-connection { min-width: 0; grid-column: 2; grid-row: 1; padding: var(--space-host); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; position: sticky; top: var(--space-section); }
 .host-connection > p { color: var(--color-muted); font-size: 13px; margin-top: var(--space-compact); }
+.host-connection[data-compact="true"] { padding: var(--space-standard); }
 .host-connection > button { margin-top: var(--space-host); }
 .host-addresses { margin: var(--space-wide) 0; }
 .host-addresses > div { display: block; margin-top: var(--space-form); }
@@ -248,6 +247,21 @@ progress::-moz-progress-bar { background: var(--color-accent); border-radius: 3p
 .host-touch .checkbox-field input { margin-top: 0; }
 .host-touch p, .host-touch label, .host-touch input, .host-touch .host-addresses { font-size: 16px; }
 .host-addresses li + li { margin-top: var(--space-label); }
+.host-settings > .form-actions { position: sticky; bottom: 0; z-index: 1; padding: var(--space-compact) 0; background: var(--color-paper); border-top: 1px solid var(--color-border); }
+.host-touch { padding-bottom: max(var(--space-page-bottom), env(safe-area-inset-bottom)); padding-left: max(var(--space-section), env(safe-area-inset-left)); padding-right: max(var(--space-section), env(safe-area-inset-right)); }
+.host-touch .form-actions { padding-bottom: max(var(--space-compact), env(safe-area-inset-bottom)); }
+body:has(.host-touch) .app-header { padding-top: max(var(--space-compact), env(safe-area-inset-top)); padding-left: max(var(--space-form), env(safe-area-inset-left)); padding-right: max(var(--space-form), env(safe-area-inset-right)); }
+@media (min-width: 1000px) {
+  .host-settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--space-wide); }
+  .host-settings > .host-section:first-child, .host-settings > .form-actions { grid-column: 1 / -1; }
+}
+@media (max-width: 900px) {
+  .host-layout { grid-template-columns: minmax(0, 1fr); gap: var(--space-section); }
+  .host-connection { position: static; grid-column: 1; grid-row: 1; }
+  .host-settings { grid-column: 1; grid-row: 2; }
+  .host-main .notice { margin-bottom: var(--space-section); }
+  .host-section { padding: var(--space-standard) 0; }
+}
 dialog { border: 0; border-radius: 14px; padding: var(--space-shell); max-width: 460px; width: calc(100% - 32px); background: var(--color-surface); color: var(--color-ink); box-shadow: 0 20px 64px var(--color-dialog-shadow); }
 dialog::backdrop { background: var(--color-dialog-backdrop); }
 dialog h2 { font-size: 21px; margin-bottom: var(--space-detail); }

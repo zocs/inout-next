@@ -2,7 +2,7 @@
 import { useI18n } from "@/i18n/provider";
 import type { LocalePreference } from "@/i18n/preferences";
 import { themes, useTheme, type Theme } from "./theme";
-const themeNames = { evergreen: "Evergreen", tangerine: "Tangerine", ocean: "Ocean", berry: "Berry" } as const;
+const themeNames = { evergreen: "Slate", tangerine: "Tangerine", ocean: "Ocean", berry: "Berry" } as const;
 export function Preferences() {
   const { preference, setPreference, t } = useI18n(); const { theme, setTheme } = useTheme();
   return <div className="preferences">

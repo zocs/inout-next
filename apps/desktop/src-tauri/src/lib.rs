@@ -1,5 +1,5 @@
 mod host;
-#[cfg(any(target_os = "android", test))]
+#[cfg(any(target_os = "android", target_os = "ios", test))]
 mod mobile;
 mod native;
 

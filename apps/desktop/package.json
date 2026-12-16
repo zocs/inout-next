@@ -2,7 +2,14 @@
   "name": "share-desktop-host",
   "version": "0.1.0",
   "private": true,
-  "scripts": { "dev": "tauri dev", "build": "tauri build", "tauri": "tauri" },
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "tauri": "tauri",
+    "verify:macos": "python3 ../../scripts/verify_apple.py --platform macos",
+    "verify:macos:launch": "python3 ../../scripts/verify_apple.py --platform macos --launch-only",
+    "verify:ios": "python3 ../../scripts/verify_apple.py --platform ios"
+  },
   "devDependencies": { "@tauri-apps/cli": "2.12.4" },
   "engines": { "node": ">=26.13.1" }
 }

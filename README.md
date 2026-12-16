@@ -1,10 +1,10 @@
 # inout
 
-An independent Rust HTTP file service, a static Next.js file manager, and Tauri desktop/Android hosts. Share a folder on desktop or app-private files in the Android foreground preview, then browse, upload, download or manage them from another device's browser. Product branding, storage providers, feature modules and native lifecycle have separate interfaces. The app is **inout**; the repository and distribution slug remain **inout-next**.
+An independent Rust HTTP file service, a static Next.js file manager, and Tauri desktop/Android/iOS hosts. Share a folder on desktop or app-private files in the Android foreground preview, then browse, upload, download or manage them from another device's browser. Product branding, storage providers, feature modules and native lifecycle have separate interfaces. The app is **inout**; the repository and distribution slug remain **inout-next**.
 
 The planned application uses a Rust-rendered native GUI, with Next.js retained for the HTTP/browser manager. Existing Tauri packages are transitional previews. [Native GUI evaluation](docs/native-gui.md) compares egui, Slint and Iced, records an exploratory Linux measurement and defines the target/input/accessibility gates before adoption.
 
-This is an experimental **0.1.0 preview**. Download [desktop preview.1](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.1) or [Android arm64 preview.2](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.2), with separate [desktop](docs/distribution/preview.md) and [Android](docs/distribution/android-preview.md) usage guides. [CI](https://github.com/zocs/inout-next/actions) covers Linux x64, Android arm64 packaging, Windows x86/x64 and macOS ARM64/x64 in one serial queue. Android runtime checks use an API 36 x86_64 emulator with 4 KiB pages; physical arm64, 16 KiB operation and two-device Wi-Fi remain unverified. Installation, offline distribution and store acceptance have separate milestones in the [platform matrix](docs/platforms.md). iOS adaptation is scheduled later. No stable release is published yet.
+This is an experimental **0.1.0 preview**. Download [desktop preview.1](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.1) or [Android arm64 preview.2](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.2), with separate [desktop](docs/distribution/preview.md) and [Android](docs/distribution/android-preview.md) usage guides. [CI](https://github.com/zocs/inout-next/actions) covers Linux x64, Android arm64 packaging, Windows x86/x64 and macOS ARM64/x64 in one serial queue. Android runtime checks use an API 36 x86_64 emulator with 4 KiB pages; physical arm64, 16 KiB operation and two-device Wi-Fi remain unverified. Installation, offline distribution and store acceptance have separate milestones in the [platform matrix](docs/platforms.md). Unreleased iOS foreground source now builds and runs in a simulator; physical-device and store validation remain pending. No stable release is published yet.
 
 - [中文说明](README_zh.md)
 - [Requirements](docs/requirements.md) · [Roadmap](ROADMAP.md) · [Platforms](docs/platforms.md)
@@ -24,10 +24,10 @@ npm ci --prefix apps/web
 npm --prefix apps/web run build
 cargo run -p share-cli --locked -- \
   --root /path/to/shared-folder --web-dir apps/web/out \
-  --listen 127.0.0.1:5000
+  --listen 127.0.0.1:5050
 ```
 
-Open `http://127.0.0.1:5000`. The selected folder must exist and must be separate from the exported UI assets. The default is read-only. Ctrl-C stops the service.
+Open `http://127.0.0.1:5050`. The selected folder must exist and must be separate from the exported UI assets. The default is read-only. Ctrl-C stops the service.
 
 Add `--writable` to explicitly allow uploads, directory creation and supported rename/move/copy operations without requiring an access key. Published-file deletion remains disabled without a key. To protect all file access and enable deletion, create a private key outside the shared folder, read it locally, and enter it in the browser:
 
@@ -35,12 +35,12 @@ Add `--writable` to explicitly allow uploads, directory creation and supported r
 python3 scripts/create_key.py ./access.key
 cargo run -p share-cli --locked -- \
   --root /path/to/shared-folder --web-dir apps/web/out \
-  --listen 0.0.0.0:5000 --writable --key-file ./access.key
+  --listen 0.0.0.0:5050 --writable --key-file ./access.key
 ```
 
 Other devices use the sharing computer's LAN address. An access key protects all file APIs when configured. HTTP does not encrypt the key or transferred files. Select `--modules files` to disable upload and management routes. Run `share-server --help` for transfer limits and alternate product configuration.
 
-Current source includes English, Simplified Chinese and Traditional Chinese, system-language selection and four local themes. Changing language/theme preserves file and transfer state. These additions and the optional-key write policy are unreleased source changes; the existing preview downloads retain their earlier behavior.
+Current source includes English, Simplified Chinese and Traditional Chinese, system-language selection and four local themes, with neutral Slate/Indigo as the default. Changing language/theme preserves file and transfer state. These additions and the optional-key write policy are unreleased source changes; the existing preview downloads retain their earlier behavior.
 
 ## Use the desktop host
 
@@ -71,6 +71,34 @@ The Android host shares its own app storage with a browser on another device. En
 
 Keep the app on screen. Home or system Back stops sharing and cancels incomplete transfers; returning leaves it stopped until you explicitly start again. A native foreground Service, SAF directory grants and notification controls remain later milestones. The preview uses the independent `io.github.zocs.inoutnext.preview` installation ID and a retained preview certificate; it installs separately from FileInfra and the future production app. See the [Android guide](docs/distribution/android-preview.md) for build, installation and test limits.
 
+## Apple builds and automatic tests
+
+The 0.1.1 preview includes the Apple and layout updates below. The macOS CLI
+passes a 5-hour 3-minute run with 362 verified transfer cycles and zero failures.
+iPhone/iPad short functional suites pass; prolonged iOS automation remains
+limited by simulator control/focus failures.
+
+The unreleased Apple source defaults to port **5050**. An occupied port advances
+by one, with at most 20 consecutive bind attempts; native setup retains the
+successful port for the next start. Always use the actual displayed address.
+Rejected uploads explicitly close HTTP/1.x connections so subsequent operations
+can establish a fresh connection.
+
+macOS builds an app/DMG and passes a relocated-window/native-quit probe. The iOS
+15+ composition uses private app storage and stops sharing when backgrounded;
+its iOS 26.5 x86_64 simulator package passes actual native transfers, keyed file
+management, restart and incomplete-upload cancellation tests. It is statically
+linked and imports only Apple system libraries. Signing, physical devices,
+security-scoped folders, IPv6 and store acceptance remain separate.
+
+Run python3 scripts/verify_apple.py --platform macos or --platform ios --simulator
+with a booted iPhone identifier. --launch-only provides the bounded macOS
+window/relocation/quit check when system UI automation is unavailable. The
+[Apple guide](docs/distribution/apple-preview.md) documents prerequisites, npm
+commands, the configured serial iOS CI stage and exact verification limits.
+Default colors use Radix Slate/Indigo references; grouped settings and adaptive
+columns follow the documented SwiftUI and shadcn references in [DESIGN.md](DESIGN.md).
+
 ## Build and verify
 
 ```sh
@@ -95,7 +123,7 @@ The Android extension adds real asset/index, Kotlin filesystem, private-host and
 
 [Desktop checkpoint c004d68](https://github.com/zocs/inout-next/actions/runs/43649949553) passes all five targets serially. Its five CLI ZIPs and six native packages match the expected executable architectures and all 35 tested web resources; emitted Debian and Windows installer identity checks also pass. Package verification remains separate from installed/device/offline/signing readiness.
 
-The [GitHub workflow](.github/workflows/ci.yml) has one repository-wide queue: Linux verification, Android arm64, Windows x86/x64, then macOS arm64/x64; every matrix has `max-parallel: 1`. Android reuses the Linux-tested web export, builds an optimized unsigned APK with locked Cargo children, and checks its manifest/resources/ABI/ELF/native ZIP alignment. Direct preview signing follows artifact acceptance. macOS compiles once, then permits at most three total bundle attempts for the specific `hdiutil create` resource-busy error; other errors remain fatal. Offline Windows packages remain a separate milestone.
+The [GitHub workflow](.github/workflows/ci.yml) has one repository-wide queue: Linux verification, Android arm64, Windows x86/x64, then macOS arm64/x64 and the configured iOS simulator stage; every matrix has `max-parallel: 1`. Android reuses the Linux-tested web export, builds an optimized unsigned APK with locked Cargo children, and checks its manifest/resources/ABI/ELF/native ZIP alignment. Direct preview signing follows artifact acceptance. macOS compiles once, then permits at most three total bundle attempts for the specific `hdiutil create` resource-busy error; other errors remain fatal. Offline Windows packages remain a separate milestone.
 
 Android preview.2 comes from [CI 43704226914 at 4dd4b51](https://github.com/zocs/inout-next/actions/runs/43704226914), with all six targets passing serially. The signed arm64 APK is 15.39MiB; its [guide](docs/distribution/android-preview.md) records exact bytes/checksums, 32 native tests per desktop target, 53 tool/91 browser/seven Kotlin cases and the separate emulator runtime evidence.
 

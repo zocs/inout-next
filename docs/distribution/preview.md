@@ -1,6 +1,12 @@
 # Desktop preview
 
-[Download v0.1.0-preview.1](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.1). This is a prerelease for testing, with package version 0.1.0. The five desktop targets were built and tested at [c004d68](https://github.com/zocs/inout-next/actions/runs/43649949553); the preview tag adds product documentation without changing the application. [Android v0.1.0-preview.2](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.2) has a separate arm64 APK and [foreground-sharing scope](android-preview.md). iOS remains scheduled for later adaptation and device validation.
+This guide describes the published preview.1 packages. Current unreleased
+[Apple source builds](apple-preview.md) add iOS simulator/device compilation,
+neutral layout and default port 5050 with consecutive-port fallback. For the
+older macOS download, select port 5050 explicitly to avoid the common port 5000
+system-service conflict; that download does not include automatic fallback.
+
+[Download v0.1.0-preview.1](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.1). This is a prerelease for testing, with package version 0.1.0. The five desktop targets were built and tested at [c004d68](https://github.com/zocs/inout-next/actions/runs/43649949553); the preview tag adds product documentation without changing the application. [Android v0.1.0-preview.2](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.2) has a separate arm64 APK and [foreground-sharing scope](android-preview.md). No iOS artifact is included in this release; the current Apple source guide records the separate unreleased work.
 
 ## Choose a GUI package
 

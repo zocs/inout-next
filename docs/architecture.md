@@ -8,6 +8,7 @@ flowchart TB
   cli["CLI host"] --> lifecycle["Shared service lifecycle"]
   desktop["Tauri host"] --> lifecycle
   android["Android foreground host / Rust JNI"] --> lifecycle
+  ios["iOS foreground host / static Rust library"] --> lifecycle
   foregroundService["Future Android foreground Service"] -.-> lifecycle
   lifecycle --> http
   http --> storage["FileStore interface"]
@@ -19,8 +20,10 @@ flowchart TB
   product --> lifecycle
   product --> desktop
   product --> android
+  product --> ios
   identity["Stable native installation metadata"] --> desktop
   identity --> android
+  identity --> ios
 ```
 
 ## Modules
@@ -40,6 +43,13 @@ The shell owns selection focus through the shared callback contract. Explicit in
 The [native GUI evaluation](native-gui.md) keeps egui as the first feasibility candidate, Slint as the documented mobile/declarative alternative and Iced as a desktop fallback. Toolkit adoption is undecided. The intended UI event loop dispatches bounded messages to an application-owned Rust runtime; Tokio handles networking/asynchronous storage without blocking widget callbacks. Pickers, storage grants, native lifecycle, branding and signing remain separate adapters. The current `HostController` still resides in the Tauri composition; extracting it before the final GUI/live-settings work is pending.
 
 The API uses `/api/v1` and stable JSON models documented in `contracts/api-v1.md`. Static assets and API share an origin. Browser downloads use HttpOnly session cookies; data uploads use streams rather than whole-file conversion.
+
+The request-lifecycle middleware explicitly closes HTTP/1.x connections when
+an error can leave a request body unread. This lets clients establish a fresh
+connection after an early rejection without draining arbitrary untrusted data.
+HTTP/2 responses omit connection-specific headers.
+
+CLI/native startup defaults to 5050. The application-side start_with_port_fallback retries only real address-in-use bind failures across at most 20 consecutive ports, without wrapping past 65535; port zero keeps OS assignment. It validates policy/resources once and preserves bind address and module availability. Strict start/start_with_store still bind exactly the requested address. Native status displays and retains the successful port for its next start.
 
 A host builds a service configuration, binds a listener and gets a handle containing the actual address and controlled shutdown. Android's first adapter deliberately shares only while its Activity is foregrounded. A future background-capable composition needs independent native Service ownership. Static UI deployment paths are separate from shared data paths.
 
@@ -69,6 +79,8 @@ Native diagnostics are disabled by default and lazily loaded after five app-name
 
 The page owns a single initial-readiness state, separate from sharing being active. `FileManager` reports its first usable context, authentication screen or connection error; `NativeHost` reports its first status or recoverable IPC error, including stopped/no-folder setup. Their optional callbacks do not alter feature state or restart startup during navigation, retry or Start/Stop. Startup owns only its presentation, an Escape listener while waiting and bounded exit cleanup. Removal uses computed screen/wordmark CSS transition durations and delays, capped at one second, with immediate initial/live reduced-motion cleanup. Ready controls and error recovery are usable independently of visual completion. No animation loop participates in service startup or file transfers.
 
+iOS composes an immutable bundle assets/web tree and a separate Application Support/shared root through the same private-host interface. Window suspension closes the start gate and drains the owned service; resume only restores eligibility. The simulator-only XcodeGen composition explicitly links the Rust static archive and rejects non-system absolute library dependencies before installation/testing. It adds no filesystem HTTP bypass, document grant, background mode or dynamic feature loader.
+
 Desktop packaged assets map to `resource_dir/web`; Android uses its validated private materialization. Release builds never search the working directory or repository; the desktop repository fallback exists only in debug. Next exports the same static app consumed by the service and native host; CI reuses the Linux-tested export between ordered Android and desktop targets.
 
 ## Branding and identity
@@ -91,6 +103,6 @@ The F-Droid recipe must build web/Rust/Android outputs from one public source/lo
 
 ## Current status
 
-The Rust, CLI, web, desktop and Android foreground compositions are implemented. [Desktop preview.1](distribution/preview.md) and [Android foreground preview.2](distribution/android-preview.md) have separate package provenance and usage scopes. Android release-APK runtime checks use an API36 x86_64/4 KiB emulator and actual HTTP/browser/accessibility operations; physical arm64/16 KiB/Wi-Fi remain separate. Windows native picker, manager, supported writable operations and shutdown have bounded runtime validation; installation/offline/store signing remain separate. Built UI patterns are in [DESIGN.md](../DESIGN.md), delivery costs in [package size and runtime](distribution/size-and-runtime.md), and support boundaries in [platforms](platforms.md). Seek-aware ranges and configurable bounded download buffers are implemented. A storage blocking executor, durable transfer recovery, SAF/foreground Service and Apple/store adapters remain extensions. Dynamic executable plugins are excluded from store baselines.
+The Rust, CLI, web, desktop, Android foreground and iOS private-storage foreground compositions are implemented. [Apple source validation](distribution/apple-preview.md) records the Intel macOS relocated-window/quit check and iOS 26.5 x86_64 native-control tests separately from signing, physical-device and renderer adoption. [Desktop preview.1](distribution/preview.md) and [Android foreground preview.2](distribution/android-preview.md) have separate package provenance and usage scopes. Android release-APK runtime checks use an API36 x86_64/4 KiB emulator and actual HTTP/browser/accessibility operations; physical arm64/16 KiB/Wi-Fi remain separate. Windows native picker, manager, supported writable operations and shutdown have bounded runtime validation; installation/offline/store signing remain separate. Built UI patterns are in [DESIGN.md](../DESIGN.md), delivery costs in [package size and runtime](distribution/size-and-runtime.md), and support boundaries in [platforms](platforms.md). Seek-aware ranges and configurable bounded download buffers are implemented. A storage blocking executor, durable transfer recovery, SAF/foreground Service and Apple/store adapters remain extensions. Dynamic executable plugins are excluded from store baselines.
 
 Future [network-address recommendations and QR presentation](network-selection.md) sit beside host lifecycle through platform network snapshots/events and a separate selector. Recent connections are one signal alongside explicit choice, confirmed hotspot state and verified successful use. Recommendations use the actual port and change displayed URLs without migrating a live listener. The current host only enumerates IPv4 LAN addresses; platform classifiers, change subscriptions, feedback and QR rendering require their own implementation and device validation.

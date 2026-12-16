@@ -12,6 +12,12 @@ Prefix: `/api/v1`. JSON strings are UTF-8. Paths are validated root-relative str
 
 `Error`: `{error: {code: string, message: string}}`. Codes include `unauthorized`, `forbidden`, `invalid_path`, `not_found`, `target_exists`, `too_large`, `not_empty`, `unsupported`, `invalid_range`, `conflict`, `io_error`.
 
+HTTP/1.x errors for requests with a potentially unread body include
+`Connection: close`. An early rejected upload does not drain untrusted data;
+the client must use a fresh connection for its next operation. HTTP/2 responses
+omit this connection-specific header. Error statuses and JSON models reflect
+the admission or storage result.
+
 ## Endpoints
 
 | Endpoint | Request / response |
@@ -48,6 +54,21 @@ Permission-only updates retain existing sessions. Key replacement rejects old cr
 Upload/download byte counts observe stream bodies, not network packet accounting. Published records follow successful storage publication; Served means body bytes passed downstream, not recipient saving or durable storage. Opaque copy receipts supply a final known published size when available, otherwise `total=null` and `bytes=0` mean unmeasured accounting. This history is not persisted and cannot supply durable resume/crash recovery. Native history/safe-open and live-setting integration remain pending.
 
 ## Native host command boundary
+
+CLI/native setup defaults to port 5050. Native Start retries only a real
+address-in-use bind failure, advancing by one across at most 20 consecutive
+ports without wrapping beyond 65535. Port zero requests one OS-assigned port.
+Status and addresses always use the actual successful port. The current native
+setup page retains that value for the next start, including recovery from an
+active-status reload; a fresh stopped app session defaults to 5050. Strict
+Rust start/start_with_store preserve exact-address binding.
+
+iOS uses the same local-main-window command boundary as the Android private
+foreground host: no folder replacement or local manager, suspension closes
+sharing, resume only restores eligibility, and saved files outlive a service
+session. Its packaged resources are independent of its private shared root.
+This simulator-tested contract does not establish scoped documents, indefinite
+background service, signing or physical-device operation.
 
 This is a Tauri IPC contract for the local desktop/Android `main` window, separate from HTTP API v1. The external file-manager webview/browser receives no native command capability.
 

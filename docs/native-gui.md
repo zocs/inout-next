@@ -58,6 +58,12 @@ Branding comes from `product.json`; native installation/signing identity remains
 
 ## Official references
 
+The current [Apple source host](distribution/apple-preview.md) remains Tauri.
+SwiftUI Form/NavigationSplitView guide the adaptive setup layout in
+[DESIGN.md](../DESIGN.md); the Swift/AppKit probes and XCUITest exercise this
+transitional composition. They do not adopt a renderer or clear the Rust-native
+iOS/input/VoiceOver gates above.
+
 - [egui/eframe 0.37 release](https://github.com/emilk/egui/releases/tag/0.37.0), [native framework](https://github.com/emilk/egui/blob/0.37.0/crates/eframe/README.md), [Android example](https://github.com/emilk/egui/blob/0.37.0/examples/hello_android/README.md), [system-font provider](https://github.com/emilk/egui/blob/0.37.0/crates/egui_system_font_provider/README.md).
 - [Slint 1.18.1 release](https://github.com/slint-ui/slint/releases/tag/v1.18.1), [Android guide](https://github.com/slint-ui/slint/blob/v1.18.1/docs/astro/src/content/docs/guide/platforms/mobile/android.mdx), [iOS guide](https://github.com/slint-ui/slint/blob/v1.18.1/docs/astro/src/content/docs/guide/platforms/mobile/ios.mdx), [licensing](https://github.com/slint-ui/slint/blob/v1.18.1/LICENSE.md).
 - [Iced 0.14 release](https://github.com/iced-rs/iced/releases/tag/0.14.0), [accessibility work](https://github.com/iced-rs/iced/issues/552).

@@ -105,6 +105,29 @@ The [native GUI evaluation](../native-gui.md) records a separate exploratory Lin
 
 Populated render-callback medians are 125.96/181.08 ms, before OS presentation. Single-executable ZIPs are 5.01/7.85 MiB and idle process PSS is 46.32/48.09 MiB. These are concrete probe measurements, excluding static Next assets, external libraries/fonts, installed runtime cost and complete GPU allocations. Selected font faces/layouts and active render cadence differ; there is no normalized FPS/CPU ranking, cold-start result or mobile/Windows/Apple package acceptance. The reported animation sample slice is post-transfer. No Rust-rendered application preview is released; existing Tauri package sizes above remain separate.
 
+## Current Apple source scope
+
+The current local packages contain the same 36-file / 1,086,389-byte export.
+Both DMGs pass read-only mounted inspection, executable CPU, exact-resource and
+system-library checks. The unsigned iPhoneOS app passes static-link/import and
+resource inspection. These are build/package measurements, separate from
+installation, signing, physical-device runtime and store acceptance.
+
+| Local source artifact | Bytes | Runtime scope |
+| --- | ---: | --- |
+| Intel macOS DMG | 4,498,823 | Relocated native window/quit verified; full UI automation needs OS authorization |
+| ARM64 macOS DMG | 4,407,432 | Target compilation and package inspection; ARM runtime unverified |
+| Intel native executable | 14,068,024 | Excludes external system WebKit and resource folder |
+| ARM64 native executable | 13,870,752 | Excludes external system WebKit and resource folder |
+| Unsigned ARM64 iPhoneOS app, logical file bytes | 11,076,290 | Uninstalled device build; not an IPA or store candidate |
+| ARM64 iPhoneOS executable | 9,988,712 | Statically linked Rust plus Apple system dependencies |
+
+The iOS simulator uses the same source but a different CPU/platform binary.
+Its three real native-control cases and prolonged checks do not establish
+physical iPhone performance, GPU/energy cost or minimum-OS clearance.
+
+The Apple source checkpoint shares one 36-file / 1,086,389-byte web export across the Intel macOS app and statically linked iOS simulator app. Exact-resource and system-library checks pass. Intel macOS also passes a relocated 1060×760 window/native-exit probe; iOS 26.5 x86_64 passes three actual native-control tests covering transfers, keyed management, foreground lifetime and partial-upload cancellation. No build-directory Rust dynamic library is required. [Apple build/test guidance](apple-preview.md) separates these results from physical devices, installed/signing/store acceptance, GUI frame times, memory and energy.
+
 ## Python and repository language percentages
 
 Python supports product/configuration synchronization, key/icon generation, packaging, identity/runtime checks and tool tests. These files are development tools, not HTTP request handlers. Node builds the static Next assets. Tauri uses the resulting local assets with its platform webview.

@@ -41,6 +41,11 @@ Slint 的 Android 后端实现了 InputConnection 和输入组合状态处理，
 
 ## 核心与界面的运行边界
 
+当前 [Apple 源码宿主](distribution/apple-preview.md)仍属于 Tauri 过渡方案。
+SwiftUI Form/NavigationSplitView 用于参考成熟的设置分组和自适应布局，
+Swift/AppKit 与 XCUITest 验证现有宿主；这些结果不代表采用新渲染器，
+也不替代 Rust 原生 iOS、输入法和 VoiceOver 的独立验收。
+
 原生 UI 事件循环负责控件和绘制。应用拥有的 Rust 控制器负责服务状态、权限、传输观察与明确的停止流程。Tokio 处理网络和异步存储，UI 通过有界命令及状态快照与控制器交互。传输进度应合并更新，刷新频率与文件分块大小分别控制，避免每个数据块都触发 UI 重绘或空闲动画循环。
 
 系统文件选择器、存储授权和生命周期适配独立于渲染器。切换语言或主题、隐藏面板以及重建窗口表面不得隐式取消已经接纳的传输。主动 Stop、关闭或取消需要预期的二次确认；系统终止、崩溃和恢复具有独立协议。Android Service 与 SAF、iOS 前台及有限后台运行仍是平台任务，选定 GUI 框架并不会自动完成这些工作。

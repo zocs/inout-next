@@ -1,5 +1,5 @@
 use crate::host::{DiagnosticReport, DiagnosticStatus};
-#[cfg(not(target_os = "android"))]
+#[cfg(desktop)]
 use crate::resolve_web_dir;
 use crate::{HostController, HostStatus, StartOptions};
 use rand::{rngs::OsRng, TryRngCore};
@@ -69,18 +69,18 @@ impl NativeState {
         Ok(status)
     }
 
-    #[cfg(any(target_os = "android", test))]
+    #[cfg(any(target_os = "android", target_os = "ios", test))]
     fn mark_suspended(&self) {
         self.foreground.store(false, Ordering::Release);
         self.pending_suspensions.fetch_add(1, Ordering::AcqRel);
     }
 
-    #[cfg(any(target_os = "android", test))]
+    #[cfg(any(target_os = "android", target_os = "ios", test))]
     fn mark_resumed(&self) {
         self.foreground.store(true, Ordering::Release);
     }
 
-    #[cfg(any(target_os = "android", test))]
+    #[cfg(any(target_os = "android", target_os = "ios", test))]
     async fn stop_for_background(&self) -> Result<HostStatus, String> {
         let _transition = self.transition.lock().await;
         let result = self.host.stop().await;
@@ -404,7 +404,14 @@ pub(crate) fn run() {
                     .map_err(|_| std::io::Error::other("Application storage is unavailable"))?;
                 crate::mobile::initialize_private_host(&data_dir).map_err(std::io::Error::other)?
             };
-            #[cfg(not(target_os = "android"))]
+            #[cfg(target_os = "ios")]
+            let host = {
+                let resources = app.path().resource_dir()?;
+                let data_dir = app.path().app_data_dir()?;
+                crate::mobile::initialize_ios_host(&resources, &data_dir)
+                    .map_err(std::io::Error::other)?
+            };
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
             let host = {
                 let resources = app
                     .path()
@@ -440,7 +447,7 @@ pub(crate) fn run() {
         .expect("Native application initialization failed");
 
     app.run(|app, event| match event {
-        #[cfg(target_os = "android")]
+        #[cfg(any(target_os = "android", target_os = "ios"))]
         tauri::RunEvent::WindowEvent {
             label,
             event: tauri::WindowEvent::Suspended,
@@ -454,7 +461,7 @@ pub(crate) fn run() {
                 });
             }
         }
-        #[cfg(target_os = "android")]
+        #[cfg(any(target_os = "android", target_os = "ios"))]
         tauri::RunEvent::WindowEvent {
             label,
             event: tauri::WindowEvent::Resumed,

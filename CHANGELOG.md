@@ -1,8 +1,24 @@
 # Changelog
 
-## Unreleased — localization, live admission controls and native GUI evaluation
+## 0.1.1 preview.1 — Apple hosts, port fallback and neutral layout
 
-- Add local English, Simplified Chinese and Traditional Chinese catalogs, system-language selection and evergreen/tangerine/ocean/berry themes with validated product-independent preferences, cached formatting and stable file/transfer state.
+Advance package version to 0.1.1 and explicit Android/iOS build codes to 100002,
+preserving native identity. Android package checks compare the declared version
+and build code instead of a fixed historical release. iOS control tests exercise
+the default port and read the actual port, avoiding unnecessary keyboard setup.
+
+Local core62/native34/Python57/browser133 checks pass. macOS CLI endurance passes
+362 cycles over 5 hours 3 minutes with zero failures; iOS endurance passed69
+cases before simulator control/focus failures and has no five-hour pass.
+
+- Explicitly close HTTP/1.x connections on errors with potentially unread request bodies, preventing a rejected upload from leaving a stale pooled connection for the next operation; verify immediate rejection, retained files and fresh-connection health through real TCP tests.
+- Default CLI/native startup to 5050; retry only occupied ports across at most 20 consecutive bindings, preserve the actual native port for the next start and keep strict injected-provider startup unchanged.
+- Add an iOS private-storage foreground host, explicit static-archive XcodeGen composition, stable bundle/build identity, resource/dependency checks and build/install/native-test automation.
+- Verify iOS simulator transfers, keyed management, Home/manual restart and incomplete-upload Stop; verify a relocated Intel macOS window and native clean quit separately from full UI automation/signing.
+- Replace the default green surfaces with Radix Slate/Indigo references, retain stored theme identity, group wide-screen access/key settings, prioritize narrow-screen connection state and respect mobile safe areas.
+- Add automatic Apple build/test commands that require three passing native cases with no skips or expected failures, and a serial iOS simulator CI stage; remote CI, physical devices, scoped storage, accessibility and store acceptance remain separate gates.
+
+- Add local English, Simplified Chinese and Traditional Chinese catalogs, system-language selection and Slate/Indigo, tangerine, ocean and berry themes with validated product-independent preferences, cached formatting and stable file/transfer state.
 - Preserve the publication-check warning after a lost upload response; resolve actual Chinese script/region subtags without confusing private-use tokens; keep browsing usable for unrepresentable timestamps.
 - Permit explicitly enabled public uploads and supported management/rename. Keep published-entry deletion independently permissioned and authenticated; update browser action visibility and optional-key native setup.
 - Add revision-checked atomic permission/key snapshots and bounded process-local transfer observations. Already-admitted handlers/GET bodies retain admission; no public permission or history-control endpoint is added. Native live settings and browser ownership across authentication transitions remain pending.

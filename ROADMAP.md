@@ -24,6 +24,22 @@ Next.js remains the HTTP/browser manager. The final app uses Rust native renderi
 - Prove selected-renderer Windows i686/real 32-bit OS, Android GameActivity or Slint API26 decision, Chinese input/TalkBack/16 KiB and a native iOS host/VoiceOver path.
 - Preserve pixel branding, native localized themes and confirmed Stop/close/cancel, with actual presentation/input/idle/energy and relocated-package measurements.
 
+## Apple source validation
+
+The transitional macOS source builds app/DMG packages and passes exact-resource,
+system-library, relocated-window and native-exit checks on an Intel macOS host.
+An iOS 15+ private-storage foreground host now builds with a static Rust archive
+and passes three real native-control tests on an iOS 26.5 x86_64 simulator.
+Uploads/downloads/ranges, keyed management, Home/manual restart and Stop cleanup
+are covered. CLI/native port 5050 and bounded consecutive-port fallback are implemented.
+
+[Apple build/test guidance](docs/distribution/apple-preview.md) separates these
+results from physical devices, scoped documents, IPv6, minimum OS, VoiceOver,
+signing and store acceptance. Full macOS UI automation needs OS authorization;
+its bounded launch probe does not replace picker/manager interaction. An iOS CI
+stage is configured after the serial macOS matrix; it has no new remote-CI pass yet.
+The final Rust-renderer selection remains independent.
+
 ## 2. Desktop distribution and compatibility
 
 - Actual Linux/macOS GUI, installation and device verification after current native target builds.
@@ -57,11 +73,20 @@ Remaining Android milestones:
 
 ### iOS/iPadOS preparation
 
+The private-storage foreground composition passes iPhone and iPad simulator
+functional tests; an unsigned ARM64 device package also compiles. Remaining milestones:
+
+Prolonged iOS simulator automation remains an open gate after control/focus
+failures following 23 passing cycles; the macOS CLI completes its five-hour run.
+
 - Adapt security-scoped documents and explicit foreground/allowed finite sharing, interruption, cancellation and manual restart.
 - Prepare current Apple SDK/deployment, local-network/IPv6 and privacy-manifest requirements with stable identity and independent build numbers.
-- Build/sign an archive and perform simulator, TestFlight and physical-device checks when an Apple build environment/device is available. No iOS artifact is currently released.
+- Build/sign an archive and perform minimum-runtime, TestFlight and physical-device checks when the required devices and signing setup are available. No iOS artifact is currently released.
 
 ## 4. Transfer reliability and optional modules
+
+Early request-body errors now advertise HTTP/1.x connection closure, allowing
+fresh-connection operations without draining untrusted upload data.
 
 Current source supplies atomic Rust permission/key updates, independent rename/delete authorization and bounded process-local transfer observations. Already-admitted bodies/provider work retain their policy. The HTTP manager has English/Simplified/Traditional catalogs and four themes; language/theme changes preserve task state. Existing release packages precede these source updates.
 

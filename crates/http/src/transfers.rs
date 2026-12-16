@@ -42,7 +42,7 @@ pub struct TransferRecord {
     pub path: String,
     pub policy_revision: u64,
     pub total: Option<u64>,
-    /// Observed wire bytes for uploads/downloads. For opaque copies this is
+    /// Observed streamed body bytes for uploads/downloads. For opaque copies this is
     /// the published size from a successful provider receipt, not live progress;
     /// a Copy with total=None has unavailable accounting (bytes remains zero).
     pub bytes: u64,

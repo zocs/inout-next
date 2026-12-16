@@ -24,7 +24,7 @@ test.describe("native host entry", () => {
               case "create_access_key": return "fixture-native-key-64-characters-for-browser-interface-verification";
               case "start_service": {
                 const options = args?.options as { network: boolean; port: number; uploads: boolean; manage: boolean; key: string | null };
-                state.running = true; state.managerUrl = managerUrl; state.addresses = ["http://192.168.1.20:5000"];
+                state.running = true; state.managerUrl = managerUrl; state.addresses = ["http://192.168.1.20:5050"];
                 state.activeSettings = { network: options.network, port: options.port, uploads: options.uploads,
                   manage: options.manage, authRequired: options.key !== null };
                 return { ...state };
@@ -55,17 +55,17 @@ test.describe("native host entry", () => {
     await page.getByRole("button", { name: "Start sharing", exact: true }).click();
     await expect(page.getByRole("button", { name: "Stop sharing", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Choose folder", exact: true })).toBeDisabled();
-    await expect(page.getByText("http://192.168.1.20:5000", { exact: true })).toBeVisible();
+    await expect(page.getByText("http://192.168.1.20:5050", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Open file manager", exact: true }).click();
     const calls = await page.evaluate(() => (window as unknown as { nativeCalls: { command: string; args: unknown }[] }).nativeCalls);
     expect(calls.find((call) => call.command === "start_service")?.args).toEqual({ options: {
-      network: true, port: 5000, uploads: true, manage: true,
+      network: true, port: 5050, uploads: true, manage: true,
       key: "fixture-native-key-64-characters-for-browser-interface-verification",
     } });
     expect(calls.filter((call) => call.command === "open_manager")).toHaveLength(1);
     await page.getByRole("button", { name: "Stop sharing", exact: true }).click();
     await expect(page.getByRole("button", { name: "Start sharing", exact: true })).toBeVisible();
-    await expect(page.getByText("http://192.168.1.20:5000", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("http://192.168.1.20:5050", { exact: true })).toHaveCount(0);
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });

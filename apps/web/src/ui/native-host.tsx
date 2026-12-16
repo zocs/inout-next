@@ -59,7 +59,7 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
   }, []);
   const [status, setStatus] = useState<HostStatus | null>(null);
   const [network, setNetwork] = useState(false);
-  const [port, setPort] = useState("5000");
+  const [port, setPort] = useState("5050");
   const [uploads, setUploads] = useState(false);
   const [manage, setManage] = useState(false);
   const [key, setKey] = useState("");
@@ -93,6 +93,7 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
       const next = await invoke<HostStatus>("host_status");
       if (mounted.current && current === revision.current) {
         setStatus(next);
+        if (next.activeSettings) setPort(String(next.activeSettings.port));
         if (!next.running) setActiveKey(null);
       }
     } catch (error) {
@@ -186,7 +187,10 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
       } });
       if (mounted.current) {
         setActiveKey(key.trim() ? { managerUrl: next.managerUrl, value: key } : null);
-        if (next.running) focusAfterChange.current = "stop";
+        if (next.running) {
+          focusAfterChange.current = "stop";
+          if (next.activeSettings) setPort(String(next.activeSettings.port));
+        }
         setStatus(next); setShowKey(false);
       }
     });
@@ -203,6 +207,13 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
       {error && <p className="notice error" role="alert">{renderMessage(error)}</p>}
       {!status ? <>{error || busy ? <button ref={retryControl} type="button" className="button button-secondary" disabled={busy} onClick={(event) => void retry(event.currentTarget)}>{busy ? t("Connecting…") : t("Try again")}</button>
         : <p role="status">{t("Connecting to native controls…")}</p>}</> : <div className="host-layout">
+        <aside className="host-connection" data-compact={privateStorage && !status.running || undefined} aria-labelledby="connection-title"><h3 id="connection-title">{status.running ? t("Sharing is active") : t("Ready when you are")}</h3>
+          {status.running ? <><p>{capabilities.openManager ? t("Open the file manager on this device to browse and transfer files.") : t("Open a local network address on another device to upload, browse and manage files.")}</p>
+            {capabilities.openManager && <button className="button button-primary" disabled={busy} onClick={() => void act(async () => { await invoke("open_manager"); })}>{t("Open file manager")}</button>}
+            <dl className="host-addresses">{capabilities.openManager && <div><dt>{t("This device")}</dt><dd>{status.managerUrl}</dd></div>}{status.addresses.length > 0 && <div><dt>{t("Local network")}</dt><dd><ul>{status.addresses.map((address) => <li key={address}>{address}</li>)}</ul></dd></div>}</dl>
+            <p className="muted">{capabilities.openManager ? t("Share a local network address and the access key with the person connecting. Closing the file manager stops sharing.") : t("Share the address and any access key with the person connecting. Keep this app on screen while transferring.")}</p>
+          </> : !privateStorage && <p>{t("Select a folder and start sharing. Files stay on this device.")}</p>}
+        </aside>
         <form className="host-settings" onSubmit={start}>
           <section className="host-section" aria-labelledby="host-folder-title"><h3 id="host-folder-title">{privateStorage ? t("App storage") : t("Shared folder")}</h3>
             <p className="host-root">{privateStorage ? t("Files uploaded here stay in this app. Uninstalling removes them.") : status.root ?? t("No folder selected")}</p>
@@ -211,8 +222,10 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
           </section>
           <fieldset className="host-section host-options" disabled={busy || status.running}><legend>{t("Access settings")}</legend>
             {status.running && !settings ? <p className="muted">{t("Active settings are unavailable. Stop sharing to configure a new session.")}</p> : <>
-            <label className="checkbox-field"><input type="checkbox" checked={shownNetwork} disabled={!capabilities.openManager} onChange={(event) => setNetwork(event.target.checked)} />{t("Share on the local network")}</label>
-            <p className="muted">{shownNetwork ? t("Other devices can connect using this device’s local network address.") : t("Only browsers on this device can connect.")}</p>
+            {capabilities.openManager && <>
+              <label className="checkbox-field"><input type="checkbox" checked={shownNetwork} onChange={(event) => setNetwork(event.target.checked)} />{t("Share on the local network")}</label>
+              <p className="muted">{shownNetwork ? t("Other devices can connect using this device’s local network address.") : t("Only browsers on this device can connect.")}</p>
+            </>}
             <label className="field host-port">{t("Port")}<input type="number" min="0" max="65535" step="1" required value={shownPort} onChange={(event) => setPort(event.target.value)} /></label>
             <p className="muted">{t("Use 0 to choose an available port.")}</p>
             <div className="host-permissions"><label className="checkbox-field"><input type="checkbox" checked={shownUploads} onChange={(event) => setUploads(event.target.checked)} />{t("Allow uploads")}</label>
@@ -232,13 +245,6 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
             : <button key="start" ref={startControl} type="submit" className="button button-primary" disabled={busy || !ready}><Play size={17} aria-hidden="true" />{busy ? t("Working…") : t("Start sharing")}</button>}
           </div>
         </form>
-        <aside className="host-connection" aria-labelledby="connection-title"><h3 id="connection-title">{status.running ? t("Sharing is active") : t("Ready when you are")}</h3>
-          {status.running ? <><p>{capabilities.openManager ? t("Open the file manager on this device to browse and transfer files.") : t("Open a local network address on another device to upload, browse and manage files.")}</p>
-            {capabilities.openManager && <button className="button button-primary" disabled={busy} onClick={() => void act(async () => { await invoke("open_manager"); })}>{t("Open file manager")}</button>}
-            <dl className="host-addresses">{capabilities.openManager && <div><dt>{t("This device")}</dt><dd>{status.managerUrl}</dd></div>}{status.addresses.length > 0 && <div><dt>{t("Local network")}</dt><dd><ul>{status.addresses.map((address) => <li key={address}>{address}</li>)}</ul></dd></div>}</dl>
-            <p className="muted">{capabilities.openManager ? t("Share a local network address and the access key with the person connecting. Closing the file manager stops sharing.") : t("Share the address and any access key with the person connecting. Keep this app on screen while transferring.")}</p>
-          </> : <p>{privateStorage ? t("Start sharing, then upload files from another device. Files stay in this app.") : t("Select a folder and start sharing. Files stay on this device.")}</p>}
-        </aside>
       </div>}
       {diagnosticsOpen && <Suspense fallback={<p role="status">{t("Loading local diagnostics…")}</p>}><DiagnosticPanel serviceRunning={!!status?.running} onClose={closeDiagnostics} /></Suspense>}
     </main>

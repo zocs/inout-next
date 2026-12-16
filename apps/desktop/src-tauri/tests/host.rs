@@ -370,7 +370,7 @@ async fn active_settings_report_the_real_bound_service_without_returning_a_key()
 }
 
 #[tokio::test]
-async fn active_settings_stay_null_after_failed_starts_and_match_readonly_restarts() {
+async fn active_settings_stay_null_after_invalid_starts_and_report_port_fallback() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path().join("files");
     let web = temp.path().join("web");
@@ -397,13 +397,21 @@ async fn active_settings_stay_null_after_failed_starts_and_match_readonly_restar
         serde_json::Value::Null
     );
     let occupied = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    assert!(host
+    let requested_port = occupied.local_addr().unwrap().port();
+    let fallback = host
         .start(StartOptions {
-            port: occupied.local_addr().unwrap().port(),
+            port: requested_port,
             ..Default::default()
         })
         .await
-        .is_err());
+        .unwrap();
+    assert!(fallback.active_settings.as_ref().unwrap().port > requested_port);
+    assert!(fallback.active_settings.as_ref().unwrap().port <= requested_port.saturating_add(19));
+    assert!(fallback.manager_url.as_ref().unwrap().ends_with(&format!(
+        ":{}",
+        fallback.active_settings.as_ref().unwrap().port
+    )));
+    host.stop().await.unwrap();
     assert_eq!(
         serde_json::to_value(host.status().await).unwrap()["activeSettings"],
         serde_json::Value::Null

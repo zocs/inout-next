@@ -1,6 +1,6 @@
 # Platform readiness
 
-The project targets Windows, Linux, macOS and Android. Status distinguishes target compilation/tests, actual execution, installation, offline runtime, signing and store acceptance. Current 0.1.0 is experimental: [desktop preview.1](distribution/preview.md) and [Android foreground preview.2](distribution/android-preview.md) have separate packages and validation scopes. iOS remains scheduled for later native adaptation and device validation.
+The project targets Windows, Linux, macOS and Android. Status distinguishes target compilation/tests, actual execution, installation, offline runtime, signing and store acceptance. Current 0.1.0 is experimental: [desktop preview.1](distribution/preview.md) and [Android foreground preview.2](distribution/android-preview.md) have separate packages and validation scopes. Unreleased iOS source now has a private-storage foreground simulator composition; physical devices, scoped storage and signing remain separate.
 
 The application displays **inout** while repository/distribution names retain `inout-next`. Stable desktop installer/package labels remain `Inout Next`; Android's label uses the display name. See [branding and identity](branding.md). [Desktop CI at c004d68](https://github.com/zocs/inout-next/actions/runs/43649949553) completes all five targets serially; all five CLI ZIPs and six native packages match its 35 tested web resources and expected architectures. The Android extension has 32 native and 91 Chromium cases, bounded index/Kotlin asset checks and actual release-APK HTTP/browser/lifecycle checks on an API 36 x86_64 emulator with 4 KiB pages. Earlier Windows VM checks cover the prior picker/manager/shutdown behavior and do not establish current diagnostic IPC or startup frame times on target devices.
 
@@ -15,7 +15,28 @@ The application displays **inout** while repository/distribution names retain `i
 | Android arm64/API24+ | Signed CI foreground APK in preview.2, 15.39MiB, min24/target36, exact raw resources/single ABI, 16 KiB ELF and native ZIP alignment, retained preview certificate | Physical arm64, minimum-OS and 16 KiB runtime; two-device Wi-Fi; SAF/import/local manager, native foreground Service, AAB/store acceptance |
 | Android x86_64 | Local release APK on API36/4 KiB emulator: authenticated transfers/Range, file management, Stop/restart/persistence, Home/Back/destruction/recreation and system/IME clearance | Additional OS/WebView/device coverage and separate public ABI delivery |
 | Android armv7 | Later ABI coverage | Build/package and target runtime following the initial arm64 preview |
-| iOS/iPadOS | Later adapter milestone | Security-scoped storage, permitted lifecycle, signing and device validation |
+| iOS/iPadOS | Local iOS 26.5 x86_64 iPhone and iPad simulator profiles: static Rust app, exact resources/system dependencies, three native-control tests covering transfers, keyed management, restart/Home and partial-upload Stop | Minimum/physical iPhone/iPad, security-scoped storage, IPv6, CJK/VoiceOver, signing/TestFlight/store validation |
+
+## Current Apple source checkpoint
+
+The macOS CLI passes 362 repeated-transfer cycles across 5 hours 3 minutes,
+verifying 7,566,524,416 payload bytes with zero failures. iPhone endurance passed
+23 cycles/69 cases before simulator control/keyboard-focus failures; a five-hour
+iOS pass remains unestablished.
+
+Intel macOS 26.7.3 passes 62 core and 34 native Rust tests and both strict Clippy
+suites. Current app/DMG builds, exact 36-resource and system-library inspection,
+a relocated 1060×760 native window and native exit code zero pass. Full macOS
+XCUITest is blocked by disabled system Automation Mode requiring local user
+authentication. The launch probe does not establish picker/manager interaction.
+The iOS 26.5 x86_64 iPhone and iPad simulator profiles pass three native functional
+tests with the statically linked app. Physical iOS devices are unavailable at
+this checkpoint.
+
+The [Apple source guide](distribution/apple-preview.md) documents repeatable
+build-and-test commands and separate gates. A configured iOS simulator CI
+stage follows the existing serial macOS matrix; the earlier six-target CI
+checkpoint is not evidence that the new stage has executed successfully.
 
 ## Runtime and packaging
 
@@ -35,7 +56,7 @@ Android shares `files/shared`, separate from packaged runtime resources. Keep th
 
 Unreleased source adds localized themes, optional-key writes, separate rename/delete flags and application-side atomic policy/transfer controls. Native live-setting UI and durable recovery are pending. Current source and earlier release checkpoints have separate CI results below; none establishes adoption of a new native renderer.
 
-The [workflow](../.github/workflows/ci.yml) orders Ubuntu22.04 verification, Android arm64 packaging, Windows2022x86/x64 and native macOS15ARM64/Intel through one noncancelling queue and serial matrices. Android explicitly provisions command-line tools build13114758 through a fixed-commit setup action in an isolated SDK directory, then installs the pinned API/build-tools/NDK. It reuses that run's Linux-tested web export, verifies locked Cargo children and packages one optimized unsigned APK with manifest/resource/ABI/alignment checks. Direct preview signing follows artifact acceptance. macOS compiles once; only disk-image creation's resource-busy error permits up to three bundle-only attempts with retained logs. Other errors remain fatal. Resource/architecture/identity checks are separate from installed upgrades and device acceptance. The workflow does not declare LinuxARM64, Ubuntu18.04, iOS or offline Windows GUI artifacts.
+The [workflow](../.github/workflows/ci.yml) orders Ubuntu22.04 verification, Android arm64 packaging, Windows2022x86/x64 and native macOS15ARM64/Intel through one noncancelling queue and serial matrices. Android explicitly provisions command-line tools build13114758 through a fixed-commit setup action in an isolated SDK directory, then installs the pinned API/build-tools/NDK. It reuses that run's Linux-tested web export, verifies locked Cargo children and packages one optimized unsigned APK with manifest/resource/ABI/alignment checks. Direct preview signing follows artifact acceptance. macOS compiles once; only disk-image creation's resource-busy error permits up to three bundle-only attempts with retained logs. Other errors remain fatal. Resource/architecture/identity checks are separate from installed upgrades and device acceptance. The workflow does not declare LinuxARM64, Ubuntu18.04, signed iOS device/store or offline Windows GUI artifacts. Its new iOS stage builds and tests a simulator-only composition after macOS; remote execution remains pending.
 
 [CI 43744797175 at abeabd1](https://github.com/zocs/inout-next/actions/runs/43744797175) completes all six targets successfully with no overlapping job intervals. Core tests pass on Linux60 / Windows52each / macOS58each; every desktop target passes 33 native tests and strict Clippy. Linux also passes 53 tool and 131 browser cases, streamed 128 MiB and relocated 8 MiB checks. Android passes seven Kotlin cases, two locked Cargo compilation children and inspection of its optimized unsigned arm64 APK. Five server ZIPs, six transitional desktop packages and that APK are checked against the run's exact 36-file / 1,084,607-byte export, including architectures/resources and emitted Debian/NSIS identity. [Current package sizes](distribution/size-and-runtime.md) remain separate from published preview measurements. No new device, Rust-renderer, signing or store clearance follows from this CI checkpoint.
 

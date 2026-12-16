@@ -12,7 +12,7 @@ test.describe("Android private-storage host", () => {
     await expect(page.getByRole("button", { name: "Choose folder", exact: true })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "App storage", exact: true })).toBeVisible();
     await expect(page.getByRole("note")).toContainText("background");
-    await expect(page.getByLabel("Share on the local network", { exact: true })).toBeChecked();
+    await expect(page.getByLabel("Share on the local network", { exact: true })).toHaveCount(0);
     await page.getByLabel("Allow uploads", { exact: true }).check();
     await page.getByLabel("Allow file management", { exact: true }).check();
     await expect(page.getByRole("button", { name: "Start sharing", exact: true })).toBeEnabled();
@@ -20,9 +20,9 @@ test.describe("Android private-storage host", () => {
     await page.getByRole("button", { name: "Start sharing", exact: true }).click();
     await expect(page.getByRole("button", { name: "Stop sharing", exact: true })).toBeEnabled();
     await expect(page.getByRole("button", { name: "Open file manager", exact: true })).toHaveCount(0);
-    await expect(page.getByText("http://192.168.1.20:5000", { exact: true })).toBeVisible();
+    await expect(page.getByText("http://192.168.1.20:5050", { exact: true })).toBeVisible();
     expect(boundary.calls.find((call) => call.command === "start_service")?.args).toEqual({ options: {
-      network: true, port: 5000, uploads: true, manage: true, key: generatedKey,
+      network: true, port: 5050, uploads: true, manage: true, key: generatedKey,
     } });
     await page.getByRole("button", { name: "Stop sharing", exact: true }).click();
     await expect(page.getByRole("button", { name: "Start sharing", exact: true })).toBeEnabled();

@@ -227,7 +227,7 @@ test.describe("native finish behavior at the mocked command boundary", () => {
     await expect(page.getByText(/access key is configured/i)).toBeVisible();
     await expect(page.getByRole("button", { name: "Show access key", exact: true })).toBeDisabled();
     await page.getByRole("button", { name: "Stop sharing", exact: true }).click();
-    await expect(page.getByLabel("Port", { exact: true })).toHaveValue("5000");
+    await expect(page.getByLabel("Port", { exact: true })).toHaveValue("49321");
     await expect(page.getByLabel("Share on the local network", { exact: true })).not.toBeChecked();
     await expect(page.getByLabel("Allow uploads", { exact: true })).not.toBeChecked();
     await expect(page.getByLabel("Allow file management", { exact: true })).not.toBeChecked();
@@ -258,7 +258,7 @@ test.describe("native finish behavior at the mocked command boundary", () => {
     await page.keyboard.press("Enter");
     await expect(start).toBeFocused();
     await expect(page.getByRole("status").filter({ hasText: /sharing is stopped/i })).toHaveAttribute("aria-live", "polite");
-    await expect(page.getByLabel("Port", { exact: true })).toHaveValue("0");
+    await expect(page.getByLabel("Port", { exact: true })).toHaveValue("49321");
     const chooseFolder = page.getByRole("button", { name: "Choose folder", exact: true });
     await chooseFolder.focus();
     const refreshes = boundary.calls.filter((call) => call.command === "host_status").length;

@@ -1,25 +1,25 @@
 ---
 name: inout
-description: A household inventory notebook for local file sharing.
+description: A quiet file workspace for local file sharing.
 colors:
-  paper: "#f6f4ef"
+  paper: "#f9f9fb"
   surface: "#ffffff"
-  secondary: "#e9eee8"
-  ink: "#192821"
-  muted: "#59645e"
-  shell: "#203c33"
-  shell-muted: "#cbd7cf"
-  accent: "#22624e"
-  accent-hover: "#174737"
-  selected: "#edf5ef"
-  border: "#d8ddd6"
-  input-border: "#78867b"
+  secondary: "#f0f0f3"
+  ink: "#1c2024"
+  muted: "#60646c"
+  shell: "#1c2024"
+  shell-muted: "#d9d9e0"
+  accent: "#3a5bc7"
+  accent-hover: "#1f2d5c"
+  selected: "#edf2fe"
+  border: "#d9d9e0"
+  input-border: "#80838d"
   error: "#a3302a"
   error-bg: "#fff1ed"
   error-hover: "#7d221e"
-  header-border: "#71887b"
-  header-hover: "#355449"
-  row-hover: "#f8faf7"
+  header-border: "#80838d"
+  header-hover: "#343a40"
+  row-hover: "#f9f9fb"
 typography:
   headline: {fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', fontSize: "24px", fontWeight: 650, lineHeight: 1.25, letterSpacing: "-0.02em"}
   headline-mobile: {fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', fontSize: "22px", fontWeight: 650, lineHeight: 1.25, letterSpacing: "-0.02em"}
@@ -90,7 +90,7 @@ components:
   row-selected: {backgroundColor: "{colors.selected}"}
   entry-name-active: {backgroundColor: "{colors.secondary}", textColor: "{colors.accent-hover}"}
   folder-details-active: {backgroundColor: "{colors.secondary}", textColor: "{colors.accent-hover}"}
-  host-connection: {backgroundColor: "{colors.secondary}", rounded: "12px", padding: "22px"}
+  host-connection: {backgroundColor: "{colors.surface}", rounded: "{rounded.container}", padding: "22px"}
   selection-panel: {typography: "{typography.body}", padding: "0 0 20px"}
   transfer-panel: {typography: "{typography.body}", padding: "0 0 20px"}
   notice: {backgroundColor: "{colors.selected}", textColor: "{colors.accent}", rounded: "{rounded.control}", padding: "5px 10px 5px 14px"}
@@ -102,40 +102,40 @@ components:
 
 ## Overview
 
-**Creative North Star: "Household inventory notebook"**
+**Creative North Star: "Quiet file workspace"**
 
-The household inventory notebook gives inout warm paper, dark ink and restrained evergreen accents. Familiar file controls, compact rows and quiet tonal surfaces make names, access settings and transfer states easy to scan. System typography keeps the interface local and readable.
+The quiet file workspace gives inout neutral surfaces, charcoal text and restrained indigo actions. Familiar file controls, compact rows and quiet tonal surfaces make names, access settings and transfer states easy to scan. System typography keeps the interface local and readable.
 
 The built system uses color and borders to separate working surfaces; controls have modest curved corners and explicit keyboard focus. Full names remain available through accessible labels, titles and wrapped detail paths. A saved check acknowledges confirmed publication, while sending and saving retain their own text states.
 
 **Key Characteristics:**
 
-- Warm paper, ink and evergreen with one primary accent.
+- Neutral surfaces, charcoal text and one restrained indigo action accent.
 - System sans text, compact file rows and aligned numeric metadata.
 - Flat working surfaces, restrained controls and visible state feedback.
 
-This document describes the implemented inventory-notebook interface, its retained visual tokens, component states, keyboard focus and responsive behavior. Browser interaction/layout checks and native-device validation have different scopes; this design reference is not a whole-WCAG or assistive-device certification.
+This document describes the implemented file workspace, its visual tokens, component states, keyboard focus and responsive behavior. Browser interaction/layout checks and native-device validation have different scopes; this design reference is not a whole-WCAG or assistive-device certification.
 
 ## Colors
 
-The palette places dark green ink on warm paper, with white working surfaces and evergreen actions. Frontmatter values are normative; names below explain their use.
+The default palette places charcoal text on neutral Slate surfaces, with white working areas and Indigo actions. Frontmatter values are normative; names below explain their use.
 
 ### Primary
 
-- **Evergreen action** (`accent`): primary buttons, links, selected navigation text, focus outlines, input carets, checkbox accent and progress/saved marks.
-- **Deep evergreen** (`accent-hover`): primary hover state; the shell tone supplies primary active state.
-- **Evergreen shell** (`shell`): the product header, with shell-muted secondary text.
+- **Indigo action** (`accent`): primary buttons, links, selected navigation text, focus outlines, input carets, checkbox accent and progress/saved marks.
+- **Deep indigo** (`accent-hover`): primary hover state; the shell tone supplies primary active state.
+- **Charcoal shell** (`shell`): the product header, with shell-muted secondary text.
 
 ### Neutral
 
-- **Warm paper** (`paper`): application background.
+- **Slate paper** (`paper`): application background.
 - **White working surface** (`surface`): file list, enabled fields, secondary controls and modal body.
-- **Quiet green layer** (`secondary`): side rail, column headers, host connection panel and secondary/icon hover. It is a neutral layer, not a second accent.
-- **Dark ink / muted ink** (`ink`, `muted`): main text and file names / supporting copy, metadata, icons and placeholders.
+- **Neutral layer** (`secondary`): side rail, column headers, host connection panel and secondary/icon hover. It is a neutral layer, not a second accent.
+- **Charcoal / muted slate** (`ink`, `muted`): main text and file names / supporting copy, metadata, icons and placeholders.
 - **Shell-muted** (`shell-muted`): access/description text and keyboard focus on the dark header.
 - **Selected wash** (`selected`): selected rows, rail hover and success notices.
 - **Quiet border** (`border`): list/panel separation, secondary-control borders and secondary active state.
-- **Input boundary** (`input-border`): enabled field outlines and the search bottom border. Existing computed evidence measures 3.821889:1 against white fill and 3.477053:1 against paper.
+- **Input boundary** (`input-border`): enabled field outlines and the search bottom border. Check contrast against the actual paper and surface tokens when changing a palette.
 - **Row hover** (`row-hover`): ordinary row hover; selected rows retain their selected wash.
 - **Header border / hover** (`header-border`, `header-hover`): the transparent header action’s edge and hovered fill. These and row-hover now use their retained-value root custom properties.
 
@@ -144,17 +144,17 @@ The palette places dark green ink on warm paper, with white working surfaces and
 - **Error ink / wash** (`error`, `error-bg`): destructive text, error notices and quiet Delete hover.
 - **Deep error** (`error-hover`): filled destructive confirmation hover/active, now a retained-value root custom property.
 
-**The State Meaning Rule.** Evergreen identifies actions, focus and confirmed saved state; error text and notices use the error palette. Keep the state label alongside the color.
+**The State Meaning Rule.** Indigo identifies actions, focus and confirmed saved state; error text and notices use the error palette. Keep the state label alongside the color.
 
 Eight-step tonal previews are illustrative documentation, not additional project tokens, themes or hover colors.
 
 ### Selectable accent themes
 
-The HTTP manager offers four accents over the same paper/ink surfaces. Evergreen remains the default. Each palette changes the shell, shell-muted text, action/hover, secondary surface, selected wash and header/row feedback tokens; destructive feedback retains the separate error role.
+The HTTP manager offers four accents over the same paper/ink surfaces. Slate/Indigo is the default. Each palette changes the shell, shell-muted text, action/hover, secondary surface, selected wash and header/row feedback tokens; destructive feedback retains the separate error role.
 
 | Theme | Shell | Action | Action hover | Selected wash |
 | --- | --- | --- | --- | --- |
-| Evergreen | `#203c33` | `#22624e` | `#174737` | `#edf5ef` |
+| Slate | `#1c2024` | `#3a5bc7` | `#1f2d5c` | `#edf2fe` |
 | Tangerine | `#492e20` | `#984414` | `#76320f` | `#fff0df` |
 | Ocean | `#183c50` | `#176587` | `#104d68` | `#e9f5fb` |
 | Berry | `#422d49` | `#7d3984` | `#612b67` | `#f7edf9` |
@@ -169,7 +169,7 @@ Translate complete phrases with typed text arguments, without HTML interpolation
 
 These Next.js surfaces serve the HTTP manager. The existing Tauri WebView host is a transitional preview, including shared localized controls and lazy diagnostics. The final native application is intended to use a Rust GUI; the toolkit remains subject to measured assessment.
 
-The integrated Chromium run passes 131 cases against the real static file service and explicitly identified native/context boundary fixtures, including 33 localization cases and five permission cases. It covers private-use script/region tokens, rejected-tag fallback, public writes and independently visible rename/delete actions. The palette samples cover 72 manager/host-preview combinations across three locales, four palettes and 320/390/1440px widths, with minimum measured text contrast 5.60:1 and enabled control-boundary contrast 3.13:1. A throttled 2 MiB upload preserves its exact published bytes while changing locale/theme; a dropped publication response retains the localized instruction to check the folder before retrying. The integrated export contains 1,084,605 bytes, including 1,011,194 bytes of JavaScript (312,634 bytes gzip, measured per file). These browser checks do not establish native toolkit/device performance or assistive-device clearance.
+The earlier localization/permission checkpoint passes 131 Chromium cases against the real static file service and explicitly identified native/context boundary fixtures, including 33 localization cases and five permission cases. It covers private-use script/region tokens, rejected-tag fallback, public writes and independently visible rename/delete actions. The palette samples cover 72 manager/host-preview combinations across three locales, four palettes and 320/390/1440px widths, with minimum measured text contrast 5.60:1 and enabled control-boundary contrast 3.13:1. A throttled 2 MiB upload preserves its exact published bytes while changing locale/theme; a dropped publication response retains the localized instruction to check the folder before retrying. The integrated export contains 1,084,605 bytes, including 1,011,194 bytes of JavaScript (312,634 bytes gzip, measured per file). These browser checks do not establish native toolkit/device performance or assistive-device clearance.
 
 ## Typography
 
@@ -192,15 +192,15 @@ The browser workspace is centered with a maximum width of 1600px. Its rail is 19
 
 At a maximum width of 1190px, the rail becomes 164px, the main inset becomes 24px, content collapses to one column and tools become two flexible columns with a 24px column gap. Folder heading controls wrap and the brand description is hidden.
 
-At a maximum width of 760px, the rail is hidden, the main inset becomes 18px 16px 28px and tools stack into one column. The toolbar fills its row and refresh aligns at its end. Modified metadata is hidden; the size column narrows from 88px to 74px and download from 54px to 46px. The header inset becomes 14px 18px. Breadcrumb targets grow from a minimum 32px to 40px. The native host’s flexible settings plus 300px connection layout becomes one column; its desktop gap is 48px and mobile gap 30px.
+At a maximum width of 760px, the rail is hidden, the main inset becomes 18px 16px 28px and tools stack into one column. The toolbar fills its row and refresh aligns at its end. Modified metadata is hidden; the size column narrows from 88px to 74px and download from 54px to 46px. The header inset becomes 14px 18px. Breadcrumb targets grow from a minimum 32px to 40px. The native host uses a maximum 1200px workspace, a flexible settings column beside a 260–300px connection column and a 28px gap. At 1000px and above, folder setup spans two columns while access/key settings sit side by side. At 900px and below, connection status precedes settings in a single column. Start/Stop remains in a sticky form action row; mobile safe-area padding and 16px input text retain touch/keyboard clearance.
 
-Use the 24 retained spacing entries in frontmatter and matching `--space-*` root properties. The four-pixel unit remains, with nonuniform built gaps/insets explicitly tokenized; all prior nonzero authored padding/margin/gap geometry is preserved. Buttons and downloads have a minimum 40px target; entry-name controls have a minimum 46px height. Table cells use 10px 14px padding, while the name cell reduces vertical padding to 3px around its control. The fixed table layout, ellipsized name spans, `min-width: 0` and wrapped detail paths contain long file names. Header and footer brand text wrap inside shrinkable allocations while adjacent access/footer controls preserve their width. Both `html` and `body` use `overflow-x: clip`; the table retains its own `overflow-x: auto` region.
+Use the 24 retained spacing entries in frontmatter and matching `--space-*` root properties. The four-pixel unit remains, with nonuniform built gaps/insets explicitly tokenized; the file-manager geometry remains stable while the native setup uses the adaptive layout described below. Buttons and downloads have a minimum 40px target; entry-name controls have a minimum 46px height. Table cells use 10px 14px padding, while the name cell reduces vertical padding to 3px around its control. The fixed table layout, ellipsized name spans, `min-width: 0` and wrapped detail paths contain long file names. Header and footer brand text wrap inside shrinkable allocations while adjacent access/footer controls preserve their width. Both `html` and `body` use `overflow-x: clip`; the table retains its own `overflow-x: auto` region.
 
 Earlier checks of the interface before the wordmark/startup extension preserved its recorded geometry at manager widths 320/390/760/761/1190/1440/1920 and native-browser widths 320/390/761/1440, with no page overflow. Those mobile 23- and 80-character brand fixtures retained a measured 16px header gap with no header/footer intersection. Current extension checks cover wordmark/text substitution and native setup at 320/390/1440, plus diagnostic page/control overflow at the same widths. The earlier Android capability/layout milestone passed 91 Chromium cases; the integrated source now passes 131 cases as described above. Historical release-APK accessibility checks on API36/x86_64 cover font scale 1.3, increased display density, landscape and keyboard clearance. These samples do not establish every viewport, native WebView, assistive device or compositor's behavior.
 
 ## Elevation & Depth
 
-Depth comes from paper, white and quiet green layers with thin separators. File containers and ordinary selection, action and transfer panels have no shadows. The delete dialog is the lifted surface: its shadow is `0 20px 64px var(--color-dialog-shadow)`, retaining `rgb(25 40 33 / 20%)`; its native modal backdrop uses `--color-dialog-backdrop`, retaining `rgb(25 40 33 / 42%)`. Those color and spacing tokens preserve the recorded modal appearance/geometry values.
+Depth comes from paper, white and neutral layers with thin separators. File containers and ordinary selection, action and transfer panels have no shadows. The delete dialog is the lifted surface: its shadow is `0 20px 64px var(--color-dialog-shadow)`, retaining `rgb(25 40 33 / 20%)`; its native modal backdrop uses `--color-dialog-backdrop`, retaining `rgb(25 40 33 / 42%)`. Those color and spacing tokens preserve the recorded modal appearance/geometry values.
 
 **The Dialog Depth Rule.** Keep working panels flat. Reserve the built shadow and dark backdrop for modal destructive confirmation.
 
@@ -212,11 +212,11 @@ Controls and notices use the shared control radius. File containers use the cont
 
 ### Buttons
 
-Compact controls pair a minimum 40px target, 7px icon/text gap and the control typography. Primary, secondary and destructive buttons use the frontmatter inset and radius. Primary hover deepens evergreen and active uses the shell; secondary hover uses the quiet green layer and active uses the border tone. Filled danger is reserved for destructive confirmation, while the action-grid Delete uses an error-colored quiet button. Header controls use a transparent shell-compatible variant. Icon buttons are 40px wide with no padding and muted ink; text buttons use evergreen with an underline on hover.
+Compact controls pair a minimum 40px target, 7px icon/text gap and the control typography. Primary, secondary and destructive buttons use the frontmatter inset and radius. Primary hover deepens indigo and active uses the shell; secondary hover uses the neutral layer and active uses the border tone. Filled danger is reserved for destructive confirmation, while the action-grid Delete uses an error-colored quiet button. Header controls use a transparent shell-compatible variant. Icon buttons are 40px wide with no padding and muted ink; text buttons use indigo with an underline on hover.
 
-Eight additional authored active recipes retain the existing palette: danger deep error, quiet danger error wash/edge, icon and rail border fill, text deeper evergreen, header shell/shell-muted edge, entry-name/Details secondary fill and deeper evergreen. Every new recipe guards disabled state. Actual press checks preserve each control rectangle; selected-row state remains distinct from transient press feedback.
+Eight authored active recipes use the current semantic palette: danger deep error, quiet danger error wash/edge, icon and rail border fill, text deeper indigo, header shell/shell-muted edge, entry-name/Details secondary fill and deeper indigo. Every new recipe guards disabled state. Actual press checks preserve each control rectangle; selected-row state remains distinct from transient press feedback.
 
-All keyboard-focusable controls receive the source 2px solid evergreen outline with 3px offset; header buttons substitute shell-muted for contrast on the header. Buttons and inputs use a default cursor and 0.55 opacity when disabled. Colored button/icon/header transitions use the shared 160ms state duration and `cubic-bezier(0.16, 1, 0.3, 1)` easing. Reduced-motion preference forces these transition durations to zero. Ordinary loading rows remain static; the separate startup presentation has its own bounded motion and readiness contract.
+All keyboard-focusable controls receive the source 2px solid indigo outline with 3px offset; header buttons substitute shell-muted for contrast on the header. Buttons and inputs use a default cursor and 0.55 opacity when disabled. Colored button/icon/header transitions use the shared 160ms state duration and `cubic-bezier(0.16, 1, 0.3, 1)` easing. Reduced-motion preference forces these transition durations to zero. Ordinary loading rows remain static; the separate startup presentation has its own bounded motion and readiness contract.
 
 ### Product Wordmark and Startup
 
@@ -226,11 +226,11 @@ Startup initially shows that wordmark on paper with a short opening status. The 
 
 ### Inputs / Fields
 
-Labels form a compact grid with a 7px gap. Text inputs use white fill, ink text, the control radius, a minimum 42px height and 9px 11px inset. Hover changes the boundary to muted ink; focus retains the shared outline. Search has a minimum 36px height, transparent fill and only the dedicated bottom border. Placeholder text uses muted ink at full opacity and the caret uses evergreen. Error copy appears with an alert rather than an invented invalid-field color state. Native checkbox controls use a 17px square and evergreen accent.
+Labels form a compact grid with a 7px gap. Text inputs use white fill, ink text, the control radius, a minimum 42px height and 9px 11px inset. Hover changes the boundary to muted ink; focus retains the shared outline. Search has a minimum 36px height, transparent fill and only the dedicated bottom border. Placeholder text uses muted ink at full opacity and the caret uses indigo. Error copy appears with an alert rather than an invented invalid-field color state. Native checkbox controls use a 17px square and indigo accent.
 
 ### Navigation
 
-The rail uses padded full-width links with a minimum 44px target. The current place has white fill and evergreen text; hover uses the selected wash. Breadcrumbs wrap, expose the current path via `aria-current`, and use muted text with evergreen underlined hover. The current place, folder heading, full path and loaded content must agree. A failed requested folder clears stale rows and selection, retains the requested path, and exposes a named recovery region with Retry folder; folder toolbar/selection actions wait for a successful load.
+The rail uses padded full-width links with a minimum 44px target. The current place has white fill and indigo text; hover uses the selected wash. Breadcrumbs wrap, expose the current path via `aria-current`, and use muted text with indigo underlined hover. The current place, folder heading, full path and loaded content must agree. A failed requested folder clears stale rows and selection, retains the requested path, and exposes a named recovery region with Retry folder; folder toolbar/selection actions wait for a successful load.
 
 ### File List / Selection
 
@@ -244,15 +244,15 @@ Explicit management cancellation returns focus to its surviving opener, includin
 
 ### Transfers / Notices
 
-Transfers are a compact separated list with ellipsized visible names, full title text, tabular status values and a native 6px progress track while uploading. Queued, Uploading, Saving…, Saved, Failed and Canceled remain distinct. Saving explains that bytes were sent and publication is awaiting confirmation; cancellation is disabled during this phase. Only saved entries show the evergreen acknowledgment check. A lost upload response retains the instruction to refresh the folder and check whether the file was saved before retrying, in the current locale. Transport failure alone cannot establish whether publication succeeded. Failed/canceled context persists until Clear finished; error messages use alerts and phase labels use status semantics.
+Transfers are a compact separated list with ellipsized visible names, full title text, tabular status values and a native 6px progress track while uploading. Queued, Uploading, Saving…, Saved, Failed and Canceled remain distinct. Saving explains that bytes were sent and publication is awaiting confirmation; cancellation is disabled during this phase. Only saved entries show the indigo acknowledgment check. A lost upload response retains the instruction to refresh the folder and check whether the file was saved before retrying, in the current locale. Transport failure alone cannot establish whether publication succeeded. Failed/canceled context persists until Clear finished; error messages use alerts and phase labels use status semantics.
 
-Success notices use selected wash and evergreen; error notices use error wash and error ink. Their dismiss control inherits the notice color and retains ordinary icon-button hover/focus. Empty, loading and recovery states keep named context and honest actions instead of decorative card content.
+Success notices use selected wash and indigo; error notices use error wash and error ink. Their dismiss control inherits the notice color and retains ordinary icon-button hover/focus. Empty, loading and recovery states keep named context and honest actions instead of decorative card content.
 
 Explicit Clear finished returns task-owned focus to the surviving Transfers heading (`tabIndex=-1`); dismissing a notice returns to the current-folder breadcrumb. Programmatic removal and async completion preserve deliberately chosen outside focus. The heading remains outside the ordinary Tab order until explicitly focused.
 
 ### Native Sharing Controls
 
-The transitional native host reuses the same forms, buttons and quiet connection container. Running settings display the sanitized effective network, bound port, upload, management and configured-key indication separately from stopped drafts. The setup permits explicitly selected public uploads/management and explains the key requirement for deletion. A configured key can be acknowledged after reload without returning or fabricating it; host setting changes still require stopping. Backend live-admission controls exist, but native live-policy IPC/UI and browser task preservation across policy/authentication changes remain pending. Successful initiated Start/Stop performs a one-shot focus handoff to the resulting enabled control and updates a stable atomic polite active/stopped status. Passive status refresh and unrelated actions preserve existing focus. This documents built UI behavior; native browser boundary fixtures are not target-device IPC evidence.
+The transitional native host reuses shared forms and buttons with a white connection surface and a neutral boundary. Wide settings group access and key configuration side by side; narrow layouts show connection state first. Sticky Start/Stop controls retain an ordinary document-flow fallback and mobile safe-area clearance. Running settings display the sanitized effective network, bound port, upload, management and configured-key indication separately from stopped drafts. The setup permits explicitly selected public uploads/management and explains the key requirement for deletion. A configured key can be acknowledged after reload without returning or fabricating it; host setting changes still require stopping. Backend live-admission controls exist, but native live-policy IPC/UI and browser task preservation across policy/authentication changes remain pending. Successful initiated Start/Stop performs a one-shot focus handoff to the resulting enabled control and updates a stable atomic polite active/stopped status. Passive status refresh and unrelated actions preserve existing focus. This documents built UI behavior; native browser boundary fixtures are not target-device IPC evidence.
 
 The [Android preview.2 foreground host](docs/distribution/android-preview.md) replaces folder selection with **App storage**, explains persistence/uninstall and the need to keep the app on screen, and hides the unavailable local-manager action. LAN sharing is selected for this composition. Buttons, name activation, fields and checkbox labels have a minimum 48px target; supporting copy and inputs use 16px text. The key row retains a flexible input beside a 48px visibility control. Android's native content container owns system-bar, cutout and IME clearance, so the WebView does not apply those insets again. Keyboard Back dismisses the keyboard; root Back backgrounds the single host and stops sharing. Returning leaves an explicit Start action. The existing dot-matrix wordmark, readiness-driven startup and reduced-motion behavior are retained.
 
@@ -270,7 +270,7 @@ Component recipes cover enabled/disabled controls, navigation, selection, transf
 
 ### Do:
 
-- Do use the shared paper, ink, surface and evergreen tokens for existing roles.
+- Do use the shared paper, ink, surface and indigo tokens for existing roles.
 - Do retain visible focus, full accessible names and pressed state on selection controls.
 - Do keep selected-entry actions adjacent to the inspector before transfer history.
 - Do distinguish uploading, saving and saved state with the existing text and acknowledgment mark.
@@ -284,3 +284,35 @@ Component recipes cover enabled/disabled controls, navigation, selection, transf
 - Don't mark sent bytes as saved before publication is confirmed.
 - Don't move keyboard focus during passive native status refresh.
 - Don't present draft defaults as effective settings for a running sharing session.
+
+## Open-source and Apple references
+
+The current default palette uses the published [Radix Colors Slate and Indigo
+scales](https://github.com/radix-ui/colors/blob/main/src/light.ts) under its
+[MIT license](https://github.com/radix-ui/colors/blob/main/LICENSE): Slate 2/3/6
+for neutral surfaces/borders, Slate 10/11/12 for input edges and text, and Indigo
+3/11/12 for selection and actions. The displayed default is Slate; the stored
+evergreen identifier remains valid so changing this label does not reset a
+preference. Tangerine/Ocean/Berry retain their own accent roles.
+
+[shadcn/ui's Card composition](https://github.com/shadcn-ui/ui/blob/main/apps/v4/registry/new-york-v4/ui/card.tsx)
+is a layout reference for separate heading, content and action regions with
+bounded gaps and neutral surfaces. No shadcn dependency or copied application
+template is added. Its project uses the [MIT license](https://github.com/shadcn-ui/ui/blob/main/LICENSE.md).
+
+Apple's [SwiftUI Form](https://developer.apple.com/documentation/swiftui/form)
+documents grouped controls on iOS and aligned stacks on macOS;
+[NavigationSplitView](https://developer.apple.com/documentation/swiftui/navigationsplitview)
+documents adaptive columns and compact-width collapse. These mature patterns
+guide grouping, state hierarchy, keyboard/touch clearance and reading order.
+The implemented source remains a Tauri WebView host, with a separate planned
+Rust-renderer evaluation; following SwiftUI patterns does not establish stock
+Apple-widget rendering or VoiceOver acceptance.
+
+Current Apple source verification covers a visible relocated Intel macOS
+window/native quit and three actual iOS 26.5 x86_64 simulator control tests,
+including keyboard port/key entry, transfers, keyed management and background
+or partial-upload Stop. Full macOS controls remain blocked by system UI
+automation authorization. Physical devices, large-text/VoiceOver, CJK composing
+input, actual presented frames and energy require separate validation. See the
+[Apple source guide](docs/distribution/apple-preview.md).

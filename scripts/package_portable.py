@@ -52,12 +52,14 @@ def runtime_inputs(root: Path, binary: Path, target: str) -> dict[str, tuple[byt
 
 Extract the entire archive. Run the command from the extracted directory:
 
-{command} --root /path/to/your/shared-directory --web-dir ./web --product-file ./product.json --listen 127.0.0.1:5000
+{command} --root /path/to/your/shared-directory --web-dir ./web --product-file ./product.json --listen 127.0.0.1:5050
 
 Replace the shared-directory path with an existing folder. Keep it separate from
 the extracted web/ folder: public UI assets cannot overlap shared storage.
-Open http://127.0.0.1:5000 in a browser. Ctrl-C stops the service.
-This default is read-only. For access from other devices, bind to 0.0.0.0:5000
+Open the printed listening address in a browser (normally http://127.0.0.1:5050).
+An occupied port advances to the next port, with at most 20 consecutive attempts.
+Ctrl-C stops the service. This default is read-only.
+For access from other devices, bind to 0.0.0.0:5050
 and use this computer's LAN address; the firewall must allow the selected port.
 For write operations use --writable --key-file /path/to/a/private-key-file.
 Keep the key file outside shared storage and use at least 32 random characters.

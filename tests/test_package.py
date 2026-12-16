@@ -33,7 +33,7 @@ class PortablePackageTests(unittest.TestCase):
                 "--output", str(output),
             ], capture_output=True, text=True, check=False)
             self.assertEqual(result.returncode, 0, result.stderr)
-            archives = list(output.glob("harbor-0.1.0-linux-x64-server.zip"))
+            archives = list(output.glob(f"harbor-{product['version']}-linux-x64-server.zip"))
             self.assertEqual(len(archives), 1)
             with ZipFile(archives[0]) as archive:
                 self.assertEqual(archive.read("share-server"), b"executable fixture")

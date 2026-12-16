@@ -1,6 +1,6 @@
 use clap::Parser;
 use share_domain::Product;
-use share_http::{start, ServerConfig};
+use share_http::{start_with_port_fallback, ServerConfig};
 use std::{net::SocketAddr, path::PathBuf, process::ExitCode};
 
 #[derive(Parser)]
@@ -8,7 +8,7 @@ use std::{net::SocketAddr, path::PathBuf, process::ExitCode};
 struct Arguments {
     #[arg(long)]
     root: PathBuf,
-    #[arg(long, default_value = "127.0.0.1:5000")]
+    #[arg(long, default_value = "127.0.0.1:5050")]
     listen: SocketAddr,
     #[arg(long)]
     web_dir: Option<PathBuf>,
@@ -50,7 +50,9 @@ async fn run(arguments: Arguments) -> Result<(), String> {
             .map_err(|_| "Could not read access key file".to_owned())?;
         config.key = Some(key.trim_end_matches(['\r', '\n']).to_owned());
     }
-    let server = start(config).await.map_err(|error| error.to_string())?;
+    let server = start_with_port_fallback(config)
+        .await
+        .map_err(|error| error.to_string())?;
     println!("Listening on http://{}", server.address());
     let signal = tokio::signal::ctrl_c().await;
     server.stop().await.map_err(|error| error.to_string())?;

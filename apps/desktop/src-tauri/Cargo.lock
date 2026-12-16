@@ -3186,7 +3186,7 @@ dependencies = [
 
 [[package]]
 name = "share-desktop"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytes",
  "futures-util",
@@ -3210,7 +3210,7 @@ dependencies = [
 
 [[package]]
 name = "share-domain"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -3219,7 +3219,7 @@ dependencies = [
 
 [[package]]
 name = "share-http"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "bytes",
@@ -3242,7 +3242,7 @@ dependencies = [
 
 [[package]]
 name = "share-storage"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "cap-fs-ext",

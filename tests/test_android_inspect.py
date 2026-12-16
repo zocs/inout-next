@@ -135,12 +135,12 @@ class AndroidArchiveTests(unittest.TestCase):
         aapt = self.fake_tool("aapt", AndroidManifestTests().badging())
         align = self.fake_tool("zipalign")
         signer = self.fake_tool("apksigner", "No verified signer", 1)
-        result = inspect.inspect_apk(apk, "arm64-v8a", self.web, index, product, aapt, align, signer)
+        result = inspect.inspect_apk(apk, "arm64-v8a", self.web, index, product, aapt, align, signer, version_code=100001)
         self.assertTrue(result["passed"])
         self.assertFalse(result["signature"]["verified"])
         self.assertFalse(result["installable_by_signature"])
         with self.assertRaises(ValueError):
-            inspect.inspect_apk(apk, "arm64-v8a", self.web, index, product, aapt, align, signer, True)
+            inspect.inspect_apk(apk, "arm64-v8a", self.web, index, product, aapt, align, signer, True, version_code=100001)
 
     def test_actual_tool_failure_cannot_be_reported_as_inspection_success(self):
         apk = self.root / "candidate.apk"
@@ -152,7 +152,7 @@ class AndroidArchiveTests(unittest.TestCase):
         aapt = self.fake_tool("aapt", "manifest unavailable", 2)
         align = self.fake_tool("zipalign")
         with self.assertRaises(ValueError):
-            inspect.inspect_apk(apk, "arm64-v8a", self.web, index, product, aapt, align)
+            inspect.inspect_apk(apk, "arm64-v8a", self.web, index, product, aapt, align, version_code=100001)
 
     def test_index_checksum_count_and_file_directory_conflict_fail(self):
         bad = self.index.replace(b"INOUTWEB1", b"OTHERWEB1")
@@ -179,22 +179,22 @@ class AndroidManifestTests(unittest.TestCase):
         for text in [self.badging(identity="io.github.zocs.inoutnext"), self.badging(target=37),
                      self.badging(permission="android.permission.MANAGE_EXTERNAL_STORAGE")]:
             with self.subTest(text=text), self.assertRaises(ValueError):
-                inspect.parse_badging(text, "inout", "arm64-v8a")
+                inspect.parse_badging(text, "inout", "arm64-v8a", "0.1.0", 100001)
 
     def test_unsigned_candidate_has_explicit_noninstallable_status(self):
-        result = inspect.parse_badging(self.badging(), "inout", "arm64-v8a")
+        result = inspect.parse_badging(self.badging(), "inout", "arm64-v8a", "0.1.0", 100001)
         self.assertEqual(result["application_id"], "io.github.zocs.inoutnext.preview")
 
     def test_pinned_aapt2_min_sdk_spelling_and_androidx_internal_permission(self):
         text = self.badging().replace("sdkVersion:'24'", "minSdkVersion:'24'")
         text += "uses-permission: name='io.github.zocs.inoutnext.preview.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'\n"
-        result = inspect.parse_badging(text, "inout", "arm64-v8a")
+        result = inspect.parse_badging(text, "inout", "arm64-v8a", "0.1.0", 100001)
         self.assertEqual(result["min_sdk"], 24)
         self.assertEqual(len(result["permissions"]), 2)
         for permission in ["android.permission.READ_EXTERNAL_STORAGE",
                            "other.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"]:
             with self.subTest(permission=permission), self.assertRaises(ValueError):
-                inspect.parse_badging(text + f"uses-permission: name='{permission}'\n", "inout", "arm64-v8a")
+                inspect.parse_badging(text + f"uses-permission: name='{permission}'\n", "inout", "arm64-v8a", "0.1.0", 100001)
 
 
 if __name__ == "__main__":

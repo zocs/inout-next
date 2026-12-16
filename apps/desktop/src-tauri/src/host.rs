@@ -160,7 +160,7 @@ impl HostController {
         if options.manage {
             config.modules.push("manage".into());
         }
-        let running = share_http::start(config)
+        let running = share_http::start_with_port_fallback(config)
             .await
             .map_err(|error| match error {
                 share_http::ServerError::Policy => "The access key must not be blank",

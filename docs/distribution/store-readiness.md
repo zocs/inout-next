@@ -1,6 +1,6 @@
 # 应用商店前期准备：Google Play、Apple App Store、F-Droid
 
-政策核查日期：**2026-11-14**；实现状态更新：**2026-11-16**。对应实验性 **0.1.0 preview**。已有 Android 应用私有存储前台 APK 和模拟器验证，尚无移动商店候选包或审核结果。本报告记录官方政策、早期设计要求和当前平台差距。官方来源清单见 [store-sources.json](store-sources.json)，政策变动及正式候选版前须重新核查。
+政策核查日期：**2026-11-14**；实现状态更新：**2026-12-16**。对应实验性 **0.1.0 preview**。已有 Android 应用私有存储前台 APK 和模拟器验证，尚无移动商店候选包或审核结果。本报告记录官方政策、早期设计要求和当前平台差距。官方来源清单见 [store-sources.json](store-sources.json)，政策变动及正式候选版前须重新核查。
 
 ## 结论与渠道划分
 
@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | Google Play | 签名 AAB，Play App Signing；用于正式 Android 分发 | 当前仅直接分发前台 APK；SAF、原生前台服务、AAB、Play 签名与审核资料未完成 |
 | F-Droid 主仓库 | 从公开源码构建 APK；可选验证并保留上游签名 | 已有可提交的 Android 文本构建骨架与直接 APK；fdroiddata recipe、完整许可核对及可复现验证未通过，新项目仍需满足实际用途和维护条件 |
-| iOS/iPadOS App Store | Xcode 归档、签名 IPA，通过 TestFlight 后再正式审核 | 没有 iOS 适配、目录授权、生命周期、隐私清单或设备验证 |
+| iOS/iPadOS App Store | Xcode 归档、签名 IPA，通过 TestFlight 后再正式审核 | 已有私有存储前台宿主、静态模拟器构建及原生功能测试；目录授权、IPv6、隐私清单、真机签名与审核仍未完成 |
 | Mac App Store | 沙盒化、签名 `.app` 和签名 `.pkg`、对应 provisioning profile | 现有目标为桌面 DMG；尚无商店配置、沙盒目录授权或签名验证 |
 | GitHub/直接分发 | CLI ZIP、AppImage/deb、NSIS、DMG、Android APK | 桌面 preview 与 Android 前台 preview 分开验收，延续串行 CI；这些产物的通过不能替代商店准入 |
 
@@ -108,6 +108,10 @@ Rust GUI 选型另见[原生评估](../native-gui.md)。egui 需要 Android Game
 
 默认 F-Droid 为应用创建自己的签名；同一个 Android ID、不同签名通常不能相互覆盖升级。推荐先评估由开发者保留应用签名密钥、Play App Signing 使用对应密钥、Play upload key 单独管理，再通过 F-Droid 验证上游签名。密钥选择、Play 加密导入、密钥轮换与跨渠道实际升级要独立验证。若采用 F-Droid 自签名，须在首次分发前明确渠道身份/迁移及用户影响，不通过更换产品名或 keystore alias 解决签名不匹配。
 
+## Apple 源码验证补充
+
+[Apple 源码指南](apple-preview.md)记录 Intel macOS 的 app/DMG、资源和系统依赖检查、移动目录窗口启动与原生正常退出，以及 iOS 26.5 x86_64 静态模拟器包的三项真实原生测试。iOS 仅共享应用私有目录，前台之外停止，不声明无限后台服务；目录授权、真实局域网权限、IPv6、VoiceOver、签名与商店仍待验收。macOS 完整控件自动测试受系统 Automation Mode 授权限制。新 iOS CI 阶段已配置在 macOS 串行矩阵之后，尚无新远程通过记录。此处更新实现状态，不更新 2026-11-14 的政策核查日期，也不清除 S1–S7。
+
 ## 已落实的早期准备与尚未通过的关卡
 
 当前落实：本报告、官方来源清单、[隐私数据清单](privacy-data-inventory.md)、需求/架构/模块/品牌/平台/路线图中的商店约束；`.gitignore` 排除 Apple `.p8`/`.p12`/provisioning profile、签名本机配置和商店二进制。生产身份仍是 `io.github.zocs.inoutnext`，Android 直接预览独立使用 `.preview`、显式 `versionCode=100001` 和保留的预览证书；未导入 FileInfra/生产密钥，未完成商店注册。显示改名不自动更改包名、签名或安装身份。
@@ -119,7 +123,7 @@ Rust GUI 选型另见[原生评估](../native-gui.md)。egui 需要 Android Game
 | Gate | 要交付的可核查结果 | 当前状态 |
 | --- | --- | --- |
 | S1 身份与渠道 | 所有渠道包名/Bundle ID、归属、版本递增、签名指纹/持有人/备份及迁移记录；密钥别名不随品牌同步 | 稳定桌面身份、Android 预览 ID/构建号/证书已有；生产渠道、商店注册与升级/迁移未验收 |
-| S2 原生存储与服务 | SAF/security-scoped 提供者、真实权限、失败/撤销处理、后台/超时/停止与清理，按能力隐藏无法安全实现的操作 | Android app-private 前台适配与停止/重建已验证；SAF/原生前台 Service、iOS/Apple 沙盒待实现 |
+| S2 原生存储与服务 | SAF/security-scoped 提供者、真实权限、失败/撤销处理、后台/超时/停止与清理，按能力隐藏无法安全实现的操作 | Android app-private 前台适配与停止/重建已验证；iOS 私有前台模拟器已验证；SAF/原生前台 Service、iOS 目录授权与 Apple 沙盒待实现 |
 | S3 原生产物与兼容 | 实际 target/manifest/ABI/16 KB/IPv6/WebView、签名/沙盒/资源检查以及最低与当前系统设备记录 | 桌面 target CI、Android 直接 APK 包检查与 x86_64/4 KiB 模拟器已有；arm64/16 KiB/最低 OS/双设备与商店产物未验收 |
 | S4 隐私与安全 | 最终依赖/数据流、公开隐私政策/联系入口、应用内访问、两家表单、必要 manifest/SDK、传输加密/配对/撤销设计与测试 | 当前数据清单已建立；HTTP 明文、政策发布/原生隐私清单及商店表单未完成 |
 | S5 自由软件/源码构建 | 依赖和资产许可/SBOM、干净 checkout 的 web/Rust/Gradle 源码构建、实际 fdroidserver recipe、可复现尝试/差异记录 | 根项目 MIT、锁文件和 Android 文本骨架已有；完整许可清单、F-Droid recipe/构建/可复现未通过 |

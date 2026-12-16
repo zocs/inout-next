@@ -14,6 +14,7 @@ pub use transfers::{
 };
 
 use axum::{
+    body::HttpBody,
     extract::{DefaultBodyLimit, Request, State},
     middleware::{self, Next},
     response::{IntoResponse, Response},
@@ -153,20 +154,53 @@ pub async fn start(config: ServerConfig) -> Result<RunningServer, ServerError> {
     start_with_store(config, store).await
 }
 
+/// Native/CLI startup: try at most 20 consecutive ports, retrying only a real
+/// address-in-use bind failure. Port zero still requests one OS-assigned port.
+pub async fn start_with_port_fallback(config: ServerConfig) -> Result<RunningServer, ServerError> {
+    config.validate()?;
+    let store = Arc::new(FsStore::new(&config.root).map_err(ServerError::Domain)?);
+    start_with_store_bind(config, store, 20).await
+}
+
 /// Start with a replaceable storage provider; `config.root` is never opened here.
 /// A platform host can use document providers or a remote/test backend.
 pub async fn start_with_store(
     config: ServerConfig,
     store: Arc<dyn FileStore>,
 ) -> Result<RunningServer, ServerError> {
+    start_with_store_bind(config, store, 1).await
+}
+
+async fn start_with_store_bind(
+    config: ServerConfig,
+    store: Arc<dyn FileStore>,
+    attempts: usize,
+) -> Result<RunningServer, ServerError> {
     let download_control = config.download_control.clone();
     let transfers = config.transfer_control.clone();
     let cancellation = CancellationToken::new();
     let requests = TaskTracker::new();
     let (router, policy) = build_router(&config, store, cancellation.clone(), requests.clone())?;
-    let listener = tokio::net::TcpListener::bind(config.listen)
-        .await
-        .map_err(ServerError::Io)?;
+    let mut address = config.listen;
+    let mut remaining = attempts;
+    let listener = loop {
+        match tokio::net::TcpListener::bind(address).await {
+            Ok(listener) => break listener,
+            Err(error) => {
+                remaining -= 1;
+                if error.kind() != std::io::ErrorKind::AddrInUse
+                    || remaining == 0
+                    || address.port() == 0
+                {
+                    return Err(ServerError::Io(error));
+                }
+                let Some(port) = address.port().checked_add(1) else {
+                    return Err(ServerError::Io(error));
+                };
+                address.set_port(port);
+            }
+        }
+    };
     let address = listener.local_addr().map_err(ServerError::Io)?;
     let stop = cancellation.clone();
     let task = tokio::spawn(async move {
@@ -277,11 +311,27 @@ async fn cancel_requests(
     next: Next,
 ) -> Response {
     let _tracked = control.requests.token();
+    // An early rejection can leave an upload body unread. Advertise closure
+    // before Hyper drops that body so HTTP/1 clients do not reuse the socket.
+    // Do not drain untrusted data or send connection-specific HTTP/2 headers.
+    let close_on_error = matches!(
+        request.version(),
+        http::Version::HTTP_10 | http::Version::HTTP_11
+    ) && !request.body().is_end_stream();
     // Dropping next.run drops body extractors, provider futures and any staging
     // guards they own. Bias cancellation so stopped requests cannot start work.
-    tokio::select! {
+    let mut response = tokio::select! {
         biased;
         _ = control.cancellation.cancelled() => routes::ApiError::from(Error::Conflict).into_response(),
         response = next.run(request) => response,
+    };
+    if close_on_error
+        && (response.status().is_client_error() || response.status().is_server_error())
+    {
+        response.headers_mut().insert(
+            http::header::CONNECTION,
+            http::HeaderValue::from_static("close"),
+        );
     }
+    response
 }

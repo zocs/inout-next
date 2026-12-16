@@ -3,7 +3,7 @@ export type Locale = typeof locales[number];
 // Complete phrases keep copy and word order explicit; data stays in arguments.
 const messages = [
  ["Language", "语言", "語言"], ["Theme", "主题", "主題"], ["System", "跟随系统", "跟隨系統"],
- ["Evergreen", "常青", "常青"], ["Tangerine", "橘光", "橘光"], ["Ocean", "海蓝", "海藍"], ["Berry", "莓紫", "莓紫"],
+ ["Slate", "岩灰", "岩灰"], ["Tangerine", "橘光", "橘光"], ["Ocean", "海蓝", "海藍"], ["Berry", "莓紫", "莓紫"],
  ["Opening…", "正在打开…", "正在開啟…"], ["Opening {0}", "正在打开 {0}", "正在開啟 {0}"],
  ["Cannot connect", "无法连接", "無法連線"], ["Opening shared files", "正在打开共享文件", "正在開啟共享檔案"], ["Try again", "重试", "重試"],
  ["Places", "位置", "位置"], ["Go to shared folder", "转到共享文件夹", "前往共享資料夾"], ["Shared folder", "共享文件夹", "共享資料夾"],

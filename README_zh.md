@@ -1,10 +1,10 @@
 # inout
 
-独立实现的 Rust HTTP 文件服务、静态 Next.js 文件管理页面和 Tauri 桌面/Android 宿主。桌面端选择共享目录，Android 前台预览版使用应用私有存储，其他设备通过浏览器上传、下载和管理文件。品牌配置、存储提供者、功能模块和原生生命周期分开设计，便于替换名称或扩展平台。应用显示名为 **inout**，仓库及分发 slug 保留 **inout-next**。
+独立实现的 Rust HTTP 文件服务、静态 Next.js 文件管理页面和 Tauri 桌面/Android/iOS 宿主。桌面端选择共享目录，Android 前台预览版使用应用私有存储，其他设备通过浏览器上传、下载和管理文件。品牌配置、存储提供者、功能模块和原生生命周期分开设计，便于替换名称或扩展平台。应用显示名为 **inout**，仓库及分发 slug 保留 **inout-next**。
 
 后续应用采用 Rust 原生绘制的 GUI，Next.js 继续用于通过 HTTP 访问的浏览器文件管理器。现有 Tauri 安装包属于过渡预览。[原生 GUI 评估](docs/native-gui_zh.md)记录 egui、Slint、Iced 的取舍、Linux 初测结果，以及正式选型前的平台、输入法和无障碍验收要求。
 
-目前是实验性 **0.1.0 preview**。可下载[桌面 preview.1](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.1) 或 [Android arm64 preview.2](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.2)，使用说明分别见[桌面预览指南](docs/distribution/preview.md)和 [Android 预览指南](docs/distribution/android-preview.md)。[CI](https://github.com/zocs/inout-next/actions) 在同一串行队列中覆盖 Linux x64、Android arm64 打包、Windows x86/x64 和 macOS ARM64/x64。Android 运行检查使用 API 36、4 KiB 页面、x86_64 模拟器；arm64 实机、16 KiB 实际运行及两台设备 Wi-Fi 传输尚未验证。安装、离线运行和商店验收分别记录，具体见[平台状态](docs/platforms.md)。iOS 适配安排在后续。尚无稳定正式版本。
+目前是实验性 **0.1.0 preview**。可下载[桌面 preview.1](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.1) 或 [Android arm64 preview.2](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.2)，使用说明分别见[桌面预览指南](docs/distribution/preview.md)和 [Android 预览指南](docs/distribution/android-preview.md)。[CI](https://github.com/zocs/inout-next/actions) 在同一串行队列中覆盖 Linux x64、Android arm64 打包、Windows x86/x64 和 macOS ARM64/x64。Android 运行检查使用 API 36、4 KiB 页面、x86_64 模拟器；arm64 实机、16 KiB 实际运行及两台设备 Wi-Fi 传输尚未验证。安装、离线运行和商店验收分别记录，具体见[平台状态](docs/platforms.md)。未发布的 iOS 前台私有存储源码已完成模拟器构建和功能验证，真机与商店验收仍待完成。尚无稳定正式版本。
 
 - [English README](README.md)
 - [需求](docs/requirements.md) · [路线图](ROADMAP.md) · [平台状态](docs/platforms.md)
@@ -24,10 +24,10 @@ npm ci --prefix apps/web
 npm --prefix apps/web run build
 cargo run -p share-cli --locked -- \
   --root /path/to/shared-folder --web-dir apps/web/out \
-  --listen 127.0.0.1:5000
+  --listen 127.0.0.1:5050
 ```
 
-把 `/path/to/shared-folder` 换成已有目录，再打开 `http://127.0.0.1:5000`。共享目录必须与网页资源目录分开。默认只读，Ctrl-C 停止服务。
+把 `/path/to/shared-folder` 换成已有目录，再打开 `http://127.0.0.1:5050`。共享目录必须与网页资源目录分开。默认只读，Ctrl-C 停止服务。
 
 添加 `--writable` 可明确启用上传、创建目录及存储提供者支持的重命名、移动、复制，无须强制设置访问密钥。不设置密钥时，已发布文件的删除权限保持关闭。如果需要保护全部文件访问并启用删除，在共享目录外生成密钥文件，读取后填入浏览器：
 
@@ -35,12 +35,12 @@ cargo run -p share-cli --locked -- \
 python3 scripts/create_key.py ./access.key
 cargo run -p share-cli --locked -- \
   --root /path/to/shared-folder --web-dir apps/web/out \
-  --listen 0.0.0.0:5000 --writable --key-file ./access.key
+  --listen 0.0.0.0:5050 --writable --key-file ./access.key
 ```
 
 其他设备使用共享电脑的局域网地址访问。配置密钥后，文件 API 都需要验证；HTTP 本身不加密密钥和文件内容。`--modules files` 会关闭上传和管理路由，更多参数见 `share-server --help`。
 
-当前源码支持英语、简体中文、繁体中文、跟随系统语言及四种本地主题。切换语言或主题保留文件操作与传输状态。这些功能及可不设密钥的写入策略属于尚未发布的源码更新；现有 preview 下载包保留原先行为。
+当前源码支持英语、简体中文、繁体中文、跟随系统语言及四种本地主题，默认使用参考 Radix Slate/Indigo 的中性色与蓝色操作色。切换语言或主题保留文件操作与传输状态。这些功能及可不设密钥的写入策略属于尚未发布的源码更新；现有 preview 下载包保留原先行为。
 
 ## 桌面宿主
 
@@ -71,6 +71,16 @@ Android 宿主将应用自己的存储共享给另一台设备的浏览器。启
 
 共享时保持应用在屏幕上。Home 或系统返回键会停止共享并取消未完成传输；回到应用后需手动重新启动。原生前台 Service、SAF 目录授权和通知控制仍是后续任务。预览版使用独立的 `io.github.zocs.inoutnext.preview` 包名与保留的预览证书，与 FileInfra 及未来正式应用分别安装。构建、安装和测试边界见 [Android 指南](docs/distribution/android-preview.md)。
 
+## Apple 构建与自动测试
+
+当前源码默认使用 **5050**，避开 macOS 常见的 5000 系统服务冲突。启动时直接尝试绑定；端口被占用则加一，最多连续尝试 20 个端口，不越过 65535。原生设置保留实际成功的端口供下次启动，连接时以页面显示或程序输出的地址为准。
+0.1.1 预览包含这些 Apple 与布局更新。macOS CLI 已完成 5 小时 3 分钟、362 轮传输验证，零失败；iPhone/iPad 短功能测试通过，iOS 长测仍受模拟器控件与键盘焦点失败限制，未完成五小时通过验证。
+被拒绝的上传会明确关闭对应 HTTP/1.x 连接，让后续操作建立新连接，避免复用尚有未读数据的失效连接。
+
+macOS 已完成 app/DMG 构建，以及移动目录后的窗口启动和原生正常退出验证。iOS 15+ 宿主只共享应用私有存储，进入后台停止，返回后手动启动；iOS 26.5 x86_64 模拟器已通过实际原生传输、带密钥文件管理、重启保留和未完成上传取消测试。应用显式链接 Rust 静态库，仅依赖 Apple 系统库。真机、目录授权、IPv6、签名和商店验收分别保留。
+
+使用 python3 scripts/verify_apple.py --platform macos，或 --platform ios --simulator 加已启动的 iPhone 标识进行构建后自动测试。macOS 的 --launch-only 验证窗口、移动运行与退出，不宣称完整控件交互；本机完整 XCUITest 受系统 Automation Mode 授权限制。前置工具、npm 命令、已配置的串行 iOS CI 阶段和验证范围见 [Apple 指南](docs/distribution/apple-preview.md)。布局分组和自适应列参考 SwiftUI 与 shadcn，来源记录在 [DESIGN.md](DESIGN.md)。
+
 ## 验证与打包
 
 ```sh
@@ -95,7 +105,7 @@ Android 扩展增加了真实资源/索引、Kotlin 文件系统、私有宿主�
 
 [桌面检查点 c004d68](https://github.com/zocs/inout-next/actions/runs/43649949553) 已按顺序通过全部五个目标。下载后的五份 CLI ZIP、六份原生包已核对程序架构及本轮测试的全部 35 个网页资源，Debian 包与 Windows 安装器的生成身份检查也已通过。产物验证与安装、真机、离线运行及签名验收分别记录。
 
-[CI 工作流](.github/workflows/ci.yml) 使用仓库级单队列：Linux 验证、Android arm64、Windows x86/x64，最后 macOS arm64/x64；矩阵均设置 `max-parallel: 1`。Android 复用 Linux 已测网页导出，验证 Cargo 子进程锁文件、优化后的未签名 APK、manifest、资源、ABI、ELF 和原生 ZIP 对齐，再进行直接预览签名。macOS 只编译一次，随后仅对 `hdiutil create` 的资源繁忙错误最多尝试三次打包；其他错误立即失败。Windows 离线便携版和旧 Linux 兼容版仍有独立里程碑。
+[CI 工作流](.github/workflows/ci.yml) 使用仓库级单队列：Linux 验证、Android arm64、Windows x86/x64，随后 macOS arm64/x64 和新配置的 iOS 模拟器阶段；矩阵均设置 `max-parallel: 1`。Android 复用 Linux 已测网页导出，验证 Cargo 子进程锁文件、优化后的未签名 APK、manifest、资源、ABI、ELF 和原生 ZIP 对齐，再进行直接预览签名。macOS 只编译一次，随后仅对 `hdiutil create` 的资源繁忙错误最多尝试三次打包；其他错误立即失败。Windows 离线便携版和旧 Linux 兼容版仍有独立里程碑。
 
 Android preview.2 来自 [4dd4b51 的 CI 43704226914](https://github.com/zocs/inout-next/actions/runs/43704226914)，六个目标全部串行通过。签名后的 arm64 APK 为 15.39MiB；[安装指南](docs/distribution/android-preview.md) 记录精确字节、校验值、各桌面目标32项原生测试、53工具/91浏览器/7Kotlin测试，以及单独的模拟器运行证据。
 
@@ -111,7 +121,7 @@ ZIP 包含固定名称的服务程序、构建好的 `web/`、产品配置、许
 
 ## 从初期准备应用商店
 
-[商店调研](docs/distribution/store-readiness.md) 按 2026-11-14 的官方要求分别记录 Google Play、F-Droid、iOS/iPadOS 和 Mac App Store。Android 需要当前 API 36 提交目标、16 KB 实际运行、SAF 目录授权、正确的前台服务，以及真实 F-Droid 源码构建 recipe；前台 APK 预览并不代表通过这些关卡。Apple 需要分别实现 iOS 前台共享和 Mac App Store 沙盒、签名及隐私要求。稳定应用身份、独立构建号、签名延续、第三方许可及真实的数据/传输安全披露都纳入早期设计。iOS 产物与商店审核仍未完成。
+[商店调研](docs/distribution/store-readiness.md) 按 2026-11-14 的官方要求分别记录 Google Play、F-Droid、iOS/iPadOS 和 Mac App Store。Android 需要当前 API 36 提交目标、16 KB 实际运行、SAF 目录授权、正确的前台服务，以及真实 F-Droid 源码构建 recipe；前台 APK 预览并不代表通过这些关卡。Apple 需要分别实现 iOS 前台共享和 Mac App Store 沙盒、签名及隐私要求。稳定应用身份、独立构建号、签名延续、第三方许可及真实的数据/传输安全披露都纳入早期设计。iOS 已有本地模拟器产物，真机签名与商店审核仍未完成。
 
 ## 当前范围
 

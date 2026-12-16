@@ -220,9 +220,11 @@ def validate_preview_project(project):
     overlay = json.loads((native / "tauri.android.conf.json").read_text())
     android = overlay["bundle"]["android"]
     resources = {**base["bundle"].get("resources", {}), **overlay["bundle"].get("resources", {})}
-    if (product.get("application_id") != "io.github.zocs.inoutnext" or product.get("version") != "0.1.0"
-            or base.get("identifier") != product["application_id"] or base.get("version") != "0.1.0"
-            or android.get("versionCode") != 100001 or android.get("minSdkVersion") != 24
+    if (product.get("application_id") != "io.github.zocs.inoutnext"
+            or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", product.get("version", ""))
+            or base.get("identifier") != product["application_id"] or base.get("version") != product["version"]
+            or type(android.get("versionCode")) is not int or not 1 <= android["versionCode"] <= 2100000000
+            or android.get("minSdkVersion") != 24
             or resources.get("../../web/out/") != "web/"
             or resources.get("../../../.local/android-assets/web-index.tsv") != "inout-web-index.tsv"):
         raise ValueError("Preview identity/version or raw Android resource mappings cannot be established")
