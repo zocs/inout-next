@@ -113,10 +113,15 @@ restart, and Stop during an incomplete 16 MiB upload. Its 36 packaged web files
 match the tested export byte for byte. Dynamic dependencies are Apple system
 libraries, with no absolute build-directory Rust library.
 
-The workflow now schedules an iOS simulator build/test stage after the existing
-serial macOS matrix, using a checksum-pinned universal XcodeGen archive and that
-run's Linux-tested export. This new stage is configured; the earlier six-target
-CI checkpoint does not establish that it has run successfully.
+The workflow schedules iOS after the serial macOS matrix, using checksum-pinned
+XcodeGen and the Linux-tested export. For 0.1.1,
+[main CI](https://github.com/zocs/inout-next/actions/runs/49863694274) passes all
+six platform stages, while its iOS arm64 job cannot acquire a hosted runner.
+[Isolated Intel CI](https://github.com/zocs/inout-next/actions/runs/49889938701)
+passes iOS build, installation and all three native cases on an iPhone 16 Pro
+iOS 18.6/x86_64 simulator. Its package matches the 36-file/1,086,393-byte export.
+The [0.1.1 download guide](preview-0.1.1.md) separates delivered desktop packages
+from simulator evidence and signing/device gates.
 
 When arm64 hosted runners are unavailable, the manually dispatched
 `apple-ios.yml` workflow can use an Intel runner. Supply the completed main CI

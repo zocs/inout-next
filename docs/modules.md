@@ -1,5 +1,9 @@
 # Module interfaces
 
+The [0.1.1 preview](distribution/preview-0.1.1.md) keeps these contracts across
+desktop and iOS private-storage hosts. Runner/test changes do not enable
+disabled modules or replace server-side permission checks.
+
 ## Stable layers
 
 - Domain: entry, relative path, permission, product and error models.

@@ -103,6 +103,11 @@ The F-Droid recipe must build web/Rust/Android outputs from one public source/lo
 
 ## Current status
 
+The [0.1.1 preview](distribution/preview-0.1.1.md) has six passing main CI
+platform stages and a separately passing iOS simulator run. The isolated Apple
+workflow verifies production-source equality before reusing the accepted static
+export, keeping test/runner adaptations separate from package contents.
+
 The Rust, CLI, web, desktop, Android foreground and iOS private-storage foreground compositions are implemented. [Apple source validation](distribution/apple-preview.md) records the Intel macOS relocated-window/quit check and iOS 26.5 x86_64 native-control tests separately from signing, physical-device and renderer adoption. [Desktop preview.1](distribution/preview.md) and [Android foreground preview.2](distribution/android-preview.md) have separate package provenance and usage scopes. Android release-APK runtime checks use an API36 x86_64/4 KiB emulator and actual HTTP/browser/accessibility operations; physical arm64/16 KiB/Wi-Fi remain separate. Windows native picker, manager, supported writable operations and shutdown have bounded runtime validation; installation/offline/store signing remain separate. Built UI patterns are in [DESIGN.md](../DESIGN.md), delivery costs in [package size and runtime](distribution/size-and-runtime.md), and support boundaries in [platforms](platforms.md). Seek-aware ranges and configurable bounded download buffers are implemented. A storage blocking executor, durable transfer recovery, SAF/foreground Service and Apple/store adapters remain extensions. Dynamic executable plugins are excluded from store baselines.
 
 Future [network-address recommendations and QR presentation](network-selection.md) sit beside host lifecycle through platform network snapshots/events and a separate selector. Recent connections are one signal alongside explicit choice, confirmed hotspot state and verified successful use. Recommendations use the actual port and change displayed URLs without migrating a live listener. The current host only enumerates IPv4 LAN addresses; platform classifiers, change subscriptions, feedback and QR rendering require their own implementation and device validation.

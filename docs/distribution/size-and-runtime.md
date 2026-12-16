@@ -128,6 +128,28 @@ physical iPhone performance, GPU/energy cost or minimum-OS clearance.
 
 The Apple source checkpoint shares one 36-file / 1,086,389-byte web export across the Intel macOS app and statically linked iOS simulator app. Exact-resource and system-library checks pass. Intel macOS also passes a relocated 1060×760 window/native-exit probe; iOS 26.5 x86_64 passes three actual native-control tests covering transfers, keyed management, foreground lifetime and partial-upload cancellation. No build-directory Rust dynamic library is required. [Apple build/test guidance](apple-preview.md) separates these results from physical devices, installed/signing/store acceptance, GUI frame times, memory and energy.
 
+## 0.1.1 preview release packages
+
+The [release guide](preview-0.1.1.md) records six successful main CI stages and
+the separately successful iOS simulator run. These downloaded packages use the
+36-file/1,086,393-byte tested export; earlier tables retain their own source and
+release versions.
+
+| Released package | Bytes |
+| --- | ---: |
+| Intel macOS DMG | 4,492,538 |
+| ARM64 macOS DMG | 4,405,045 |
+| Windows x86 setup | 2,875,234 |
+| Windows x64 setup | 3,075,944 |
+| Linux x64 AppImage | 82,942,456 |
+| Linux x64 Debian package | 4,678,406 |
+| Unsigned Android arm64 APK | 16,095,760 |
+
+Both DMGs pass read-only mounted resource/identity/architecture/system-import
+checks. Downloaded Intel app and CLI runtime checks pass; ARM installation and
+runtime remain unverified. The unsigned APK is an inspection artifact. No
+signed/installable iOS package or store clearance is included.
+
 ## Python and repository language percentages
 
 Python supports product/configuration synchronization, key/icon generation, packaging, identity/runtime checks and tool tests. These files are development tools, not HTTP request handlers. Node builds the static Next assets. Tauri uses the resulting local assets with its platform webview.

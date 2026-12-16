@@ -2,6 +2,13 @@
 
 ## 0.1.1 preview.1 — Apple hosts, port fallback and neutral layout
 
+[Preview scope](docs/distribution/preview-0.1.1.md):
+[main CI](https://github.com/zocs/inout-next/actions/runs/49863694274) passes six
+platform stages; [isolated iOS CI](https://github.com/zocs/inout-next/actions/runs/49889938701)
+passes three native cases on iOS 18.6/x86_64. The original arm64 iOS job could
+not acquire a runner. Release artifacts match the tested export; signing,
+physical devices and store acceptance remain separate.
+
 Advance package version to 0.1.1 and explicit Android/iOS build codes to 100002,
 preserving native identity. Android package checks compare the declared version
 and build code instead of a fixed historical release. iOS control tests exercise
@@ -29,7 +36,7 @@ cases before simulator control/focus failures and has no five-hour pass.
 - Define Rust native rendering for the final app, retaining Next.js for HTTP browsers and Tauri as a transitional preview. Document egui/Slint/Iced tradeoffs, exploratory paired Linux measurements and the unpassed target/input/accessibility/licensing gates in English and Chinese.
 - Synchronize the live-permission upload regression with actual admitted transfer progress, preserving its real paused body and publication/revision checks across desktop platforms.
 
-[CI 43744797175 at abeabd1](https://github.com/zocs/inout-next/actions/runs/43744797175) passes all six serial targets for this source. Every desktop target passes 33 native tests; Linux passes 53 tool/131 browser cases, and Android passes seven Kotlin cases and locked arm64 compilation. Five server ZIPs, six desktop packages and the unsigned APK pass architecture/resource inspection against the exact 36-file export. [Platform status](docs/platforms.md) and [package measurements](docs/distribution/size-and-runtime.md) record the checkpoint and its limits.
+The earlier 0.1.0 localization/live-policy checkpoint [CI 43744797175 at abeabd1](https://github.com/zocs/inout-next/actions/runs/43744797175) passes all six serial targets. Every desktop target passes 33 native tests; Linux passes 53 tool/131 browser cases, and Android passes seven Kotlin cases and locked arm64 compilation. Five server ZIPs, six desktop packages and the unsigned APK pass architecture/resource inspection against its exact 36-file export. [Platform status](docs/platforms.md) and [package measurements](docs/distribution/size-and-runtime.md) retain this historical checkpoint separately from 0.1.1.
 
 Existing desktop preview.1 and Android preview.2 assets remain separate earlier releases. No Rust-rendered application preview or stable release is published by these changes.
 

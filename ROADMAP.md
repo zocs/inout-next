@@ -73,6 +73,11 @@ Remaining Android milestones:
 
 ### iOS/iPadOS preparation
 
+The 0.1.1 preview's separate Intel CI passes iOS 18.6 simulator build,
+installation and three native functional cases, reusing the main CI's tested
+export. Hosted arm64 runner capacity blocked the original iOS stage;
+ARM64/physical-device runtime remains open.
+
 The private-storage foreground composition passes iPhone and iPad simulator
 functional tests; an unsigned ARM64 device package also compiles. Remaining milestones:
 

@@ -1,5 +1,9 @@
 # Branding and identity
 
+The 0.1.1 preview preserves the application ID and native install/upgrade
+identities. Android/iOS build codes advance to 100002 independently of display
+branding; no signing identity is changed by this release.
+
 Edit the display values in `product.json`, then run `python3 scripts/sync_product.py` and rebuild. The sync command owns generated web product metadata, Tauri configuration and distribution metadata. Stable Rust/JavaScript package names remain independent of the display name. The public Product contract keeps its existing six fields.
 
 `name`, `slug` and `description` control browser/API text, native window titles and portable/archive distribution text. `application_id` remains explicit. Native installation values additionally come from `config/native-identity.json`:

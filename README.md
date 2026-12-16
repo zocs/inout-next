@@ -73,6 +73,10 @@ Keep the app on screen. Home or system Back stops sharing and cancels incomplete
 
 ## Apple builds and automatic tests
 
+[0.1.1 preview.1 downloads and usage](docs/distribution/preview-0.1.1.md) include
+five CLI ZIPs and six desktop packages. Six main CI stages pass; the separate
+iOS Intel fallback passes three native cases on an iOS 18.6 simulator.
+
 The 0.1.1 preview includes the Apple and layout updates below. The macOS CLI
 passes a 5-hour 3-minute run with 362 verified transfer cycles and zero failures.
 iPhone/iPad short functional suites pass; prolonged iOS automation remains

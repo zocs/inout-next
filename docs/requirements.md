@@ -102,6 +102,11 @@ Google Play, F-Droid, iOS/iPadOS App Store and Mac App Store are planned distrib
 
 ## Acceptance and maintenance
 
+The [0.1.1 preview](distribution/preview-0.1.1.md) passes six main CI stages and
+a separate iOS 18.6/x86_64 build/install/three-case functional suite. These
+checks establish the recorded simulator/package scope; physical devices,
+minimum-runtime coverage, signing and store acceptance remain open.
+
 The first runnable milestone must pass domain/storage/API tests, real streamed hash verification, actual browser CRUD/upload/download interaction, brand substitution, disabled-module behavior, and clean production builds. CI must test supported host systems and build declared artifacts. Native and compatibility status is tracked independently.
 
 Current implementation includes the CLI, real storage/HTTP modules, static file manager, desktop controller and Android private-storage foreground host. Android checks use actual Kotlin/filesystem resources, locked target builds, package inspection and installed release-APK HTTP/browser/lifecycle tests on an API36 x86_64/4 KiB emulator. The existing desktop target CI and matched core comparison remain separately recorded; [measured results](distribution/size-and-runtime.md) include memory costs and sampling limits. Windows native directory selection, manager, supported writable operations and shutdown have bounded earlier runtime validation. Store gates, directory copy, Windows moves, SAF/foreground Service, physical Android/16 KiB/Wi-Fi, iOS physical-device/scoped/signing acceptance, resume, offline Windows WebView2 and Ubuntu18.04 remain milestones; [platforms](platforms.md) distinguishes compilation, execution and installed/device/signing readiness.

@@ -19,6 +19,14 @@ The application displays **inout** while repository/distribution names retain `i
 
 ## Current Apple source checkpoint
 
+[0.1.1 preview.1](distribution/preview-0.1.1.md) packages come from
+[six successful main CI stages](https://github.com/zocs/inout-next/actions/runs/49863694274).
+The iOS arm64 job could not acquire a runner; an
+[isolated Intel run](https://github.com/zocs/inout-next/actions/runs/49889938701)
+passes build/install/three native tests on iOS 18.6 x86_64, using the same
+36-file / 1,086,393-byte export and matching production source. Downloaded Intel
+app/CLI runtime checks pass; ARM macOS remains target/package verification.
+
 The macOS CLI passes 362 repeated-transfer cycles across 5 hours 3 minutes,
 verifying 7,566,524,416 payload bytes with zero failures. iPhone endurance passed
 23 cycles/69 cases before simulator control/keyboard-focus failures; a five-hour
