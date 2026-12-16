@@ -118,6 +118,13 @@ serial macOS matrix, using a checksum-pinned universal XcodeGen archive and that
 run's Linux-tested export. This new stage is configured; the earlier six-target
 CI checkpoint does not establish that it has run successfully.
 
+When arm64 hosted runners are unavailable, the manually dispatched
+`apple-ios.yml` workflow can use an Intel runner. Supply the completed main CI
+run ID containing the tested web export. It requires successful Linux export
+checks and matching production source before downloading the export and running
+the iOS build/install/three-case native suite. This isolated retry uses the same
+repository-wide queue and preserves earlier desktop package checks.
+
 Physical iPhone/iPad, Apple Silicon runtime, minimum iOS, real two-device Wi-Fi,
 local-network denial/revocation, IPv6-only operation, CJK composing input,
 VoiceOver, security-scoped documents, signing, installed upgrades, notarization,

@@ -6,12 +6,14 @@ final class HostUITests: XCTestCase {
     private var app: XCUIApplication!
     private var requestKey: String?
     private var activePort: String?
+    private var networkSession: URLSession!
     private var origin: String { "http://127.0.0.1:" + (activePort ?? testPort) }
 
     override func setUpWithError() throws {
         continueAfterFailure = false
         requestKey = nil
         activePort = nil
+        networkSession = URLSession(configuration: .ephemeral)
         #if os(macOS)
         app = XCUIApplication(url: URL(fileURLWithPath: applicationPath))
         #else
@@ -22,6 +24,7 @@ final class HostUITests: XCTestCase {
     }
 
     override func tearDownWithError() throws {
+        networkSession?.invalidateAndCancel()
         app?.terminate()
     }
 
@@ -38,11 +41,27 @@ final class HostUITests: XCTestCase {
         #if os(macOS)
         element.click()
         #else
+        let viewport = app.webViews.firstMatch
+        for _ in 0..<8 {
+            let frame = element.frame
+            let visible = viewport.frame
+            if frame.minY >= visible.minY + 24 && frame.maxY <= visible.maxY - 80 { break }
+            if frame.maxY > visible.maxY - 80 { viewport.swipeUp() }
+            else { viewport.swipeDown() }
+        }
+        let isPermission = element.elementType == .switch || element.elementType == .checkBox
         element.tap()
+        if isPermission {
+            let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == '1'"), object: element)
+            XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 5), .completed,
+                           "Permission control must be enabled: " + label)
+        }
         #endif
     }
 
     private func startSharing() {
+        networkSession.invalidateAndCancel()
+        networkSession = URLSession(configuration: .ephemeral)
         activate("Start sharing")
         XCTAssertTrue(control("Stop sharing").waitForExistence(timeout: 20))
         let field = app.textFields.matching(NSPredicate(format: "label == %@", "Port")).firstMatch
@@ -62,7 +81,7 @@ final class HostUITests: XCTestCase {
         request.timeoutInterval = 5
         if authenticated, let requestKey { request.setValue("Bearer " + requestKey, forHTTPHeaderField: "Authorization") }
         for (key, value) in headers { request.setValue(value, forHTTPHeaderField: key) }
-        URLSession.shared.dataTask(with: request) { data, response, _ in
+        networkSession.dataTask(with: request) { data, response, _ in
             status = (response as? HTTPURLResponse)?.statusCode ?? 0
             bytes = data ?? Data()
             completed.fulfill()

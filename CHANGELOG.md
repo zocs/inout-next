@@ -6,6 +6,10 @@ Advance package version to 0.1.1 and explicit Android/iOS build codes to 100002,
 preserving native identity. Android package checks compare the declared version
 and build code instead of a fixed historical release. iOS control tests exercise
 the default port and read the actual port, avoiding unnecessary keyboard setup.
+Native tests explicitly scroll controls into view, confirm permission switches
+and isolate network sessions across service restarts. A manual iOS workflow
+supports Intel fallback when hosted arm64 runners cannot be acquired, reusing
+the accepted export after matching production source and Linux checks.
 
 Local core62/native34/Python57/browser133 checks pass. macOS CLI endurance passes
 362 cycles over 5 hours 3 minutes with zero failures; iOS endurance passed69
