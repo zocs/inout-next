@@ -10,6 +10,8 @@
     "allow-start-service",
     "allow-stop-service",
     "allow-open-manager",
+    "allow-open-address",
+    "allow-copy-address",
     "allow-create-access-key",
     "allow-diagnostic-status",
     "allow-set-diagnostic-mode",

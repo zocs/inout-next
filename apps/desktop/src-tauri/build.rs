@@ -5,6 +5,8 @@ fn main() {
         "start_service",
         "stop_service",
         "open_manager",
+        "open_address",
+        "copy_address",
         "create_access_key",
         "diagnostic_status",
         "set_diagnostic_mode",
