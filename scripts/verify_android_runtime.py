@@ -215,10 +215,20 @@ def main():
         probe.stopped(origin)
         probe.command("shell", "cmd", "statusbar", "collapse")
         probe.launch()
-        probe.click("Allow uploads", ensure_checked=True)
         probe.click("Start sharing")
         probe.wait_label("Stop sharing")
         origin, device_port = probe.origin()
+        # WebView reports this HTML checkbox as checkable=false/checked=false
+        # even when enabled. Returning may reuse the page and its checked draft.
+        # Confirm effective permissions through the normal API, then toggle only
+        # through the stopped UI when the retained draft is actually disabled.
+        if not json.loads(probe.request(origin, "GET", "/api/v1/context")[1])["permissions"]["upload"]:
+            probe.click("Stop sharing")
+            probe.wait_label("Start sharing")
+            probe.click("Allow uploads")
+            probe.click("Start sharing")
+            probe.wait_label("Stop sharing")
+            origin, device_port = probe.origin()
         assert probe.request(origin, "GET", path)[1] == payload
         assert json.loads(probe.request(origin, "GET", "/api/v1/context")[1])["permissions"]["upload"]
         host_port = int(origin.rsplit(":", 1)[1])
