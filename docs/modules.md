@@ -20,7 +20,8 @@ The Android adapter materializes packaged assets separately from shared files.
 Current [background source](distribution/android-background.md) adds
 `backgroundSharing` capabilities only with its native foreground-service
 composition. Service ownership is checked around starts; Home retains active
-sharing, while Stop/destruction/timeout drain it. Resume does not revive a
+sharing across Activity recreation, while Stop/task removal/service timeout
+drain it. Resume does not revive a
 stopped session. Published preview.2 retains its earlier foreground-only policy.
 SAF and local-manager/import UI remain separate provider/host work.
 
