@@ -199,6 +199,15 @@ def main():
         assert probe.request(origin, "GET", "/api/v1/status")[0] == 200
         services = probe.command("shell", "dumpsys", "activity", "services", package)
         assert "SharingService" in services and "isForeground=true" in services
+        background_started = time.monotonic()
+        background_checks = 0
+        while time.monotonic() - background_started < 30:
+            assert probe.request(origin, "GET", "/api/v1/status")[0] == 200
+            assert probe.request(origin, "GET", path, headers={"Range": "bytes=-64"}) == (206, payload[-64:])
+            background_checks += 1
+            time.sleep(1)
+        report["background_probe_seconds"] = round(time.monotonic() - background_started, 2)
+        report["background_status_and_range_checks"] = background_checks
         report["cases"].append("native copy/open, transfers and sharing after browser/Home")
         probe.command("shell", "cmd", "statusbar", "expand-notifications")
         time.sleep(0.5)
