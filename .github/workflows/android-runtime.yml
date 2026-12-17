@@ -97,7 +97,7 @@ jobs:
           SOURCE_RUN: ${{ inputs.verified_run }}
         run: |
           python3 - <<'PY'
-          import json, os, pathlib, re, shutil, subprocess
+          import hashlib, json, os, pathlib, re, shutil, subprocess
           run_id = os.environ['SOURCE_RUN']
           if not re.fullmatch(r'[1-9][0-9]*', run_id):
               raise SystemExit('Expected a numeric source run')
@@ -107,11 +107,18 @@ jobs:
           subprocess.run(['git', 'diff', '--exit-code', run['head_sha'], 'HEAD', '--', 'product.json',
               'Cargo.toml', 'Cargo.lock', 'apps', 'crates', 'config', 'contracts',
               'scripts/build_android.py', 'scripts/inspect_android.py'], check=True)
-          for name in ['android-x86-build', 'android-arm64-build', 'android-x86-direct-build', 'android-arm64-direct-build']:
+          candidates = {'android-x86-build': 'inout-next-x86_64-unsigned.apk',
+              'android-arm64-build': 'inout-next-arm64-unsigned.apk',
+              'android-x86-direct-build': 'inout-next-x86_64-direct-unsigned.apk',
+              'android-arm64-direct-build': 'inout-next-arm64-direct-unsigned.apk'}
+          for name, apk_name in candidates.items():
               source = pathlib.Path('.local/reused/verification') / (name + '.json')
               report = json.loads(source.read_text())
               if not report.get('passed') or not report.get('build_performed') or not report.get('inspection', {}).get('passed'):
                   raise SystemExit('All four source APKs must have passed actual builds and inspection')
+              apk = pathlib.Path('.local/reused/packages/android') / apk_name
+              if hashlib.sha256(apk.read_bytes()).hexdigest() != report['inspection']['sha256']:
+                  raise SystemExit('Reused APK differs from its inspected build')
           pathlib.Path('.local/verification').mkdir(parents=True, exist_ok=True)
           for source in pathlib.Path('.local/reused/verification').glob('android-*-build.json'):
               shutil.copy2(source, pathlib.Path('.local/verification') / source.name)
@@ -145,7 +152,9 @@ jobs:
             .local/verification/android-*-build.json
             .local/verification/android-runtime/report.json
             .local/verification/android-runtime/*.xml
+            .local/verification/android-runtime/*.log
             .local/verification/android-direct-runtime/report.json
             .local/verification/android-direct-runtime/*.xml
+            .local/verification/android-direct-runtime/*.log
           if-no-files-found: ignore
           retention-days: 14

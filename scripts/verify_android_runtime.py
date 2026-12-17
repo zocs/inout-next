@@ -12,6 +12,7 @@ import socket
 import subprocess
 import tempfile
 import time
+import traceback
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -142,12 +143,17 @@ def main():
     report = {"passed": False, "physical_device": False, "release_signature": False, "cases": []}
     safe_emulator = False
     original_activity_policy = None
+    logcat = None
+    log_stream = None
     try:
         if not args.serial.startswith("emulator-") or probe.command("shell", "getprop", "ro.kernel.qemu") != "1":
             raise RuntimeError("This probe may only modify an isolated Android emulator")
         safe_emulator = True
         if probe.command("shell", "getprop", "sys.boot_completed") != "1":
             raise RuntimeError("Wait for the emulator to finish booting")
+        log_stream = (directory / "logcat.log").open("w")
+        logcat = subprocess.Popen([str(probe.adb), "-s", args.serial, "logcat", "-v", "threadtime"],
+                                  stdout=log_stream, stderr=subprocess.STDOUT)
         badging = subprocess.check_output([str(args.sdk / "build-tools/36.0.0/aapt2"),
                                            "dump", "badging", str(args.apk)], text=True)
         if not re.search("package: name='" + re.escape(package) + "'", badging):
@@ -226,11 +232,12 @@ def main():
         report["background_activity_destruction"] = "always_finish_activities enabled"
     except Exception as error:
         report["error"] = str(error) or type(error).__name__
+        (directory / "failure.log").write_text(traceback.format_exc())
     finally:
         for port in probe.forwarded:
             try:
                 probe.command("forward", "--remove", "tcp:" + str(port), check=False)
-            except (OSError, subprocess.SubprocessError):
+            except (OSError, subprocess.SubprocessError, RuntimeError):
                 pass
         if safe_emulator:
             try:
@@ -240,8 +247,18 @@ def main():
                     else:
                         probe.command("shell", "settings", "put", "global", "always_finish_activities", original_activity_policy)
                 probe.command("shell", "am", "force-stop", package, check=False)
-            except (OSError, subprocess.SubprocessError):
+            except (OSError, subprocess.SubprocessError, RuntimeError) as error:
+                report["cleanup_error"] = str(error)
                 pass
+        if logcat is not None:
+            logcat.terminate()
+            try:
+                logcat.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                logcat.kill()
+                logcat.wait(timeout=2)
+        if log_stream is not None:
+            log_stream.close()
         (directory / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
     return 0 if report["passed"] else 1
