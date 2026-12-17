@@ -8,6 +8,14 @@ store candidate is released.
 
 ## Sharing behavior
 
+Current 0.1.1 source with the Android connection/control changes also builds on
+Intel macOS and iOS 26.5/x86_64. Both apps contain the exact 37-file,
+1,120,372-byte static export. iOS installs and passes three native tests with no
+skips or expected failures. macOS passes relocated-window display and native
+exit with code zero. The Intel DMG builds and its mounted app matches the same
+resources and identity; these checks are separate from installation, full control
+automation and publisher signing.
+
 Private hosts expose their fixed LAN mode without an unavailable network toggle; desktop retains the local/LAN choice.
 
 The CLI and native setup default to **5050**, avoiding macOS's common port 5000

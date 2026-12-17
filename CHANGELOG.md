@@ -15,6 +15,9 @@
 - Pass 136 browser, 37 native Rust and 60 packaging-tool cases; build and inspect
   both Android ABIs in preview/direct channels. Emulator and physical-device
   results remain separate from these source and package checks.
+- Rebuild the current Intel macOS and iOS simulator hosts against the same
+  37-file export; iOS passes three native cases and macOS passes relocated-window
+  display and native clean exit. Physical devices and signing remain separate.
 
 ## 0.1.1 preview.1 — Apple hosts, port fallback and neutral layout
 

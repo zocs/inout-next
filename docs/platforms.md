@@ -29,6 +29,13 @@ service ownership, suspended listeners and current-address action boundaries.
 
 ## Current Apple source checkpoint
 
+The current Android connection/control source also passes Intel macOS app
+build/resource inspection and relocated-window/native-exit checks, plus iOS
+26.5/x86_64 build, installation and three native functional cases with no skips
+or expected failures. The Intel DMG also builds and passes mounted-resource and
+identity inspection. Both Apple apps match the 37-file / 1,120,372-byte export.
+These checks do not establish physical-device or publisher-signing acceptance.
+
 [0.1.1 preview.1](distribution/preview-0.1.1.md) packages come from
 [six successful main CI stages](https://github.com/zocs/inout-next/actions/runs/49863694274).
 The iOS arm64 job could not acquire a runner; an
