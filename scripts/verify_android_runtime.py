@@ -184,6 +184,7 @@ def main():
         assert probe.request(origin, "GET", path)[1] == payload
         assert probe.request(origin, "GET", path, headers={"Range": "bytes=-64"}) == (206, payload[-64:])
         assert probe.request(origin, "PUT", path, b"collision")[0] == 409
+        report["cases"].append("native upload/download, suffix Range and collision protection")
         probe.click("Copy address http://127.0.0.1:" + str(device_port))
         probe.wait_label("Address copied")
         probe.click("Open http://127.0.0.1:" + str(device_port))
