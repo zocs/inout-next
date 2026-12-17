@@ -110,15 +110,18 @@ def sign_for_emulator(apk, sdk, directory):
         password = root / "password"
         password.write_text(secrets.token_urlsafe(48))
         password.chmod(0o600)
+        key_password = root / "key-password"
+        key_password.write_text(password.read_text())
+        key_password.chmod(0o600)
         store = root / "emulator.jks"
         subprocess.run(["keytool", "-genkeypair", "-keystore", str(store), "-storetype", "JKS",
-                        "-storepass:file", str(password), "-keypass:file", str(password),
+                        "-storepass:file", str(password), "-keypass:file", str(key_password),
                         "-alias", "emulator-only", "-keyalg", "RSA", "-keysize", "2048",
                         "-validity", "2", "-dname", "CN=Inout Emulator Validation"],
                        capture_output=True, check=True)
         signer = sdk / "build-tools/36.0.0/apksigner"
         subprocess.run([str(signer), "sign", "--ks", str(store), "--ks-key-alias", "emulator-only",
-                        "--ks-pass", "file:" + str(password), "--key-pass", "file:" + str(password),
+                        "--ks-pass", "file:" + str(password), "--key-pass", "file:" + str(key_password),
                         "--out", str(signed), str(apk)], capture_output=True, check=True)
         subprocess.run([str(signer), "verify", str(signed)], capture_output=True, check=True)
     return signed

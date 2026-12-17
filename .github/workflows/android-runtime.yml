@@ -2,9 +2,16 @@ name: Verify Android sharing and native controls
 
 on:
   workflow_dispatch:
+    inputs:
+      verified_run:
+        description: Reuse four verified APKs when production source is unchanged
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: inout-next-verification
@@ -24,7 +31,10 @@ jobs:
       CI: 'true'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        if: inputs.verified_run == ''
         with:
           toolchain: '1.99.1'
           targets: x86_64-linux-android,aarch64-linux-android
@@ -46,6 +56,7 @@ jobs:
           packages: platform-tools
           log-accepted-android-sdk-licenses: false
       - name: Build web and pinned Android toolchain
+        if: inputs.verified_run == ''
         run: |
           npm ci --prefix apps/web
           npm ci --prefix apps/desktop
@@ -55,20 +66,56 @@ jobs:
           python3 -m unittest discover -s tests -v
           sdkmanager --sdk_root="$ANDROID_HOME" 'platforms;android-36' 'build-tools;36.0.0' 'ndk;28.2.13676358'
       - name: Build optimized x86_64 APK with locked dependencies
+        if: inputs.verified_run == ''
         run: |
           python3 scripts/build_android.py --abi x86_64 --export index --sdk "$ANDROID_HOME" --java-home "$JAVA_HOME" --fetch-wrapper --report .local/verification/android-x86-build.json
           mkdir -p .local/packages/android
           cp apps/desktop/src-tauri/gen/android/app/build/outputs/apk/universal/release/*-unsigned.apk .local/packages/android/inout-next-x86_64-unsigned.apk
       - name: Build optimized ARM64 APK with the same export
+        if: inputs.verified_run == ''
         run: |
           python3 scripts/build_android.py --abi aarch64 --export reuse --sdk "$ANDROID_HOME" --java-home "$JAVA_HOME" --fetch-wrapper --report .local/verification/android-arm64-build.json
           cp apps/desktop/src-tauri/gen/android/app/build/outputs/apk/universal/release/*-unsigned.apk .local/packages/android/inout-next-arm64-unsigned.apk
       - name: Build direct-channel candidates without changing preview identity
+        if: inputs.verified_run == ''
         run: |
           python3 scripts/build_android.py --abi aarch64 --channel direct --export reuse --sdk "$ANDROID_HOME" --java-home "$JAVA_HOME" --fetch-wrapper --report .local/verification/android-arm64-direct-build.json
           cp apps/desktop/src-tauri/gen/android/app/build/outputs/apk/universal/release/*-unsigned.apk .local/packages/android/inout-next-arm64-direct-unsigned.apk
           python3 scripts/build_android.py --abi x86_64 --channel direct --export reuse --sdk "$ANDROID_HOME" --java-home "$JAVA_HOME" --fetch-wrapper --report .local/verification/android-x86-direct-build.json
           cp apps/desktop/src-tauri/gen/android/app/build/outputs/apk/universal/release/*-unsigned.apk .local/packages/android/inout-next-x86_64-direct-unsigned.apk
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: inputs.verified_run != ''
+        with:
+          name: android-background-validation
+          path: .local
+          run-id: ${{ inputs.verified_run }}
+          github-token: ${{ github.token }}
+      - name: Verify reused production source and all four build reports
+        if: inputs.verified_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ inputs.verified_run }}
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, re, subprocess
+          run_id = os.environ['SOURCE_RUN']
+          if not re.fullmatch(r'[1-9][0-9]*', run_id):
+              raise SystemExit('Expected a numeric source run')
+          run = json.loads(subprocess.check_output(['gh', 'api', 'repos/' + os.environ['GITHUB_REPOSITORY'] + '/actions/runs/' + run_id]))
+          if run['status'] != 'completed' or run['head_branch'] != 'main':
+              raise SystemExit('Expected a completed main source run')
+          subprocess.run(['git', 'diff', '--exit-code', run['head_sha'], 'HEAD', '--', 'product.json',
+              'Cargo.toml', 'Cargo.lock', 'apps', 'crates', 'config', 'contracts',
+              'scripts/build_android.py', 'scripts/inspect_android.py'], check=True)
+          for name in ['android-x86-build', 'android-arm64-build', 'android-x86-direct-build', 'android-arm64-direct-build']:
+              report = json.loads((pathlib.Path('.local/verification') / (name + '.json')).read_text())
+              if not report.get('passed') or not report.get('build_performed') or not report.get('inspection', {}).get('passed'):
+                  raise SystemExit('All four source APKs must have passed actual builds and inspection')
+          print('Reusing four verified APKs with matching production source')
+          PY
+      - name: Install signing tools for reused candidates
+        if: inputs.verified_run != ''
+        run: sdkmanager --sdk_root="$ANDROID_HOME" 'build-tools;36.0.0'
       - name: Enable KVM
         run: sudo chmod 666 /dev/kvm
       - name: Native controls transfers and background lifetime
