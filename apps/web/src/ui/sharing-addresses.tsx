@@ -1,0 +1,82 @@
+"use client";
+
+import qrcode from "qrcode-generator";
+import { Copy, ExternalLink, QrCode } from "lucide-react";
+import { useMemo, useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { useI18n } from "@/i18n/provider";
+
+function networkAddress(address: string) {
+  try {
+    const url = new URL(address);
+    return url.protocol === "http:" && !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  } catch { return false; }
+}
+
+export function AddressQr({ address }: { address: string }) {
+  const { t } = useI18n();
+  const matrix = useMemo(() => {
+    const code = qrcode(0, "M");
+    code.addData(address, "Byte");
+    code.make();
+    const count = code.getModuleCount();
+    let path = "";
+    for (let y = 0; y < count; y++) for (let x = 0; x < count; x++)
+      if (code.isDark(y, x)) path += `M${x + 4} ${y + 4}h1v1h-1z`;
+    return { count: count + 8, path };
+  }, [address]);
+  return <figure className="host-qr">
+    <svg role="img" aria-label={t("QR code for {0}", address)} data-qr-size={matrix.count}
+      viewBox={`0 0 ${matrix.count} ${matrix.count}`} shapeRendering="crispEdges">
+      <rect width={matrix.count} height={matrix.count} fill="white" />
+      <path d={matrix.path} fill="black" />
+    </svg>
+    <figcaption>{t("Scan with another device on the same Wi-Fi.")}</figcaption>
+  </figure>;
+}
+
+export function SharingAddresses({ localAddress, addresses, nativeClipboard, allowOpen }: {
+  localAddress: string | null; addresses: string[]; nativeClipboard: boolean; allowOpen: boolean;
+}) {
+  const { t } = useI18n();
+  const [message, setMessage] = useState("");
+  const [chosen, setChosen] = useState<string | null>(null);
+  const candidates = addresses.filter(networkAddress);
+  const qrAddress = chosen && candidates.includes(chosen) ? chosen : candidates[0];
+
+  async function copy(address: string) {
+    try {
+      if (nativeClipboard) await invoke("copy_address", { address });
+      else if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(address);
+      else {
+        const origin = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        const field = document.createElement("textarea");
+        field.value = address; field.style.position = "fixed"; field.style.opacity = "0";
+        document.body.append(field);
+        try { field.select(); if (!document.execCommand("copy")) throw new Error("copy"); }
+        finally { field.remove(); if (origin?.isConnected) origin.focus(); }
+      }
+      setMessage(t("Address copied"));
+    } catch { setMessage(t("Could not copy. Select the address to copy it manually.")); }
+  }
+
+  function row(address: string, allowQr: boolean) {
+    return <div className="host-address-row">
+      {allowOpen ? <a href={address} aria-label={t("Open {0}", address)} onClick={event => {
+        event.preventDefault();
+        void invoke("open_address", { address }).catch(() => setMessage(t("Could not open the browser. Copy the address instead.")));
+      }}>{address}<ExternalLink size={15} aria-hidden="true" /></a> : <span className="host-address-text">{address}</span>}
+      <button className="icon-button" type="button" aria-label={t("Copy address {0}", address)} onClick={() => void copy(address)}><Copy size={18} aria-hidden="true" /></button>
+      {allowQr && <button className="icon-button" type="button" aria-label={t("Show QR code for {0}", address)} aria-pressed={qrAddress === address} onClick={() => setChosen(address)}><QrCode size={18} aria-hidden="true" /></button>}
+    </div>;
+  }
+
+  return <div className="host-sharing-addresses">
+    <dl className="host-addresses">
+      {localAddress && <div><dt>{t("This device")}</dt><dd>{row(localAddress, false)}</dd></div>}
+      {addresses.length > 0 && <div><dt>{t("Local network")}</dt><dd><ul>{addresses.map(address => <li key={address}>{row(address, networkAddress(address))}</li>)}</ul></dd></div>}
+    </dl>
+    {qrAddress ? <AddressQr address={qrAddress} /> : <p className="muted">{t("Connect to Wi-Fi to show an address other devices can scan.")}</p>}
+    <p className="host-copy-feedback" role="status" aria-live="polite">{message}</p>
+  </div>;
+}

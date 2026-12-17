@@ -14,6 +14,12 @@ pub struct HostCapabilities {
     pub choose_folder: bool,
     pub open_manager: bool,
     pub foreground_only: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub background_sharing: bool,
+}
+
+fn is_false(value: &bool) -> bool {
+    !*value
 }
 
 impl Default for HostCapabilities {
@@ -23,6 +29,7 @@ impl Default for HostCapabilities {
             choose_folder: true,
             open_manager: true,
             foreground_only: false,
+            background_sharing: false,
         }
     }
 }
@@ -34,6 +41,7 @@ impl HostCapabilities {
             choose_folder: false,
             open_manager: false,
             foreground_only: true,
+            background_sharing: false,
         }
     }
 }

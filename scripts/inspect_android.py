@@ -167,20 +167,25 @@ def inspect_archive(archive, abi, index):
             "resource_snapshot": indexed["snapshot"], "abis": sorted(abis), "libraries": libraries}
 
 
-def parse_badging(text, label, abi, version_name, version_code):
+def parse_badging(text, label, abi, version_name, version_code, application_id=PREVIEW_ID):
+    if application_id not in (PREVIEW_ID, "io.github.zocs.inoutnext"):
+        raise ValueError("Unknown Android distribution identity")
     package = re.search(r"^package: name='([^']+)' versionCode='([^']+)' versionName='([^']+)'", text, re.M)
     minimum = re.search(r"^(?:minSdkVersion|sdkVersion):'(\d+)'", text, re.M)
     target = re.search(r"^targetSdkVersion:'(\d+)'", text, re.M)
     display = re.search(r"^application-label:'([^']*)'", text, re.M)
     native = re.search(r"^native-code:(.*)$", text, re.M)
     permissions = sorted(set(re.findall(r"^uses-permission(?:-sdk-\d+)?: name='([^']+)'", text, re.M)))
+    required = ["android.permission.INTERNET"]
+    if version_code >= 100003:
+        required += ["android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+                     "android.permission.POST_NOTIFICATIONS"]
+    allowed_permissions = [sorted(required), sorted(required + [application_id + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"])]
     if (not all((package, minimum, target, display, native))
-            or package.groups() != (PREVIEW_ID, str(version_code), version_name)
+            or package.groups() != (application_id, str(version_code), version_name)
             or minimum.group(1) != "24" or target.group(1) != "36"
             or display.group(1) != label or re.findall(r"'([^']+)'", native.group(1)) != [abi]
-            or permissions not in (["android.permission.INTERNET"],
-                                   ["android.permission.INTERNET",
-                                    PREVIEW_ID + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"])):
+            or permissions not in allowed_permissions):
         raise ValueError("APK manifest does not match the scoped preview identity/version/SDK/label/ABI/permissions")
     return {"application_id": package.group(1), "version_code": version_code, "version_name": version_name,
             "min_sdk": 24, "target_sdk": 36, "label": label, "permissions": permissions}
@@ -192,8 +197,29 @@ def run_tool(command):
             "stdout": result.stdout, "stderr": result.stderr}
 
 
+def inspect_sharing_service(text):
+    lines = text.splitlines()
+    matches = []
+    for index, line in enumerate(lines):
+        if not re.match(r"[ ]*E: service\b", line):
+            continue
+        indent = len(line) - len(line.lstrip())
+        block = []
+        for following in lines[index + 1:]:
+            if following.strip().startswith("E:") and len(following) - len(following.lstrip()) <= indent:
+                break
+            block.append(following)
+        value = "\n".join(block)
+        if re.search(r':name[(][^)]*[)]="io[.]github[.]zocs[.]inoutnext[.]SharingService"', value):
+            matches.append(value)
+    if (len(matches) != 1 or not re.search(r"exported[^=]*=false", matches[0])
+            or not re.search(r"foregroundServiceType[^=]*=0x0*1\b", matches[0])):
+        raise ValueError("APK must contain exactly one non-exported dataSync sharing service")
+    return {"class": "io.github.zocs.inoutnext.SharingService", "exported": False, "type": "dataSync"}
+
+
 def inspect_apk(apk, abi, web_dir, index_path, product_path, aapt2, zipalign, apksigner=None, require_signature=False,
-                version_code=None):
+                version_code=None, application_id=PREVIEW_ID):
     index = index_path.read_bytes()
     if build_index(web_dir) != index:
         raise ValueError("Prepared index does not match the current static export")
@@ -213,7 +239,13 @@ def inspect_apk(apk, abi, web_dir, index_path, product_path, aapt2, zipalign, ap
     badging = run_tool([aapt2, "dump", "badging", apk])
     if badging["exit_code"]:
         raise ValueError("aapt2 could not inspect the actual APK manifest: " + badging["stderr"])
-    manifest = parse_badging(badging["stdout"], product["name"], abi, product["version"], version_code)
+    manifest = parse_badging(badging["stdout"], product["name"], abi, product["version"], version_code, application_id)
+    service = None
+    if version_code >= 100003:
+        tree = run_tool([aapt2, "dump", "xmltree", apk, "--file", "AndroidManifest.xml"])
+        if tree["exit_code"]:
+            raise ValueError("aapt2 could not inspect the sharing service")
+        service = inspect_sharing_service(tree["stdout"])
     alignment = run_tool([zipalign, "-c", "-P", "16", "-v", "4", apk])
     if alignment["exit_code"]:
         raise ValueError("Android zipalign rejected the APK alignment: " + alignment["stderr"])
@@ -227,7 +259,7 @@ def inspect_apk(apk, abi, web_dir, index_path, product_path, aapt2, zipalign, ap
         if require_signature and not signature["verified"]:
             raise ValueError("APK signature verification failed")
     return {"passed": True, "apk": str(apk.resolve()), "sha256": sha256(apk.read_bytes()),
-            "manifest": manifest, **archive_result, "tools": [badging, alignment],
+            "manifest": manifest, "sharing_service": service, **archive_result, "tools": [badging, alignment],
             "signature": signature, "installable_by_signature": signature["verified"],
             "target_device_verified": False, "page_size_runtime_verified": False}
 
@@ -246,12 +278,14 @@ def main():
     parser.add_argument("--apksigner", type=Path)
     parser.add_argument("--require-signature", action="store_true")
     parser.add_argument("--version-code", type=int, help="Expected build code; defaults to native Android configuration")
+    parser.add_argument("--channel", choices=("preview", "direct"), default="preview")
     parser.add_argument("--report", type=Path, required=True)
     arguments = parser.parse_args()
     try:
         result = inspect_apk(arguments.apk, ABI_TARGETS[arguments.abi], arguments.web_dir, arguments.index,
                              arguments.product, arguments.aapt2, arguments.zipalign, arguments.apksigner,
-                             arguments.require_signature, version_code=arguments.version_code)
+                             arguments.require_signature, version_code=arguments.version_code,
+                             application_id=PREVIEW_ID if arguments.channel == "preview" else "io.github.zocs.inoutnext")
     except (OSError, ValueError, zipfile.BadZipFile, struct.error, subprocess.SubprocessError) as error:
         result = {"passed": False, "error": str(error), "target_device_verified": False}
     arguments.report.parent.mkdir(parents=True, exist_ok=True)

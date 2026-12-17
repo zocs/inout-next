@@ -16,7 +16,13 @@ The target native app uses a Rust renderer; Next.js remains the HTTP manager. [C
 
 Desktop, Android and iOS host compositions share `HostController`. The desktop composition selects a folder; `new_app_private` validates and preselects an owned mobile root and refuses root replacement. Native status exposes `storageKind`, `chooseFolder`, `openManager` and `foregroundOnly`. These host capabilities control local setup and do not replace HTTP module manifests, permissions or storage move/copy capabilities. Older native clients/fixtures without the additive field retain desktop defaults.
 
-The [Android preview.2 adapter](distribution/android-preview.md) materializes raw packaged web assets before Rust initialization, keeping them beside the private share rather than inside it. Foreground gating closes before asynchronous suspension cleanup; starts are checked around the awaited service start, pending stops drain before a restart, and resume only restores eligibility. Home/root Back retains a stopped host, while final destruction performs owned service cleanup. SAF, native foreground Service and local-manager/import UI remain separate host/provider work.
+The Android adapter materializes packaged assets separately from shared files.
+Current [background source](distribution/android-background.md) adds
+`backgroundSharing` capabilities only with its native foreground-service
+composition. Service ownership is checked around starts; Home retains active
+sharing, while Stop/destruction/timeout drain it. Resume does not revive a
+stopped session. Published preview.2 retains its earlier foreground-only policy.
+SAF and local-manager/import UI remain separate provider/host work.
 
 The iOS private-storage adapter serves assets/web from the application bundle and uses an independent Application Support/shared root. Its native picker/local-manager capabilities are unavailable and enforced in Rust. Foreground start gating, suspension drain and manual restart reuse the Android/desktop controller contract. The simulator build/test composition remains separate from document grants, a signed device archive and toolkit adoption.
 

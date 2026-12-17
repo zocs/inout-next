@@ -95,7 +95,14 @@ The packaging identity probe copies an existing native executable into temporary
 
 The [dated distribution requirements](distribution/store-readiness.md) constrain platform/build compositions rather than the domain/API. Store identity, explicit platform build numbers, signing roles, permissions, privacy material and compiled feature selection remain separate from mutable display branding. No proprietary store SDK is a core dependency, and store baselines bundle the static Next export rather than downloading code that changes native features.
 
-Background-capable Android sharing still needs a native Service owning the Rust lifecycle independently of Activity/WebView, with actual foreground-service type/prerequisites, user visibility/Stop and timeout cleanup. The implemented private-storage preview deliberately stops on background suspension. SAF/document grants belong in a future provider adapter; they do not become unrestricted filesystem paths, and publication/move capabilities must reflect their real guarantees. SDK-aware local-network permission checks remain native-adapter work beyond target36's current INTERNET permission.
+Current Android source uses a non-exported `dataSync` foreground Service to own
+process priority and user-visible Stop. Rust retains the listener and storage
+interface. Starts are serialized with notification establishment; failure and
+service destruction stop the listener. Suspension retains sharing only while
+service ownership is active. iOS keeps its foreground-only suspension policy.
+The published older Android preview stops on suspension. SAF/document grants
+remain provider work; SDK-aware network and physical power-policy checks remain
+separate. [Background sharing](distribution/android-background.md) records scope.
 
 iOS requires foreground/allowed finite task lifetime and security-scoped document grants; it cannot assume an unlimited background service. A Mac App Store composition separately adds sandboxed selected-folder/bookmark access, appropriate network entitlements, signed resources and `.app`/`.pkg` packaging. Android foreground tests do not establish either Apple mobile lifetime or persistent sandbox grants.
 

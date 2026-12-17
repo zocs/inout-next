@@ -1,4 +1,7 @@
 # Add project specific ProGuard rules here.
+-keep class io.github.zocs.inoutnext.SharingService { *; }
+-keep class io.github.zocs.inoutnext.SharingPlugin { *; }
+-keep class io.github.zocs.inoutnext.AddressArgs { *; }
 # You can control the set of applied configuration files using the
 # proguardFiles setting in build.gradle.
 #

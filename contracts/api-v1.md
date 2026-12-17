@@ -86,8 +86,19 @@ This is a Tauri IPC contract for the local desktop/Android `main` window, separa
 | `stop_service` | No arguments; `HostStatus` after controlled shutdown |
 | `open_manager` | No arguments; open/reuse the exact loopback-origin manager |
 | `create_access_key` | No arguments; fresh OS-random key, never added to status |
+| `open_address` | `{address: string}`; open a current session address in the system browser |
+| `copy_address` | `{address: string}`; copy a current session address through Android's clipboard |
 
 Android `choose_folder` and `open_manager` reject unsupported actions in native code. The private root is preselected and immutable to the UI. Start is rejected while suspended, during a pending background drain or after final shutdown begins; a suspension racing an awaited start stops that new listener. Home/root Back stops sharing, resume never starts it automatically, and saved files survive Activity recreation or a fresh process. The preview has no native foreground Service, SAF grant or local manager Activity.
+
+That suspension policy describes the published older preview. Current Android
+background source advertises additive `backgroundSharing: true`, establishes
+its foreground service before binding and retains the listener on Home while
+ownership is active. Notification/explicit Stop, task removal or service timeout
+drains the listener. Resume does not restart a stopped session. Opening/copying
+requires the main window and exact membership in current public addresses;
+arbitrary URLs, added credentials and stale session addresses are rejected.
+These commands are not HTTP routes or manager-window capabilities.
 
 The main native window also exposes temporary diagnostics. Five app-name activations within five seconds reveal its UI; the gesture does not authorize any command. Every command retains the main-window and active-application checks. No HTTP route or external manager capability grants these controls.
 

@@ -9,7 +9,11 @@ for (const privateStorage of [false, true]) {
     if (!privateStorage) await page.getByRole("button", { name: "Choose folder", exact: true }).click();
     await expect(page.getByLabel("Port", { exact: true })).toHaveValue("5050");
     if (privateStorage) await expect(page.getByLabel("Share on the local network", { exact: true })).toHaveCount(0);
-    await expect(page.getByRole("option", { name: "Slate", exact: true })).toHaveCount(1);
+    if (privateStorage) {
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await expect(page.getByRole("button", { name: "Slate", exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "Close", exact: true }).click();
+    } else await expect(page.getByRole("option", { name: "Slate", exact: true })).toHaveCount(1);
     for (const width of [320, 390, 760, 900, 901, 1060, 1440]) {
       await page.setViewportSize({ width, height: 760 });
       await page.evaluate(() => window.scrollTo(0, 0));

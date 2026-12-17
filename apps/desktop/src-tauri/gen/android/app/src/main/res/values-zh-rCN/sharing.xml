@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_channel">文件共享</string>
+    <string name="sharing_active">正在共享，点按返回应用。</string>
+    <string name="sharing_stop">停止共享</string>
+</resources>

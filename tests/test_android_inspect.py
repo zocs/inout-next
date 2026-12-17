@@ -170,6 +170,36 @@ class AndroidArchiveTests(unittest.TestCase):
 
 
 class AndroidManifestTests(unittest.TestCase):
+    def test_sharing_service_must_be_private_data_sync_and_unique(self):
+        block = '''  E: service
+    A: android:name(0x01010003)="io.github.zocs.inoutnext.SharingService"
+    A: android:exported(0x01010010)=false
+    A: android:foregroundServiceType(0x01010599)=0x00000001
+'''
+        self.assertFalse(inspect.inspect_sharing_service(block)["exported"])
+        for changed in [block.replace("=false", "=true"), block.replace("0x00000001", "0x00000002"),
+                        block.replace("SharingService", "OtherService"), block + block]:
+            with self.subTest(changed=changed), self.assertRaises(ValueError):
+                inspect.inspect_sharing_service(changed)
+    def test_direct_identity_is_explicit_and_does_not_replace_preview_validation(self):
+        text = self.badging(identity="io.github.zocs.inoutnext")
+        result = inspect.parse_badging(text, "inout", "arm64-v8a", "0.1.0", 100001,
+                                       application_id="io.github.zocs.inoutnext")
+        self.assertEqual(result["application_id"], "io.github.zocs.inoutnext")
+        with self.assertRaises(ValueError):
+            inspect.parse_badging(text, "inout", "arm64-v8a", "0.1.0", 100001)
+
+    def test_background_build_requires_its_scoped_foreground_permissions(self):
+        text = self.badging().replace("versionCode='100001'", "versionCode='100003'")
+        with self.assertRaises(ValueError):
+            inspect.parse_badging(text, "inout", "arm64-v8a", "0.1.0", 100003)
+        permissions = ["android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+                       "android.permission.POST_NOTIFICATIONS"]
+        text += "".join("uses-permission: name='" + p + "'\n" for p in permissions)
+        self.assertEqual(inspect.parse_badging(text, "inout", "arm64-v8a", "0.1.0", 100003)["version_code"], 100003)
+        with self.assertRaises(ValueError):
+            inspect.parse_badging(text + "uses-permission: name='android.permission.MANAGE_EXTERNAL_STORAGE'\n",
+                                  "inout", "arm64-v8a", "0.1.0", 100003)
     def badging(self, identity="io.github.zocs.inoutnext.preview", target=36, permission="android.permission.INTERNET"):
         return (f"package: name='{identity}' versionCode='100001' versionName='0.1.0'\n"
                 f"sdkVersion:'24'\ntargetSdkVersion:'{target}'\napplication-label:'inout'\n"

@@ -75,6 +75,13 @@ Default upload limit is 2 GiB, configurable. The initial release promises contin
 
 ## Platform targets
 
+Android background sharing requires an explicitly started, non-exported native
+foreground service, its declared data-sync type, user-visible Stop, timeout
+handling and listener cleanup. Notification denial must not silently change
+server permissions. Address opening/copying accepts only current session
+addresses, and QR codes exclude keys. Current source implements these contracts;
+emulator and physical runtime results remain distinct.
+
 The existing Tauri target results apply to transitional previews. A new renderer independently verifies Windows i686 on a real 32-bit OS, Linux compatibility, macOS architectures, Android minimum/current OS and iOS. Slint's API26 mobile floor must not silently replace the API24 goal; egui's GameActivity/AccessKit and custom iOS host are separate gates. Native startup, actual presented frames, CJK fonts/IME, idle/energy and total package/GPU/process costs follow the [evaluation protocol](native-gui.md).
 
 - Windows x86/x64: core and Tauri builds; portable delivery needs correct-architecture WebView2 and actual moved-folder/offline tests.

@@ -1,5 +1,10 @@
 # Android foreground preview
 
+This page preserves the published preview.2 behavior. Current
+[background-sharing source](android-background.md) adds notification-owned
+sharing, connection copy/open/QR controls and compact settings; the older APK
+does not gain those changes automatically.
+
 [Download v0.1.0-preview.2](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.2). This experimental inout Android arm64 preview has package version `0.1.0` and shares files in the app's own storage with a browser on another device. The [desktop preview](preview.md) remains a separate download. Android's native foreground Service, SAF folder grants, local file import/manager and store distribution are later milestones.
 
 ## Install and connect

@@ -11,7 +11,7 @@ test.describe("Android private-storage host", () => {
     await page.goto("http://tauri.localhost");
     await expect(page.getByRole("button", { name: "Choose folder", exact: true })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "App storage", exact: true })).toBeVisible();
-    await expect(page.getByRole("note")).toContainText("background");
+    await expect(page.getByRole("note")).toContainText("switch to another app");
     await expect(page.getByLabel("Share on the local network", { exact: true })).toHaveCount(0);
     await page.getByLabel("Allow uploads", { exact: true }).check();
     await page.getByLabel("Allow file management", { exact: true }).check();

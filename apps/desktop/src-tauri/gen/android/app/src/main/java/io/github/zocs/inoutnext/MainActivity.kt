@@ -18,8 +18,8 @@ class MainActivity : TauriActivity() {
     super.onCreate(savedInstanceState)
     onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
       override fun handleOnBackPressed() {
-        // The preview has one host screen. Root Back follows Home: onPause
-        // stops sharing while keeping the process available for a quick return.
+        // Keep the task available. An explicitly started foreground sharing
+        // service owns background lifetime; its notification provides Stop.
         moveTaskToBack(true)
       }
     })

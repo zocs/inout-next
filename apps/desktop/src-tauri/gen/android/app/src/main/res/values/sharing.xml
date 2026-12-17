@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_channel">File sharing</string>
+    <string name="sharing_active">Sharing is active. Tap to return to the app.</string>
+    <string name="sharing_stop">Stop sharing</string>
+</resources>

@@ -334,6 +334,44 @@ dialog .form-actions { justify-content: flex-end; margin-top: var(--space-main-t
 .preferences select { max-width: 100%; min-width: 0; min-height: 40px; padding: var(--space-small) var(--space-action); border: 1px solid var(--color-header-border); border-radius: var(--radius-control); background: var(--color-shell); color: var(--color-surface); font: inherit; }
 .preferences select:hover { background: var(--color-header-hover); }
 .preferences select:focus-visible { outline-color: var(--color-shell-muted); }
+.header-settings { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 1px solid var(--color-header-border); border-radius: 14px; background: transparent; color: inherit; }
+.header-settings:hover { background: var(--color-header-hover); }
+.preferences-dialog { padding: 22px; border: 1px solid var(--color-border); border-radius: 24px; max-width: 420px; max-height: calc(100dvh - 40px); overflow: auto; }
+.preferences-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.preferences-dialog-heading h2 { margin: 0; font-size: 22px; }
+.preferences-group { border: 0; padding: 0; margin: 20px 0 0; min-width: 0; }
+.preferences-group legend { font-weight: 650; font-size: 14px; color: var(--color-muted); margin-bottom: 10px; }
+.preferences-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.preference-choice { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--color-border); background: var(--color-paper); color: var(--color-ink); text-align: left; font-size: 14px; }
+.preference-choice[aria-pressed="true"] { border-color: var(--color-accent); background: var(--color-selected); color: var(--color-accent); }
+.preference-choice svg { margin-left: auto; flex-shrink: 0; }
+.preference-swatch { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; }
+.host-address-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.host-address-row a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 0; flex: 1; overflow-wrap: anywhere; color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+.host-address-row a svg { flex-shrink: 0; }
+.host-address-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.host-address-row .icon-button { flex-shrink: 0; border-radius: 12px; color: var(--color-muted); }
+.host-qr { display: grid; justify-items: center; gap: 10px; margin: 18px 0 6px; padding: 16px; background: white; border: 1px solid var(--color-border); border-radius: 16px; }
+.host-qr svg { width: min(180px, 100%); height: auto; }
+.host-qr figcaption { font-size: 12px; color: #60646c; text-align: center; max-width: 26ch; }
+.host-copy-feedback { min-height: 20px; color: var(--color-accent); font-size: 13px; margin-top: 8px; }
+.host-lifetime { color: var(--color-muted); font-size: 13px; margin-bottom: 18px; }
+.touch-controls { flex-wrap: nowrap; background: var(--color-surface); color: var(--color-ink); border-bottom: 1px solid var(--color-border); padding: 12px 20px; }
+.touch-controls .header-actions { flex: 0 0 auto; margin-left: auto; }
+.touch-controls .header-settings { border-color: var(--color-border); background: var(--color-paper); }
+.touch-controls .header-settings:hover { background: var(--color-secondary); }
+.touch-controls .brand-description { display: none; }
+.touch-controls .brand > svg { color: var(--color-accent); }
+.host-touch .host-heading h2 { font-size: 24px; letter-spacing: -0.025em; }
+.host-touch .host-heading p { font-size: 14px; line-height: 1.6; }
+.host-touch .host-settings { display: grid; gap: 12px; }
+.host-touch .host-section { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 18px; padding: 18px; }
+.host-touch .host-connection { border-radius: 20px; box-shadow: 0 4px 18px rgb(28 32 36 / 4%); }
+.host-touch .host-section p, .host-touch .host-lifetime { font-size: 13px; line-height: 1.6; }
+.host-touch .host-section h3, .host-touch .host-options legend { font-size: 15px; }
+.host-touch .host-options legend { padding: 0 6px; }
+.host-touch .form-actions { border-top: 0; background: transparent; padding-top: 10px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+.host-touch .form-actions > .button { flex: 1; min-height: 52px; border-radius: 18px; box-shadow: 0 6px 20px rgb(28 32 36 / 12%); }
 .touch-controls .preferences select { min-height: 48px; }
 .app-header, .header-actions { flex-wrap: wrap; }
 .host-heading h2 { font-size: 30px; }
@@ -346,6 +384,7 @@ input, select { caret-color: var(--color-accent); }
 ::selection { background: var(--color-accent); color: var(--color-surface); }
 @media (max-width: 760px) {
   .header-actions { flex: 1 1 100%; justify-content: space-between; }
+  .touch-controls .header-actions { flex: 0 0 auto; }
   .preferences { flex: 1 1 auto; }
   .preferences select { font-size: 16px; }
   .field input, .field select, .search-field input { font-size: 16px; }

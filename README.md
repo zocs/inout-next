@@ -67,6 +67,11 @@ npm --prefix apps/desktop run tauri -- build --no-bundle -- --locked
 
 ## Use the Android preview
 
+Current [Android background-sharing source](docs/distribution/android-background.md)
+adds a foreground service with notification Stop, browser/copy/QR connection
+actions and compact mobile settings. Published older previews retain their
+earlier foreground-only scope.
+
 The Android host shares its own app storage with a browser on another device. Enable uploads/management and generate an access key, then start sharing and use a displayed local-network address. Uploaded files survive Stop, restart and Activity recreation; clearing app storage or uninstalling removes them. The native preview has no arbitrary-folder picker, file-import UI or local manager window.
 
 Keep the app on screen. Home or system Back stops sharing and cancels incomplete transfers; returning leaves it stopped until you explicitly start again. A native foreground Service, SAF directory grants and notification controls remain later milestones. The preview uses the independent `io.github.zocs.inoutnext.preview` installation ID and a retained preview certificate; it installs separately from FileInfra and the future production app. See the [Android guide](docs/distribution/android-preview.md) for build, installation and test limits.

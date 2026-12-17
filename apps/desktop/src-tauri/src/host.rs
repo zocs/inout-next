@@ -82,6 +82,12 @@ pub struct HostController {
 }
 
 impl HostController {
+    pub fn new_android_private(web_dir: PathBuf, root: PathBuf) -> Result<Self, String> {
+        let mut host = Self::new_app_private(web_dir, root)?;
+        host.capabilities.foreground_only = false;
+        host.capabilities.background_sharing = true;
+        Ok(host)
+    }
     pub fn new(web_dir: PathBuf) -> Self {
         Self {
             web_dir,

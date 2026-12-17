@@ -259,6 +259,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument("--abi", choices=TARGETS, default="aarch64")
+    parser.add_argument("--channel", choices=("preview", "direct"), default="preview")
     parser.add_argument("--export", choices=("reuse", "index", "build"), default="reuse",
                         help="reuse verifies existing export/index; index regenerates only index; build explicitly rebuilds web")
     parser.add_argument("--sdk", type=Path, default=Path(os.environ.get("ANDROID_HOME", "/opt/android-sdk")))
@@ -274,10 +275,15 @@ def main():
     project = arguments.project.resolve()
     run_dir = project / ".local/android-build" / (time.strftime("%Y%m%d-%H%M%S") + "-" + str(os.getpid()))
     report = {"passed": False, "abi": ABI_TARGETS[arguments.abi], "target": TARGETS[arguments.abi],
-              "preview": True, "unsigned": True, "target_device_verified": False, "run_directory": str(run_dir)}
+              "preview": arguments.channel == "preview", "channel": arguments.channel,
+              "unsigned": True, "target_device_verified": False, "run_directory": str(run_dir)}
     try:
-        if not sys.platform.startswith("linux"):
-            raise ValueError("This Android build recipe currently supports Linux builders")
+        if sys.platform.startswith("linux"):
+            ndk_host = "linux-x86_64"
+        elif sys.platform == "darwin":
+            ndk_host = "darwin-x86_64"
+        else:
+            raise ValueError("This Android build recipe supports Linux and macOS builders")
         validate_preview_project(project)
         cargo, npm = executable(arguments.cargo), executable(arguments.npm)
         sdk = arguments.sdk.resolve()
@@ -291,12 +297,12 @@ def main():
             raise ValueError("Selected Android NDK does not match the pinned revision")
         if not (sdk / "platforms/android-36/android.jar").is_file():
             raise ValueError("Pinned Android platform36 is unavailable")
-        compiler = executable(ndk / "toolchains/llvm/prebuilt/linux-x86_64/bin" / (TARGETS[arguments.abi] + "24-clang"))
+        compiler = executable(ndk / ("toolchains/llvm/prebuilt/" + ndk_host + "/bin") / (TARGETS[arguments.abi] + "24-clang"))
         aapt2 = executable(sdk / "build-tools/36.0.0/aapt2")
         zipalign = executable(sdk / "build-tools/36.0.0/zipalign")
         command = [str(npm), "--prefix", "apps/desktop", "run", "tauri", "--", "android", "build", "--ci",
                    "--apk", "--target", arguments.abi, "--config", '{"build":{"beforeBuildCommand":""}}']
-        report.update({"command": command, "environment": {"INOUT_ANDROID_PREVIEW": "1", "RUSTFLAGS": PAGE_FLAGS,
+        report.update({"command": command, "environment": {"INOUT_ANDROID_PREVIEW": "1" if arguments.channel == "preview" else "0", "RUSTFLAGS": PAGE_FLAGS,
                        "JAVA_HOME": str(arguments.java_home), "ANDROID_HOME": str(sdk), "NDK_HOME": str(ndk)},
                        "cargo": str(cargo), "compiler": str(compiler), "export_mode": arguments.export,
                        "lock_hashes": lock_hashes(project), "wrapper_source": WRAPPER_URL,
@@ -332,7 +338,8 @@ def main():
             if len(candidates) != 1:
                 raise ValueError("Build did not produce exactly one fresh universal release unsigned APK")
             report["inspection"] = inspect_apk(candidates[0], ABI_TARGETS[arguments.abi], web, index,
-                                               project / "product.json", aapt2, zipalign)
+                                               project / "product.json", aapt2, zipalign,
+                                               application_id="io.github.zocs.inoutnext.preview" if arguments.channel == "preview" else "io.github.zocs.inoutnext")
             if lock_hashes(project) != report["lock_hashes"]:
                 raise ValueError("Cargo lockfiles changed before final APK acceptance")
             report.update({"passed": True, "build_performed": True})

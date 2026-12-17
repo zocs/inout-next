@@ -2,6 +2,17 @@ export const locales = ["en", "zh-Hans", "zh-Hant"] as const;
 export type Locale = typeof locales[number];
 // Complete phrases keep copy and word order explicit; data stays in arguments.
 const messages = [
+ ["Settings", "设置", "設定"], ["Appearance", "外观", "外觀"], ["Close", "关闭", "關閉"],
+ ["Open {0}", "打开 {0}", "開啟 {0}"], ["Copy address {0}", "复制地址 {0}", "複製位址 {0}"],
+ ["Address copied", "地址已复制", "位址已複製"],
+ ["Could not copy. Select the address to copy it manually.", "无法复制，请选择地址手动复制。", "無法複製，請選取位址手動複製。"],
+ ["Could not open the browser. Copy the address instead.", "无法打开浏览器，请复制地址。", "無法開啟瀏覽器，請複製位址。"],
+ ["Show QR code for {0}", "显示 {0} 的二维码", "顯示 {0} 的 QR 碼"],
+ ["QR code for {0}", "{0} 的二维码", "{0} 的 QR 碼"],
+ ["Scan with another device on the same Wi-Fi.", "使用同一 Wi-Fi 下的另一台设备扫码。", "使用相同 Wi-Fi 下的另一台裝置掃碼。"],
+ ["Connect to Wi-Fi to show an address other devices can scan.", "连接 Wi-Fi 后，可显示供其他设备扫码的地址。", "連接 Wi-Fi 後，可顯示供其他裝置掃碼的位址。"],
+ ["Background sharing is active. Use Stop sharing or the notification to stop.", "后台共享已开启，可点击停止共享或通过通知停止。", "背景共享已開啟，可點選停止共享或透過通知停止。"],
+ ["You can switch to another app while sharing. Android may stop long-running sessions.", "共享时可切换到其他应用，Android 可能停止长时间运行的会话。", "共享時可切換至其他應用程式，Android 可能停止長時間執行的工作階段。"],
  ["Language", "语言", "語言"], ["Theme", "主题", "主題"], ["System", "跟随系统", "跟隨系統"],
  ["Slate", "岩灰", "岩灰"], ["Tangerine", "橘光", "橘光"], ["Ocean", "海蓝", "海藍"], ["Berry", "莓紫", "莓紫"],
  ["Opening…", "正在打开…", "正在開啟…"], ["Opening {0}", "正在打开 {0}", "正在開啟 {0}"],

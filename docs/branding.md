@@ -1,5 +1,11 @@
 # Branding and identity
 
+Android background source advances only Android build code to 100003. The
+default preview ID/signer remains independent. The explicit direct build uses
+the canonical application ID already declared in product/native configuration;
+it coexists with preview and does not migrate its data. Reusing FileInfra's
+certificate belongs to that independent channel, not a silent preview re-sign.
+
 The 0.1.1 preview preserves the application ID and native install/upgrade
 identities. Android/iOS build codes advance to 100002 independently of display
 branding; no signing identity is changed by this release.

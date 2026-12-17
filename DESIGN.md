@@ -287,6 +287,24 @@ Component recipes cover enabled/disabled controls, navigation, selection, transf
 
 ## Open-source and Apple references
 
+### Android host refinement
+
+Private-storage hosts use a quiet surface header, a single compact settings
+entry and grouped cards. Language/theme choices are app-styled buttons with
+selected indicators in a modal sheet, preserving focus and current setup.
+The header icon is20px within a48px target; it no longer competes with the
+wordmark. Connection links, copy and QR controls sit together, with a local
+browser address and a Wi-Fi scan address serving different tasks. The existing
+floating Start/Stop action remains prominent.
+
+These patterns follow [Material3](https://m3.material.io/)'s familiar app bars,
+touch targets, surfaces and selection feedback. They refine the Tauri WebView
+composition; they do not establish native toolkit adoption. Validation uses
+interaction, accessibility, DOM geometry and independent QR decoding. No
+screenshot or perceived-fidelity certification is claimed. The QR generator
+is MIT-licensed qrcode-generator2.0.4; its notice and the opener plugin's MIT
+notice ship with static resources.
+
 The current default palette uses the published [Radix Colors Slate and Indigo
 scales](https://github.com/radix-ui/colors/blob/main/src/light.ts) under its
 [MIT license](https://github.com/radix-ui/colors/blob/main/LICENSE): Slate 2/3/6

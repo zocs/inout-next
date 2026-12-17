@@ -17,6 +17,16 @@ The application displays **inout** while repository/distribution names retain `i
 | Android armv7 | Later ABI coverage | Build/package and target runtime following the initial arm64 preview |
 | iOS/iPadOS | Local iOS 26.5 x86_64 iPhone and iPad simulator profiles: static Rust app, exact resources/system dependencies, three native-control tests covering transfers, keyed management, restart/Home and partial-upload Stop | Minimum/physical iPhone/iPad, security-scoped storage, IPv6, CJK/VoiceOver, signing/TestFlight/store validation |
 
+## Current Android background source
+
+Current [Android background source](distribution/android-background.md)
+builds optimized x86_64 and ARM64 APKs with a private data-sync service, scoped
+permissions and native alignment checks. It adds address open/copy/QR controls
+and compact settings. Local tests pass 135 browser cases and native lifecycle
+checks. Android runtime validation is separate; local macOS emulator startup
+attempts do not establish a pass. Native Rust checks pass37 cases, including
+service ownership, suspended listeners and current-address action boundaries.
+
 ## Current Apple source checkpoint
 
 [0.1.1 preview.1](distribution/preview-0.1.1.md) packages come from

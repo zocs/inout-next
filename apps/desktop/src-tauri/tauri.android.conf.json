@@ -2,7 +2,7 @@
   "bundle": {
     "android": {
       "minSdkVersion": 24,
-      "versionCode": 100002,
+      "versionCode": 100003,
       "debugApplicationIdSuffix": ".preview"
     },
     "resources": {

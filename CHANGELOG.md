@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased — Android background sharing and mobile controls
+
+- Add a non-exported Android data-sync foreground service, ongoing notification
+  Stop, bounded platform lifetime and ownership checks around Rust starts/stops.
+- Make active addresses openable and copyable, generate local QR codes without
+  keys, and retain the working floating Start/Stop action.
+- Replace large mobile language/theme selects with compact settings and styled
+  choices; refine grouped surfaces and connection hierarchy.
+- Advance only Android build code to 100003. Preserve preview signing identity;
+  support an explicit independent direct channel and Linux/macOS builders.
+- Add native lifecycle/address tests, browser QR/interaction checks and an
+  isolated Android runtime workflow. See [current source scope](docs/distribution/android-background.md).
+
 ## 0.1.1 preview.1 — Apple hosts, port fallback and neutral layout
 
 [Preview scope](docs/distribution/preview-0.1.1.md):

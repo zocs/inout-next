@@ -8,6 +8,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEven
 import product from "@/generated/product.json";
 import { Header } from "./file-manager";
 import { Wordmark } from "./branding";
+import { SharingAddresses } from "./sharing-addresses";
 import { presentError, type PresentationMessage } from "@/i18n/catalog";
 
 const DiagnosticPanel = lazy(() => import("@/features/diagnostics/panel"));
@@ -29,11 +30,12 @@ interface HostStatus {
     chooseFolder: boolean;
     openManager: boolean;
     foregroundOnly: boolean;
+    backgroundSharing?: boolean;
   };
 }
 
 const desktopCapabilities = {
-  storageKind: "folder", chooseFolder: true, openManager: true, foregroundOnly: false,
+  storageKind: "folder", chooseFolder: true, openManager: true, foregroundOnly: false, backgroundSharing: false,
 } as const;
 
 function nativeError(error: unknown): PresentationMessage {
@@ -197,12 +199,13 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
   }
 
   return <>
-    <Header product={product} onBrandActivate={activateBrand} touchFriendly={capabilities.foregroundOnly} />
-    <main className={`host-main${capabilities.foregroundOnly ? " host-touch" : ""}`}>
+    <Header product={product} onBrandActivate={activateBrand} touchFriendly={privateStorage} />
+    <main className={`host-main${privateStorage ? " host-touch" : ""}`}>
       <div className="host-heading"><h2>{privateStorage ? t("Share files") : t("Share a folder")}</h2><p>{privateStorage
         ? t("Use this app’s storage to share files with another device on your local network.")
         : t("Choose the files this device makes available, then open the file manager or connect from another device.")}</p></div>
       {capabilities.foregroundOnly && <p className="notice" role="note">{t("Keep this app on screen. Sharing stops when it goes into the background. Return here and start sharing again.")}</p>}
+      {capabilities.backgroundSharing && <p className="host-lifetime" role="note">{t(status?.running ? "Background sharing is active. Use Stop sharing or the notification to stop." : "You can switch to another app while sharing. Android may stop long-running sessions.")}</p>}
       <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">{status ? status.running ? t("Sharing is active.") : t("Sharing is stopped.") : ""}</p>
       {error && <p className="notice error" role="alert">{renderMessage(error)}</p>}
       {!status ? <>{error || busy ? <button ref={retryControl} type="button" className="button button-secondary" disabled={busy} onClick={(event) => void retry(event.currentTarget)}>{busy ? t("Connecting…") : t("Try again")}</button>
@@ -210,8 +213,8 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
         <aside className="host-connection" data-compact={privateStorage && !status.running || undefined} aria-labelledby="connection-title"><h3 id="connection-title">{status.running ? t("Sharing is active") : t("Ready when you are")}</h3>
           {status.running ? <><p>{capabilities.openManager ? t("Open the file manager on this device to browse and transfer files.") : t("Open a local network address on another device to upload, browse and manage files.")}</p>
             {capabilities.openManager && <button className="button button-primary" disabled={busy} onClick={() => void act(async () => { await invoke("open_manager"); })}>{t("Open file manager")}</button>}
-            <dl className="host-addresses">{capabilities.openManager && <div><dt>{t("This device")}</dt><dd>{status.managerUrl}</dd></div>}{status.addresses.length > 0 && <div><dt>{t("Local network")}</dt><dd><ul>{status.addresses.map((address) => <li key={address}>{address}</li>)}</ul></dd></div>}</dl>
-            <p className="muted">{capabilities.openManager ? t("Share a local network address and the access key with the person connecting. Closing the file manager stops sharing.") : t("Share the address and any access key with the person connecting. Keep this app on screen while transferring.")}</p>
+            <SharingAddresses key={status.managerUrl} localAddress={capabilities.foregroundOnly ? null : status.managerUrl} addresses={status.addresses} nativeClipboard={!!capabilities.backgroundSharing} allowOpen={!capabilities.foregroundOnly} />
+            <p className="muted">{capabilities.openManager ? t("Share a local network address and the access key with the person connecting. Closing the file manager stops sharing.") : capabilities.foregroundOnly ? t("Share the address and any access key with the person connecting. Keep this app on screen while transferring.") : t("Background sharing is active. Use Stop sharing or the notification to stop.")}</p>
           </> : !privateStorage && <p>{t("Select a folder and start sharing. Files stay on this device.")}</p>}
         </aside>
         <form className="host-settings" onSubmit={start}>

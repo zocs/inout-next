@@ -26,6 +26,21 @@ The signature is verified on the final APK, separately from its SHA-256 download
 
 CI produces an unsigned single-ABI APK. Direct preview signing occurs after that artifact and its source/export are accepted; private key material and passwords are not build inputs in the public repository. A preview key is separate from an HTTP access key and from a future Play upload key.
 
+## GitHub-held Android signing material
+
+GitHub repository Secrets are not downloadable keystore files. A signing job
+in the repository that owns them can use the keystore and password variables
+without exporting private material. The signed APK contains the public
+certificate, which can be compared with the actual released FileInfra APK.
+
+Current Android background source preserves the existing `.preview` channel.
+An explicit direct build uses canonical `io.github.zocs.inoutnext`, installs
+alongside preview and can adopt a separately chosen FileInfra certificate
+without breaking preview upgrades. This does not migrate files. Every later
+update to the direct app must preserve that channel's package and signing
+continuity. Play upload-key reuse does not alone prove installed-app certificate
+continuity. The [background guide](android-background.md) records build scope.
+
 ## Apple source builds
 
 The local iOS source composition uses the canonical Bundle ID and explicit build number 100001, compiles a statically linked simulator app and uses only local simulator test-runner signing. No production team/profile/certificate, signed device archive or TestFlight upload is established. The Intel macOS source app/DMG and relocated native launch/quit check likewise do not establish publisher signing/notarization, installed upgrades or a sandboxed store profile. See [Apple source validation](apple-preview.md).

@@ -8,6 +8,14 @@ struct Fixture {
 }
 
 impl Fixture {
+    fn background() -> Self {
+        let mut fixture = Self::new();
+        let web = fixture._temporary.path().join("files/runtime-assets/web");
+        fixture.state = Arc::new(NativeState::new(
+            HostController::new_android_private(web, fixture.root.clone()).unwrap(),
+        ));
+        fixture
+    }
     fn new() -> Self {
         let temporary = tempfile::tempdir().unwrap();
         let root = temporary.path().join("files/shared");
@@ -40,6 +48,39 @@ fn android_framework_exit_stays_deferred_after_owned_service_cleanup() {
     assert!(framework_exit_is_deferred(true, Some(true)));
     assert!(framework_exit_is_deferred(true, Some(false)));
     assert!(framework_exit_is_deferred(true, None));
+}
+
+#[tokio::test]
+async fn foreground_service_keeps_the_listener_across_home_and_service_stop_releases_it() {
+    let fixture = Fixture::background();
+    fixture
+        .state
+        .background_service
+        .store(true, Ordering::Release);
+    assert!(fixture.state.keeps_background_runtime());
+    let started = fixture.state.start(StartOptions::default()).await.unwrap();
+    let address = started
+        .manager_url
+        .unwrap()
+        .trim_start_matches("http://")
+        .to_owned();
+    assert!(!fixture.state.suspend_host());
+    assert_eq!(fixture.state.pending_suspensions.load(Ordering::Acquire), 0);
+    assert!(fixture.state.host.status().await.running);
+    assert!(tokio::net::TcpStream::connect(&address).await.is_ok());
+    assert!(!fixture.state.stop_for_service_end().await.unwrap().running);
+    assert!(!fixture.state.keeps_background_runtime());
+    assert!(tokio::net::TcpStream::connect(&address).await.is_err());
+    assert!(fixture.state.start(StartOptions::default()).await.is_err());
+    fixture.state.mark_resumed();
+    assert!(!fixture.state.host.status().await.running);
+}
+
+#[tokio::test]
+async fn a_private_background_host_never_publishes_a_listener_without_service_ownership() {
+    let fixture = Fixture::background();
+    assert!(fixture.state.start(StartOptions::default()).await.is_err());
+    assert!(!fixture.state.host.status().await.running);
 }
 
 #[test]

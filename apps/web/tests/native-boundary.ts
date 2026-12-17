@@ -25,6 +25,7 @@ interface Status {
     chooseFolder: boolean;
     openManager: boolean;
     foregroundOnly: boolean;
+    backgroundSharing?: boolean;
   };
 }
 
@@ -37,12 +38,13 @@ export async function installNativeBoundary(page: Page, managerUrl: string, opti
   holdInitialStatus?: boolean;
   initialStatusError?: string;
   privateStorage?: boolean;
+  backgroundSharing?: boolean;
 } = {}) {
   const state: Status = {
     root: options.privateStorage ? "/app-private/files/shared" : null,
     running: false, managerUrl: null, addresses: [], activeSettings: null,
     capabilities: options.privateStorage
-      ? { storageKind: "app-private", chooseFolder: false, openManager: false, foregroundOnly: true }
+      ? { storageKind: "app-private", chooseFolder: false, openManager: false, foregroundOnly: options.backgroundSharing === false, backgroundSharing: options.backgroundSharing !== false }
       : { storageKind: "folder", chooseFolder: true, openManager: true, foregroundOnly: false },
   };
   const calls: { command: string; args: unknown }[] = [];
@@ -69,7 +71,7 @@ export async function installNativeBoundary(page: Page, managerUrl: string, opti
     probeOutcome: "success" as "success" | "error" | "pending",
   };
   let rejectProbe: ((error: Error) => void) | undefined;
-  async function nativeInvoke(command: string, args?: { options?: StartOptions; enabled?: boolean; kib?: number; path?: string; connections?: number }) {
+  async function nativeInvoke(command: string, args?: { options?: StartOptions; enabled?: boolean; kib?: number; path?: string; connections?: number; address?: string }) {
     switch (command) {
       case "diagnostic_status": {
         const snapshot = structuredClone(diagnostic);
@@ -136,6 +138,10 @@ export async function installNativeBoundary(page: Page, managerUrl: string, opti
         state.activeSettings = null;
         break;
       case "open_manager": return null;
+      case "open_address":
+      case "copy_address":
+        if (!state.running || !(state.managerUrl === args?.address || state.addresses.includes(args?.address ?? ""))) throw new Error("Address does not belong to the active session");
+        return null;
       default: throw new Error("Unexpected native command: " + command);
     }
     return structuredClone(state);
