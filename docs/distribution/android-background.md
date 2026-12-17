@@ -63,7 +63,7 @@ isolated API 36 x86_64 emulator. Its temporary test certificate is not a release
 certificate. The runtime probe rejects physical-device targets and records
 accessibility XML instead of screenshots.
 
-Current local checks pass 135 browser cases, including independent QR decoding,
+Current local checks pass 136 browser cases, including independent QR decoding,
 and native Rust lifecycle/address-boundary checks. x86_64 and ARM64 APK builds
 and resource/manifest/native alignment checks pass; target runtime verification
 is tracked separately. Local macOS emulator acceleration failed and software

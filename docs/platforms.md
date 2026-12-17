@@ -1,6 +1,6 @@
 # Platform readiness
 
-The project targets Windows, Linux, macOS and Android. Status distinguishes target compilation/tests, actual execution, installation, offline runtime, signing and store acceptance. Current 0.1.0 is experimental: [desktop preview.1](distribution/preview.md) and [Android foreground preview.2](distribution/android-preview.md) have separate packages and validation scopes. Unreleased iOS source now has a private-storage foreground simulator composition; physical devices, scoped storage and signing remain separate.
+The project targets Windows, Linux, macOS and Android. Status distinguishes target compilation/tests, actual execution, installation, offline runtime, signing and store acceptance. Current 0.1.1 source is experimental; the latest desktop/Apple release is [0.1.1-preview.1](distribution/preview-0.1.1.md). Earlier [desktop preview.1](distribution/preview.md) and [Android foreground preview.2](distribution/android-preview.md) have separate packages and validation scopes. Unreleased iOS source now has a private-storage foreground simulator composition; physical devices, scoped storage and signing remain separate.
 
 The application displays **inout** while repository/distribution names retain `inout-next`. Stable desktop installer/package labels remain `Inout Next`; Android's label uses the display name. See [branding and identity](branding.md). [Desktop CI at c004d68](https://github.com/zocs/inout-next/actions/runs/43649949553) completes all five targets serially; all five CLI ZIPs and six native packages match its 35 tested web resources and expected architectures. The Android extension has 32 native and 91 Chromium cases, bounded index/Kotlin asset checks and actual release-APK HTTP/browser/lifecycle checks on an API 36 x86_64 emulator with 4 KiB pages. Earlier Windows VM checks cover the prior picker/manager/shutdown behavior and do not establish current diagnostic IPC or startup frame times on target devices.
 
@@ -12,7 +12,7 @@ The application displays **inout** while repository/distribution names retain `i
 | macOS ARM64/Intel | Native macOS15 host tests/strict Clippy, CLI ZIP/app/DMG builds and extracted resources/Mach-O CPU checks | Native GUI/device/installation, older-macOS, signing/notarization and store profile |
 | Linux ARM64 | Planned target | Core/desktop artifacts and target runtime |
 | Ubuntu18.04/glibc2.27 | Independent compatibility goal | Actual compatible headless build/runtime and a separate WebKitGTK GUI strategy |
-| Android arm64/API24+ | Signed CI foreground APK in preview.2, 15.39MiB, min24/target36, exact raw resources/single ABI, 16 KiB ELF and native ZIP alignment, retained preview certificate | Physical arm64, minimum-OS and 16 KiB runtime; two-device Wi-Fi; SAF/import/local manager, native foreground Service, AAB/store acceptance |
+| Android arm64/API24+ | Signed CI foreground APK in preview.2, 15.39MiB, min24/target36, exact raw resources/single ABI, 16 KiB ELF and native ZIP alignment, retained preview certificate | Physical arm64, minimum-OS and 16 KiB runtime; two-device Wi-Fi; SAF/import/local manager, physical service/timeout validation, AAB/store acceptance |
 | Android x86_64 | Local release APK on API36/4 KiB emulator: authenticated transfers/Range, file management, Stop/restart/persistence, Home/Back/destruction/recreation and system/IME clearance | Additional OS/WebView/device coverage and separate public ABI delivery |
 | Android armv7 | Later ABI coverage | Build/package and target runtime following the initial arm64 preview |
 | iOS/iPadOS | Local iOS 26.5 x86_64 iPhone and iPad simulator profiles: static Rust app, exact resources/system dependencies, three native-control tests covering transfers, keyed management, restart/Home and partial-upload Stop | Minimum/physical iPhone/iPad, security-scoped storage, IPv6, CJK/VoiceOver, signing/TestFlight/store validation |
@@ -22,7 +22,7 @@ The application displays **inout** while repository/distribution names retain `i
 Current [Android background source](distribution/android-background.md)
 builds optimized x86_64 and ARM64 APKs with a private data-sync service, scoped
 permissions and native alignment checks. It adds address open/copy/QR controls
-and compact settings. Local tests pass 135 browser cases and native lifecycle
+and compact settings. Local tests pass 136 browser cases and native lifecycle
 checks. Android runtime validation is separate; local macOS emulator startup
 attempts do not establish a pass. Native Rust checks pass37 cases, including
 service ownership, suspended listeners and current-address action boundaries.
@@ -68,7 +68,7 @@ Tauri's [Windows installer guide](https://v2.tauri.app/distribute/windows-instal
 
 Windows upload/copy publication requires a filesystem supporting hard links; file/directory move and rename are disabled. Linux/Android/Apple publication and moves require native exclusive rename support. Directory copying is unsupported. The Android preview uses the existing filesystem provider inside app-private storage. Future SAF URIs require a separate adapter with truthful provider capabilities.
 
-Android shares `files/shared`, separate from packaged runtime resources. Keep the app on screen: Home/root Back stops the listener, cancels unfinished transfers and leaves sharing stopped on return. Configuration recreation and true Activity destruction also leave sharing stopped; saved files survive, while clearing application data or uninstalling removes them. Another device's browser manages the share. This preview has no foreground Service or arbitrary-folder/local-manager capability.
+Android shares `files/shared`, separate from packaged runtime resources. The published 0.1.0-preview.2 requires keeping the app on screen and stops on Home/root Back. Current source adds foreground-service ownership across Activity suspension and recreation; Stop, task removal, process death and platform timeout end sharing. Saved files survive Stop, while clearing application data or uninstalling removes them. Another device's browser manages the share. Arbitrary-folder selection and a local manager remain unavailable.
 
 ## CI
 

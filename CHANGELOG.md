@@ -12,6 +12,9 @@
   support an explicit independent direct channel and Linux/macOS builders.
 - Add native lifecycle/address tests, browser QR/interaction checks and an
   isolated Android runtime workflow. See [current source scope](docs/distribution/android-background.md).
+- Pass 136 browser, 37 native Rust and 60 packaging-tool cases; build and inspect
+  both Android ABIs in preview/direct channels. Emulator and physical-device
+  results remain separate from these source and package checks.
 
 ## 0.1.1 preview.1 — Apple hosts, port fallback and neutral layout
 

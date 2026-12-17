@@ -159,7 +159,7 @@ The HTTP manager offers four accents over the same paper/ink surfaces. Slate/Ind
 | Ocean | `#183c50` | `#176587` | `#104d68` | `#e9f5fb` |
 | Berry | `#422d49` | `#7d3984` | `#612b67` | `#f7edf9` |
 
-The root `data-theme` attribute carries the palette independently of locale state. Focus, selection, caret and progress use the active semantic accent. Header language/theme controls wrap with native select affordances and minimum 40px targets; the existing mobile host preview retains 48px targets. Mobile input/select text is 16px.
+The root `data-theme` attribute carries the palette independently of locale state. Focus, selection, caret and progress use the active semantic accent. Desktop/browser language/theme controls retain native select affordances and minimum 40px targets. The current private-storage mobile host groups these choices in an application-styled settings sheet opened by a 48px icon target. Mobile input/select text is 16px.
 
 ### Language and retained task state
 

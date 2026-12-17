@@ -2,17 +2,17 @@
 
 当前 [Android 后台共享源码](docs/distribution/android-background.md)增加了前台服务与通知停止、地址打开/复制/二维码，以及紧凑的移动端设置面板。已发布的旧预览仍保留各自记录的行为。
 
-独立实现的 Rust HTTP 文件服务、静态 Next.js 文件管理页面和 Tauri 桌面/Android/iOS 宿主。桌面端选择共享目录，Android 前台预览版使用应用私有存储，其他设备通过浏览器上传、下载和管理文件。品牌配置、存储提供者、功能模块和原生生命周期分开设计，便于替换名称或扩展平台。应用显示名为 **inout**，仓库及分发 slug 保留 **inout-next**。
+独立实现的 Rust HTTP 文件服务、静态 Next.js 文件管理页面和 Tauri 桌面/Android/iOS 宿主。桌面端选择共享目录，Android 使用应用私有存储，其他设备通过浏览器上传、下载和管理文件。品牌配置、存储提供者、功能模块和原生生命周期分开设计，便于替换名称或扩展平台。应用显示名为 **inout**，仓库及分发 slug 保留 **inout-next**。
 
 后续应用采用 Rust 原生绘制的 GUI，Next.js 继续用于通过 HTTP 访问的浏览器文件管理器。现有 Tauri 安装包属于过渡预览。[原生 GUI 评估](docs/native-gui_zh.md)记录 egui、Slint、Iced 的取舍、Linux 初测结果，以及正式选型前的平台、输入法和无障碍验收要求。
 
-目前是实验性 **0.1.0 preview**。可下载[桌面 preview.1](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.1) 或 [Android arm64 preview.2](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.2)，使用说明分别见[桌面预览指南](docs/distribution/preview.md)和 [Android 预览指南](docs/distribution/android-preview.md)。[CI](https://github.com/zocs/inout-next/actions) 在同一串行队列中覆盖 Linux x64、Android arm64 打包、Windows x86/x64 和 macOS ARM64/x64。Android 运行检查使用 API 36、4 KiB 页面、x86_64 模拟器；arm64 实机、16 KiB 实际运行及两台设备 Wi-Fi 传输尚未验证。安装、离线运行和商店验收分别记录，具体见[平台状态](docs/platforms.md)。未发布的 iOS 前台私有存储源码已完成模拟器构建和功能验证，真机与商店验收仍待完成。尚无稳定正式版本。
+当前源码是实验性 **0.1.1**，[桌面与 Apple 检查点](docs/distribution/preview-0.1.1.md)已发布 0.1.1-preview.1；Android 后台更新单独验证。可下载[桌面 preview.1](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.1) 或 [Android arm64 preview.2](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.2)，使用说明分别见[桌面预览指南](docs/distribution/preview.md)和 [Android 预览指南](docs/distribution/android-preview.md)。[CI](https://github.com/zocs/inout-next/actions) 在同一串行队列中覆盖 Linux x64、Android arm64 打包、Windows x86/x64 和 macOS ARM64/x64。Android 运行检查使用 API 36、4 KiB 页面、x86_64 模拟器；arm64 实机、16 KiB 实际运行及两台设备 Wi-Fi 传输尚未验证。安装、离线运行和商店验收分别记录，具体见[平台状态](docs/platforms.md)。未发布的 iOS 前台私有存储源码已完成模拟器构建和功能验证，真机与商店验收仍待完成。尚无稳定正式版本。
 
 - [English README](README.md)
 - [需求](docs/requirements.md) · [路线图](ROADMAP.md) · [平台状态](docs/platforms.md)
 - [架构](docs/architecture.md) · [API v1](contracts/api-v1.md) · [模块](docs/modules.md)
 - [品牌与身份](docs/branding.md) · [设计系统](DESIGN.md) · [包体积与运行依赖](docs/distribution/size-and-runtime.md)
-- [默认分享地址与二维码规划](docs/network-selection.md)
+- [分享地址、二维码与网络推荐](docs/network-selection.md)
 - [原生 GUI 选型与性能验收](docs/native-gui_zh.md)
 - [应用商店前期准备](docs/distribution/store-readiness.md) · [隐私数据清单](docs/distribution/privacy-data-inventory.md)
 - [签名复用与应用身份](docs/distribution/signing.md)
@@ -71,7 +71,7 @@ npm --prefix apps/desktop run tauri -- build --no-bundle -- --locked
 
 Android 宿主将应用自己的存储共享给另一台设备的浏览器。启用上传/管理，生成访问密钥，再启动共享并使用页面显示的局域网地址。上传文件在停止、重启及 Activity 重建后保留；清除应用数据或卸载会删除文件。当前没有任意目录选择、文件导入界面或本机文件管理窗口。
 
-共享时保持应用在屏幕上。Home 或系统返回键会停止共享并取消未完成传输；回到应用后需手动重新启动。原生前台 Service、SAF 目录授权和通知控制仍是后续任务。预览版使用独立的 `io.github.zocs.inoutnext.preview` 包名与保留的预览证书，与 FileInfra 及未来正式应用分别安装。构建、安装和测试边界见 [Android 指南](docs/distribution/android-preview.md)。
+已发布的 0.1.0-preview.2 共享时需要保持应用在屏幕上，Home 或系统返回键会停止共享，回来后需手动启动。当前源码已加入前台 Service 与通知停止，后台和设备验证范围见 [后台共享指南](docs/distribution/android-background.md)。SAF 目录授权仍待实现。预览渠道保留 `io.github.zocs.inoutnext.preview` 包名与原证书；显式的 canonical direct 渠道独立安装，不自动迁移文件。
 
 ## Apple 构建与自动测试
 
