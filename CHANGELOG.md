@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased — Android background sharing and mobile controls
+## 0.1.1 preview.2 — Android background sharing and mobile controls
+
+[Downloads and scope](docs/distribution/preview-0.1.1-2.md): signed ARM64 direct
+APK and rebuilt Intel macOS DMG. Both Android channels pass API36 emulator
+functional suites with thirty-second background sampling. The final direct
+certificate matches FileInfra0.5.16; older preview signing identity is preserved.
 
 - Add a non-exported Android data-sync foreground service, ongoing notification
   Stop, bounded platform lifetime and ownership checks around Rust starts/stops.

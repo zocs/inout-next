@@ -114,6 +114,13 @@ a separate iOS 18.6/x86_64 build/install/three-case functional suite. These
 checks establish the recorded simulator/package scope; physical devices,
 minimum-runtime coverage, signing and store acceptance remain open.
 
+Current Android preview/direct channels also pass API36 emulator tests for
+native address actions, background status/Range access, notification Stop,
+restart persistence and incomplete-upload cleanup. This is separate from
+physical ARM64, real16KiB, minimum OS and permission-denial/power-policy tests.
+The 0.1.1-preview.2 direct ARM64 APK verifies with FileInfra's certificate under
+its independent canonical package; older preview data/signing remain separate.
+
 The first runnable milestone must pass domain/storage/API tests, real streamed hash verification, actual browser CRUD/upload/download interaction, brand substitution, disabled-module behavior, and clean production builds. CI must test supported host systems and build declared artifacts. Native and compatibility status is tracked independently.
 
 Current implementation includes the CLI, real storage/HTTP modules, static file manager, desktop controller and Android private-storage host with native dataSync ownership. Earlier Android checks use actual Kotlin/filesystem resources, locked target builds, package inspection and installed release-APK HTTP/browser/lifecycle tests on an API36 x86_64/4 KiB emulator. The existing desktop target CI and matched core comparison remain separately recorded; [measured results](distribution/size-and-runtime.md) include memory costs and sampling limits. Windows native directory selection, manager, supported writable operations and shutdown have bounded earlier runtime validation. Store gates, directory copy, Windows moves, SAF, physical Android/16 KiB/Wi-Fi, iOS physical-device/scoped/signing acceptance, resume, offline Windows WebView2 and Ubuntu18.04 remain milestones; [platforms](platforms.md) distinguishes compilation, execution and installed/device/signing readiness.

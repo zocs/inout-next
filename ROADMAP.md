@@ -61,8 +61,11 @@ The final Rust-renderer selection remains independent.
 Current source implements native foreground-service ownership, notification
 Stop and timeout cleanup; Home no longer stops an owned session. Address
 open/copy/QR controls and compact mobile settings are implemented. Both APK
-ABIs build. Remaining gates include emulator/physical background behavior,
-signing-channel validation, power policies and SAF/local import/manager work.
+ABIs build. Both channels pass API 36 emulator tests for address actions,
+background access, notification Stop, persistence and incomplete-upload cleanup.
+The direct ARM64 APK verifies with FileInfra's retained certificate. Remaining
+gates include physical background behavior, installed upgrades/store signing,
+power policies and SAF/local import/manager work.
 
 The first Android composition is [v0.1.0-preview.2](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.2), with a [foreground-sharing guide](docs/distribution/android-preview.md), separate from the completed [desktop prerelease](docs/distribution/preview.md). It shares app-private files with another device's browser, retains the existing Rust authorization/storage modules and exposes capability-aware native controls. Home/root Back stops sharing; resume requires explicit Start. Raw packaged web resources are integrity-checked outside the shared root. Optimized arm64 package inspection and API36 x86_64/4 KiB emulator execution are separate from physical-device acceptance.
 
@@ -70,7 +73,7 @@ The signed arm64 delivery is 15.39MiB and comes from [six-target serial CI at 4d
 
 Remaining Android milestones:
 
-- Verify the implemented native Service ownership across Activity/WebView recreation on emulators and physical devices.
+- Extend the passing API36 emulator Service/recreation checks to physical devices and minimum/current Android versions.
 - Validate user-started sharing, notification denial/Stop and platform timeouts across minimum/current Android versions.
 - SAF directory selection and local import/export/manager UX, retaining the implemented app-private storage and truthful provider publication/move capabilities.
 - API24 minimum-runtime goal, current Play submission target and version-aware local-network permissions.

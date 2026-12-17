@@ -4,13 +4,13 @@ An independent Rust HTTP file service, a static Next.js file manager, and Tauri 
 
 The planned application uses a Rust-rendered native GUI, with Next.js retained for the HTTP/browser manager. Existing Tauri packages are transitional previews. [Native GUI evaluation](docs/native-gui.md) compares egui, Slint and Iced, records an exploratory Linux measurement and defines the target/input/accessibility gates before adoption.
 
-Current source is experimental **0.1.1**. The latest [desktop and Apple checkpoint](docs/distribution/preview-0.1.1.md) is 0.1.1-preview.1; Android background changes have their own validation scope. Download [desktop preview.1](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.1) or [Android arm64 preview.2](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.2), with separate [desktop](docs/distribution/preview.md) and [Android](docs/distribution/android-preview.md) usage guides. [CI](https://github.com/zocs/inout-next/actions) covers Linux x64, Android arm64 packaging, Windows x86/x64 and macOS ARM64/x64 in one serial queue. Android runtime checks use an API 36 x86_64 emulator with 4 KiB pages; physical arm64, 16 KiB operation and two-device Wi-Fi remain unverified. Installation, offline distribution and store acceptance have separate milestones in the [platform matrix](docs/platforms.md). Unreleased iOS foreground source now builds and runs in a simulator; physical-device and store validation remain pending. No stable release is published yet.
+Current source is experimental **0.1.1**. Download [0.1.1-preview.2](docs/distribution/preview-0.1.1-2.md) for the signed Android ARM64 direct APK and rebuilt Intel macOS DMG. [Preview.1](docs/distribution/preview-0.1.1.md) retains Windows, Linux and Apple Silicon packages. Both Android channels pass API36 emulator connection/transfer/background/Stop tests; physical ARM64, real16KiB, minimum-OS, Wi-Fi and battery-policy checks remain separate. iOS simulator build/install/native tests pass; signed device distribution and store acceptance remain pending. No stable release is published yet.
 
 - [中文说明](README_zh.md)
 - [Requirements](docs/requirements.md) · [Roadmap](ROADMAP.md) · [Platforms](docs/platforms.md)
 - [Architecture](docs/architecture.md) · [API v1](contracts/api-v1.md) · [Modules](docs/modules.md)
 - [Branding](docs/branding.md) · [Design system](DESIGN.md) · [Package size and runtime](docs/distribution/size-and-runtime.md)
-- [Network address and QR plans](docs/network-selection.md)
+- [Sharing addresses, QR and network recommendations](docs/network-selection.md)
 - [Native GUI candidates and performance gates](docs/native-gui.md)
 - [App store preparation](docs/distribution/store-readiness.md) · [Privacy data inventory](docs/distribution/privacy-data-inventory.md)
 - [Signing and application identity](docs/distribution/signing.md)

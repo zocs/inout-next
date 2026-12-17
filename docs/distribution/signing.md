@@ -12,7 +12,7 @@ Different Android package IDs can use the same signing certificate. FileInfra us
 
 FileInfra's Gradle configuration selects the `KEY_ALIAS` environment value, falling back to its historical `inout` entry. A **keystore alias is a key lookup name**, rather than an app display name or package ID. Changing a fallback from `dufshub` to `inout` is appropriate only when it selects the intended existing entry; it neither renames the app nor creates a new certificate. This project's branding generator never changes signing aliases or keys.
 
-Before reusing FileInfra's key for a production candidate, verify the certificate fingerprints of the actual published FileInfra APK, the selected existing key entry and the new APK. Record key ownership, channel choices and rotation/backup arrangements privately. No FileInfra key was imported for the Android preview, and production/channel signing continuity remains unverified.
+The [0.1.1-preview.2 direct APK](preview-0.1.1-2.md) verifies against FileInfra's actual 0.5.16 certificate. The owning repository uses its existing Secrets to sign; no private keystore was exported. The new direct APK preserves original package content and uses the canonical independent ID. Installed upgrades, Play app-signing enrollment, rotation and recovery arrangements remain separate from this verified certificate relationship. No FileInfra key was imported for the older `.preview` channel.
 
 ## Direct Android preview
 

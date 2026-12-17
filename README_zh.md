@@ -6,7 +6,7 @@
 
 后续应用采用 Rust 原生绘制的 GUI，Next.js 继续用于通过 HTTP 访问的浏览器文件管理器。现有 Tauri 安装包属于过渡预览。[原生 GUI 评估](docs/native-gui_zh.md)记录 egui、Slint、Iced 的取舍、Linux 初测结果，以及正式选型前的平台、输入法和无障碍验收要求。
 
-当前源码是实验性 **0.1.1**，[桌面与 Apple 检查点](docs/distribution/preview-0.1.1.md)已发布 0.1.1-preview.1；Android 后台更新单独验证。可下载[桌面 preview.1](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.1) 或 [Android arm64 preview.2](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.2)，使用说明分别见[桌面预览指南](docs/distribution/preview.md)和 [Android 预览指南](docs/distribution/android-preview.md)。[CI](https://github.com/zocs/inout-next/actions) 在同一串行队列中覆盖 Linux x64、Android arm64 打包、Windows x86/x64 和 macOS ARM64/x64。Android 运行检查使用 API 36、4 KiB 页面、x86_64 模拟器；arm64 实机、16 KiB 实际运行及两台设备 Wi-Fi 传输尚未验证。安装、离线运行和商店验收分别记录，具体见[平台状态](docs/platforms.md)。未发布的 iOS 前台私有存储源码已完成模拟器构建和功能验证，真机与商店验收仍待完成。尚无稳定正式版本。
+当前源码是实验性 **0.1.1**。下载 [0.1.1-preview.2](docs/distribution/preview-0.1.1-2.md) 获取已签名 Android ARM64 direct APK 和重新构建的 Intel macOS DMG；Windows、Linux 和 Apple Silicon 包继续见 [preview.1](docs/distribution/preview-0.1.1.md)。Android 两个渠道已通过 API36 模拟器地址、传输、后台访问和停止验证；真机 ARM64、实际16KiB、最低系统、双设备 Wi-Fi 和电池策略仍单独验收。iOS 模拟器构建、安装和原生功能测试通过，签名真机分发与商店验收仍待完成。尚无稳定正式版本。
 
 - [English README](README.md)
 - [需求](docs/requirements.md) · [路线图](ROADMAP.md) · [平台状态](docs/platforms.md)
@@ -67,7 +67,7 @@ Linux 原生生产编译：
 npm --prefix apps/desktop run tauri -- build --no-bundle -- --locked
 ```
 
-## Android 前台预览版
+## Android 共享
 
 Android 宿主将应用自己的存储共享给另一台设备的浏览器。启用上传/管理，生成访问密钥，再启动共享并使用页面显示的局域网地址。上传文件在停止、重启及 Activity 重建后保留；清除应用数据或卸载会删除文件。当前没有任意目录选择、文件导入界面或本机文件管理窗口。
 

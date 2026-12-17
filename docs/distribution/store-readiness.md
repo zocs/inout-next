@@ -1,6 +1,6 @@
 # 应用商店前期准备：Google Play、Apple App Store、F-Droid
 
-政策核查日期：**2026-11-14**；实现状态更新：**2026-12-16**。对应实验性 **0.1.0 preview**。已有 Android 应用私有存储前台 APK 和模拟器验证，尚无移动商店候选包或审核结果。本报告记录官方政策、早期设计要求和当前平台差距。官方来源清单见 [store-sources.json](store-sources.json)，政策变动及正式候选版前须重新核查。
+政策核查日期：**2026-11-14**；实现状态更新：**2026-12-18**。对应实验性 **0.1.1 preview.2**。已有 Android 私有 dataSync 服务、签名 direct APK 和模拟器验证，尚无移动商店候选包或审核结果。本报告记录官方政策、早期设计要求和当前平台差距。官方来源清单见 [store-sources.json](store-sources.json)，政策变动及正式候选版前须重新核查。
 
 ## 结论与渠道划分
 
@@ -91,7 +91,7 @@ Rust GUI 选型另见[原生评估](../native-gui.md)。egui 需要 Android Game
 
 ### 第一份 recipe 的验收顺序
 
-1. 完成拟提交版本的真实 Android 功能、存储/权限和产物。当前 app-private 前台服务宿主已有直接 APK；SAF、原生前台 Service 和本机导入仍是后续范围。保留可维护的原生源码和可重复的命令行构建步骤：Android 文本骨架已从 `**/gen/` 中明确放行，两个子级 ignore 保持生成配置、资源、原生库、缓存和私钥排除，不能让 clean checkout 缺少必要 recipe 输入。
+1. 完成拟提交版本的真实 Android 功能、存储/权限和产物。当前 app-private dataSync 宿主已有签名 direct APK、通知 Stop 与 Activity 重建/后台模拟器验证；SAF、本机导入、真机权限和超时验证仍待完成。保留可维护的原生源码和可重复的命令行构建步骤：Android 文本骨架已从 `**/gen/` 中明确放行，两个子级 ignore 保持生成配置、资源、原生库、缓存和私钥排除，不能让 clean checkout 缺少必要 recipe 输入。
 2. 固定工具链、SDK/NDK/JDK/Gradle/Rust/Node/npm 和所有 lockfiles，记录获取阶段；在 recipe 中从同一公开提交构建 **Next 导出和 Rust 原生库**，不下载 GitHub 已编译 ZIP/web-export 当作应用源码替代品。无需 Node 运行时或私有密钥/API token。
 3. 在 `metadata/io.github.zocs.inoutnext.yml` 的真实构建块中填写提交、原生目录、版本、ABI、Gradle/手动步骤和实际 APK 输出。这个文件名是沿用现有身份的候选；先核对包名可用性及归属。没有真实 Android 源码和输出前，不提交伪造的可运行 recipe。
 4. 用固定版本 fdroidserver/构建环境执行 `fdroid readmeta`、`fdroid rewritemeta <appid>`、`fdroid lint <appid>`、`fdroid checkupdates <appid>` 和实际 `fdroid build -v -l <appid>`；记录各自成功/失败阶段。官方 [Quick Start](https://f-droid.org/en/docs/Submitting_to_F-Droid_Quick_Start_Guide/) 的旧环境大小/速度示例不是当前资源保证，容器及工具版本在实际试验时再固定。
@@ -123,7 +123,7 @@ Rust GUI 选型另见[原生评估](../native-gui.md)。egui 需要 Android Game
 | Gate | 要交付的可核查结果 | 当前状态 |
 | --- | --- | --- |
 | S1 身份与渠道 | 所有渠道包名/Bundle ID、归属、版本递增、签名指纹/持有人/备份及迁移记录；密钥别名不随品牌同步 | 稳定桌面身份、Android 预览 ID/构建号/证书已有；生产渠道、商店注册与升级/迁移未验收 |
-| S2 原生存储与服务 | SAF/security-scoped 提供者、真实权限、失败/撤销处理、后台/超时/停止与清理，按能力隐藏无法安全实现的操作 | Android app-private 前台适配与停止/重建已验证；iOS 私有前台模拟器已验证；SAF/原生前台 Service、iOS 目录授权与 Apple 沙盒待实现 |
+| S2 原生存储与服务 | SAF/security-scoped 提供者、真实权限、失败/撤销处理、后台/超时/停止与清理，按能力隐藏无法安全实现的操作 | Android app-private dataSync/通知停止/重建/后台模拟器通过；iOS 私有前台模拟器通过；SAF、Android 真机/权限拒绝/超时、iOS 目录授权与 Apple 沙盒仍待完成 |
 | S3 原生产物与兼容 | 实际 target/manifest/ABI/16 KB/IPv6/WebView、签名/沙盒/资源检查以及最低与当前系统设备记录 | 桌面 target CI、Android 直接 APK 包检查与 x86_64/4 KiB 模拟器已有；arm64/16 KiB/最低 OS/双设备与商店产物未验收 |
 | S4 隐私与安全 | 最终依赖/数据流、公开隐私政策/联系入口、应用内访问、两家表单、必要 manifest/SDK、传输加密/配对/撤销设计与测试 | 当前数据清单已建立；HTTP 明文、政策发布/原生隐私清单及商店表单未完成 |
 | S5 自由软件/源码构建 | 依赖和资产许可/SBOM、干净 checkout 的 web/Rust/Gradle 源码构建、实际 fdroidserver recipe、可复现尝试/差异记录 | 根项目 MIT、锁文件和 Android 文本骨架已有；完整许可清单、F-Droid recipe/构建/可复现未通过 |

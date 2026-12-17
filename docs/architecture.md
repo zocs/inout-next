@@ -28,6 +28,10 @@ flowchart TB
 
 ## Modules
 
+The [0.1.1-preview.2 release](distribution/preview-0.1.1-2.md) keeps these storage,
+authorization and module interfaces. Android's native Service owns background
+sharing; its direct signing channel does not change HTTP authority or storage.
+
 `share-domain` contains portable path validation, entry/error/permission/product models. Windows reserved device stems, including superscript COM/LPT names, are rejected in each relative component without banning ordinary Unicode. `share-storage` exposes a trait and a real filesystem implementation with capability-relative I/O and staged publication. `share-http` registers feature routes, authentication, policy and lifecycle without bypassing storage. `share-cli` configures and runs the shared service. The desktop application is a separate build composition consuming the same Rust library.
 
 The feature registry contains `files` (listing/download), `uploads` (streamed creation) and `manage` (directory/mutation operations). Uploads/manage require files. Configuration dependency errors are explicit. Disabled modules have no mounted routes; reported permissions are the intersection of module availability and server policy.

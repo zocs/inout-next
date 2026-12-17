@@ -27,6 +27,14 @@ checks. Android runtime validation is separate; local macOS emulator startup
 attempts do not establish a pass. Native Rust checks pass37 cases, including
 service ownership, suspended listeners and current-address action boundaries.
 
+[Current API 36 CI](https://github.com/zocs/inout-next/actions/runs/50120122122)
+passes both preview/direct runtime suites with Activity destruction enabled,
+native address actions, transfers, notification Stop, restart persistence and
+incomplete-upload cleanup. Each channel passes over 30 seconds of background
+status/Range sampling. Both ABIs/channels have actual optimized builds and
+matching inspected APK checksums. Physical ARM64, 16 KiB, minimum OS and
+notification-denial/battery-policy tests remain open.
+
 ## Current Apple source checkpoint
 
 The current Android connection/control source also passes Intel macOS app
@@ -102,4 +110,4 @@ The [official-source requirements checked2026-11-14](distribution/store-readines
 
 SDK/policy requirements are rechecked before submission. Build/runtime readiness, signing continuity and store acceptance remain distinct.
 
-Different Android package IDs can share FileInfra's signing certificate and install independently. The direct Android preview instead uses an independent retained preview certificate and `.preview` ID; no FileInfra key import or production/channel continuity is claimed. [Signing guidance](distribution/signing.md) separates certificates, aliases, Play/F-Droid channels and Apple/Windows/Linux identities.
+Different Android package IDs can share FileInfra's signing certificate and install independently. The [0.1.1-preview.2 direct APK](distribution/preview-0.1.1-2.md) uses the canonical ID and a verified FileInfra certificate. The older `.preview` retains its separate certificate and data. No private keystore was exported; installed upgrades and Play/store signing remain separate. [Signing guidance](distribution/signing.md) distinguishes these channels.
