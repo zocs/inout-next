@@ -18,6 +18,11 @@ on:
         required: false
         default: false
         type: boolean
+      performance_display_comparison:
+        description: Compare full/scaled pixels at fixed APK and logical layout
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -167,6 +172,7 @@ jobs:
         env:
           PERFORMANCE_BASELINE_RUN: ${{ inputs.performance_baseline_run }}
           PERFORMANCE_ONLY: ${{ inputs.performance_only }}
+          PERFORMANCE_DISPLAY_COMPARISON: ${{ inputs.performance_display_comparison }}
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 36

@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from verify_android_performance import cpu, frames, memory, percentile
+from verify_android_performance import cpu, frames, memory, percentile, system_idle
 
 
 class PerformanceEvidenceTests(unittest.TestCase):
@@ -56,6 +56,11 @@ class PerformanceEvidenceTests(unittest.TestCase):
         self.assertEqual(percentile([30, 10], 50), 20)
         self.assertEqual(percentile([12], 95), 12)
         self.assertIsNone(percentile([], 95))
+
+    def test_system_idle_accounts_for_all_guest_cores_and_last_sample(self):
+        self.assertEqual(system_idle("200%cpu 6%idle\n200%cpu 186%idle"), 0.93)
+        with self.assertRaises(ValueError):
+            system_idle("top failed")
 
 
 if __name__ == "__main__":

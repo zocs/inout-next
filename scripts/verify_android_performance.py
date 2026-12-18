@@ -87,6 +87,14 @@ def cpu(text, pid):
     return result
 
 
+def system_idle(text):
+    capacity = re.findall(r"([0-9]+)%cpu", text)
+    idle = re.findall(r"([0-9]+)%idle", text)
+    if not capacity or not idle or int(capacity[-1]) <= 0:
+        raise ValueError("top did not report system CPU capacity/idle")
+    return round(int(idle[-1]) / int(capacity[-1]), 3)
+
+
 def inspected(apk, report_path):
     report = json.loads(report_path.read_text())
     inspection = report.get("inspection", {})
@@ -227,6 +235,8 @@ def main():
     parser.add_argument("--sdk", type=Path, required=True)
     parser.add_argument("--serial", default="emulator-5554")
     parser.add_argument("--report-dir", type=Path, required=True)
+    parser.add_argument("--display-comparison", action="store_true",
+                        default=os.environ.get("PERFORMANCE_DISPLAY_COMPARISON") == "true")
     args = parser.parse_args()
     directory = args.report_dir.resolve()
     directory.mkdir(parents=True, exist_ok=False)
@@ -238,6 +248,7 @@ def main():
                         "CPU samples are main-process only; renderer/system/host costs are separate",
                         "Activity TotalTime differs from UI readiness; automation_ready_ms includes adb and accessibility overhead"]}
     animation_settings = {}
+    display_settings = {}
     try:
         if not args.serial.startswith("emulator-") or probe.command("shell", "getprop", "ro.kernel.qemu") != "1":
             raise RuntimeError("Performance probe requires an isolated emulator")
@@ -245,6 +256,23 @@ def main():
             raise RuntimeError("Emulator is not booted")
         report["candidate"] = inspected(args.candidate, args.candidate_report)
         report["baseline"] = inspected(args.baseline, args.baseline_report)
+        report["comparison"] = "display pixels at fixed APK" if args.display_comparison else "APK versions"
+        # Google-image first boot runs background initialization. Record and
+        # bound the settling period instead of treating its load as app cost.
+        settled = 0
+        report["warmup_idle_ratios"] = []
+        for attempt in range(30):
+            output = probe.command("shell", "top", "-b", "-n", "2", "-d", "1")
+            (directory / ("warmup-" + str(attempt + 1) + ".log")).write_text(output)
+            idle = system_idle(output)
+            report["warmup_idle_ratios"].append(idle)
+            settled = settled + 1 if idle >= 0.7 else 0
+            if settled >= 2:
+                break
+            time.sleep(2)
+        report["system_settled"] = settled >= 2
+        for name in ["size", "density"]:
+            display_settings[name] = probe.command("shell", "wm", name)
         for name in ["window_animation_scale", "transition_animation_scale", "animator_duration_scale"]:
             animation_settings[name] = probe.command("shell", "settings", "get", "global", name)
             probe.command("shell", "settings", "put", "global", name, "1")
@@ -252,17 +280,36 @@ def main():
         report["environment"] = {"android_api": probe.command("shell", "getprop", "ro.build.version.sdk"),
             "model": probe.command("shell", "getprop", "ro.product.model"),
             "graphics": probe.command("shell", "getprop", "ro.hardware.egl"),
+            "display": display_settings,
             "host_system": platform.platform(), "host_cpu_count": os.cpu_count(),
             "webview": probe.command("shell", "dumpsys", "webviewupdate")}
-        for index, name in enumerate(["baseline", "candidate", "candidate", "baseline"]):
-            value = trial(getattr(args, name), args.sdk, args.serial, directory / (str(index + 1) + "-" + name))
-            report["trials"].append({"candidate": name, **value})
+        plan = ["native", "scaled", "scaled", "native"] if args.display_comparison else ["baseline", "candidate", "candidate", "baseline"]
+        size = re.findall(r"([0-9]+)x([0-9]+)", display_settings["size"])[-1]
+        density = int(re.findall(r"([0-9]+)", display_settings["density"])[-1])
+        for index, name in enumerate(plan):
+            scale = 2 / 3 if name == "scaled" else 1
+            trial_size = [round(int(value) * scale) for value in size]
+            trial_density = round(density * scale)
+            if args.display_comparison:
+                probe.command("shell", "wm", "size", str(trial_size[0]) + "x" + str(trial_size[1]))
+                probe.command("shell", "wm", "density", trial_density)
+            apk = args.candidate if args.display_comparison else getattr(args, name)
+            value = trial(apk, args.sdk, args.serial, directory / (str(index + 1) + "-" + name))
+            report["trials"].append({"candidate": name, "display_px": trial_size,
+                                     "density": trial_density, **value})
             (directory / "report.json").write_text(json.dumps(report, indent=2) + "\n")
         report["passed"] = True
     except Exception as error:
         report["error"] = str(error)
         (directory / "failure.log").write_text(traceback.format_exc())
     finally:
+        if args.display_comparison:
+            for name, text in display_settings.items():
+                override = re.search(r"Override " + name + r": ([0-9x]+)", text)
+                try:
+                    probe.command("shell", "wm", name, override[1] if override else "reset")
+                except (OSError, RuntimeError) as error:
+                    report["cleanup_error"] = str(error)
         for name, value in animation_settings.items():
             try:
                 if value == "null":
