@@ -3,7 +3,8 @@
 The [0.1.1-preview.2 release](preview-0.1.1-2.md) supplies a signed ARM64 direct
 APK. These changes follow the older Android preview.2 and desktop 0.1.1 preview.1.
 Those older downloads retain their recorded behavior. Current Android source
-uses package version 0.1.1 and explicit build code 100003.
+uses package version 0.1.1 and explicit build code 100004; the released
+preview.2 direct APK uses100003.
 
 ## Sharing and connection controls
 

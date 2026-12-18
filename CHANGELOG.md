@@ -2,6 +2,9 @@
 
 ## Unreleased — compact sharing action and quieter refresh
 
+Advance Android build code to 100004 for the next direct update, preserving
+package version0.1.1 and native package/signing identity.
+
 - Restore the mobile floating Start/Stop button to content width with a minimum
   48px touch height, instead of stretching it across the form.
 - Skip native host renders for unchanged status, serialize refresh queries,

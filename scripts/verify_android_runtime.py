@@ -67,6 +67,19 @@ class Probe:
             time.sleep(0.4)
         raise RuntimeError("Native control did not appear: " + label)
 
+    def compact_action(self, label):
+        width = int(re.search(r"([0-9]+)x([0-9]+)", self.command("shell", "wm", "size")).group(1))
+        for node in self.tree().iter("node"):
+            if label not in (node.get("text"), node.get("content-desc")) or node.get("clickable") != "true":
+                continue
+            bounds = list(map(int, re.findall(r"[0-9]+", node.get("bounds", ""))))
+            if len(bounds) == 4 and bounds[2] > bounds[0] and bounds[3] > bounds[1]:
+                action_width = bounds[2] - bounds[0]
+                if action_width >= width * 0.75:
+                    raise RuntimeError("Sharing action still stretches across the mobile screen")
+                return {"screen_width_px": width, "width_px": action_width, "height_px": bounds[3] - bounds[1]}
+        raise RuntimeError("Compact sharing action was not visible: " + label)
+
     def launch(self):
         self.command("shell", "am", "start", "-n",
                      self.package + "/io.github.zocs.inoutnext.MainActivity")
@@ -171,10 +184,12 @@ def main():
         probe.click("Slate")
         probe.click("Close")
         probe.wait_label("Start sharing")
+        report["start_action"] = probe.compact_action("Start sharing")
         report["cases"].append("native settings choices and dismissal")
         probe.click("Allow uploads", ensure_checked=True)
         probe.click("Start sharing")
         probe.wait_label("Stop sharing")
+        report["stop_action"] = probe.compact_action("Stop sharing")
         origin, device_port = probe.origin()
         assert probe.request(origin, "GET", "/api/v1/status")[0] == 200
         assert json.loads(probe.request(origin, "GET", "/api/v1/context")[1])["permissions"]["upload"]

@@ -1,6 +1,7 @@
 # Branding and identity
 
-Android background source advances only Android build code to 100003. The
+Current compact-action source advances Android build code to 100004; the
+earlier background release used100003. The
 default preview ID/signer remains independent. The explicit direct build uses
 the canonical application ID already declared in product/native configuration;
 it coexists with preview and does not migrate its data. Reusing FileInfra's
