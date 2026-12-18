@@ -287,6 +287,12 @@ Component recipes cover enabled/disabled controls, navigation, selection, transf
 
 ## Open-source and Apple references
 
+Unreleased theme refinements change the palette before painting and suppress
+cross-palette button interpolation for two animation frames. Ordinary hover
+and press transitions resume afterward. QR output uses a bounded opaque bitmap
+with an exact module grid and quiet zone; language and copy feedback retain
+that bitmap. A vector fallback preserves compatibility if Canvas is unavailable.
+
 ### Android host refinement
 
 Private-storage hosts use a quiet surface header, a single compact settings

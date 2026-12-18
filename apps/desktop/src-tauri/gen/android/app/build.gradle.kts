@@ -28,7 +28,7 @@ android {
         applicationId = "io.github.zocs.inoutnext"
         minSdk = 24
         targetSdk = 36
-        versionCode = tauriProperties.getProperty("tauri.android.versionCode", "100004").toInt()
+        versionCode = tauriProperties.getProperty("tauri.android.versionCode", "100005").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", product["version"] as String)
         resValue("string", "inout_display_name", product["name"] as String)
     }

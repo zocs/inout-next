@@ -1,6 +1,7 @@
 # Branding and identity
 
-The compact-action preview.3 advances Android build code to 100004; the
+Current painting refinements advance Android build code to100005. The
+compact-action preview.3 used100004; the
 earlier background release used100003. The
 default preview ID/signer remains independent. The explicit direct build uses
 the canonical application ID already declared in product/native configuration;

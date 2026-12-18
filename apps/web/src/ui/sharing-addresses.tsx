@@ -2,7 +2,7 @@
 
 import qrcode from "qrcode-generator";
 import { Copy, ExternalLink, QrCode } from "lucide-react";
-import { memo, useMemo, useState } from "react";
+import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { useI18n } from "@/i18n/provider";
 
@@ -15,22 +15,42 @@ function networkAddress(address: string) {
 
 export const AddressQr = memo(function AddressQr({ address }: { address: string }) {
   const { t } = useI18n();
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [vectorFallback, setVectorFallback] = useState(false);
   const matrix = useMemo(() => {
     const code = qrcode(0, "M");
     code.addData(address, "Byte");
     code.make();
     const count = code.getModuleCount();
-    let path = "";
-    for (let y = 0; y < count; y++) for (let x = 0; x < count; x++)
-      if (code.isDark(y, x)) path += `M${x + 4} ${y + 4}h1v1h-1z`;
-    return { count: count + 8, path };
+    const cells = Array.from({ length: count }, (_, y) => Array.from({ length: count }, (_, x) => code.isDark(y, x)));
+    return { count: count + 8, cells };
   }, [address]);
+  useLayoutEffect(() => {
+    const element = canvas.current;
+    if (!element) return;
+    const scale = Math.ceil(180 * Math.min(3, Math.max(1, window.devicePixelRatio || 1)) / matrix.count);
+    element.width = element.height = matrix.count * scale;
+    const context = element.getContext("2d", { alpha: false });
+    if (!context) { setVectorFallback(true); return; }
+    context.fillStyle = "white";
+    context.fillRect(0, 0, element.width, element.height);
+    context.fillStyle = "black";
+    matrix.cells.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        if (!row[x]) continue;
+        const first = x;
+        while (x + 1 < row.length && row[x + 1]) x++;
+        context.fillRect((first + 4) * scale, (y + 4) * scale, (x - first + 1) * scale, scale);
+      }
+    });
+  }, [matrix]);
+  const path = vectorFallback ? matrix.cells.flatMap((row, y) => row.map((dark, x) => dark ? `M${x + 4} ${y + 4}h1v1h-1z` : "")).join("") : "";
   return <figure className="host-qr">
-    <svg role="img" aria-label={t("QR code for {0}", address)} data-qr-size={matrix.count}
+    {vectorFallback ? <svg role="img" aria-label={t("QR code for {0}", address)} data-qr-size={matrix.count}
       viewBox={`0 0 ${matrix.count} ${matrix.count}`} shapeRendering="crispEdges">
       <rect width={matrix.count} height={matrix.count} fill="white" />
-      <path d={matrix.path} fill="black" />
-    </svg>
+      <path d={path} fill="black" />
+    </svg> : <canvas ref={canvas} role="img" aria-label={t("QR code for {0}", address)} data-qr-size={matrix.count} width={matrix.count} height={matrix.count} />}
     <figcaption>{t("Scan with another device on the same Wi-Fi.")}</figcaption>
   </figure>;
 });
