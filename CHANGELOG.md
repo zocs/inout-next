@@ -1,14 +1,21 @@
 # Changelog
 
-## Unreleased — theme painting
+## 0.1.1 preview.4 — theme switching and emulator performance
+
+[Downloads and scope](docs/distribution/preview-0.1.1-4.md): signed Android
+ARM64 direct APK and updated Intel/Apple Silicon macOS DMGs. The final
+[same-emulator comparison](https://github.com/zocs/inout-next/actions/runs/50355285103)
+reduces theme-change p95 from about220ms to84–86ms and rendered frames from
+106–111 to47–48. Scroll remains variable and has no demonstrated gain.
+Both Android channels pass functional suites;140 browser/70 tooling cases and
+three iOS simulator native cases pass. Intel Mac window/quit is verified;
+ARM Mac package/target compilation is separate from target execution.
 
 - Apply explicit theme changes without interpolating every button background;
   restore ordinary hover/press transitions after the new palette is painted.
 - Retain the existing memoized QR and compact sharing action.
 - Advance Android build code to100006 while retaining version0.1.1 and direct
-  package/certificate continuity. Native rebuild/runtime/signing gates follow.
-
-## Unreleased — emulator performance evidence
+  package/certificate continuity. Final APK signature and payload are verified.
 
 - Add a same-emulator ABBA comparison for inspected release APKs, recording
   Activity startup, settings/scroll/idle frames, main-process PSS and CPU samples.

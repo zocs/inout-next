@@ -8,13 +8,15 @@ store candidate is released.
 
 ## Sharing behavior
 
-Current 0.1.1-preview.3 with compact-action/refresh changes also builds on
+Current 0.1.1-preview.4 with theme-painting changes also builds on
 Intel macOS and iOS 26.5/x86_64. Both apps contain the exact 37-file,
-1,121,267-byte static export. iOS installs and passes three native tests with no
+1,121,740-byte static export. iOS installs and passes three native tests with no
 skips or expected failures. macOS passes relocated-window display and native
 exit with code zero. The Intel DMG builds and its mounted app matches the same
 resources and identity; these checks are separate from installation, full control
-automation and publisher signing.
+automation and publisher signing. Preview.4 also includes an ARM64 macOS DMG,
+compiled on Intel and inspected for resources, identity, CPU architecture and
+system imports. It has no Apple Silicon execution result.
 
 Private hosts expose their fixed LAN mode without an unavailable network toggle; desktop retains the local/LAN choice.
 

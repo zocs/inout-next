@@ -58,10 +58,11 @@ The final Rust-renderer selection remains independent.
 
 ## 3. Android integration
 
-Preview.3 delivers the compact floating action and skips redundant host status
-commits, overlapping queries and hidden-page polling. Four optimized packages and
-both API36 emulator suites pass; the direct ARM64 package is signed. Physical
-frame-rate/battery measurements and installed-upgrade tests remain separate.
+Preview.4 retains compact floating actions and refresh improvements, and
+reduces theme-change emulator p95 by about61% through less repeated painting.
+Four optimized packages and both API36 functional suites pass; the direct ARM64
+package is signed. Scroll optimization remains open after variable measurements;
+physical frame-rate/battery and installed-upgrade tests remain separate.
 
 Current source implements native foreground-service ownership, notification
 Stop and timeout cleanup; Home no longer stops an owned session. Address

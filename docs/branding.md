@@ -1,6 +1,6 @@
 # Branding and identity
 
-Current painting refinements advance Android build code to100006. The
+Preview.4 painting refinements advance Android build code to100006. The
 compact-action preview.3 used100004; the
 earlier background release used100003. The
 default preview ID/signer remains independent. The explicit direct build uses

@@ -1,6 +1,6 @@
 # Android background sharing
 
-The [0.1.1-preview.3 release](preview-0.1.1-3.md) supplies a signed ARM64 direct
+The [0.1.1-preview.4 release](preview-0.1.1-4.md) supplies a signed ARM64 direct
 APK. These changes follow the older Android preview.2 and desktop 0.1.1 preview.1.
 Those older downloads retain their recorded behavior. Current Android source
 uses package version 0.1.1 and explicit build code 100006; preview.3 uses100004
@@ -53,6 +53,13 @@ status; this does not suspend the native foreground Service. Both channels pass
 fresh API36 emulator tests and compact-action bounds checks; the previous
 preview.2 download retains its older full-width action.
 
+Preview.4 retains those controls and refresh changes, applies theme choices
+before paint and briefly suppresses button background interpolation. In the
+same-emulator ABBA comparison against build100004, final build100006 reduces
+theme-change frame p95 from220.1–220.9ms to84.0–85.6ms. Scroll remains variable;
+no scroll improvement or60fps pass is established. The original memoized SVG
+QR remains. See [performance scope](performance-testing.md).
+
 The locked builder supports Linux and macOS NDK host layouts with JDK 17, API 36,
 build-tools 36.0.0 and NDK 28.2.13676358.
 
@@ -73,13 +80,13 @@ isolated API 36 x86_64 emulator. Its temporary test certificate is not a release
 certificate. The runtime probe rejects physical-device targets and records
 accessibility XML instead of screenshots.
 
-Current local checks pass 139 browser cases, including independent QR decoding,
+Current local checks pass 140 browser cases, including independent QR decoding,
 and native Rust lifecycle/address-boundary checks. x86_64 and ARM64 APK builds
 and resource/manifest/native alignment checks pass; target runtime verification
 is tracked separately. Local macOS emulator acceleration failed and software
 boot did not complete, so those attempts establish no Android runtime pass.
 
-[API 36 emulator CI](https://github.com/zocs/inout-next/actions/runs/50302308959)
+[API 36 emulator CI](https://github.com/zocs/inout-next/actions/runs/50355285103)
 passes both preview and direct channels. It verifies 2,097,356-byte transfers,
 suffix ranges, collision rejection, native copy/open, browser/Home continuity,
 notification Stop, restart persistence and incomplete-upload cleanup. Each

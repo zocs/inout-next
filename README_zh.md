@@ -6,7 +6,7 @@
 
 后续应用采用 Rust 原生绘制的 GUI，Next.js 继续用于通过 HTTP 访问的浏览器文件管理器。现有 Tauri 安装包属于过渡预览。[原生 GUI 评估](docs/native-gui_zh.md)记录 egui、Slint、Iced 的取舍、Linux 初测结果，以及正式选型前的平台、输入法和无障碍验收要求。
 
-当前源码是实验性 **0.1.1**。下载 [0.1.1-preview.3](docs/distribution/preview-0.1.1-3.md) 获取已签名 Android ARM64 direct APK 和重新构建的 Intel macOS DMG；Windows、Linux 和 Apple Silicon 包继续见 [preview.1](docs/distribution/preview-0.1.1.md)。Android 两个渠道已通过 API36 模拟器地址、传输、后台访问和停止验证；真机 ARM64、实际16KiB、最低系统、双设备 Wi-Fi 和电池策略仍单独验收。iOS 模拟器构建、安装和原生功能测试通过，签名真机分发与商店验收仍待完成。尚无稳定正式版本。
+当前源码是实验性 **0.1.1**。下载 [preview.4](docs/distribution/preview-0.1.1-4.md) 获取 Android ARM64 签名 direct APK 和 Intel/Apple Silicon macOS DMG。主题切换模拟器 p95 帧耗时改善约61%，滚动仍有波动。Android 两个渠道功能测试和 iOS 模拟器测试通过；ARM Mac 完成目标编译与包检查，Intel Mac 还通过启动/退出验证。真机、签名/公证和商店验收仍分别记录。Windows/Linux 包继续见 [preview.1](docs/distribution/preview-0.1.1.md)，尚无稳定正式版本。
 
 - [English README](README.md)
 - [需求](docs/requirements.md) · [路线图](ROADMAP.md) · [平台状态](docs/platforms.md)
@@ -69,10 +69,10 @@ npm --prefix apps/desktop run tauri -- build --no-bundle -- --locked
 
 ## Android 共享
 
-[Preview.3](docs/distribution/preview-0.1.1-3.md) 已将浮动开始/停止按钮恢复为
-按内容宽度显示，减少重复状态渲染，避免慢查询叠加，并在页面隐藏时暂停查询、
-返回时刷新。签名 direct APK 的构建号为100004，保留 preview.2 direct 的包名
-与证书；旧 `.preview` 的数据仍独立，不自动迁移。
+[Preview.4](docs/distribution/preview-0.1.1-4.md) 减少主题切换的重复绘制，
+保留紧凑开始/停止按钮、状态刷新优化与矢量二维码。同机模拟器中主题切换
+p95 帧耗时改善约61%，滚动暂未证明改善。签名 direct APK 构建号为100006，
+保留原 direct 包名与证书；旧 `.preview` 数据仍独立，不自动迁移。
 
 Android 宿主将应用自己的存储共享给另一台设备的浏览器。启用上传/管理，生成访问密钥，再启动共享并使用页面显示的局域网地址。上传文件在停止、重启及 Activity 重建后保留；清除应用数据或卸载会删除文件。当前没有任意目录选择、文件导入界面或本机文件管理窗口。
 

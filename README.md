@@ -4,7 +4,7 @@ An independent Rust HTTP file service, a static Next.js file manager, and Tauri 
 
 The planned application uses a Rust-rendered native GUI, with Next.js retained for the HTTP/browser manager. Existing Tauri packages are transitional previews. [Native GUI evaluation](docs/native-gui.md) compares egui, Slint and Iced, records an exploratory Linux measurement and defines the target/input/accessibility gates before adoption.
 
-Current source is experimental **0.1.1**. Download [0.1.1-preview.3](docs/distribution/preview-0.1.1-3.md) for the signed Android ARM64 direct APK and rebuilt Intel macOS DMG. [Preview.1](docs/distribution/preview-0.1.1.md) retains Windows, Linux and Apple Silicon packages. Both Android channels pass API36 emulator connection/transfer/background/Stop tests; physical ARM64, real16KiB, minimum-OS, Wi-Fi and battery-policy checks remain separate. iOS simulator build/install/native tests pass; signed device distribution and store acceptance remain pending. No stable release is published yet.
+Current source is experimental **0.1.1**. Download [preview.4](docs/distribution/preview-0.1.1-4.md) for the signed Android ARM64 direct APK and Intel/Apple Silicon macOS DMGs. Theme-change emulator p95 improves by about61%; scroll remains variable. Both Android channels pass functional tests, and iOS simulator tests pass. ARM Mac is target/package verified; Intel Mac also passes launch/quit. Physical devices, signing/notarization and stores remain separate. Windows/Linux packages remain in [preview.1](docs/distribution/preview-0.1.1.md). No stable release is published yet.
 
 - [中文说明](README_zh.md)
 - [Requirements](docs/requirements.md) · [Roadmap](ROADMAP.md) · [Platforms](docs/platforms.md)
@@ -67,10 +67,11 @@ npm --prefix apps/desktop run tauri -- build --no-bundle -- --locked
 
 ## Use the Android preview
 
-[Preview.3](docs/distribution/preview-0.1.1-3.md) restores the mobile Start/Stop
-action to compact content width and reduces redundant native status rendering
-and hidden-page polling. Its signed direct APK uses build100004 and retains
-preview.2's direct package/certificate; older `.preview` data remains separate.
+[Preview.4](docs/distribution/preview-0.1.1-4.md) reduces repeated painting during
+theme changes and retains compact Start/Stop, status refresh and vector QR.
+Its signed direct APK uses build100006 with the previous direct package and
+certificate. Theme-change emulator p95 improves by about61%; scroll still has
+no demonstrated gain. Older `.preview` data remains separate.
 
 Current [Android background-sharing source](docs/distribution/android-background.md)
 adds a foreground service with notification Stop, browser/copy/QR connection

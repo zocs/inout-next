@@ -1,6 +1,6 @@
 # 应用商店前期准备：Google Play、Apple App Store、F-Droid
 
-政策核查日期：**2026-11-14**；实现状态更新：**2026-12-18**。对应实验性 **0.1.1 preview.3**。已有 Android 私有 dataSync 服务、签名 direct APK 和模拟器验证，尚无移动商店候选包或审核结果。本报告记录官方政策、早期设计要求和当前平台差距。官方来源清单见 [store-sources.json](store-sources.json)，政策变动及正式候选版前须重新核查。
+政策核查日期：**2026-11-14**；实现状态更新：**2026-12-19**。对应实验性 **0.1.1 preview.4**。已有 Android 私有 dataSync 服务、签名 direct APK 和模拟器验证，尚无移动商店候选包或审核结果。本报告记录官方政策、早期设计要求和当前平台差距。官方来源清单见 [store-sources.json](store-sources.json)，政策变动及正式候选版前须重新核查。
 
 ## 结论与渠道划分
 

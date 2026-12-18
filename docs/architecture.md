@@ -28,7 +28,7 @@ flowchart TB
 
 ## Modules
 
-The [0.1.1-preview.3 release](distribution/preview-0.1.1-3.md) keeps these storage,
+The [0.1.1-preview.4 release](distribution/preview-0.1.1-4.md) keeps these storage,
 authorization and module interfaces. Android's native Service owns background
 sharing; its direct signing channel does not change HTTP authority or storage.
 
@@ -96,6 +96,12 @@ prevent older polls from replacing a newer Start/Stop outcome, while user
 actions remain available during a slow status query. Connection and QR
 components memoize unchanged inputs. Polling does not own the Rust listener
 or Android foreground Service.
+
+Explicit theme changes update the palette before paint and temporarily disable
+button interpolation for two animation frames. Pending callbacks are cancelled
+on newer changes; normal hover/press transitions resume afterward. This is
+presentation state, with no permission or service-lifecycle change. Emulator
+performance tooling stays outside the delivered runtime.
 
 Branding is read from the six-field `product.json`. Native installation metadata is read separately from `config/native-identity.json`, with a matching application ID, stable `product_name` and explicit `wix_upgrade_code`. Synchronization validates both before writing generated frontend/desktop/distribution metadata. Tauri `productName` comes from stable installation metadata; the main-window title comes from mutable display branding. This preserves Debian package/resource and NSIS installation/registry identity across a display rename and pins the optional MSI upgrade UUID. OS installation labels remain stable until an explicit migration. Package names such as `share-domain` and the HTTP Product contract remain unchanged.
 

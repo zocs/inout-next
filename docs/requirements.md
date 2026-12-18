@@ -43,6 +43,11 @@ queries, or query while the page is hidden. Return reconciles actual service
 state, including notification Stop. Polling cannot delay explicit Start/Stop
 or replace a newer action result with an older reply. Mobile Start/Stop uses
 content width and at least a 48px touch height.
+Explicit theme changes apply before paint, avoid cross-palette button
+interpolation and restore ordinary hover/press transitions afterward. They
+preserve inputs, service state and valid preference identities. Emulator frame
+sampling must record APKs/environment and distinguish evidence collection from
+a frame-rate acceptance pass.
 
 - `product.json` retains six public fields: display name, distribution slug, description, version, application ID and repository URL. A sync command updates generated frontend/desktop/distribution metadata. Stable code identifiers do not contain the brand.
 - `config/native-identity.json` separately owns the associated application ID, stable native installation name and explicit WiX upgrade UUID. Tauri `productName` must use that installation value; window titles, browser/API labels and portable archive names follow display branding. A display-name change preserves Debian package/resource and NSIS install/registry identity. System installation labels remain stable until an explicit migration.
@@ -124,7 +129,7 @@ Current Android preview/direct channels also pass API36 emulator tests for
 native address actions, background status/Range access, notification Stop,
 restart persistence and incomplete-upload cleanup. This is separate from
 physical ARM64, real16KiB, minimum OS and permission-denial/power-policy tests.
-The 0.1.1-preview.3 direct ARM64 APK/build100004 verifies with FileInfra's certificate under
+The 0.1.1-preview.4 direct ARM64 APK/build100006 verifies with FileInfra's certificate under
 its independent canonical package; older preview data/signing remain separate.
 
 The first runnable milestone must pass domain/storage/API tests, real streamed hash verification, actual browser CRUD/upload/download interaction, brand substitution, disabled-module behavior, and clean production builds. CI must test supported host systems and build declared artifacts. Native and compatibility status is tracked independently.

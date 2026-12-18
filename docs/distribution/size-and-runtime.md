@@ -150,6 +150,24 @@ checks. Downloaded Intel app and CLI runtime checks pass; ARM installation and
 runtime remain unverified. The unsigned APK is an inspection artifact. No
 signed/installable iOS package or store clearance is included.
 
+## 0.1.1 preview.4 packages and UI measurements
+
+[Preview.4](preview-0.1.1-4.md) contains these final packages. Android uses
+37 indexed resources / 1,121,744 bytes; both Apple apps use37 exported files /
+1,121,740 bytes. These totals describe bundled web assets, not runtime memory.
+
+| Package | Bytes | Verification scope |
+| --- | ---: | --- |
+| Signed Android ARM64 direct APK, build100006 | 16,704,896 | Signature/payload/identity/alignment; x86_64 sibling emulator runtime |
+| Intel macOS DMG | 4,613,478 | Mounted package checks, relocated window and native quit |
+| ARM64 macOS DMG | 4,519,769 | Compiled on Intel and mounted package checks; ARM execution pending |
+
+The same-emulator comparison reduces theme-change p95 by about61%. Idle adds
+zero new frames; scroll has no demonstrated gain or60fps clearance. See the
+[performance guide](performance-testing.md) for workload and rendering limits.
+Publisher signing/notarization, physical-device behavior and installed upgrades
+remain separate from package size and simulator results.
+
 ## Python and repository language percentages
 
 [Emulator UI performance checks](performance-testing.md) define reproducible

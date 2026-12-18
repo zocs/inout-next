@@ -43,6 +43,32 @@ idle samples; short main-process CPU samples report0%. Warm-trial main PSS is
 about96–101MiB. A fixed-version pixel-count experiment further separates
 virtual graphics costs from application work.
 
+## Theme optimization
+
+[Final build100006 comparison](https://github.com/zocs/inout-next/actions/runs/50355285103)
+uses the same emulator and ABBA order against released build100004. Theme
+changes apply before paint and temporarily suppress cross-palette button
+interpolation. The original vector QR remains in the final implementation.
+
+| Observation, two trials per APK | Prior100004 | Final100006 |
+| --- | ---: | ---: |
+| Frames for24 theme changes | 106–111 | 47–48 |
+| Theme-change frame p95 | 220.1–220.9ms | 84.0–85.6ms |
+| Scroll frame p95 | 154.2–240.1ms | 169.3–275.7ms |
+| New frames during sharing idle | 0 | 0 |
+| Idle main-process PSS | 94.9–95.4MiB | 95.0–95.1MiB |
+
+The theme workload reduces p95 frame duration by about61% and renders roughly
+55–58% fewer frames. Scroll has substantial variability and no demonstrated
+gain; the software-rendered emulator still does not establish a60fps pass.
+Separate desktop Chromium tracing observes140→96 paint events for24 theme
+choices, with21.6→17.2ms aggregate paint CPU time. Those tracing figures are not
+Android frame or input-latency measurements.
+
+Both preview/direct APK functional suites pass alongside performance sampling,
+including native address actions, background access, notification Stop, file
+persistence and incomplete-upload cleanup.
+
 ## Fixed-APK pixel comparison
 
 [Completed four-trial comparison](https://github.com/zocs/inout-next/actions/runs/50335810236)

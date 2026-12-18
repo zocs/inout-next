@@ -1,6 +1,6 @@
 # Privacy Data Inventory
 
-Implementation scope updated: 2026-12-18; store-policy baseline checked 2026-11-16. Scope: [current direct preview.3](preview-0.1.1-3.md), [desktop preview.1](preview.md), [Android foreground preview.2](android-preview.md), unreleased Apple private-storage foreground source, language/theme preferences, process-local transfer observations, native diagnostics and configurable inout branding. The planned Rust GUI keeps Next.js for HTTP browsers; current Tauri packages remain transitional. This is preparation for channel-specific disclosures, **not a published privacy policy, completed store form or exhaustive third-party privacy audit**. See [store readiness](store-readiness.md) and [official sources](store-sources.json).
+Implementation scope updated: 2026-12-19; store-policy baseline checked 2026-11-16. Scope: [current direct preview.4](preview-0.1.1-4.md), [desktop preview.1](preview.md), [Android foreground preview.2](android-preview.md), unreleased Apple private-storage foreground source, language/theme preferences, process-local transfer observations, native diagnostics and configurable inout branding. The planned Rust GUI keeps Next.js for HTTP browsers; current Tauri packages remain transitional. This is preparation for channel-specific disclosures, **not a published privacy policy, completed store form or exhaustive third-party privacy audit**. See [store readiness](store-readiness.md) and [official sources](store-sources.json).
 
 ## Current First-Party Data Paths
 

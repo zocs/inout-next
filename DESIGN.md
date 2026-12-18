@@ -287,7 +287,7 @@ Component recipes cover enabled/disabled controls, navigation, selection, transf
 
 ## Open-source and Apple references
 
-Unreleased theme refinements change the palette before painting and suppress
+Preview.4 theme refinements change the palette before painting and suppress
 cross-palette button interpolation for two animation frames. Ordinary hover
 and press transitions resume afterward. The existing memoized vector QR retains
 its exact module grid and quiet zone.
