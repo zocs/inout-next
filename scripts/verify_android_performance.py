@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import platform
 import re
+import subprocess
 import time
 import traceback
 import xml.etree.ElementTree as ET
@@ -114,7 +115,7 @@ class PerformanceProbe(Probe):
         for _ in range(4):
             self.samples += 1
             remote = "/data/local/tmp/inout-performance-" + str(self.samples) + ".xml"
-            output = self.command("shell", "uiautomator", "dump", remote)
+            output = self.command("shell", "uiautomator", "dump", remote, check=False)
             (self.directory / ("accessibility-" + str(self.samples) + ".log")).write_text(output)
             try:
                 xml = self.command("shell", "cat", remote)
@@ -163,6 +164,9 @@ class PerformanceProbe(Probe):
 def trial(apk, sdk, serial, directory):
     directory.mkdir()
     probe = PerformanceProbe(sdk / "platform-tools/adb", serial, PACKAGE, directory)
+    log_stream = (directory / "logcat.log").open("w")
+    logcat = subprocess.Popen([str(probe.adb), "-s", serial, "logcat", "-v", "threadtime"],
+                              stdout=log_stream, stderr=subprocess.STDOUT)
     try:
         signed = sign_for_emulator(apk, sdk, directory)
         probe.command("uninstall", PACKAGE, check=False)
@@ -215,6 +219,13 @@ def trial(apk, sdk, serial, directory):
         return {"startup": startup, "settings": settings, "idle": idle_frames,
                 "idle_resources": idle_resources, "scroll": scrolling, "after_scroll_resources": active_resources}
     finally:
+        logcat.terminate()
+        try:
+            logcat.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            logcat.kill()
+            logcat.wait(timeout=2)
+        log_stream.close()
         for port in probe.forwarded:
             try:
                 probe.command("forward", "--remove", "tcp:" + str(port), check=False)
