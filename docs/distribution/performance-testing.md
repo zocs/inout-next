@@ -43,6 +43,25 @@ idle samples; short main-process CPU samples report0%. Warm-trial main PSS is
 about96–101MiB. A fixed-version pixel-count experiment further separates
 virtual graphics costs from application work.
 
+## Fixed-APK pixel comparison
+
+[Completed four-trial comparison](https://github.com/zocs/inout-next/actions/runs/50335810236)
+holds build100004 fixed and scales density with pixels, preserving logical
+layout. System settling and animation scale1 are recorded.
+
+| Observation, two trials per setting | 1080×2400, density420 | 720×1600, density280 |
+| --- | ---: | ---: |
+| Theme-change frame p95 | 217.8–220.4ms | 139.5–183.0ms |
+| Scroll frame p95 | 251.1–276.6ms | 175.4–183.1ms |
+| New frames during sharing idle | 0 | 0 |
+| Idle main-process PSS | 82.7–83.0MiB | 82.5–82.6MiB |
+
+Pixel count materially affects this software-rendered pipeline. The comparison
+does not establish a60fps pass, or eliminate application-side work. Display
+settings are restored after the diagnostic experiment. Current implementation
+work reduces cross-theme button interpolation and retains the memoized vector QR;
+rebuilt APK comparison is tracked separately from this fixed-version experiment.
+
 Emulators are useful for finding frame stalls, excessive rendering, memory
 growth and slow interactions early. A smooth emulator workflow is a practical
 development gate; physical-device GPU, WebView, thermal and power behavior remain

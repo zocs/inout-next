@@ -289,9 +289,8 @@ Component recipes cover enabled/disabled controls, navigation, selection, transf
 
 Unreleased theme refinements change the palette before painting and suppress
 cross-palette button interpolation for two animation frames. Ordinary hover
-and press transitions resume afterward. QR output uses a bounded opaque bitmap
-with an exact module grid and quiet zone; language and copy feedback retain
-that bitmap. A vector fallback preserves compatibility if Canvas is unavailable.
+and press transitions resume afterward. The existing memoized vector QR retains
+its exact module grid and quiet zone.
 
 ### Android host refinement
 

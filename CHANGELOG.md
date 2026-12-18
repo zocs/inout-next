@@ -1,12 +1,11 @@
 # Changelog
 
-## Unreleased — theme and QR painting
+## Unreleased — theme painting
 
 - Apply explicit theme changes without interpolating every button background;
   restore ordinary hover/press transitions after the new palette is painted.
-- Rasterize the QR once at a bounded device-pixel scale and reuse its bitmap
-  through copy feedback and preference changes; retain a vector fallback.
-- Advance Android build code to100005 while retaining version0.1.1 and direct
+- Retain the existing memoized QR and compact sharing action.
+- Advance Android build code to100006 while retaining version0.1.1 and direct
   package/certificate continuity. Native rebuild/runtime/signing gates follow.
 
 ## Unreleased — emulator performance evidence
