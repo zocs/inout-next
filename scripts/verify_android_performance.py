@@ -75,6 +75,7 @@ def cpu(text, pid):
     index = None
     result = None
     for line in text.splitlines():
+        line = line.replace("S[%CPU]", "S %CPU")
         fields = line.split()
         names = [field.strip("[]") for field in fields]
         if "PID" in names and "%CPU" in names:
@@ -146,6 +147,8 @@ class PerformanceProbe(Probe):
         pid = self.command("shell", "pidof", self.package).split()[0]
         top = self.command("shell", "top", "-b", "-n", "2", "-d", "1", "-p", pid)
         (self.directory / (name + "-top.log")).write_text(top)
+        context = self.command("shell", "top", "-b", "-n", "2", "-d", "1")
+        (self.directory / (name + "-system-top.log")).write_text(context)
         return {**memory(mem), "main_cpu_percent": cpu(top, pid)}
 
 

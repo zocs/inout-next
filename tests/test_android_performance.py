@@ -45,6 +45,13 @@ class PerformanceEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             cpu(text, 43)
 
+    def test_android_combined_state_and_cpu_heading_preserves_column_positions(self):
+        text = ("PID USER PR NI VIRT RES SHR S[%CPU] %MEM TIME+ ARGS\n"
+                "42 u0_a216 10 -10 31G 163M 115M S 0.0 6.6 0:07.04 app\n"
+                "PID USER PR NI VIRT RES SHR S[%CPU] %MEM TIME+ ARGS\n"
+                "42 u0_a216 10 -10 31G 163M 115M S 1.0 6.6 0:07.04 app\n")
+        self.assertEqual(cpu(text, 42), 1.0)
+
     def test_percentiles_keep_small_samples_and_empty_data_explicit(self):
         self.assertEqual(percentile([30, 10], 50), 20)
         self.assertEqual(percentile([12], 95), 12)
