@@ -371,7 +371,7 @@ dialog .form-actions { justify-content: flex-end; margin-top: var(--space-main-t
 .host-touch .host-section h3, .host-touch .host-options legend { font-size: 15px; }
 .host-touch .host-options legend { padding: 0 6px; }
 .host-touch .form-actions { border-top: 0; background: transparent; padding-top: 10px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
-.host-touch .form-actions > .button { flex: 1; min-height: 52px; border-radius: 18px; box-shadow: 0 6px 20px rgb(28 32 36 / 12%); }
+.host-touch .form-actions > .button { flex: 0 0 auto; max-width: 100%; min-height: 48px; border-radius: 14px; padding-inline: 20px; box-shadow: 0 4px 12px rgb(28 32 36 / 10%); }
 .touch-controls .preferences select { min-height: 48px; }
 .app-header, .header-actions { flex-wrap: wrap; }
 .host-heading h2 { font-size: 30px; }

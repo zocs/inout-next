@@ -44,6 +44,12 @@ Tauri's platform WebView.
 
 ## Build and automatic validation
 
+Unreleased source restores the mobile floating action to content width and
+reduces presentation work: unchanged status skips React commits, slow refreshes
+do not overlap, and hidden pages skip queries. Visibility return refreshes
+status; this does not suspend the native foreground Service. These refinements
+require a rebuild and are not in the existing 0.1.1-preview.2 download.
+
 The locked builder supports Linux and macOS NDK host layouts with JDK 17, API 36,
 build-tools 36.0.0 and NDK 28.2.13676358.
 

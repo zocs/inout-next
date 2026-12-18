@@ -67,6 +67,10 @@ npm --prefix apps/desktop run tauri -- build --no-bundle -- --locked
 
 ## Use the Android preview
 
+Unreleased source restores the mobile Start/Stop action to compact content
+width and reduces redundant native status rendering/polling. The existing
+preview.2 download retains its released UI until the next package rebuild.
+
 Current [Android background-sharing source](docs/distribution/android-background.md)
 adds a foreground service with notification Stop, browser/copy/QR connection
 actions and compact mobile settings. Published older previews retain their

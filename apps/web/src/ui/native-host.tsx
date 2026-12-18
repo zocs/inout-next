@@ -38,6 +38,19 @@ const desktopCapabilities = {
   storageKind: "folder", chooseFolder: true, openManager: true, foregroundOnly: false, backgroundSharing: false,
 } as const;
 
+function sameStatus(previous: HostStatus | null, next: HostStatus) {
+  if (!previous || previous.root !== next.root || previous.running !== next.running
+    || previous.managerUrl !== next.managerUrl || previous.addresses.length !== next.addresses.length
+    || previous.addresses.some((address, index) => address !== next.addresses[index])) return false;
+  const a = previous.activeSettings, b = next.activeSettings;
+  if ((a === null) !== (b === null) || a && b && (a.network !== b.network || a.port !== b.port
+    || a.uploads !== b.uploads || a.manage !== b.manage || a.authRequired !== b.authRequired)) return false;
+  const c = previous.capabilities ?? desktopCapabilities, d = next.capabilities ?? desktopCapabilities;
+  return c.storageKind === d.storageKind && c.chooseFolder === d.chooseFolder
+    && c.openManager === d.openManager && c.foregroundOnly === d.foregroundOnly
+    && !!c.backgroundSharing === !!d.backgroundSharing;
+}
+
 function nativeError(error: unknown): PresentationMessage {
   return typeof error === "string" ? error : presentError(error, "The native action failed. Try again.");
 }
@@ -71,6 +84,7 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
   const [error, setError] = useState<PresentationMessage>("");
   const readinessReported = useRef(false);
   const inFlight = useRef(false);
+  const refreshing = useRef(false);
   const revision = useRef(0);
   const mounted = useRef(true);
   const folderControl = useRef<HTMLButtonElement>(null);
@@ -89,17 +103,20 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
   }, [status, error, onReady]);
 
   const refresh = useCallback(async () => {
-    if (inFlight.current) return;
+    if (inFlight.current || refreshing.current || document.visibilityState === "hidden") return;
+    refreshing.current = true;
     const current = revision.current;
     try {
       const next = await invoke<HostStatus>("host_status");
       if (mounted.current && current === revision.current) {
-        setStatus(next);
+        setStatus(previous => sameStatus(previous, next) ? previous : next);
         if (next.activeSettings) setPort(String(next.activeSettings.port));
         if (!next.running) setActiveKey(null);
       }
     } catch (error) {
       if (mounted.current && current === revision.current) setError(nativeError(error));
+    } finally {
+      refreshing.current = false;
     }
   }, []);
 
@@ -109,7 +126,8 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
     const timer = window.setInterval(() => void refresh(), 2_000);
     const focused = () => void refresh();
     window.addEventListener("focus", focused);
-    return () => { mounted.current = false; window.clearInterval(timer); window.removeEventListener("focus", focused); };
+    document.addEventListener("visibilitychange", focused);
+    return () => { mounted.current = false; window.clearInterval(timer); window.removeEventListener("focus", focused); document.removeEventListener("visibilitychange", focused); };
   }, [refresh]);
 
   useEffect(() => {

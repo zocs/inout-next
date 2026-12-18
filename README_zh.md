@@ -69,6 +69,10 @@ npm --prefix apps/desktop run tauri -- build --no-bundle -- --locked
 
 ## Android 共享
 
+未发布源码已将浮动开始/停止按钮恢复为按内容宽度显示，减少重复状态渲染，
+避免慢查询叠加，并在页面隐藏时暂停查询、返回时刷新。已发布 preview.2
+安装包保留原界面，这些调整需要重新构建后才会进入安装包。
+
 Android 宿主将应用自己的存储共享给另一台设备的浏览器。启用上传/管理，生成访问密钥，再启动共享并使用页面显示的局域网地址。上传文件在停止、重启及 Activity 重建后保留；清除应用数据或卸载会删除文件。当前没有任意目录选择、文件导入界面或本机文件管理窗口。
 
 已发布的 0.1.0-preview.2 共享时需要保持应用在屏幕上，Home 或系统返回键会停止共享，回来后需手动启动。当前源码已加入前台 Service 与通知停止，后台和设备验证范围见 [后台共享指南](docs/distribution/android-background.md)。SAF 目录授权仍待实现。预览渠道保留 `io.github.zocs.inoutnext.preview` 包名与原证书；显式的 canonical direct 渠道独立安装，不自动迁移文件。

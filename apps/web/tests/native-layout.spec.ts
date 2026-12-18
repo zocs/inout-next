@@ -49,6 +49,10 @@ for (const privateStorage of [false, true]) {
       expect(action!.y).toBeGreaterThanOrEqual(0);
       expect(action!.y + action!.height).toBeLessThanOrEqual(760);
       expect(action!.height).toBeGreaterThanOrEqual(privateStorage ? 48 : 40);
+      if (privateStorage) {
+        expect(action!.width).toBeLessThan(220);
+        expect(action!.width).toBeLessThan(layout.settings.right - layout.settings.left);
+      }
     }
   });
 }

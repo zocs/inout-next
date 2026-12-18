@@ -2,7 +2,7 @@
 
 import qrcode from "qrcode-generator";
 import { Copy, ExternalLink, QrCode } from "lucide-react";
-import { useMemo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { useI18n } from "@/i18n/provider";
 
@@ -13,7 +13,7 @@ function networkAddress(address: string) {
   } catch { return false; }
 }
 
-export function AddressQr({ address }: { address: string }) {
+export const AddressQr = memo(function AddressQr({ address }: { address: string }) {
   const { t } = useI18n();
   const matrix = useMemo(() => {
     const code = qrcode(0, "M");
@@ -33,9 +33,9 @@ export function AddressQr({ address }: { address: string }) {
     </svg>
     <figcaption>{t("Scan with another device on the same Wi-Fi.")}</figcaption>
   </figure>;
-}
+});
 
-export function SharingAddresses({ localAddress, addresses, nativeClipboard, allowOpen }: {
+export const SharingAddresses = memo(function SharingAddresses({ localAddress, addresses, nativeClipboard, allowOpen }: {
   localAddress: string | null; addresses: string[]; nativeClipboard: boolean; allowOpen: boolean;
 }) {
   const { t } = useI18n();
@@ -79,4 +79,4 @@ export function SharingAddresses({ localAddress, addresses, nativeClipboard, all
     {qrAddress ? <AddressQr address={qrAddress} /> : <p className="muted">{t("Connect to Wi-Fi to show an address other devices can scan.")}</p>}
     <p className="host-copy-feedback" role="status" aria-live="polite">{message}</p>
   </div>;
-}
+});

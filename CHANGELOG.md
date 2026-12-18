@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — compact sharing action and quieter refresh
+
+- Restore the mobile floating Start/Stop button to content width with a minimum
+  48px touch height, instead of stretching it across the form.
+- Skip native host renders for unchanged status, serialize refresh queries,
+  pause them while the page is hidden and refresh immediately on return.
+- Memoize connection/QR components so unrelated host controls and copy feedback
+  do not rerender an unchanged QR. Service ownership and transfer behavior remain
+  independent of UI polling. These changes require rebuilt native packages.
+
 ## 0.1.1 preview.2 — Android background sharing and mobile controls
 
 [Downloads and scope](docs/distribution/preview-0.1.1-2.md): signed ARM64 direct

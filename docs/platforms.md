@@ -19,6 +19,15 @@ The application displays **inout** while repository/distribution names retain `i
 
 ## Current Android background source
 
+Unreleased compact-action/refresh source passes typecheck, static production
+build and 70 targeted browser cases for layout, native actions, polling,
+startup, language and themes. Three identical native status refreshes produce
+zero additional React commits in the instrumented browser fixture; changed
+settings still reconcile. Hidden-page polling and slow-query serialization
+pass separately from real Android runtime tests. The published preview.2 APK
+does not include this refinement; no new physical-device FPS/battery claim
+follows from these source checks.
+
 Current [Android background source](distribution/android-background.md)
 builds optimized x86_64 and ARM64 APKs with a private data-sync service, scoped
 permissions and native alignment checks. It adds address open/copy/QR controls

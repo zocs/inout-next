@@ -89,6 +89,14 @@ Desktop packaged assets map to `resource_dir/web`; Android uses its validated pr
 
 ## Branding and identity
 
+Native host status polling is a presentation concern. Queries are serialized
+and skipped for hidden pages; visibility/focus return requests fresh status.
+Equal status snapshots retain React state and skip commits. Revision checks
+prevent older polls from replacing a newer Start/Stop outcome, while user
+actions remain available during a slow status query. Connection and QR
+components memoize unchanged inputs. Polling does not own the Rust listener
+or Android foreground Service.
+
 Branding is read from the six-field `product.json`. Native installation metadata is read separately from `config/native-identity.json`, with a matching application ID, stable `product_name` and explicit `wix_upgrade_code`. Synchronization validates both before writing generated frontend/desktop/distribution metadata. Tauri `productName` comes from stable installation metadata; the main-window title comes from mutable display branding. This preserves Debian package/resource and NSIS installation/registry identity across a display rename and pins the optional MSI upgrade UUID. OS installation labels remain stable until an explicit migration. Package names such as `share-domain` and the HTTP Product contract remain unchanged.
 
 The display name is **inout**, with `inout-next` retained as the repository/distribution slug. A memoized product-aware wordmark supplies the header, footer and startup with local SVG glyphs and a legible text fallback. The native header's optional activation callback remains separate from this presentation; a wordmark in the HTTP manager grants no native command capability.

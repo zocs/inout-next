@@ -58,6 +58,11 @@ The final Rust-renderer selection remains independent.
 
 ## 3. Android integration
 
+Unreleased UI source restores the compact floating action and skips redundant
+host status commits, overlapping queries and hidden-page polling. Packaging and
+target-device performance measurements follow; browser checks do not establish
+physical-device frame-rate or battery improvements.
+
 Current source implements native foreground-service ownership, notification
 Stop and timeout cleanup; Home no longer stops an owned session. Address
 open/copy/QR controls and compact mobile settings are implemented. Both APK

@@ -297,6 +297,13 @@ wordmark. Connection links, copy and QR controls sit together, with a local
 browser address and a Wi-Fi scan address serving different tasks. The existing
 floating Start/Stop action remains prominent.
 
+Current source restores the floating action to content width with 20px inline
+padding and at least 48px touch height. It keeps sticky placement, safe-area
+clearance and a modest shadow, without stretching to the form width. Native
+status refresh skips equal snapshots, serializes outstanding queries and pauses
+while hidden. Returning refreshes status immediately. An unchanged connection
+or QR does not rerender for unrelated host-control updates.
+
 These patterns follow [Material3](https://m3.material.io/)'s familiar app bars,
 touch targets, surfaces and selection feedback. They refine the Tauri WebView
 composition; they do not establish native toolkit adoption. Validation uses

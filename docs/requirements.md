@@ -38,6 +38,12 @@ CLI/native startup defaults to 5050, retries only address-in-use failures across
 
 ## Modularity and renaming
 
+Native status refresh must not rerender an unchanged host, overlap slow
+queries, or query while the page is hidden. Return reconciles actual service
+state, including notification Stop. Polling cannot delay explicit Start/Stop
+or replace a newer action result with an older reply. Mobile Start/Stop uses
+content width and at least a 48px touch height.
+
 - `product.json` retains six public fields: display name, distribution slug, description, version, application ID and repository URL. A sync command updates generated frontend/desktop/distribution metadata. Stable code identifiers do not contain the brand.
 - `config/native-identity.json` separately owns the associated application ID, stable native installation name and explicit WiX upgrade UUID. Tauri `productName` must use that installation value; window titles, browser/API labels and portable archive names follow display branding. A display-name change preserves Debian package/resource and NSIS install/registry identity. System installation labels remain stable until an explicit migration.
 - The native identity must match the product application ID; invalid/missing/mismatched configuration must fail before changing generated consumers. Installation-name/application-ID/upgrade-code changes and signing continuity require a deliberate migration with platform verification.
