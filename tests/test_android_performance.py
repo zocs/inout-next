@@ -6,6 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from verify_android_performance import cpu, frames, memory, percentile, system_idle
+from verify_android_runtime import Probe
 
 
 class PerformanceEvidenceTests(unittest.TestCase):
@@ -61,6 +62,11 @@ class PerformanceEvidenceTests(unittest.TestCase):
         self.assertEqual(system_idle("200%cpu 6%idle\n200%cpu 186%idle"), 0.93)
         with self.assertRaises(ValueError):
             system_idle("top failed")
+
+    def test_gesture_dimensions_use_the_active_display_override(self):
+        probe = Probe(Path("adb"), "emulator-5554", "test", Path("."))
+        probe.command = lambda *args: "Physical size: 1080x2400\nOverride size: 720x1600"
+        self.assertEqual(probe.size(), (720, 1600))
 
 
 if __name__ == "__main__":

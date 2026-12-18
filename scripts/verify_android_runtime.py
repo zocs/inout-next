@@ -39,8 +39,7 @@ class Probe:
         return ET.fromstring(xml)
 
     def click(self, label, package=None, ensure_checked=False):
-        size = self.command("shell", "wm", "size")
-        width, height = map(int, re.search(r"([0-9]+)x([0-9]+)", size).groups())
+        width, height = self.size()
         for attempt in range(10):
             nodes = [n for n in self.tree().iter("node")
                      if label in (n.get("text"), n.get("content-desc"))
@@ -60,6 +59,12 @@ class Probe:
                          width // 2, int(height * last), 300)
         raise RuntimeError("Native control was not reachable: " + label)
 
+    def size(self):
+        sizes = re.findall(r"([0-9]+)x([0-9]+)", self.command("shell", "wm", "size"))
+        if not sizes:
+            raise RuntimeError("Android did not report display dimensions")
+        return tuple(map(int, sizes[-1]))
+
     def wait_label(self, label):
         for _ in range(10):
             if any(label in (n.get("text"), n.get("content-desc")) for n in self.tree().iter("node")):
@@ -68,7 +73,7 @@ class Probe:
         raise RuntimeError("Native control did not appear: " + label)
 
     def compact_action(self, label):
-        width = int(re.search(r"([0-9]+)x([0-9]+)", self.command("shell", "wm", "size")).group(1))
+        width, _ = self.size()
         for node in self.tree().iter("node"):
             if label not in (node.get("text"), node.get("content-desc")) or node.get("clickable") != "true":
                 continue
@@ -86,6 +91,7 @@ class Probe:
         self.wait_label("Start sharing")
 
     def origin(self):
+        width, height = self.size()
         for _ in range(10):
             root = self.tree()
             text = " ".join(n.get("text", "") + " " + n.get("content-desc", "") for n in root.iter("node"))
@@ -95,7 +101,7 @@ class Probe:
                 host_port = int(self.command("forward", "tcp:0", "tcp:" + str(device_port)))
                 self.forwarded.append(host_port)
                 return "http://127.0.0.1:" + str(host_port), device_port
-            self.command("shell", "input", "swipe", 540, 600, 540, 1700, 300)
+            self.command("shell", "input", "swipe", width // 2, int(height * 0.25), width // 2, int(height * 0.7), 300)
         raise RuntimeError("The running host did not expose its local address")
 
     @staticmethod

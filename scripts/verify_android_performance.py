@@ -199,7 +199,7 @@ def trial(apk, sdk, serial, directory):
                 time.sleep(1)
         idle_frames = probe.sample("idle", idle)
         idle_resources = probe.resources("idle")
-        width, height = map(int, re.search(r"([0-9]+)x([0-9]+)", probe.command("shell", "wm", "size")).groups())
+        width, height = probe.size()
         def scroll():
             for _ in range(6):
                 for first, last in [(0.75, 0.25), (0.25, 0.75)]:
