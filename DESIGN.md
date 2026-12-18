@@ -297,7 +297,7 @@ wordmark. Connection links, copy and QR controls sit together, with a local
 browser address and a Wi-Fi scan address serving different tasks. The existing
 floating Start/Stop action remains prominent.
 
-Current source restores the floating action to content width with 20px inline
+Preview.3 restores the floating action to content width with 20px inline
 padding and at least 48px touch height. It keeps sticky placement, safe-area
 clearance and a modest shadow, without stretching to the form width. Native
 status refresh skips equal snapshots, serializes outstanding queries and pauses

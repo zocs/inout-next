@@ -1,6 +1,6 @@
 # Platform readiness
 
-The project targets Windows, Linux, macOS and Android. Status distinguishes target compilation/tests, actual execution, installation, offline runtime, signing and store acceptance. Current 0.1.1 source is experimental; the latest desktop/Apple release is [0.1.1-preview.1](distribution/preview-0.1.1.md). Earlier [desktop preview.1](distribution/preview.md) and [Android foreground preview.2](distribution/android-preview.md) have separate packages and validation scopes. Unreleased iOS source now has a private-storage foreground simulator composition; physical devices, scoped storage and signing remain separate.
+The project targets Windows, Linux, macOS and Android. Status distinguishes target compilation/tests, actual execution, installation, offline runtime, signing and store acceptance. Current 0.1.1 source is experimental; the latest Android/Intel macOS release is [0.1.1-preview.3](distribution/preview-0.1.1-3.md); other desktop packages remain in [preview.1](distribution/preview-0.1.1.md). Earlier [desktop preview.1](distribution/preview.md) and [Android foreground preview.2](distribution/android-preview.md) have separate packages and validation scopes. Unreleased iOS source now has a private-storage foreground simulator composition; physical devices, scoped storage and signing remain separate.
 
 The application displays **inout** while repository/distribution names retain `inout-next`. Stable desktop installer/package labels remain `Inout Next`; Android's label uses the display name. See [branding and identity](branding.md). [Desktop CI at c004d68](https://github.com/zocs/inout-next/actions/runs/43649949553) completes all five targets serially; all five CLI ZIPs and six native packages match its 35 tested web resources and expected architectures. The Android extension has 32 native and 91 Chromium cases, bounded index/Kotlin asset checks and actual release-APK HTTP/browser/lifecycle checks on an API 36 x86_64 emulator with 4 KiB pages. Earlier Windows VM checks cover the prior picker/manager/shutdown behavior and do not establish current diagnostic IPC or startup frame times on target devices.
 
@@ -19,29 +19,31 @@ The application displays **inout** while repository/distribution names retain `i
 
 ## Current Android background source
 
-Unreleased compact-action/refresh source passes typecheck, static production
-build and 70 targeted browser cases for layout, native actions, polling,
+Preview.3 compact-action/refresh source passes typecheck, static production
+build and all139 browser cases, including layout, native actions, polling,
 startup, language and themes. Three identical native status refreshes produce
 zero additional React commits in the instrumented browser fixture; changed
 settings still reconcile. Hidden-page polling and slow-query serialization
-pass separately from real Android runtime tests. The published preview.2 APK
-does not include this refinement; no new physical-device FPS/battery claim
-follows from these source checks.
+pass separately from real Android runtime tests. The signed preview.3 ARM64
+direct APK includes this refinement with build100004 and the previous direct
+package/certificate. No physical-device FPS/battery or installed-upgrade claim
+follows from these checks.
 
 Current [Android background source](distribution/android-background.md)
 builds optimized x86_64 and ARM64 APKs with a private data-sync service, scoped
 permissions and native alignment checks. It adds address open/copy/QR controls
-and compact settings. Local tests pass 136 browser cases and native lifecycle
+and compact settings. Local tests pass 139 browser cases and native lifecycle
 checks. Android runtime validation is separate; local macOS emulator startup
 attempts do not establish a pass. Native Rust checks pass37 cases, including
 service ownership, suspended listeners and current-address action boundaries.
 
-[Current API 36 CI](https://github.com/zocs/inout-next/actions/runs/50120122122)
+[Current API 36 CI](https://github.com/zocs/inout-next/actions/runs/50302308959)
 passes both preview/direct runtime suites with Activity destruction enabled,
 native address actions, transfers, notification Stop, restart persistence and
 incomplete-upload cleanup. Each channel passes over 30 seconds of background
 status/Range sampling. Both ABIs/channels have actual optimized builds and
-matching inspected APK checksums. Physical ARM64, 16 KiB, minimum OS and
+matching inspected APK checksums. Native Start/Stop widths measure389/384px on
+the1080px emulator screen, with129px visible height. Physical ARM64, 16 KiB, minimum OS and
 notification-denial/battery-policy tests remain open.
 
 ## Current Apple source checkpoint
@@ -50,7 +52,7 @@ The current Android connection/control source also passes Intel macOS app
 build/resource inspection and relocated-window/native-exit checks, plus iOS
 26.5/x86_64 build, installation and three native functional cases with no skips
 or expected failures. The Intel DMG also builds and passes mounted-resource and
-identity inspection. Both Apple apps match the 37-file / 1,120,372-byte export.
+identity inspection. Both Apple apps match the 37-file / 1,121,267-byte export.
 These checks do not establish physical-device or publisher-signing acceptance.
 
 [0.1.1 preview.1](distribution/preview-0.1.1.md) packages come from
@@ -119,4 +121,4 @@ The [official-source requirements checked2026-11-14](distribution/store-readines
 
 SDK/policy requirements are rechecked before submission. Build/runtime readiness, signing continuity and store acceptance remain distinct.
 
-Different Android package IDs can share FileInfra's signing certificate and install independently. The [0.1.1-preview.2 direct APK](distribution/preview-0.1.1-2.md) uses the canonical ID and a verified FileInfra certificate. The older `.preview` retains its separate certificate and data. No private keystore was exported; installed upgrades and Play/store signing remain separate. [Signing guidance](distribution/signing.md) distinguishes these channels.
+Different Android package IDs can share FileInfra's signing certificate and install independently. The [0.1.1-preview.3 direct APK](distribution/preview-0.1.1-3.md) uses the canonical ID and a verified FileInfra certificate. The older `.preview` retains its separate certificate and data. No private keystore was exported; installed upgrades and Play/store signing remain separate. [Signing guidance](distribution/signing.md) distinguishes these channels.

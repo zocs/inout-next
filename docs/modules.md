@@ -24,7 +24,7 @@ sharing across Activity recreation, while Stop/task removal/service timeout
 drain it. Resume does not revive a
 stopped session. Published preview.2 retains its earlier foreground-only policy.
 SAF and local-manager/import UI remain separate provider/host work.
-The 0.1.1-preview.2 direct release preserves these module/storage contracts and
+The 0.1.1-preview.3 direct release preserves these module/storage contracts and
 uses an independent canonical package with a verified FileInfra certificate.
 
 The iOS private-storage adapter serves assets/web from the application bundle and uses an independent Application Support/shared root. Its native picker/local-manager capabilities are unavailable and enforced in Rust. Foreground start gating, suspension drain and manual restart reuse the Android/desktop controller contract. The simulator build/test composition remains separate from document grants, a signed device archive and toolkit adoption.

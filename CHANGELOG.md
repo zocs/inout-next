@@ -1,9 +1,16 @@
 # Changelog
 
-## Unreleased — compact sharing action and quieter refresh
+## 0.1.1 preview.3 — compact sharing action and quieter refresh
 
-Advance Android build code to 100004 for the next direct update, preserving
+Advance Android build code to 100004 for this direct update, preserving
 package version0.1.1 and native package/signing identity.
+
+[Downloads and scope](docs/distribution/preview-0.1.1-3.md): the signed ARM64 APK
+and rebuilt Intel macOS DMG include these refinements. All139 browser cases and
+[fresh four-package Android CI](https://github.com/zocs/inout-next/actions/runs/50302308959)
+pass, including both-channel native functionality and compact button bounds.
+Current iOS simulator build/install/three-case tests and macOS resource/relocated
+window/quit checks pass; physical FPS/battery and installed upgrades remain separate.
 
 - Restore the mobile floating Start/Stop button to content width with a minimum
   48px touch height, instead of stretching it across the form.
@@ -11,7 +18,7 @@ package version0.1.1 and native package/signing identity.
   pause them while the page is hidden and refresh immediately on return.
 - Memoize connection/QR components so unrelated host controls and copy feedback
   do not rerender an unchanged QR. Service ownership and transfer behavior remain
-  independent of UI polling. These changes require rebuilt native packages.
+  independent of UI polling.
 
 ## 0.1.1 preview.2 — Android background sharing and mobile controls
 

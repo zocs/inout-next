@@ -8,9 +8,9 @@ store candidate is released.
 
 ## Sharing behavior
 
-Current 0.1.1 source with the Android connection/control changes also builds on
+Current 0.1.1-preview.3 with compact-action/refresh changes also builds on
 Intel macOS and iOS 26.5/x86_64. Both apps contain the exact 37-file,
-1,120,372-byte static export. iOS installs and passes three native tests with no
+1,121,267-byte static export. iOS installs and passes three native tests with no
 skips or expected failures. macOS passes relocated-window display and native
 exit with code zero. The Intel DMG builds and its mounted app matches the same
 resources and identity; these checks are separate from installation, full control

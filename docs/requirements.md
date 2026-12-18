@@ -124,7 +124,7 @@ Current Android preview/direct channels also pass API36 emulator tests for
 native address actions, background status/Range access, notification Stop,
 restart persistence and incomplete-upload cleanup. This is separate from
 physical ARM64, real16KiB, minimum OS and permission-denial/power-policy tests.
-The 0.1.1-preview.2 direct ARM64 APK verifies with FileInfra's certificate under
+The 0.1.1-preview.3 direct ARM64 APK/build100004 verifies with FileInfra's certificate under
 its independent canonical package; older preview data/signing remain separate.
 
 The first runnable milestone must pass domain/storage/API tests, real streamed hash verification, actual browser CRUD/upload/download interaction, brand substitution, disabled-module behavior, and clean production builds. CI must test supported host systems and build declared artifacts. Native and compatibility status is tracked independently.

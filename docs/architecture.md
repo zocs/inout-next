@@ -28,7 +28,7 @@ flowchart TB
 
 ## Modules
 
-The [0.1.1-preview.2 release](distribution/preview-0.1.1-2.md) keeps these storage,
+The [0.1.1-preview.3 release](distribution/preview-0.1.1-3.md) keeps these storage,
 authorization and module interfaces. Android's native Service owns background
 sharing; its direct signing channel does not change HTTP authority or storage.
 

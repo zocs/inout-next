@@ -58,10 +58,10 @@ The final Rust-renderer selection remains independent.
 
 ## 3. Android integration
 
-Unreleased UI source restores the compact floating action and skips redundant
-host status commits, overlapping queries and hidden-page polling. Packaging and
-target-device performance measurements follow; browser checks do not establish
-physical-device frame-rate or battery improvements.
+Preview.3 delivers the compact floating action and skips redundant host status
+commits, overlapping queries and hidden-page polling. Four optimized packages and
+both API36 emulator suites pass; the direct ARM64 package is signed. Physical
+frame-rate/battery measurements and installed-upgrade tests remain separate.
 
 Current source implements native foreground-service ownership, notification
 Stop and timeout cleanup; Home no longer stops an owned session. Address
