@@ -3,6 +3,8 @@
 from pathlib import Path
 import sys
 import unittest
+import tempfile
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from verify_android_performance import cpu, frames, memory, percentile, system_idle
@@ -67,6 +69,26 @@ class PerformanceEvidenceTests(unittest.TestCase):
         probe = Probe(Path("adb"), "emulator-5554", "test", Path("."))
         probe.command = lambda *args: "Physical size: 1080x2400\nOverride size: 720x1600"
         self.assertEqual(probe.size(), (720, 1600))
+
+    def test_accessibility_retries_missing_fresh_dump_without_reading_another_trial(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            probe = Probe(Path("adb"), "emulator-5554", "test", Path(temporary))
+            other = Probe(Path("adb"), "emulator-5554", "test", Path(temporary))
+            self.assertNotEqual(probe.dump_prefix, other.dump_prefix)
+            paths = []
+            def command(*args, check=True):
+                if args[1] == "uiautomator":
+                    paths.append(args[-1])
+                    return "ERROR: UI was not idle" if len(paths) == 1 else "Dumped"
+                if len(paths) == 1:
+                    raise RuntimeError("cat: No such file or directory")
+                return '<hierarchy><node text="Ready" /></hierarchy>'
+            probe.command = command
+            with patch("verify_android_runtime.time.sleep"):
+                tree = probe.tree()
+            self.assertEqual(tree.find("node").get("text"), "Ready")
+            self.assertEqual(len(set(paths)), 2)
+            self.assertIn("UI was not idle", (Path(temporary) / "accessibility-001.log").read_text())
 
 
 if __name__ == "__main__":

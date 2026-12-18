@@ -11,7 +11,6 @@ import re
 import subprocess
 import time
 import traceback
-import xml.etree.ElementTree as ET
 
 from verify_android_runtime import Probe, sign_for_emulator
 
@@ -109,25 +108,6 @@ def inspected(apk, report_path):
 
 
 class PerformanceProbe(Probe):
-    def tree(self):
-        # First launch with normal animations may not be idle yet; uiautomator
-        # can exit zero without writing XML. Never read a previous dump.
-        for _ in range(4):
-            self.samples += 1
-            remote = "/data/local/tmp/inout-performance-" + str(self.samples) + ".xml"
-            output = self.command("shell", "uiautomator", "dump", remote, check=False)
-            (self.directory / ("accessibility-" + str(self.samples) + ".log")).write_text(output)
-            try:
-                xml = self.command("shell", "cat", remote)
-                root = ET.fromstring(xml)
-                (self.directory / ("accessibility-" + str(self.samples) + ".xml")).write_text(xml)
-                return root
-            except RuntimeError as error:
-                if "No such file" not in str(error):
-                    raise
-                time.sleep(0.5)
-        raise RuntimeError("Animated UI did not produce accessibility XML; see dump diagnostics")
-
     def point(self, label):
         for node in self.tree().iter("node"):
             if label not in (node.get("text"), node.get("content-desc")) or node.get("clickable") != "true":

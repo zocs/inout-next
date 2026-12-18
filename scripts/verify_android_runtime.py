@@ -23,6 +23,7 @@ class Probe:
         self.adb, self.serial, self.package, self.directory = adb, serial, package, directory
         self.samples = 0
         self.forwarded = []
+        self.dump_prefix = "/data/local/tmp/inout-validation-" + secrets.token_hex(8)
 
     def command(self, *args, check=True):
         result = subprocess.run([str(self.adb), "-s", self.serial, *map(str, args)],
@@ -32,11 +33,21 @@ class Probe:
         return result.stdout.strip()
 
     def tree(self):
-        self.command("shell", "uiautomator", "dump", "/sdcard/inout-validation.xml")
-        xml = self.command("shell", "cat", "/sdcard/inout-validation.xml")
-        self.samples += 1
-        (self.directory / f"accessibility-{self.samples:03}.xml").write_text(xml)
-        return ET.fromstring(xml)
+        for _ in range(4):
+            self.samples += 1
+            remote = self.dump_prefix + "-" + str(self.samples) + ".xml"
+            output = self.command("shell", "uiautomator", "dump", remote, check=False)
+            (self.directory / f"accessibility-{self.samples:03}.log").write_text(output)
+            try:
+                xml = self.command("shell", "cat", remote)
+                root = ET.fromstring(xml)
+                (self.directory / f"accessibility-{self.samples:03}.xml").write_text(xml)
+                return root
+            except RuntimeError as error:
+                if "No such file" not in str(error):
+                    raise
+                time.sleep(0.5)
+        raise RuntimeError("Android did not produce fresh accessibility XML; see dump diagnostics")
 
     def click(self, label, package=None, ensure_checked=False):
         width, height = self.size()
