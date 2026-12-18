@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — emulator performance evidence
+
+- Add a same-emulator ABBA comparison for inspected release APKs, recording
+  Activity startup, settings/scroll/idle frames, main-process PSS and CPU samples.
+- Restore normal animation scale for performance sampling and preserve raw
+  diagnostics separately from product documents. See [measurement scope](docs/distribution/performance-testing.md).
+
 ## 0.1.1 preview.3 — compact sharing action and quieter refresh
 
 Advance Android build code to 100004 for this direct update, preserving

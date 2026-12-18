@@ -152,6 +152,11 @@ signed/installable iOS package or store clearance is included.
 
 ## Python and repository language percentages
 
+[Emulator UI performance checks](performance-testing.md) define reproducible
+settings, scroll, idle and startup workloads on inspected Android packages.
+Their frame and process observations complement functional validation; the
+measurement environment and rendering pipeline remain part of every result.
+
 Python supports product/configuration synchronization, key/icon generation, packaging, identity/runtime checks and tool tests. These files are development tools, not HTTP request handlers. Node builds the static Next assets. Tauri uses the resulting local assets with its platform webview.
 
 GitHub's language percentages describe detected source-code volume. They do not measure executable composition, memory, CPU time or request latency. Moving a build helper from Python to Rust would not accelerate a download path that never executes that helper. Keep runtime profiling and archive contents as the evidence for performance/size decisions.

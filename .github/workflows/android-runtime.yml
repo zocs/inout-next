@@ -8,6 +8,11 @@ on:
         required: false
         default: ''
         type: string
+      performance_baseline_run:
+        description: Optional inspected prior run for same-emulator ABBA performance comparison
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
@@ -130,7 +135,32 @@ jobs:
         run: sdkmanager --sdk_root="$ANDROID_HOME" 'build-tools;36.0.0'
       - name: Enable KVM
         run: sudo chmod 666 /dev/kvm
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: inputs.performance_baseline_run != ''
+        with:
+          name: android-background-validation
+          path: .local/performance-baseline
+          run-id: ${{ inputs.performance_baseline_run }}
+          github-token: ${{ github.token }}
+      - name: Verify performance baseline origin
+        if: inputs.performance_baseline_run != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASELINE_RUN: ${{ inputs.performance_baseline_run }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          run_id = os.environ['BASELINE_RUN']
+          if not re.fullmatch(r'[1-9][0-9]*', run_id):
+              raise SystemExit('Expected numeric baseline run')
+          run = json.loads(subprocess.check_output(['gh', 'api', 'repos/' + os.environ['GITHUB_REPOSITORY'] + '/actions/runs/' + run_id]))
+          if run['status'] != 'completed' or run['head_branch'] != 'main':
+              raise SystemExit('Expected a completed main baseline build')
+          print('Baseline source: ' + run['head_sha'])
+          PY
       - name: Native controls transfers and background lifetime
+        env:
+          PERFORMANCE_BASELINE_RUN: ${{ inputs.performance_baseline_run }}
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 36
@@ -142,6 +172,9 @@ jobs:
           script: |
             python3 scripts/verify_android_runtime.py --apk .local/packages/android/inout-next-x86_64-unsigned.apk --sdk "$ANDROID_HOME" --report-dir .local/verification/android-runtime
             python3 scripts/verify_android_runtime.py --apk .local/packages/android/inout-next-x86_64-direct-unsigned.apk --channel direct --sdk "$ANDROID_HOME" --report-dir .local/verification/android-direct-runtime
+            if [ -n "$PERFORMANCE_BASELINE_RUN" ]; then
+              python3 scripts/verify_android_performance.py --candidate .local/packages/android/inout-next-x86_64-direct-unsigned.apk --candidate-report .local/verification/android-x86-direct-build.json --baseline .local/performance-baseline/packages/android/inout-next-x86_64-direct-unsigned.apk --baseline-report .local/performance-baseline/verification/android-x86-direct-build.json --sdk "$ANDROID_HOME" --report-dir .local/verification/android-performance
+            fi
       - name: Preserve unsigned candidates and exact validation
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -156,5 +189,8 @@ jobs:
             .local/verification/android-direct-runtime/report.json
             .local/verification/android-direct-runtime/*.xml
             .local/verification/android-direct-runtime/*.log
+            .local/verification/android-performance/report.json
+            .local/verification/android-performance/*.log
+            .local/verification/android-performance/**/*.log
           if-no-files-found: ignore
           retention-days: 14
