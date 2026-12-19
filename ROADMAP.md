@@ -1,5 +1,11 @@
 # Roadmap
 
+Current public checkpoint: [0.1.1-preview.4](docs/distribution/preview-0.1.1-4.md),
+2026-12-19. Next priorities are repeatable scrolling profiles and targeted UI
+improvements, physical Android upgrade/background/battery validation, and
+Apple Silicon execution. The [documentation index](docs/README.md) separates
+current packages, historical evidence and remaining platform/store gates.
+
 ## 1. Independent modular foundation — experimental preview
 
 - Rust domain, capability-based storage, HTTP modules and CLI with shared lifecycle.
@@ -13,7 +19,7 @@
 
 These foundations are implemented. [Desktop checkpoint c004d68](https://github.com/zocs/inout-next/actions/runs/43649949553) passes all five serial targets and inspection of five CLI ZIPs/six native packages against its tested export, alongside the recorded core comparison and streamed/relocated checks. The Android extension adds private-host, Kotlin/index, real package and emulator HTTP/browser/lifecycle coverage described below. Current 0.1.1 source is experimental; target/device/offline/store readiness remains separate.
 
-Unreleased localization/live-policy source also passes [six-target serial CI at abeabd1](https://github.com/zocs/inout-next/actions/runs/43744797175). Its five server ZIPs, six transitional desktop packages and unsigned arm64 APK are inspected against the exact 36-resource export. This verifies the source checkpoint; selected-renderer/device and release milestones below remain open.
+The earlier localization/live-policy source checkpoint also passes [six-target serial CI at abeabd1](https://github.com/zocs/inout-next/actions/runs/43744797175). Its five server ZIPs, six transitional desktop packages and unsigned arm64 APK are inspected against the exact 36-resource export. This verifies the source checkpoint; selected-renderer/device and release milestones below remain open.
 
 ## Native renderer migration
 
@@ -37,7 +43,9 @@ are covered. CLI/native port 5050 and bounded consecutive-port fallback are impl
 results from physical devices, scoped documents, IPv6, minimum OS, VoiceOver,
 signing and store acceptance. Full macOS UI automation needs OS authorization;
 its bounded launch probe does not replace picker/manager interaction. An iOS CI
-stage is configured after the serial macOS matrix; it has no new remote-CI pass yet.
+stage is configured after the serial macOS matrix. The separate Intel fallback
+[CI run](https://github.com/zocs/inout-next/actions/runs/49889938701) passes iOS
+build/install/three tests for preview.1; preview.4 has separate local iOS26.5 results.
 The final Rust-renderer selection remains independent.
 
 ## 2. Desktop distribution and compatibility
@@ -53,7 +61,8 @@ The final Rust-renderer selection remains independent.
 ## Connection experience
 
 - Preserve bounded consecutive-port fallback, actual-address display and the preferred port for the next start, with controlled app-owned shutdown.
-- Add a modular [sharing-address recommendation and QR flow](docs/network-selection.md): explicit user choice, confirmed hotspots, recent network changes and successful remote transfers, with stable fallback and simple connection labels.
+- Retain implemented address open/copy and manually selected LAN QR; add modular
+  [sharing-address recommendation and network events](docs/network-selection.md): explicit user choice, confirmed hotspots, recent network changes and successful remote transfers, with stable fallback and simple connection labels.
 - Verify interface classification, network events and permission degradation independently on each platform, followed by real two-device scanning/transfers; new VPN/virtual interfaces must not displace ordinary LAN connections automatically.
 
 ## 3. Android integration

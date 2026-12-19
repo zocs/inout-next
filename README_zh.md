@@ -9,6 +9,7 @@
 当前源码是实验性 **0.1.1**。下载 [preview.4](docs/distribution/preview-0.1.1-4.md) 获取 Android ARM64 签名 direct APK 和 Intel/Apple Silicon macOS DMG。主题切换模拟器 p95 帧耗时改善约61%，滚动仍有波动。Android 两个渠道功能测试和 iOS 模拟器测试通过；ARM Mac 完成目标编译与包检查，Intel Mac 还通过启动/退出验证。真机、签名/公证和商店验收仍分别记录。Windows/Linux 包继续见 [preview.1](docs/distribution/preview-0.1.1.md)，尚无稳定正式版本。
 
 - [English README](README.md)
+- [全部文档索引与当前状态](docs/README.md)
 - [需求](docs/requirements.md) · [路线图](ROADMAP.md) · [平台状态](docs/platforms.md)
 - [架构](docs/architecture.md) · [API v1](contracts/api-v1.md) · [模块](docs/modules.md)
 - [品牌与身份](docs/branding.md) · [设计系统](DESIGN.md) · [包体积与运行依赖](docs/distribution/size-and-runtime.md)
@@ -42,7 +43,7 @@ cargo run -p share-cli --locked -- \
 
 其他设备使用共享电脑的局域网地址访问。配置密钥后，文件 API 都需要验证；HTTP 本身不加密密钥和文件内容。`--modules files` 会关闭上传和管理路由，更多参数见 `share-server --help`。
 
-当前源码支持英语、简体中文、繁体中文、跟随系统语言及四种本地主题，默认使用参考 Radix Slate/Indigo 的中性色与蓝色操作色。切换语言或主题保留文件操作与传输状态。这些功能及可不设密钥的写入策略属于尚未发布的源码更新；现有 preview 下载包保留原先行为。
+当前源码支持英语、简体中文、繁体中文、跟随系统语言及四种本地主题，默认使用参考 Radix Slate/Indigo 的中性色与蓝色操作色。切换语言或主题保留文件操作与传输状态。这些功能及可不设密钥的写入策略已包含在 preview.4；旧下载包保留各自指南记录的行为。
 
 ## 桌面宿主
 
@@ -117,7 +118,7 @@ Android 扩展增加了真实资源/索引、Kotlin 文件系统、私有宿主�
 
 Android preview.2 来自 [4dd4b51 的 CI 43704226914](https://github.com/zocs/inout-next/actions/runs/43704226914)，六个目标全部串行通过。签名后的 arm64 APK 为 15.39MiB；[安装指南](docs/distribution/android-preview.md) 记录精确字节、校验值、各桌面目标32项原生测试、53工具/91浏览器/7Kotlin测试，以及单独的模拟器运行证据。
 
-尚未发布的多语言与实时权限核心检查点已通过 [abeabd1 的 CI 43744797175](https://github.com/zocs/inout-next/actions/runs/43744797175)，六个目标全部串行成功。各桌面目标通过33项宿主测试，Linux另通过53项工具和131项浏览器测试；Android通过七项Kotlin测试、锁定依赖的arm64实际编译及APK检查。五份服务端ZIP、六份桌面包和未签名APK均与本轮已测试的36个网页资源一致。[平台状态](docs/platforms.md)记录核心测试数量与尚未完成的设备验收，[体积报告](docs/distribution/size-and-runtime.md)分别记录本检查点和已发布预览的测量。
+此前的多语言与实时权限核心检查点已通过 [abeabd1 的 CI 43744797175](https://github.com/zocs/inout-next/actions/runs/43744797175)，六个目标全部串行成功。各桌面目标通过33项宿主测试，Linux另通过53项工具和131项浏览器测试；Android通过七项Kotlin测试、锁定依赖的arm64实际编译及APK检查。五份服务端ZIP、六份桌面包和未签名APK均与本轮已测试的36个网页资源一致。[平台状态](docs/platforms.md)记录核心测试数量与尚未完成的设备验收，[体积报告](docs/distribution/size-and-runtime.md)分别记录本检查点和已发布预览的测量。
 
 ```sh
 cargo build -p share-cli --release --locked

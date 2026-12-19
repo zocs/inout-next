@@ -14,6 +14,8 @@ ARM Mac package/target compilation is separate from target execution.
 - Apply explicit theme changes without interpolating every button background;
   restore ordinary hover/press transitions after the new palette is painted.
 - Retain the existing memoized QR and compact sharing action.
+- Consolidate the documentation index, correct current Android/QR/iOS identity
+  descriptions, and distinguish historical package measurements from preview.4.
 - Advance Android build code to100006 while retaining version0.1.1 and direct
   package/certificate continuity. Final APK signature and payload are verified.
 

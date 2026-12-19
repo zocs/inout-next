@@ -89,9 +89,9 @@ This is a Tauri IPC contract for the local desktop/Android `main` window, separa
 | `open_address` | `{address: string}`; open a current session address in the system browser |
 | `copy_address` | `{address: string}`; copy a current session address through Android's clipboard |
 
-Android `choose_folder` and `open_manager` reject unsupported actions in native code. The private root is preselected and immutable to the UI. Start is rejected while suspended, during a pending background drain or after final shutdown begins; a suspension racing an awaited start stops that new listener. Home/root Back stops sharing, resume never starts it automatically, and saved files survive Activity recreation or a fresh process. The preview has no native foreground Service, SAF grant or local manager Activity.
+Android `choose_folder` and `open_manager` reject unsupported actions in native code. The private root is preselected and immutable to the UI. Start is rejected while suspended, during a pending background drain or after final shutdown begins; a suspension racing an awaited start stops that new listener. Home/root Back stops sharing, resume never starts it automatically, and saved files survive Activity recreation or a fresh process. The older foreground preview has no native foreground Service, SAF grant or local manager Activity.
 
-That suspension policy describes the published older preview. Current Android
+That suspension policy describes the published older preview. Published Android preview.4
 background source advertises additive `backgroundSharing: true`, establishes
 its foreground service before binding and retains the listener on Home while
 ownership is active. Notification/explicit Stop, task removal or service timeout

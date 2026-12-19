@@ -1,6 +1,7 @@
 # Android foreground preview
 
-This page preserves the published preview.2 behavior. Current
+This page preserves the published 0.1.0-preview.2 behavior.
+[Preview.4](preview-0.1.1-4.md) supplies the current signed direct APK. Current
 [background-sharing source](android-background.md) adds notification-owned
 sharing, connection copy/open/QR controls and compact settings; the older APK
 does not gain those changes automatically.

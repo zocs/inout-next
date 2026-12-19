@@ -7,6 +7,7 @@ The planned application uses a Rust-rendered native GUI, with Next.js retained f
 Current source is experimental **0.1.1**. Download [preview.4](docs/distribution/preview-0.1.1-4.md) for the signed Android ARM64 direct APK and Intel/Apple Silicon macOS DMGs. Theme-change emulator p95 improves by about61%; scroll remains variable. Both Android channels pass functional tests, and iOS simulator tests pass. ARM Mac is target/package verified; Intel Mac also passes launch/quit. Physical devices, signing/notarization and stores remain separate. Windows/Linux packages remain in [preview.1](docs/distribution/preview-0.1.1.md). No stable release is published yet.
 
 - [中文说明](README_zh.md)
+- [Documentation index and current checkpoint](docs/README.md)
 - [Requirements](docs/requirements.md) · [Roadmap](ROADMAP.md) · [Platforms](docs/platforms.md)
 - [Architecture](docs/architecture.md) · [API v1](contracts/api-v1.md) · [Modules](docs/modules.md)
 - [Branding](docs/branding.md) · [Design system](DESIGN.md) · [Package size and runtime](docs/distribution/size-and-runtime.md)
@@ -40,7 +41,7 @@ cargo run -p share-cli --locked -- \
 
 Other devices use the sharing computer's LAN address. An access key protects all file APIs when configured. HTTP does not encrypt the key or transferred files. Select `--modules files` to disable upload and management routes. Run `share-server --help` for transfer limits and alternate product configuration.
 
-Current source includes English, Simplified Chinese and Traditional Chinese, system-language selection and four local themes, with neutral Slate/Indigo as the default. Changing language/theme preserves file and transfer state. These additions and the optional-key write policy are unreleased source changes; the existing preview downloads retain their earlier behavior.
+Current source includes English, Simplified Chinese and Traditional Chinese, system-language selection and four local themes, with neutral Slate/Indigo as the default. Changing language/theme preserves file and transfer state. These features and the optional-key write policy are included in preview.4. Older downloads retain their documented behavior.
 
 ## Use the desktop host
 
@@ -93,7 +94,7 @@ passes a 5-hour 3-minute run with 362 verified transfer cycles and zero failures
 iPhone/iPad short functional suites pass; prolonged iOS automation remains
 limited by simulator control/focus failures.
 
-The unreleased Apple source defaults to port **5050**. An occupied port advances
+The current Apple source and preview.4 macOS packages default to port **5050**. An occupied port advances
 by one, with at most 20 consecutive bind attempts; native setup retains the
 successful port for the next start. Always use the actual displayed address.
 Rejected uploads explicitly close HTTP/1.x connections so subsequent operations
@@ -142,7 +143,7 @@ The [GitHub workflow](.github/workflows/ci.yml) has one repository-wide queue: L
 
 Android preview.2 comes from [CI 43704226914 at 4dd4b51](https://github.com/zocs/inout-next/actions/runs/43704226914), with all six targets passing serially. The signed arm64 APK is 15.39MiB; its [guide](docs/distribution/android-preview.md) records exact bytes/checksums, 32 native tests per desktop target, 53 tool/91 browser/seven Kotlin cases and the separate emulator runtime evidence.
 
-The unreleased localization/live-policy checkpoint passes [CI 43744797175 at abeabd1](https://github.com/zocs/inout-next/actions/runs/43744797175) across all six serial targets. Every desktop target passes 33 native tests; Linux also passes 53 tool and 131 browser cases, and Android passes seven Kotlin cases plus locked arm64 compilation and actual APK inspection. The five server ZIPs, six desktop packages and unsigned APK match that run's 36 tested web resources. [Platform status](docs/platforms.md) records core-test counts and remaining device gates; [package measurements](docs/distribution/size-and-runtime.md) distinguish this checkpoint from the published previews.
+The earlier localization/live-policy source checkpoint passes [CI 43744797175 at abeabd1](https://github.com/zocs/inout-next/actions/runs/43744797175) across all six serial targets. Every desktop target passes 33 native tests; Linux also passes 53 tool and 131 browser cases, and Android passes seven Kotlin cases plus locked arm64 compilation and actual APK inspection. The five server ZIPs, six desktop packages and unsigned APK match that run's 36 tested web resources. [Platform status](docs/platforms.md) records core-test counts and remaining device gates; [package measurements](docs/distribution/size-and-runtime.md) distinguish this checkpoint from the published previews.
 
 ```sh
 cargo build -p share-cli --release --locked

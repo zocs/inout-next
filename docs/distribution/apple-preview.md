@@ -2,8 +2,8 @@
 
 The 0.1.1 preview source provides a transitional Tauri macOS host and an iOS
 foreground host using the same Rust file service. Next.js remains the HTTP file
-manager. These hosts do not adopt the planned Rust renderer. Existing published
-desktop and Android previews keep their earlier behavior; no iOS download or
+manager. These hosts do not adopt the planned Rust renderer. The current [preview.4](preview-0.1.1-4.md) publishes both macOS architectures;
+older desktop and Android previews keep their earlier behavior; no iOS download or
 store candidate is released.
 
 ## Sharing behavior
@@ -106,7 +106,7 @@ explicitly records that no native controls or physical device were tested.
 A signed archive, provisioning and installed-device verification are separate.
 
 On an Intel macOS 26.7.3 host, 62 core and 34 native Rust tests and both strict
-Clippy suites pass. The native .app/DMG build, exact 36-resource package check,
+Clippy suites pass. The earlier native .app/DMG build, exact 36-resource package check,
 system-library dependency check, relocated 1060×760 window and native exit-code
 zero check pass. Full macOS XCUITest is blocked because system Automation Mode
 is disabled and enabling it requires local user authentication.
@@ -119,8 +119,8 @@ native-control tests on both iPhone and iPad Pro 13-inch simulator profiles.
 They cover 2 MiB upload/full-download/suffix Range bytes,
 collision/traversal and unkeyed-delete rejection, keyed directory creation,
 file copy/rename/delete, restart persistence, Home/listener closure/manual
-restart, and Stop during an incomplete 16 MiB upload. Its 36 packaged web files
-match the tested export byte for byte. Dynamic dependencies are Apple system
+restart, and Stop during an incomplete 16 MiB upload. That earlier checkpoint
+used36 packaged web files matching its tested export byte for byte. Dynamic dependencies are Apple system
 libraries, with no absolute build-directory Rust library.
 
 The workflow schedules iOS after the serial macOS matrix, using checksum-pinned

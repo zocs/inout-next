@@ -6,7 +6,7 @@ The CLI's `--key-file` and native access-key generator provide HTTP authenticati
 
 ## Reusing FileInfra's Android certificate
 
-Different Android package IDs can use the same signing certificate. FileInfra uses `cc.merr.fileinfra`; the candidate identity for this project is `io.github.zocs.inoutnext`. With these different IDs, the applications install independently, keep separate application data and do not replace each other. Reusing the certificate does not migrate FileInfra data or make inout an update to FileInfra.
+Different Android package IDs can use the same signing certificate. FileInfra uses `cc.merr.fileinfra`; the canonical direct identity for this project is `io.github.zocs.inoutnext`. With these different IDs, the applications install independently, keep separate application data and do not replace each other. Reusing the certificate does not migrate FileInfra data or make inout an update to FileInfra.
 
 [Android signing guidance](https://developer.android.com/studio/publish/app-signing#considerations) allows certificate reuse across related applications. Updates still need the same package identity, an acceptable signing certificate or supported rotation lineage, and an appropriate higher version code. A shared certificate can also establish trust for [signature-level permissions](https://developer.android.com/guide/topics/permissions/overview#signature_permissions); review any exported components and such permissions explicitly. It does not automatically grant access to another application's private files. Sharing a private key also makes both applications depend on that key's protection and recovery.
 
@@ -35,7 +35,7 @@ certificate, which can be compared with the actual released FileInfra APK.
 
 Current Android background source preserves the existing `.preview` channel.
 An explicit direct build uses canonical `io.github.zocs.inoutnext`, installs
-alongside preview and can adopt a separately chosen FileInfra certificate
+alongside preview and uses the verified FileInfra certificate in preview.4
 without breaking preview upgrades. This does not migrate files. Every later
 update to the direct app must preserve that channel's package and signing
 continuity. Play upload-key reuse does not alone prove installed-app certificate
@@ -43,7 +43,7 @@ continuity. The [background guide](android-background.md) records build scope.
 
 ## Apple source builds
 
-The local iOS source composition uses the canonical Bundle ID and explicit build number 100001, compiles a statically linked simulator app and uses only local simulator test-runner signing. No production team/profile/certificate, signed device archive or TestFlight upload is established. The Intel macOS source app/DMG and relocated native launch/quit check likewise do not establish publisher signing/notarization, installed upgrades or a sandboxed store profile. See [Apple source validation](apple-preview.md).
+The local iOS source composition uses the canonical Bundle ID and explicit build number 100002, compiles a statically linked simulator app and uses only local simulator test-runner signing. No production team/profile/certificate, signed device archive or TestFlight upload is established. The Intel macOS source app/DMG and relocated native launch/quit check likewise do not establish publisher signing/notarization, installed upgrades or a sandboxed store profile. See [Apple source validation](apple-preview.md).
 
 ## Channels and platforms
 

@@ -1,6 +1,6 @@
 # Privacy Data Inventory
 
-Implementation scope updated: 2026-12-19; store-policy baseline checked 2026-11-16. Scope: [current direct preview.4](preview-0.1.1-4.md), [desktop preview.1](preview.md), [Android foreground preview.2](android-preview.md), unreleased Apple private-storage foreground source, language/theme preferences, process-local transfer observations, native diagnostics and configurable inout branding. The planned Rust GUI keeps Next.js for HTTP browsers; current Tauri packages remain transitional. This is preparation for channel-specific disclosures, **not a published privacy policy, completed store form or exhaustive third-party privacy audit**. See [store readiness](store-readiness.md) and [official sources](store-sources.json).
+Implementation scope updated: 2026-12-19; store-policy baseline checked 2026-11-16. Scope: [current direct preview.4](preview-0.1.1-4.md), [desktop preview.1](preview.md), [Android foreground preview.2](android-preview.md), published macOS packages and unreleased iOS private-storage foreground source, language/theme preferences, process-local transfer observations, native diagnostics and configurable inout branding. The planned Rust GUI keeps Next.js for HTTP browsers; current Tauri packages remain transitional. This is preparation for channel-specific disclosures, **not a published privacy policy, completed store form or exhaustive third-party privacy audit**. See [store readiness](store-readiness.md) and [official sources](store-sources.json).
 
 ## Current First-Party Data Paths
 
@@ -9,7 +9,7 @@ queries are serialized, skipped while hidden and reconciled on return. Equal
 snapshots avoid rendering work, and QR generation remains local. UI polling does
 not own or stop the Android foreground sharing session.
 
-Unreleased source stores only validated language/theme choices in product-independent browser localStorage keys; storage denial leaves session preferences usable. The Rust transfer control keeps relative file paths, IDs, kinds, sizes/counts, policy revisions and times in memory, bounded to 1,024 active and 200 terminal records. It supplies no public HTTP history route, background sampler or telemetry; records are not durable crash-recovery state. Native history/live-setting UI remains pending. Permission-only edits retain sessions, while key replacement invalidates old credentials for new admissions and leaves admitted work on its prior snapshot.
+Current preview.4 source stores only validated language/theme choices in product-independent browser localStorage keys; storage denial leaves session preferences usable. The Rust transfer control keeps relative file paths, IDs, kinds, sizes/counts, policy revisions and times in memory, bounded to 1,024 active and 200 terminal records. It supplies no public HTTP history route, background sampler or telemetry; records are not durable crash-recovery state. Native history/live-setting UI remains pending. Permission-only edits retain sessions, while key replacement invalidates old credentials for new admissions and leaves admitted work on its prior snapshot.
 
 | Data | Processing and destination | Persistence / user control | Source / evidence boundary |
 | --- | --- | --- | --- |

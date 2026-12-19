@@ -1,5 +1,8 @@
 # Package size and runtime
 
+Current release measurements are in [preview.4 packages](#011-preview4-packages-and-ui-measurements).
+Earlier tables retain their own source/export and runtime scope.
+
 Measurements record experimental checkpoints from 2026-11-15–16, with desktop-package comparisons against [FileInfra 0.5.13](https://github.com/zocs/FileInfra/releases/tag/v0.5.13). Sizes use MiB (1,048,576 bytes). Archive size, uncompressed executable size, system dependencies and process memory are different quantities. Local builds and verified CI packages are identified separately below. [Desktop preview.1](preview.md) and [Android preview.2](android-preview.md) distribute separate verified CI packages; no stable release is published yet.
 
 ## Local desktop checkpoint
@@ -80,11 +83,11 @@ These are cache-warm localhost samples, not universal speed guarantees. The earl
 
 The built-in native test separately caps reads at 64 MiB and provides a local timing sample, not this checksum-verified comparison. Tauri GUI startup, total application/child-webview memory, native IPC, physical LAN, cold disk, slow clients and mobile performance still need matched target measurements. FileInfra's server already uses Rust; replacing its Flutter shell does not itself accelerate file transfers. ETag/If-Range validation, durable resume and feature/platform parity remain incomplete.
 
-## Current source web export
+## Earlier localization source web export
 
-The locally verified localization/permission integration exports 36 files totalling 1,084,605 bytes. JavaScript totals 1,011,194 raw bytes and 312,634 gzip bytes, measured separately per file. The same export passes 131 Chromium cases, including locale/theme changes during a real upload and public-write/action-visibility checks. These figures describe the current local source export; the earlier release-package measurements above retain their own exports and provenance.
+The locally verified localization/permission integration exports 36 files totalling 1,084,605 bytes. JavaScript totals 1,011,194 raw bytes and 312,634 gzip bytes, measured separately per file. The same export passes 131 Chromium cases, including locale/theme changes during a real upload and public-write/action-visibility checks. These figures describe that earlier local source export; the earlier release-package measurements above retain their own exports and provenance.
 
-## Current CI packages
+## Earlier localization CI packages
 
 [CI 43744797175 at abeabd1](https://github.com/zocs/inout-next/actions/runs/43744797175) completes all six serial targets on 2026-11-16. Its own tested export has 36 files / 1,084,607 bytes, including 1,011,196 raw JavaScript bytes and 312,635 gzip bytes measured separately per file. The source passes 131 Chromium cases, with no skipped, unexpected or flaky results. Downloaded packages are checked against this export, separately from the local export and earlier releases above.
 
@@ -97,7 +100,7 @@ The locally verified localization/permission integration exports 36 files totall
 | macOS Intel | 1.55MiB | 4.28MiB DMG |
 | Android arm64 | — | 15.35MiB unsigned APK |
 
-The unsigned APK is **16,099,144 bytes**, with one 13,254,104-byte arm64 Rust library and the same 36 indexed web resources. Exact manifest, single-ABI, ELF/native ZIP alignment and two locked compilation children pass inspection; signature/install/device/16 KiB runtime acceptance is separate. The desktop packages still use Tauri and their platform webviews, with the same dependency/offline/old-Linux boundaries above. These CI artifacts are an unreleased source checkpoint; the separately signed 15.39MiB Android preview.2 and published desktop preview.1 retain their own package provenance.
+The unsigned APK is **16,099,144 bytes**, with one 13,254,104-byte arm64 Rust library and the same 36 indexed web resources. Exact manifest, single-ABI, ELF/native ZIP alignment and two locked compilation children pass inspection; signature/install/device/16 KiB runtime acceptance is separate. The desktop packages still use Tauri and their platform webviews, with the same dependency/offline/old-Linux boundaries above. These CI artifacts belong to an earlier source checkpoint; the separately signed 15.39MiB Android preview.2 and published desktop preview.1 retain their own package provenance.
 
 ## Rust-rendered GUI evaluation
 
@@ -105,9 +108,9 @@ The [native GUI evaluation](../native-gui.md) records a separate exploratory Lin
 
 Populated render-callback medians are 125.96/181.08 ms, before OS presentation. Single-executable ZIPs are 5.01/7.85 MiB and idle process PSS is 46.32/48.09 MiB. These are concrete probe measurements, excluding static Next assets, external libraries/fonts, installed runtime cost and complete GPU allocations. Selected font faces/layouts and active render cadence differ; there is no normalized FPS/CPU ranking, cold-start result or mobile/Windows/Apple package acceptance. The reported animation sample slice is post-transfer. No Rust-rendered application preview is released; existing Tauri package sizes above remain separate.
 
-## Current Apple source scope
+## Earlier Apple source scope
 
-The current local packages contain the same 36-file / 1,086,389-byte export.
+Those earlier local packages contain the same 36-file / 1,086,389-byte export.
 Both DMGs pass read-only mounted inspection, executable CPU, exact-resource and
 system-library checks. The unsigned iPhoneOS app passes static-link/import and
 resource inspection. These are build/package measurements, separate from

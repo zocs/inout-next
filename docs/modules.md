@@ -81,7 +81,10 @@ Uploads use a module-owned sequential XHR queue with progress, cancellation, err
 
 This is composition through stable interfaces plus configurable availability. Native ABI plugin loading, hot-unloading active transfer modules and third-party executable plugins require a separate lifecycle/security design.
 
-The planned [network recommendation module](network-selection.md) separates platform snapshots/events, a deterministic address selector and QR rendering. It consumes the actual listener port and explicit user choice; it does not alter HTTP/file modules or running interface bindings. Missing platform metadata must produce conservative labels and recommendations. The current desktop composition only lists IPv4 LAN addresses; this selector and QR flow are not implemented.
+The planned [network recommendation module](network-selection.md) separates platform snapshots/events, a deterministic address selector and QR rendering. It consumes the actual listener port and explicit user choice; it does not alter HTTP/file modules or running interface bindings. Missing platform metadata must produce conservative labels and recommendations. Current private-storage mobile controls implement address open/copy and
+manually selected LAN QR; encoding is independently decoded in browser tests.
+Desktop still lists IPv4 LAN addresses. The automatic selector, interface
+classification and network-event subscriptions remain pending.
 
 ## Native diagnostic extension
 

@@ -1,6 +1,7 @@
 # Desktop preview
 
-This guide describes the published preview.1 packages. Current unreleased
+This guide preserves the 0.1.0-preview.1 packages. Current
+[preview.4](preview-0.1.1-4.md) supplies updated macOS packages;
 [Apple source builds](apple-preview.md) add iOS simulator/device compilation,
 neutral layout and default port 5050 with consecutive-port fallback. For the
 older macOS download, select port 5050 explicitly to avoid the common port 5000

@@ -110,11 +110,11 @@ Rust GUI 选型另见[原生评估](../native-gui.md)。egui 需要 Android Game
 
 ## Apple 源码验证补充
 
-[Apple 源码指南](apple-preview.md)记录 Intel macOS 的 app/DMG、资源和系统依赖检查、移动目录窗口启动与原生正常退出，以及 iOS 26.5 x86_64 静态模拟器包的三项真实原生测试。iOS 仅共享应用私有目录，前台之外停止，不声明无限后台服务；目录授权、真实局域网权限、IPv6、VoiceOver、签名与商店仍待验收。macOS 完整控件自动测试受系统 Automation Mode 授权限制。新 iOS CI 阶段已配置在 macOS 串行矩阵之后，尚无新远程通过记录。此处更新实现状态，不更新 2026-11-14 的政策核查日期，也不清除 S1–S7。
+[Apple 源码指南](apple-preview.md)记录 Intel macOS 的 app/DMG、资源和系统依赖检查、移动目录窗口启动与原生正常退出，以及 iOS 26.5 x86_64 静态模拟器包的三项真实原生测试。iOS 仅共享应用私有目录，前台之外停止，不声明无限后台服务；目录授权、真实局域网权限、IPv6、VoiceOver、签名与商店仍待验收。macOS 完整控件自动测试受系统 Automation Mode 授权限制。iOS CI 阶段已配置在 macOS 串行矩阵之后；preview.1 的[独立 Intel 流水线](https://github.com/zocs/inout-next/actions/runs/49889938701)已通过构建、安装及三项原生测试，preview.4 另有本地 iOS26.5 验证。此处更新实现状态，不更新 2026-11-14 的政策核查日期，也不清除 S1–S7。
 
 ## 已落实的早期准备与尚未通过的关卡
 
-当前落实：本报告、官方来源清单、[隐私数据清单](privacy-data-inventory.md)、需求/架构/模块/品牌/平台/路线图中的商店约束；`.gitignore` 排除 Apple `.p8`/`.p12`/provisioning profile、签名本机配置和商店二进制。生产身份仍是 `io.github.zocs.inoutnext`，Android 直接预览独立使用 `.preview`、显式 `versionCode=100001` 和保留的预览证书；未导入 FileInfra/生产密钥，未完成商店注册。显示改名不自动更改包名、签名或安装身份。
+当前落实：本报告、官方来源清单、[隐私数据清单](privacy-data-inventory.md)、需求/架构/模块/品牌/平台/路线图中的商店约束；`.gitignore` 排除 Apple `.p8`/`.p12`/provisioning profile、签名本机配置和商店二进制。生产身份仍是 `io.github.zocs.inoutnext`。旧 Android 前台预览使用 `.preview`、构建号100001及独立预览证书；当前 preview.4 direct 使用 canonical 包名、构建号100006和已核对的 FileInfra 证书，私钥未导出，商店注册与真机升级仍待验收。显示改名不自动更改包名、签名或安装身份。
 
 [Android 前台 preview.2](android-preview.md) 已实现私有共享目录、原始网页资源校验、前后台停止/手动重启和能力约束。[CI 43704226914](https://github.com/zocs/inout-next/actions/runs/43704226914) 六个目标串行通过；其 arm64 APK 经独立预览证书签名后为15.39MiB，manifest、单 ABI、全部资源、ELF/native ZIP 16 KiB 对齐和签名检查通过。相同应用源码的 API36 x86_64/4 KiB 模拟器 APK 通过实际 HTTP/浏览器操作与生命周期验证。真实 arm64、16 KiB 运行、双设备 Wi-Fi、API24/WebView、AAB 和商店签名仍须分别验收，不能由对齐检查或模拟器结果替代。
 
@@ -122,7 +122,7 @@ Rust GUI 选型另见[原生评估](../native-gui.md)。egui 需要 Android Game
 
 | Gate | 要交付的可核查结果 | 当前状态 |
 | --- | --- | --- |
-| S1 身份与渠道 | 所有渠道包名/Bundle ID、归属、版本递增、签名指纹/持有人/备份及迁移记录；密钥别名不随品牌同步 | 稳定桌面身份、Android 预览 ID/构建号/证书已有；生产渠道、商店注册与升级/迁移未验收 |
+| S1 身份与渠道 | 所有渠道包名/Bundle ID、归属、版本递增、签名指纹/持有人/备份及迁移记录；密钥别名不随品牌同步 | 稳定桌面身份、独立 preview/direct 包名及签名连续性已有；direct100006签名通过，商店注册与真机升级/迁移未验收 |
 | S2 原生存储与服务 | SAF/security-scoped 提供者、真实权限、失败/撤销处理、后台/超时/停止与清理，按能力隐藏无法安全实现的操作 | Android app-private dataSync/通知停止/重建/后台模拟器通过；iOS 私有前台模拟器通过；SAF、Android 真机/权限拒绝/超时、iOS 目录授权与 Apple 沙盒仍待完成 |
 | S3 原生产物与兼容 | 实际 target/manifest/ABI/16 KB/IPv6/WebView、签名/沙盒/资源检查以及最低与当前系统设备记录 | 桌面 target CI、Android 直接 APK 包检查与 x86_64/4 KiB 模拟器已有；arm64/16 KiB/最低 OS/双设备与商店产物未验收 |
 | S4 隐私与安全 | 最终依赖/数据流、公开隐私政策/联系入口、应用内访问、两家表单、必要 manifest/SDK、传输加密/配对/撤销设计与测试 | 当前数据清单已建立；HTTP 明文、政策发布/原生隐私清单及商店表单未完成 |

@@ -1,10 +1,12 @@
 # Requirements
 
-Status: experimental 0.1.1 source, 2026-12-18; [desktop preview.1](distribution/preview.md) and [Android foreground preview.2](distribution/android-preview.md) retain their separate earlier packages and usage scopes. App display name: **inout**; repository/distribution slug: **inout-next**. Display branding is configured independently in `product.json`. Current build/runtime readiness is recorded in [platforms](platforms.md), delivery costs in [package size and runtime](distribution/size-and-runtime.md). Android physical arm64/16 KiB/network acceptance and iOS device/security-scoped/store acceptance remain pending. No stable release is published yet.
+Status: experimental 0.1.1 source, 2026-12-19; current
+[preview.4](distribution/preview-0.1.1-4.md) includes signed Android direct and
+Intel/Apple Silicon macOS packages; [desktop preview.1](distribution/preview.md) and [Android foreground preview.2](distribution/android-preview.md) retain their separate earlier packages and usage scopes. App display name: **inout**; repository/distribution slug: **inout-next**. Display branding is configured independently in `product.json`. Current build/runtime readiness is recorded in [platforms](platforms.md), delivery costs in [package size and runtime](distribution/size-and-runtime.md). Android physical arm64/16 KiB/network acceptance and iOS device/security-scoped/store acceptance remain pending. No stable release is published yet.
 
 ## Product goal
 
-One device starts a Rust HTTP file service for a chosen desktop directory or the mobile foreground previews' app-private storage. Other devices browse and manage its files through a modern Next.js interface without installing an application. The final application uses a Rust-rendered native GUI; Next.js is the HTTP/browser manager. Current CLI/Tauri/Android compositions remain transitional while [native renderer evaluation](native-gui.md) proves the required targets and input/accessibility behavior.
+One device starts a Rust HTTP file service for a chosen desktop directory or the mobile hosts' app-private storage. Other devices browse and manage its files through a modern Next.js interface without installing an application. The final application uses a Rust-rendered native GUI; Next.js is the HTTP/browser manager. Current CLI/Tauri/Android compositions remain transitional while [native renderer evaluation](native-gui.md) proves the required targets and input/accessibility behavior.
 
 ## Experience carried forward
 
@@ -14,7 +16,9 @@ Retain a configurable dot-matrix product wordmark and a smooth, lightweight star
 
 Initial readiness includes usable authentication, native setup and connection-error recovery, rather than requiring sharing to be active. Escape can dismiss the waiting presentation without stopping the service. Navigation and Start/Stop must not replay it, and cleanup must not retain startup timers/listeners. Visual removal follows computed CSS transition durations/delays with a one-second ceiling, never blocking ready controls; initial/live reduced motion ends cleanup immediately at readiness. Measure real native frame times before asserting device-level smoothness.
 
-CLI/native startup defaults to 5050, retries only address-in-use failures across at most 20 consecutive ports without overflow, reports its actual listener and retains that port for the next native start. Planned connection improvements retain this automatic consecutive-port fallback and improve the default sharing address. [Network and QR requirements](network-selection.md) combine explicit user choice, confirmed hotspot state, recent physical-network changes and actual successful use, with conservative handling of VPN/virtual/unknown interfaces. Recommendations change presentation rather than the running listener, use its actual port and require separate platform and two-device validation. The current host has an address list; QR generation and recommendation are not implemented.
+CLI/native startup defaults to 5050, retries only address-in-use failures across at most 20 consecutive ports without overflow, reports its actual listener and retains that port for the next native start. Planned connection improvements retain this automatic consecutive-port fallback and improve the default sharing address. [Network and QR requirements](network-selection.md) combine explicit user choice, confirmed hotspot state, recent physical-network changes and actual successful use, with conservative handling of VPN/virtual/unknown interfaces. Recommendations change presentation rather than the running listener, use its actual port and require separate platform and two-device validation. The current host implements address opening/copying and independently decoded
+LAN QR generation with manual address selection. Network classification, event
+subscriptions and automatic recommendation remain pending.
 
 ## Initial functional requirements
 
