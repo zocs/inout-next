@@ -3,12 +3,13 @@
 import { useI18n } from "@/i18n/provider";
 
 import { invoke } from "@tauri-apps/api/core";
-import { Eye, EyeOff, FolderOpen, Play, Square } from "lucide-react";
+import { Eye, EyeOff, FolderOpen, Play, Square, HardDrive, ShieldCheck } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import product from "@/generated/product.json";
 import { Header } from "./file-manager";
 import { Wordmark } from "./branding";
 import { SharingAddresses } from "./sharing-addresses";
+import { SharingHelp } from "./sharing-help";
 import { presentError, type PresentationMessage } from "@/i18n/catalog";
 
 const DiagnosticPanel = lazy(() => import("@/features/diagnostics/panel"));
@@ -219,52 +220,48 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
   return <>
     <Header product={product} onBrandActivate={activateBrand} touchFriendly={privateStorage} />
     <main className={`host-main${privateStorage ? " host-touch" : ""}`}>
-      <div className="host-heading"><h2>{privateStorage ? t("Share files") : t("Share a folder")}</h2><p>{privateStorage
-        ? t("Use this app’s storage to share files with another device on your local network.")
-        : t("Choose the files this device makes available, then open the file manager or connect from another device.")}</p></div>
-      {capabilities.foregroundOnly && <p className="notice" role="note">{t("Keep this app on screen. Sharing stops when it goes into the background. Return here and start sharing again.")}</p>}
-      {capabilities.backgroundSharing && <p className="host-lifetime" role="note">{t(status?.running ? "Background sharing is active. Use Stop sharing or the notification to stop." : "You can switch to another app while sharing. Android may stop long-running sessions.")}</p>}
+      <div className="host-heading"><h2>{privateStorage ? t("Share files") : t("Share a folder")}</h2></div>
+      {capabilities.foregroundOnly && <p className="notice" role="note">{t("Keep this app open while sharing.")}</p>}
       <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">{status ? status.running ? t("Sharing is active.") : t("Sharing is stopped.") : ""}</p>
       {error && <p className="notice error" role="alert">{renderMessage(error)}</p>}
       {!status ? <>{error || busy ? <button ref={retryControl} type="button" className="button button-secondary" disabled={busy} onClick={(event) => void retry(event.currentTarget)}>{busy ? t("Connecting…") : t("Try again")}</button>
         : <p role="status">{t("Connecting to native controls…")}</p>}</> : <div className="host-layout">
-        <aside className="host-connection" data-compact={privateStorage && !status.running || undefined} aria-labelledby="connection-title"><h3 id="connection-title">{status.running ? t("Sharing is active") : t("Ready when you are")}</h3>
-          {status.running ? <><p>{capabilities.openManager ? t("Open the file manager on this device to browse and transfer files.") : t("Open a local network address on another device to upload, browse and manage files.")}</p>
-            {capabilities.openManager && <button className="button button-primary" disabled={busy} onClick={() => void act(async () => { await invoke("open_manager"); })}>{t("Open file manager")}</button>}
+        <aside className="host-connection" data-running={status.running} data-compact={privateStorage && !status.running || undefined} aria-labelledby="connection-title"><h3 id="connection-title"><span className="sharing-state-dot" aria-hidden="true" />{status.running ? t("Sharing is active") : t("Ready when you are")}</h3>
+          {status.running ? <>
             <SharingAddresses key={status.managerUrl} localAddress={capabilities.foregroundOnly ? null : status.managerUrl} addresses={status.addresses} nativeClipboard={!!capabilities.backgroundSharing} allowOpen={!capabilities.foregroundOnly} />
-            <p className="muted">{capabilities.openManager ? t("Share a local network address and the access key with the person connecting. Closing the file manager stops sharing.") : capabilities.foregroundOnly ? t("Share the address and any access key with the person connecting. Keep this app on screen while transferring.") : t("Background sharing is active. Use Stop sharing or the notification to stop.")}</p>
-          </> : !privateStorage && <p>{t("Select a folder and start sharing. Files stay on this device.")}</p>}
+            {capabilities.openManager && <button className="button button-primary" disabled={busy} onClick={() => void act(async () => { await invoke("open_manager"); })}>{t("Open file manager")}</button>}
+            {capabilities.backgroundSharing && <p className="host-session-note" role="note">{t("Background sharing on")}</p>}
+          </> : <p className="host-session-note">{t("Start sharing to connect another device.")}</p>}
         </aside>
         <form className="host-settings" onSubmit={start}>
-          <section className="host-section" aria-labelledby="host-folder-title"><h3 id="host-folder-title">{privateStorage ? t("App storage") : t("Shared folder")}</h3>
-            <p className="host-root">{privateStorage ? t("Files uploaded here stay in this app. Uninstalling removes them.") : status.root ?? t("No folder selected")}</p>
+          <div className="form-actions">{status.running
+            ? <button key="stop" ref={stopControl} type="button" className="button button-secondary" disabled={busy} onClick={() => void change("stop_service")}><Square size={16} aria-hidden="true" />{busy ? t("Working…") : t("Stop sharing")}</button>
+            : <button key="start" ref={startControl} type="submit" className="button button-primary" disabled={busy || !ready}><Play size={17} aria-hidden="true" />{busy ? t("Working…") : t("Start sharing")}</button>}
+          </div>
+          <section className="host-section" aria-labelledby="host-folder-title"><h3 id="host-folder-title"><HardDrive size={18} aria-hidden="true" />{privateStorage ? t("App storage") : t("Shared folder")}</h3>
+            {!privateStorage && <p className="host-root">{status.root ?? t("No folder selected")}</p>}
             {capabilities.chooseFolder && <button ref={folderControl} type="button" className="button button-secondary" disabled={busy || status.running} onClick={() => void change("choose_folder")}><FolderOpen size={18} aria-hidden="true" />{t("Choose folder")}</button>}
-            {status.running && <p className="muted">{capabilities.chooseFolder ? t("Stop sharing to change the folder or access settings.") : t("Stop sharing to change access settings.")}</p>}
+            {privateStorage && <p className="host-session-note">{t("Files on this device")}</p>}
           </section>
           <fieldset className="host-section host-options" disabled={busy || status.running}><legend>{t("Access settings")}</legend>
             {status.running && !settings ? <p className="muted">{t("Active settings are unavailable. Stop sharing to configure a new session.")}</p> : <>
             {capabilities.openManager && <>
               <label className="checkbox-field"><input type="checkbox" checked={shownNetwork} onChange={(event) => setNetwork(event.target.checked)} />{t("Share on the local network")}</label>
-              <p className="muted">{shownNetwork ? t("Other devices can connect using this device’s local network address.") : t("Only browsers on this device can connect.")}</p>
             </>}
             <label className="field host-port">{t("Port")}<input type="number" min="0" max="65535" step="1" required value={shownPort} onChange={(event) => setPort(event.target.value)} /></label>
-            <p className="muted">{t("Use 0 to choose an available port.")}</p>
             <div className="host-permissions"><label className="checkbox-field"><input type="checkbox" checked={shownUploads} onChange={(event) => setUploads(event.target.checked)} />{t("Allow uploads")}</label>
               <label className="checkbox-field"><input type="checkbox" checked={shownManage} onChange={(event) => setManage(event.target.checked)} />{t("Allow file management")}</label></div>
             </>}
           </fieldset>
-          <section className="host-section" aria-labelledby="host-key-title"><h3 id="host-key-title">{t("Access key")}</h3>
-            <p className="muted">{t("Optional for uploads and file management. Deleting files requires an access key.")}</p>
-            {settings?.authRequired && !shownKey && <p className="muted">{t("An access key is configured on this device. Stop sharing to enter or generate a new key.")}</p>}
-            {settings && !settings.authRequired && <p className="muted">{t("No access key is set for this sharing session.")}</p>}
+          <section className="host-section" aria-labelledby="host-key-title"><h3 id="host-key-title"><ShieldCheck size={18} aria-hidden="true" />{t("Access key")}</h3>
+            {settings?.authRequired && !shownKey && <p className="host-session-note">{t("An access key is configured.")}</p>}
+            {!settings?.authRequired && <p className="host-session-note">{t("Optional · required to delete files")}</p>}
             <div className="host-key-row"><label className="field"><span className="visually-hidden">{t("Access key")}</span><input type={showKey ? "text" : "password"} autoComplete="off" value={shownKey} disabled={busy} readOnly={status.running} onChange={(event) => setKey(event.target.value)} /></label>
               <button type="button" className="icon-button" aria-label={showKey ? t("Hide access key") : t("Show access key")} aria-pressed={showKey} disabled={busy || (status.running && !shownKey)} onClick={() => setShowKey((value) => !value)}>{showKey ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}</button></div>
             <button type="button" className="button button-secondary" disabled={busy || status.running} onClick={() => void act(async () => { const next = await invoke<string>("create_access_key"); if (mounted.current) setKey(next); })}>{t("Generate access key")}</button>
           </section>
-          <div className="form-actions">{status.running
-            ? <button key="stop" ref={stopControl} type="button" className="button button-secondary" disabled={busy} onClick={() => void change("stop_service")}><Square size={16} aria-hidden="true" />{busy ? t("Working…") : t("Stop sharing")}</button>
-            : <button key="start" ref={startControl} type="submit" className="button button-primary" disabled={busy || !ready}><Play size={17} aria-hidden="true" />{busy ? t("Working…") : t("Start sharing")}</button>}
-          </div>
+          <SharingHelp privateStorage={privateStorage} foregroundOnly={capabilities.foregroundOnly} backgroundSharing={!!capabilities.backgroundSharing} openManager={capabilities.openManager} />
+
         </form>
       </div>}
       {diagnosticsOpen && <Suspense fallback={<p role="status">{t("Loading local diagnostics…")}</p>}><DiagnosticPanel serviceRunning={!!status?.running} onClose={closeDiagnostics} /></Suspense>}

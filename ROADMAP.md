@@ -1,5 +1,7 @@
 # Roadmap
 
+Current build checkpoint: [0.1.1-preview.5](docs/distribution/preview-0.1.1-5.md) adds the frosted connection UI and locally built Intel macOS/iOS ARM64 plus Linux/Android ARM64 artifacts. Android and iOS artifacts are unsigned; compilation, package inspection and actual device/installation validation remain separate. See the release guide for exact scopes.
+
 Current public checkpoint: [0.1.1-preview.4](docs/distribution/preview-0.1.1-4.md),
 2026-12-19. Next priorities are repeatable scrolling profiles and targeted UI
 improvements, physical Android upgrade/background/battery validation, and
@@ -59,6 +61,17 @@ The final Rust-renderer selection remains independent.
 - LinuxARM64 runtime and an explicit Ubuntu18.04/glibc2.27/WebKitGTK compatibility strategy.
 
 ## Connection experience
+
+Current preview.5 presentation uses frosted materials, concise states and a
+sharing-help disclosure. Start/Stop precedes settings instead of floating over
+them. Validate material rendering and energy on target WebViews/native devices;
+browser blur/contrast fallback checks do not establish device performance.
+
+Preview.5 source now puts the larger QR/primary address first, collapses secondary
+addresses and supplies explicit primary switching and an enlarged scan view. The
+finite pixel startup signal preserves immediate readiness and reduced motion.
+Platform launch-screen artwork, renderer continuity and physical motion/scan
+validation remain open; these source changes do not update preview.4 artifacts.
 
 - Preserve bounded consecutive-port fallback, actual-address display and the preferred port for the next start, with controlled app-owned shutdown.
 - Retain implemented address open/copy and manually selected LAN QR; add modular

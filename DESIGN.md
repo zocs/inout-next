@@ -100,11 +100,62 @@ components:
 
 # Design System: inout
 
+Current build checkpoint: [0.1.1-preview.5](docs/distribution/preview-0.1.1-5.md) adds the frosted connection UI and locally built Intel macOS/iOS ARM64 plus Linux/Android ARM64 artifacts. Android and iOS artifacts are unsigned; compilation, package inspection and actual device/installation validation remain separate. See the release guide for exact scopes.
+
 ## Overview
 
-**Creative North Star: "Quiet file workspace"**
+### Current preview.5 material and content contract
 
-The quiet file workspace gives inout neutral surfaces, charcoal text and restrained indigo actions. Familiar file controls, compact rows and quiet tonal surfaces make names, access settings and transfer states easy to scan. System typography keeps the interface local and readable.
+The current UI is a frosted file workspace inspired by Microsoft's
+[Fluent materials](https://fluent2.microsoft.design/material) and macOS window
+hierarchy. It keeps the local pixel wordmark and existing accent palettes, with
+system sans typography. Cold-white working panels, translucent edges and modest
+elevation distinguish controls from the background without adding more prose.
+This is authored CSS in the transitional WebView, not native Fluent/SwiftUI widgets.
+
+The default host shows one title, connection state, QR/primary address, file scope,
+access controls and Start/Stop. Storage/port/lifecycle guidance is available in
+**About sharing**, implemented with native details/summary. Foreground restrictions,
+actionable errors and the key requirement for deletion stay visible. Start/Stop
+precedes settings in document flow, replacing the overlapping floating action.
+The manager removes repeated sidebar, product and folder-description paragraphs;
+idle transfers retain a concise per-file limit. Task-specific errors and publication
+states still give the user the information needed to recover.
+
+Material tokens: paper `#eef1f7`, panel `rgba(255,255,255,0.88)`,
+chrome `rgba(255,255,255,0.8)`, ink `#1c2024`, muted `#60646c`
+and the selected semantic accent. Control radius is 10px; working panels are 20px,
+tool panels 16px and dialogs 24px. The host is capped at 1160px, with a 24px column
+gap; at narrow widths connection remains before settings. Header/dialog blur is
+18px where supported. File rows, QR modules and ordinary working panels do not use
+backdrop blur. Static radial background washes supply material depth without
+autoplay or a new rendering dependency. Explicit text and input boundaries remain
+legible over translucent surfaces.
+
+Opaque chrome is the unsupported-blur default. Increased contrast, reduced
+transparency and forced colors remove blur and panel shadows and use solid working
+surfaces. Reduced motion retains the existing zero-duration contract. Validate
+contrast, focus, drafts, address switching, transfer flows and screenshots at mobile
+and desktop sizes; browser validation is separate from native device frame/energy
+or assistive-device acceptance.
+
+The current material layer in `apps/web/src/app/material.css` takes precedence over
+the older base recipes below. Historical preview references describe their own
+released UI; preview.4 packages do not include this refinement.
+
+The material/copy update passes all 154 browser cases and the production static
+build/typecheck. Six material samples cover desktop/private hosts at 320/390/1440px,
+with the QR inside the initial 900px viewport and no horizontal page overflow.
+Keyboard guidance preserves setup drafts and focus; foreground limitations remain
+visible, while detailed guidance is folded. Increased contrast yields opaque
+panels and no header blur. Screenshot review also covers four Chinese themes,
+populated file lists, enlarged QR and sharing guidance. These are browser checks
+against the Rust static service with explicitly simulated native IPC, not native
+device rendering or assistive-device certification.
+
+**Creative North Star: "Frosted file workspace"**
+
+The frosted file workspace gives inout cold-white translucent surfaces, charcoal text and restrained accent actions. Familiar file controls, compact rows and quiet tonal surfaces make names, access settings and transfer states easy to scan. System typography keeps the interface local and readable.
 
 The built system uses color and borders to separate working surfaces; controls have modest curved corners and explicit keyboard focus. Full names remain available through accessible labels, titles and wrapped detail paths. A saved check acknowledges confirmed publication, while sending and saving retain their own text states.
 
@@ -112,7 +163,7 @@ The built system uses color and borders to separate working surfaces; controls h
 
 - Neutral surfaces, charcoal text and one restrained indigo action accent.
 - System sans text, compact file rows and aligned numeric metadata.
-- Flat working surfaces, restrained controls and visible state feedback.
+- Frosted working surfaces, restrained controls and visible state feedback.
 
 This document describes the implemented file workspace, its visual tokens, component states, keyboard focus and responsive behavior. Browser interaction/layout checks and native-device validation have different scopes; this design reference is not a whole-WCAG or assistive-device certification.
 
@@ -124,7 +175,7 @@ The default palette places charcoal text on neutral Slate surfaces, with white w
 
 - **Indigo action** (`accent`): primary buttons, links, selected navigation text, focus outlines, input carets, checkbox accent and progress/saved marks.
 - **Deep indigo** (`accent-hover`): primary hover state; the shell tone supplies primary active state.
-- **Charcoal shell** (`shell`): the product header, with shell-muted secondary text.
+- **Charcoal shell** (`shell`): retained base active-state tone. The current header uses the cold-white material layer with ink text.
 
 ### Neutral
 
@@ -132,7 +183,7 @@ The default palette places charcoal text on neutral Slate surfaces, with white w
 - **White working surface** (`surface`): file list, enabled fields, secondary controls and modal body.
 - **Neutral layer** (`secondary`): side rail, column headers, host connection panel and secondary/icon hover. It is a neutral layer, not a second accent.
 - **Charcoal / muted slate** (`ink`, `muted`): main text and file names / supporting copy, metadata, icons and placeholders.
-- **Shell-muted** (`shell-muted`): access/description text and keyboard focus on the dark header.
+- **Shell-muted** (`shell-muted`): retained base palette role; the current material header uses muted text and accent focus.
 - **Selected wash** (`selected`): selected rows, rail hover and success notices.
 - **Quiet border** (`border`): list/panel separation, secondary-control borders and secondary active state.
 - **Input boundary** (`input-border`): enabled field outlines and the search bottom border. Check contrast against the actual paper and surface tokens when changing a palette.
@@ -192,7 +243,7 @@ The browser workspace is centered with a maximum width of 1600px. Its rail is 19
 
 At a maximum width of 1190px, the rail becomes 164px, the main inset becomes 24px, content collapses to one column and tools become two flexible columns with a 24px column gap. Folder heading controls wrap and the brand description is hidden.
 
-At a maximum width of 760px, the rail is hidden, the main inset becomes 18px 16px 28px and tools stack into one column. The toolbar fills its row and refresh aligns at its end. Modified metadata is hidden; the size column narrows from 88px to 74px and download from 54px to 46px. The header inset becomes 14px 18px. Breadcrumb targets grow from a minimum 32px to 40px. The native host uses a maximum 1200px workspace, a flexible settings column beside a 260–300px connection column and a 28px gap. At 1000px and above, folder setup spans two columns while access/key settings sit side by side. At 900px and below, connection status precedes settings in a single column. Start/Stop remains in a sticky form action row; mobile safe-area padding and 16px input text retain touch/keyboard clearance.
+At a maximum width of 760px, the rail is hidden, the main inset becomes 18px 16px 28px and tools stack into one column. The toolbar fills its row and refresh aligns at its end. Modified metadata is hidden; the size column narrows from 88px to 74px and download from 54px to 46px. The header inset becomes 14px 18px. Breadcrumb targets grow from a minimum 32px to 40px. The native host uses a maximum 1160px workspace, a flexible settings column beside a 300–360px connection column and a 24px gap. At 1000px and above, folder setup spans two columns while access/key settings sit side by side. At 900px and below, connection status precedes settings in a single column. Start/Stop precedes settings in document flow; mobile safe-area padding and 16px input text retain touch/keyboard clearance.
 
 Use the 24 retained spacing entries in frontmatter and matching `--space-*` root properties. The four-pixel unit remains, with nonuniform built gaps/insets explicitly tokenized; the file-manager geometry remains stable while the native setup uses the adaptive layout described below. Buttons and downloads have a minimum 40px target; entry-name controls have a minimum 46px height. Table cells use 10px 14px padding, while the name cell reduces vertical padding to 3px around its control. The fixed table layout, ellipsized name spans, `min-width: 0` and wrapped detail paths contain long file names. Header and footer brand text wrap inside shrinkable allocations while adjacent access/footer controls preserve their width. Both `html` and `body` use `overflow-x: clip`; the table retains its own `overflow-x: auto` region.
 
@@ -222,7 +273,7 @@ All keyboard-focusable controls receive the source 2px solid indigo outline with
 
 The header, footer and startup presentation use the same memoized `Wordmark` component. Local 5×7 glyphs cover ASCII uppercase/lowercase letters and digits, with an eight-character matrix limit. Each dot is static SVG geometry filled with the inherited text color. Unsupported or longer product names use wrapped ordinary text. The SVG is decorative to assistive technology; a plain-name equivalent supplies the accessible text. The native name button retains its focus outline and diagnostic activation callback, while the HTTP manager uses a noninteractive wordmark.
 
-Startup initially shows that wordmark on paper with a short opening status. The initial authentication screen, usable file-manager context, native setup/status or recoverable connection error releases it. Folder listing, later navigation and sharing Start/Stop do not replay startup. The opacity/transform exit follows the shared CSS state duration, currently 160ms, while pointer and status semantics are already released; controls never wait for an animation event or minimum interval. Removal reads computed transition durations and delays from the screen and wordmark, with a finite one-second ceiling; overrides beyond that ceiling can outlast the presentation. Browser cases verify actual 40/160/360ms effects and cleanup without relying on transition events. Escape dismisses the presentation while it is waiting, without stopping sharing or consuming the key event. Initial or newly enabled reduced motion completes cleanup immediately at readiness; listeners and the removal timer are scoped to the presentation's lifetime. This design adds no downloaded fonts, animated dots, filters or motion dependency. Browser checks establish these state and layout contracts, rather than native device frame times.
+Startup initially shows that wordmark on paper with a short opening status. The initial authentication screen, usable file-manager context, native setup/status or recoverable connection error releases it. Folder listing, later navigation and sharing Start/Stop do not replay startup. The opacity/transform exit follows the shared CSS state duration, currently 160ms, while pointer and status semantics are already released; controls never wait for an animation event or minimum interval. Removal reads computed transition durations and delays from the screen and wordmark, with a finite one-second ceiling; overrides beyond that ceiling can outlast the presentation. Browser cases verify actual 40/160/360ms effects and cleanup without relying on transition events. Escape dismisses the presentation while it is waiting, without stopping sharing or consuming the key event. Initial or newly enabled reduced motion completes cleanup immediately at readiness; listeners and the removal timer are scoped to the presentation's lifetime. A separate three-pixel signal briefly acknowledges initialization after hydration and stops at readiness; its bounded transform/opacity motion is disabled for reduced motion. The wordmark dots stay static, and no downloaded font, filter or motion dependency is added. Browser checks establish these state and layout contracts, rather than native device frame times.
 
 ### Inputs / Fields
 
@@ -252,7 +303,7 @@ Explicit Clear finished returns task-owned focus to the surviving Transfers head
 
 ### Native Sharing Controls
 
-The transitional native host reuses shared forms and buttons with a white connection surface and a neutral boundary. Wide settings group access and key configuration side by side; narrow layouts show connection state first. Sticky Start/Stop controls retain an ordinary document-flow fallback and mobile safe-area clearance. Running settings display the sanitized effective network, bound port, upload, management and configured-key indication separately from stopped drafts. The setup permits explicitly selected public uploads/management and explains the key requirement for deletion. A configured key can be acknowledged after reload without returning or fabricating it; host setting changes still require stopping. Backend live-admission controls exist, but native live-policy IPC/UI and browser task preservation across policy/authentication changes remain pending. Successful initiated Start/Stop performs a one-shot focus handoff to the resulting enabled control and updates a stable atomic polite active/stopped status. Passive status refresh and unrelated actions preserve existing focus. This documents built UI behavior; native browser boundary fixtures are not target-device IPC evidence.
+The transitional native host reuses shared forms and buttons with a white connection surface and a neutral boundary. Wide settings group access and key configuration side by side; narrow layouts show connection state first. Start/Stop controls precede settings without overlaying fields; mobile safe-area clearance is retained. Running settings display the sanitized effective network, bound port, upload, management and configured-key indication separately from stopped drafts. The setup permits explicitly selected public uploads/management and explains the key requirement for deletion. A configured key can be acknowledged after reload without returning or fabricating it; host setting changes still require stopping. Backend live-admission controls exist, but native live-policy IPC/UI and browser task preservation across policy/authentication changes remain pending. Successful initiated Start/Stop performs a one-shot focus handoff to the resulting enabled control and updates a stable atomic polite active/stopped status. Passive status refresh and unrelated actions preserve existing focus. This documents built UI behavior; native browser boundary fixtures are not target-device IPC evidence.
 
 The [Android preview.2 foreground host](docs/distribution/android-preview.md) replaces folder selection with **App storage**, explains persistence/uninstall and the need to keep the app on screen, and hides the unavailable local-manager action. LAN sharing is selected for this composition. Buttons, name activation, fields and checkbox labels have a minimum 48px target; supporting copy and inputs use 16px text. The key row retains a flexible input beside a 48px visibility control. Android's native content container owns system-bar, cutout and IME clearance, so the WebView does not apply those insets again. Keyboard Back dismisses the keyboard; root Back backgrounds the single host and stops sharing. Returning leaves an explicit Start action. The existing dot-matrix wordmark, readiness-driven startup and reduced-motion behavior are retained.
 
@@ -287,6 +338,32 @@ Component recipes cover enabled/disabled controls, navigation, selection, transf
 
 ## Open-source and Apple references
 
+### Preview.5 connection and motion refinements
+
+Keep the quiet Slate/Indigo palette and system typography. Spend the strongest
+accent on the scan panel: heading, static white QR surface and labeled primary
+address. The wide connection column now ranges from 300 to 360px; narrow layouts
+still place it first. Remove repeated running-session instructions above the QR.
+Secondary addresses use a native disclosure with a minimum 48px summary target;
+its explicit primary-selection buttons support keyboard and touch. An enlarged
+native HTML dialog closes before restoring focus to its opener. QR module geometry
+and the four-module quiet zone remain static through all interaction.
+
+Motion answers a specific state: a three-pixel data signal briefly acknowledges
+initialization, and a 160ms opacity reveal explains disclosure. The signal lasts
+at most 1.22 seconds, stops at readiness and adds no minimum waiting time. Both
+effects are disabled under reduced motion. No per-glyph animation, QR animation,
+new font or motion runtime is added. Native launch artwork before the WebView and
+measured target-device frame/energy behavior remain separate work.
+
+Design guidance comes from Anthropic's [frontend-design skill](https://github.com/anthropics/skills/tree/main/skills/frontend-design)
+and Vercel's [web-design-guidelines](https://github.com/vercel-labs/agent-skills/tree/main/skills/web-design-guidelines):
+make the primary task visible first, use labeled semantic controls and preserve
+focus, reduced motion and meaningful state feedback. These are design/review
+references; no runtime code or dependency is imported from those repositories.
+Visual inspection, actual interactions and DOM/accessibility checks complement
+each other; screenshots stay in ignored local evidence directories.
+
 Preview.4 theme refinements change the palette before painting and suppress
 cross-palette button interpolation for two animation frames. Ordinary hover
 and press transitions resume afterward. The existing memoized vector QR retains
@@ -300,7 +377,7 @@ selected indicators in a modal sheet, preserving focus and current setup.
 The header icon is20px within a48px target; it no longer competes with the
 wordmark. Connection links, copy and QR controls sit together, with a local
 browser address and a Wi-Fi scan address serving different tasks. The existing
-floating Start/Stop action remains prominent.
+Start/Stop action precedes settings and remains prominent.
 
 Preview.3 restores the floating action to content width with 20px inline
 padding and at least 48px touch height. It keeps sticky placement, safe-area

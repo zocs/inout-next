@@ -55,7 +55,9 @@ test.describe("native host entry", () => {
     await page.getByRole("button", { name: "Start sharing", exact: true }).click();
     await expect(page.getByRole("button", { name: "Stop sharing", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Choose folder", exact: true })).toBeDisabled();
-    await expect(page.getByText("http://192.168.1.20:5050", { exact: true })).toBeVisible();
+    const address = page.getByRole("link", { name: "Open http://192.168.1.20:5050", exact: true });
+    await expect(address).toBeVisible();
+    await expect(address).toHaveAttribute("href", "http://192.168.1.20:5050");
     await page.getByRole("button", { name: "Open file manager", exact: true }).click();
     const calls = await page.evaluate(() => (window as unknown as { nativeCalls: { command: string; args: unknown }[] }).nativeCalls);
     expect(calls.find((call) => call.command === "start_service")?.args).toEqual({ options: {
@@ -65,7 +67,7 @@ test.describe("native host entry", () => {
     expect(calls.filter((call) => call.command === "open_manager")).toHaveLength(1);
     await page.getByRole("button", { name: "Stop sharing", exact: true }).click();
     await expect(page.getByRole("button", { name: "Start sharing", exact: true })).toBeVisible();
-    await expect(page.getByText("http://192.168.1.20:5050", { exact: true })).toHaveCount(0);
+    await expect(address).toHaveCount(0);
     await page.setViewportSize({ width: 390, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });

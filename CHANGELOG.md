@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.1.1 preview.5 — frosted sharing UI and local builds
+
+Current build checkpoint: [0.1.1-preview.5](docs/distribution/preview-0.1.1-5.md) adds the frosted connection UI and locally built Intel macOS/iOS ARM64 plus Linux/Android ARM64 artifacts. Android and iOS artifacts are unsigned; compilation, package inspection and actual device/installation validation remain separate. See the release guide for exact scopes.
+
+## Connection changes included in preview.5
+
+- Refine the host and browser manager with Fluent/macOS inspired frosted surfaces,
+  fine boundaries and soft elevation. Limit backdrop blur to the header/dialogs;
+  retain opaque surfaces for unsupported blur, increased contrast and reduced transparency.
+- Replace repeated onboarding paragraphs with short state labels and an **About
+  sharing** disclosure. Keep foreground restrictions, errors and deletion-key
+  requirements visible. Move Start/Stop before settings so it cannot cover fields.
+- Remove the browser manager's repeated header/sidebar/folder description and
+  shorten idle transfer guidance while preserving limits and transfer/error states.
+
+- Put the larger, static QR and explicit primary address before other connection
+  actions; add a modal scan view with keyboard dismissal and focus restoration.
+- Collapse secondary network/local addresses, deduplicate candidates and provide
+  a labeled primary-address action. Keep a valid choice across enumeration changes;
+  fall back when it disappears, without changing the listener or exposing a key.
+- Add a finite pixel startup signal and brief disclosure feedback, respecting
+  reduced motion and immediate readiness. No new motion dependency is added.
+- Keep address feedback localized when language changes. The current material/copy
+  update passes the static web build, typecheck and all 154 browser cases, including
+  keyboard disclosure, reduced-motion/contrast fallback and real transfer flows.
+  Screenshot review covers responsive layouts, four Chinese themes, populated file
+  lists, address disclosure and QR enlargement. Earlier connection checks passed
+  62 core/37 native host tests; this material update changes no Rust code.
+- Keep IPv4 snapshots, interface classification/events, physical two-device scanning
+  and target-device motion verification as separate limitations. Released
+  preview.4 packages retain their recorded behavior.
+
 ## 0.1.1 preview.4 — theme switching and emulator performance
 
 [Downloads and scope](docs/distribution/preview-0.1.1-4.md): signed Android

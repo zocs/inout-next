@@ -1,5 +1,28 @@
 # Platform readiness
 
+Current build checkpoint: [0.1.1-preview.5](distribution/preview-0.1.1-5.md) adds the frosted connection UI and locally built Intel macOS/iOS ARM64 plus Linux/Android ARM64 artifacts. Android and iOS artifacts are unsigned; compilation, package inspection and actual device/installation validation remain separate. See the release guide for exact scopes.
+
+The preview.5 material/copy refinement uses semiopaque working surfaces and
+bounded CSS backdrop blur on header/dialogs. Unsupported blur uses solid chrome;
+increased contrast/reduced transparency removes blur and supplies opaque working
+surfaces. Native WebView, target-device rendering/energy and assistive-device checks
+remain independent of browser layout, keyboard and screenshot validation.
+
+Unreleased QR/primary-address/disclosure and startup-pixel refinements apply to the
+shared Tauri WebView presentation. Browser interaction and screenshot inspection
+validate that presentation separately from native IPC, physical scanning, installation
+and device frame timing. The native host still supplies start-time IPv4 snapshots;
+network events/classifiers and native launch artwork remain open. Existing preview.4
+packages are unchanged.
+
+The preview.5 material/copy source update passes all 154 Chromium browser cases,
+static Next build and typecheck. Screenshots cover 320/390/1440px host layouts,
+four Chinese themes, populated manager lists, address disclosure and QR enlargement.
+The earlier connection update passed 62 Rust core and 37 native host tests on
+Intel macOS; the material update changes no Rust code. Browser native-host cases
+simulate Tauri IPC; they do not establish full native GUI, installed-package,
+physical scanning or device-motion acceptance.
+
 The project targets Windows, Linux, macOS and Android. Status distinguishes target compilation/tests, actual execution, installation, offline runtime, signing and store acceptance. Current 0.1.1 source is experimental; the latest Android/Intel/Apple Silicon macOS release is [0.1.1-preview.4](distribution/preview-0.1.1-4.md); Windows/Linux packages remain in [preview.1](distribution/preview-0.1.1.md). Earlier [desktop preview.1](distribution/preview.md) and [Android foreground preview.2](distribution/android-preview.md) have separate packages and validation scopes. Unreleased iOS source now has a private-storage foreground simulator composition; physical devices, scoped storage and signing remain separate.
 
 The application displays **inout** while repository/distribution names retain `inout-next`. Stable desktop installer/package labels remain `Inout Next`; Android's label uses the display name. See [branding and identity](branding.md). [Desktop CI at c004d68](https://github.com/zocs/inout-next/actions/runs/43649949553) completes all five targets serially; all five CLI ZIPs and six native packages match its 35 tested web resources and expected architectures. The Android extension has 32 native and 91 Chromium cases, bounded index/Kotlin asset checks and actual release-APK HTTP/browser/lifecycle checks on an API 36 x86_64 emulator with 4 KiB pages. Earlier Windows VM checks cover the prior picker/manager/shutdown behavior and do not establish current diagnostic IPC or startup frame times on target devices.
@@ -105,7 +128,7 @@ Android shares `files/shared`, separate from packaged runtime resources. The pub
 
 ## CI
 
-Unreleased source adds localized themes, optional-key writes, separate rename/delete flags and application-side atomic policy/transfer controls. Native live-setting UI and durable recovery are pending. Current source and earlier release checkpoints have separate CI results below; none establishes adoption of a new native renderer.
+Preview.5 source adds localized themes, optional-key writes, separate rename/delete flags and application-side atomic policy/transfer controls. Native live-setting UI and durable recovery are pending. Current source and earlier release checkpoints have separate CI results below; none establishes adoption of a new native renderer.
 
 The [workflow](../.github/workflows/ci.yml) orders Ubuntu22.04 verification, Android arm64 packaging, Windows2022x86/x64 and native macOS15ARM64/Intel through one noncancelling queue and serial matrices. Android explicitly provisions command-line tools build13114758 through a fixed-commit setup action in an isolated SDK directory, then installs the pinned API/build-tools/NDK. It reuses that run's Linux-tested web export, verifies locked Cargo children and packages one optimized unsigned APK with manifest/resource/ABI/alignment checks. Direct preview signing follows artifact acceptance. macOS compiles once; only disk-image creation's resource-busy error permits up to three bundle-only attempts with retained logs. Other errors remain fatal. Resource/architecture/identity checks are separate from installed upgrades and device acceptance. The workflow does not declare LinuxARM64, Ubuntu18.04, signed iOS device/store or offline Windows GUI artifacts. Its new iOS stage builds and tests a simulator-only composition after macOS; remote execution remains pending.
 

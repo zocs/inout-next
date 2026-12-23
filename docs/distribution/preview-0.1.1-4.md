@@ -94,3 +94,14 @@ skips or expected failures, using the same local export. iOS remains
 foreground-only. Physical Apple devices, scoped document grants, full macOS
 control automation, signing/TestFlight and store acceptance remain open. See
 [Apple validation](apple-preview.md) and [platform readiness](../platforms.md).
+
+## Later source changes
+
+The unreleased UI also adopts frosted materials, short state labels and folded
+sharing guidance, with Start/Stop placed before settings. None of these material/
+copy changes are included in preview.4 packages or extend their device clearance.
+
+Unreleased source adds a larger primary QR, collapsed address switching, an enlarged
+scan dialog and a finite startup pixel signal. These changes are not present in the
+preview.4 packages described below and do not establish target-device scan/motion
+or new installation/signing clearance.

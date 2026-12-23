@@ -1,5 +1,16 @@
 # inout
 
+Current build checkpoint: [0.1.1-preview.5](docs/distribution/preview-0.1.1-5.md) adds the frosted connection UI and locally built Intel macOS/iOS ARM64 plus Linux/Android ARM64 artifacts. Android and iOS artifacts are unsigned; compilation, package inspection and actual device/installation validation remain separate. See the release guide for exact scopes.
+
+Preview.5 connection refinements put a larger QR and its primary address first.
+The current UI uses Fluent/macOS inspired frosted surfaces and concise status
+labels. Expand **About sharing** for storage, port and lifecycle guidance;
+Start/Stop appears before the settings, without covering other controls.
+Expand **Network addresses** to choose another primary address; **Enlarge QR code**
+opens a scan view. The choice stays within the active session and does not change
+the listener. Startup uses a brief pixel signal with reduced-motion support and
+no added waiting time. These changes are not included in preview.4 packages.
+
 An independent Rust HTTP file service, a static Next.js file manager, and Tauri desktop/Android/iOS hosts. Share a folder on desktop or app-private files on Android, then browse, upload, download or manage them from another device's browser. Product branding, storage providers, feature modules and native lifecycle have separate interfaces. The app is **inout**; the repository and distribution slug remain **inout-next**.
 
 The planned application uses a Rust-rendered native GUI, with Next.js retained for the HTTP/browser manager. Existing Tauri packages are transitional previews. [Native GUI evaluation](docs/native-gui.md) compares egui, Slint and Iced, records an exploratory Linux measurement and defines the target/input/accessibility gates before adoption.

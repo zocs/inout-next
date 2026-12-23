@@ -2,6 +2,22 @@ export const locales = ["en", "zh-Hans", "zh-Hant"] as const;
 export type Locale = typeof locales[number];
 // Complete phrases keep copy and word order explicit; data stays in arguments.
 const messages = [
+ ["About sharing", "共享说明", "共享說明"],
+ ["Keep this app open while sharing.", "共享时请保持应用在前台。", "共享時請保持應用程式在前景。"],
+ ["Background sharing on", "后台共享已开启", "背景共享已啟用"],
+ ["Start sharing to connect another device.", "开始共享，即可连接其他设备。", "開始共享，即可連接其他裝置。"],
+ ["Files on this device", "文件保存在此设备", "檔案儲存在此裝置"],
+ ["An access key is configured.", "已设置访问密钥。", "已設定存取金鑰。"],
+ ["Optional · required to delete files", "可选，删除文件时需要", "選填，刪除檔案時需要"],
+ ["Up to {0} per file", "单个文件上限 {0}", "單一檔案上限 {0}"],
+ ["Scan to connect", "扫码连接", "掃碼連線"], ["Enlarge QR code", "放大二维码", "放大 QR 碼"],
+ ["Primary address", "主地址", "主要位址"], ["Use as primary", "设为主地址", "設為主要位址"],
+ ["Set {0} as primary address", "将 {0} 设为主地址", "將 {0} 設為主要位址"],
+ ["Primary address changed to {0}", "主地址已切换为 {0}", "主要位址已切換為 {0}"],
+ ["Network addresses ({0})", "网络地址（{0}）", "網路位址（{0}）"],
+ ["Choose the address on the receiving device’s network.", "选择与接收设备处于同一网络的地址。", "選擇與接收裝置處於相同網路的位址。"],
+ ["Scan with another device on the same network.", "使用同一网络下的另一台设备扫码。", "使用相同網路下的另一台裝置掃碼。"],
+ ["No local network address is available. To connect another device, start sharing on your local network.", "暂无局域网地址。要连接其他设备，请开启局域网共享。", "暫無區域網路位址。若要連接其他裝置，請啟用區域網路共享。"],
  ["Settings", "设置", "設定"], ["Appearance", "外观", "外觀"], ["Close", "关闭", "關閉"],
  ["Open {0}", "打开 {0}", "開啟 {0}"], ["Copy address {0}", "复制地址 {0}", "複製位址 {0}"],
  ["Address copied", "地址已复制", "位址已複製"],

@@ -37,6 +37,8 @@ export default function Startup({ ready, name }: { ready: boolean; name: string 
 function Presentation({ ready, name, dismiss, finish }: { ready: boolean; name: string; dismiss: () => void; finish: () => void }) {
   const { t } = useI18n();
   const screen = useRef<HTMLDivElement>(null);
+  const [animated, setAnimated] = useState(false);
+  useEffect(() => { setAnimated(true); }, []);
   useEffect(() => {
     if (ready) return;
     const escape = (event: KeyboardEvent) => { if (event.key === "Escape") dismiss(); };
@@ -56,9 +58,10 @@ function Presentation({ ready, name, dismiss, finish }: { ready: boolean; name: 
     return () => { window.clearTimeout(timer); motion.removeEventListener("change", reduce); };
   }, [ready, finish]);
 
-  return <div ref={screen} className="startup-screen" data-state={ready ? "leaving" : "opening"}
+  return <div ref={screen} className="startup-screen" data-state={ready ? "leaving" : "opening"} data-motion={animated || undefined}
     role={ready ? undefined : "status"} aria-label={ready ? undefined : t("Opening {0}", name)} aria-hidden={ready || undefined}>
     <div className="startup-wordmark"><Wordmark name={name} /></div>
+    <div className="startup-signal" aria-hidden="true"><span /><span /><span /></div>
     <p>{t("Opening…")}</p>
   </div>;
 }

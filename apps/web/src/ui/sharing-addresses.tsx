@@ -1,15 +1,18 @@
 "use client";
 
 import qrcode from "qrcode-generator";
-import { Copy, ExternalLink, QrCode } from "lucide-react";
-import { memo, useMemo, useState } from "react";
+import { Check, ChevronDown, Copy, ExternalLink, Maximize2, QrCode, X } from "lucide-react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { useI18n } from "@/i18n/provider";
+import { describe, type PresentationMessage } from "@/i18n/catalog";
 
 function networkAddress(address: string) {
   try {
     const url = new URL(address);
-    return url.protocol === "http:" && !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    return url.protocol === "http:" && !url.username && !url.password
+      && !["localhost", "[::1]", "[::]", "0.0.0.0"].includes(url.hostname)
+      && !url.hostname.startsWith("127.");
   } catch { return false; }
 }
 
@@ -31,18 +34,38 @@ export const AddressQr = memo(function AddressQr({ address }: { address: string 
       <rect width={matrix.count} height={matrix.count} fill="white" />
       <path d={matrix.path} fill="black" />
     </svg>
-    <figcaption>{t("Scan with another device on the same Wi-Fi.")}</figcaption>
+    <figcaption>{t("Scan with another device on the same network.")}</figcaption>
   </figure>;
 });
+
+function EnlargedQr({ address, close }: { address: string; close: () => void }) {
+  const { t } = useI18n();
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { dialog.current?.showModal(); }, []);
+  function dismiss() { dialog.current?.close(); close(); }
+  return <dialog ref={dialog} className="host-qr-dialog" aria-labelledby="qr-dialog-title"
+    onCancel={event => { event.preventDefault(); dismiss(); }}>
+    <div className="preferences-dialog-heading"><h2 id="qr-dialog-title">{t("Scan to connect")}</h2>
+      <button type="button" className="icon-button" aria-label={t("Close")} onClick={dismiss}><X size={20} aria-hidden="true" /></button></div>
+    <AddressQr address={address} /><p className="host-address-text" translate="no">{address}</p>
+  </dialog>;
+}
 
 export const SharingAddresses = memo(function SharingAddresses({ localAddress, addresses, nativeClipboard, allowOpen }: {
   localAddress: string | null; addresses: string[]; nativeClipboard: boolean; allowOpen: boolean;
 }) {
-  const { t } = useI18n();
-  const [message, setMessage] = useState("");
+  const { t, renderMessage } = useI18n();
+  const [message, setMessage] = useState<PresentationMessage>("");
   const [chosen, setChosen] = useState<string | null>(null);
-  const candidates = addresses.filter(networkAddress);
-  const qrAddress = chosen && candidates.includes(chosen) ? chosen : candidates[0];
+  const [enlarged, setEnlarged] = useState(false);
+  const enlargeControl = useRef<HTMLButtonElement>(null);
+  const candidates = [...new Set(addresses.filter(networkAddress))];
+  // Lock the first displayed address too: enumeration changes must not silently
+  // change a QR another device is about to scan. Forget invalid selections.
+  const qrAddress = chosen && candidates.includes(chosen) ? chosen : candidates[0] ?? null;
+  useEffect(() => { if (chosen !== qrAddress) setChosen(qrAddress); }, [chosen, qrAddress]);
+
+  function closeQr() { setEnlarged(false); enlargeControl.current?.focus(); }
 
   async function copy(address: string) {
     try {
@@ -56,27 +79,43 @@ export const SharingAddresses = memo(function SharingAddresses({ localAddress, a
         try { field.select(); if (!document.execCommand("copy")) throw new Error("copy"); }
         finally { field.remove(); if (origin?.isConnected) origin.focus(); }
       }
-      setMessage(t("Address copied"));
-    } catch { setMessage(t("Could not copy. Select the address to copy it manually.")); }
+      setMessage(describe("Address copied"));
+    } catch { setMessage(describe("Could not copy. Select the address to copy it manually.")); }
   }
 
-  function row(address: string, allowQr: boolean) {
+  function row(address: string, compact = false) {
+    const label = compact ? new URL(address).host : address;
     return <div className="host-address-row">
-      {allowOpen ? <a href={address} aria-label={t("Open {0}", address)} onClick={event => {
+      {allowOpen ? <a href={address} title={address} translate="no" aria-label={t("Open {0}", address)} onClick={event => {
         event.preventDefault();
-        void invoke("open_address", { address }).catch(() => setMessage(t("Could not open the browser. Copy the address instead.")));
-      }}>{address}<ExternalLink size={15} aria-hidden="true" /></a> : <span className="host-address-text">{address}</span>}
+        void invoke("open_address", { address }).catch(() => setMessage(describe("Could not open the browser. Copy the address instead.")));
+      }}>{label}<ExternalLink size={15} aria-hidden="true" /></a> : <span className="host-address-text" title={address} translate="no">{label}</span>}
       <button className="icon-button" type="button" aria-label={t("Copy address {0}", address)} onClick={() => void copy(address)}><Copy size={18} aria-hidden="true" /></button>
-      {allowQr && <button className="icon-button" type="button" aria-label={t("Show QR code for {0}", address)} aria-pressed={qrAddress === address} onClick={() => setChosen(address)}><QrCode size={18} aria-hidden="true" /></button>}
     </div>;
   }
 
   return <div className="host-sharing-addresses">
-    <dl className="host-addresses">
-      {localAddress && <div><dt>{t("This device")}</dt><dd>{row(localAddress, false)}</dd></div>}
-      {addresses.length > 0 && <div><dt>{t("Local network")}</dt><dd><ul>{addresses.map(address => <li key={address}>{row(address, networkAddress(address))}</li>)}</ul></dd></div>}
-    </dl>
-    {qrAddress ? <AddressQr address={qrAddress} /> : <p className="muted">{t("Connect to Wi-Fi to show an address other devices can scan.")}</p>}
-    <p className="host-copy-feedback" role="status" aria-live="polite">{message}</p>
+    {qrAddress ? <section className="host-primary-address" aria-label={t("Scan to connect")}>
+      <div className="host-scan-heading"><h4><QrCode size={20} aria-hidden="true" />{t("Scan to connect")}</h4>
+        <button ref={enlargeControl} type="button" className="icon-button" aria-label={t("Enlarge QR code")} aria-haspopup="dialog" onClick={() => setEnlarged(true)}><Maximize2 size={18} aria-hidden="true" /></button></div>
+      <AddressQr address={qrAddress} />
+      <div className="host-primary-label"><Check size={16} aria-hidden="true" />{t("Primary address")}</div>
+      {row(qrAddress, true)}
+    </section> : <p className="host-no-network muted">{t("No local network address is available. To connect another device, start sharing on your local network.")}</p>}
+    {(candidates.length > 1 || localAddress) && <details className="host-network-details">
+      <summary><span>{t("Network addresses ({0})", candidates.length)}</span><ChevronDown size={18} aria-hidden="true" /></summary>
+      <div className="host-network-content">
+        {candidates.length > 1 && <><p className="muted">{t("Choose the address on the receiving device’s network.")}</p>
+          <ul className="host-network-list">{candidates.map(address => <li key={address}>
+            <span className="host-address-text" translate="no">{address}</span>
+            <button type="button" className="button button-secondary host-select-address" aria-label={t("Set {0} as primary address", address)}
+              aria-pressed={qrAddress === address} onClick={() => { setChosen(address); setMessage(describe("Primary address changed to {0}", address)); }}>
+              {qrAddress === address && <Check size={16} aria-hidden="true" />}{t(qrAddress === address ? "Primary address" : "Use as primary")}
+            </button></li>)}</ul></>}
+        {localAddress && <dl className="host-addresses"><div><dt>{t("This device")}</dt><dd>{row(localAddress)}</dd></div></dl>}
+      </div>
+    </details>}
+    <p className="host-copy-feedback" role="status" aria-live="polite">{renderMessage(message)}</p>
+    {enlarged && qrAddress && <EnlargedQr address={qrAddress} close={closeQr} />}
   </div>;
 });

@@ -1,5 +1,7 @@
 # Architecture
 
+Current build checkpoint: [0.1.1-preview.5](distribution/preview-0.1.1-5.md) adds the frosted connection UI and locally built Intel macOS/iOS ARM64 plus Linux/Android ARM64 artifacts. Android and iOS artifacts are unsigned; compilation, package inspection and actual device/installation validation remain separate. See the release guide for exact scopes.
+
 The runtime is an independently implemented Rust file service. Next.js exports static browser assets; current Tauri hosts own window/service lifecycle. The target application uses a Rust-rendered GUI with a renderer-independent controller, keeping Next.js for HTTP browsers. Node builds the web UI and Python supports configuration/packaging/verification; neither is a delivered file-server runtime or request handler.
 
 ```mermaid
@@ -89,6 +91,15 @@ Desktop packaged assets map to `resource_dir/web`; Android uses its validated pr
 
 ## Branding and identity
 
+Presentation material overrides live in `apps/web/src/app/material.css`, loaded after the
+shared base styles. Semiopaque surfaces and static background washes supply depth;
+backdrop blur is limited to the header and modal dialogs, with opaque contrast/
+transparency fallbacks. There is no new animation, network or rendering dependency.
+The host's `SharingHelp` uses native details/summary for optional guidance.
+Foreground restrictions/errors remain visible; Start/Stop is the first form row.
+This changes presentation only and retains storage, permissions, native status,
+session ownership, feature availability and product/installation boundaries.
+
 Native host status polling is a presentation concern. Queries are serialized
 and skipped for hidden pages; visibility/focus return requests fresh status.
 Equal status snapshots retain React state and skip commits. Revision checks
@@ -135,4 +146,14 @@ export, keeping test/runner adaptations separate from package contents.
 
 The Rust, CLI, web, desktop, Android dataSync and iOS private-storage foreground compositions are implemented. [Apple source validation](distribution/apple-preview.md) records the Intel macOS relocated-window/quit check and iOS 26.5 x86_64 native-control tests separately from signing, physical-device and renderer adoption. [Desktop preview.1](distribution/preview.md) and [Android foreground preview.2](distribution/android-preview.md) have separate package provenance and usage scopes. Android release-APK runtime checks use an API36 x86_64/4 KiB emulator and actual HTTP/browser/accessibility operations; physical arm64/16 KiB/Wi-Fi remain separate. Windows native picker, manager, supported writable operations and shutdown have bounded runtime validation; installation/offline/store signing remain separate. Built UI patterns are in [DESIGN.md](../DESIGN.md), delivery costs in [package size and runtime](distribution/size-and-runtime.md), and support boundaries in [platforms](platforms.md). Seek-aware ranges and configurable bounded download buffers are implemented. A storage blocking executor, durable transfer recovery, SAF and Apple/store adapters remain extensions. Dynamic executable plugins are excluded from store baselines.
 
-Future [network-address recommendations and QR presentation](network-selection.md) sit beside host lifecycle through platform network snapshots/events and a separate selector. Recent connections are one signal alongside explicit choice, confirmed hotspot state and verified successful use. Recommendations use the actual port and change displayed URLs without migrating a live listener. The current host only enumerates IPv4 LAN addresses; platform classifiers, change subscriptions, feedback and QR rendering require their own implementation and device validation.
+Future [network-address recommendations](network-selection.md) sit beside host lifecycle through platform network snapshots/events and a separate selector. Recent connections are one signal alongside explicit choice, confirmed hotspot state and verified successful use. Recommendations use the actual port and change displayed URLs without migrating a live listener. The current host enumerates IPv4 LAN addresses at start; platform classifiers, change subscriptions and successful-use feedback remain pending.
+
+`SharingAddresses` renders a primary QR/address before a native `details` disclosure
+of secondary addresses. It deduplicates candidates, excludes local-only/unspecified
+addresses from QR selection and retains a valid session choice across input ordering
+changes. A removed choice falls back and is forgotten. Manual switching updates only
+presentation; native open/copy retains active-session authorization. The enlarged
+native HTML dialog closes before restoring focus. QR modules and their quiet zone
+stay static. Startup adds three decorative CSS pixels for a bounded 1.22-second
+signal, cancelled at readiness and disabled for reduced motion; it creates no timer
+or dependency and never gates service operations.

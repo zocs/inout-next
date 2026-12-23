@@ -9,7 +9,7 @@ This is an independent Rust file service, Next.js static UI and Tauri applicatio
 - Register feature modules through their manifests/interfaces. A disabled module must have no active API routes and must not appear as an available UI action.
 - Server-side authorization, permissions, root containment, safe publication and transfer limits are required for every applicable API. UI visibility is not authorization.
 - Prefer small modules with explicit contracts and real integration tests. Record platform limits; do not label a cross-compilation or source review as target-device validation.
-- Keep credentials, binaries, caches and screenshots out of git. Do not inspect images/screenshots; verify the web UI through actual interaction, accessibility and DOM/layout inspection.
+- Keep credentials, binaries, caches and screenshots out of git. Screenshot inspection is allowed for visual review; also verify the web UI through actual interaction, accessibility and DOM/layout inspection. Store visual evidence under ignored local paths.
 
 ## Documentation after every major update
 

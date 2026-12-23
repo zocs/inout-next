@@ -133,7 +133,9 @@ test.describe("readiness-driven web startup", () => {
     await gate.requested;
     const startup = page.getByRole("status", { name: "Opening inout", exact: true });
     await expect(startup).toBeVisible();
-    expect(await startup.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(0);
+    expect(await startup.locator(".startup-wordmark").evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(0);
+    expect(await startup.locator(".startup-signal").evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(3);
+    expect(await startup.locator(".startup-signal").evaluate((element) => element.getAnimations({ subtree: true }).every(animation => animation.effect!.getTiming().iterations === 3))).toBe(true);
     gate.release();
     await expect(page.getByRole("table", { name: "Shared files" })).toBeVisible();
     await expect(page.locator(".startup-screen")).toHaveAttribute("aria-hidden", "true");

@@ -124,13 +124,12 @@ export default function FileManager({ onReady }: { onReady?: (product: Product) 
       </main> : <ModuleProviders modules={modules} runtime={runtime}>
         <div className="workspace">
           <aside className="side-rail"><nav aria-label={t("Places")}><button className="rail-link current" aria-label={t("Go to shared folder")} onClick={() => navigate("")}><Folder size={19} aria-hidden="true" />{t("Shared folder")}</button></nav>
-            <div className="rail-note"><p>{t("On the sharing device")}</p><p>{t("Files stay in the selected folder. Available actions follow its access settings.")}</p></div>
           </aside>
           <main className="manager-main">
             <nav className="breadcrumbs" aria-label={t("Folder path")}><button ref={path ? undefined : currentFolderControl} aria-label={t("Shared folder")} onClick={() => navigate("")}><Folder size={16} aria-hidden="true" /><span>{t("Shared folder")}</span></button>
               {path.split("/").filter(Boolean).map((part, index, parts) => <span key={index}><ChevronRight size={14} aria-hidden="true" /><button ref={index === parts.length - 1 ? currentFolderControl : undefined} aria-current={index === parts.length - 1 ? "page" : undefined} onClick={() => navigate(parts.slice(0, index + 1).join("/"))} title={part}>{part}</button></span>)}
             </nav>
-            <div className="folder-heading"><div><h2>{path.split("/").at(-1) || context?.root_label || t("Shared files")}</h2><p>{t("Browse and transfer files from this device.")}</p></div>
+            <div className="folder-heading"><div><h2>{path.split("/").at(-1) || context?.root_label || t("Shared files")}</h2></div>
               <div className="toolbar" role="toolbar" aria-label={t("Folder actions")}>{folderReady && <ModuleSlot modules={modules} slot="Toolbar" runtime={runtime} />}<button className="icon-button refresh-button" aria-label={t("Refresh folder")} title={t("Refresh folder")} onClick={refresh} disabled={loading}><RefreshCw size={18} aria-hidden="true" /></button></div>
             </div>
             {message && <div className={`notice ${message.kind}`} role={message.kind === "error" ? "alert" : "status"}><span>{renderMessage(message.text)}</span><button className="icon-button" aria-label={t("Dismiss message")} onClick={(event) => { const finishFocus = captureTaskFocus(event.currentTarget); setMessage(null); finishFocus(focusCurrentFolder); }}><X size={16} aria-hidden="true" /></button></div>}

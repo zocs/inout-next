@@ -87,7 +87,10 @@ test.describe("optional native access key", () => {
     await page.getByLabel("Allow uploads", { exact: true }).check();
     await page.getByLabel("Allow file management", { exact: true }).check();
     await expect(page.getByRole("button", { name: "Start sharing", exact: true })).toBeEnabled();
+    await expect(page.getByText("Optional · required to delete files", { exact: true })).toBeVisible();
+    await page.locator(".sharing-help summary").click();
     await expect(page.getByText(/Deleting files requires an access key/)).toBeVisible();
+    await page.locator(".sharing-help summary").click();
     await page.getByRole("button", { name: "Start sharing", exact: true }).click();
     await expect(page.getByRole("button", { name: "Stop sharing", exact: true })).toBeVisible();
     expect(boundary.calls.find((call) => call.command === "start_service")?.args).toEqual({ options: {

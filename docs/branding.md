@@ -1,5 +1,14 @@
 # Branding and identity
 
+Current build checkpoint: [0.1.1-preview.5](distribution/preview-0.1.1-5.md) adds the frosted connection UI and locally built Intel macOS/iOS ARM64 plus Linux/Android ARM64 artifacts. Android and iOS artifacts are unsigned; compilation, package inspection and actual device/installation validation remain separate. See the release guide for exact scopes.
+
+Current preview.5 UI retains the pixel wordmark on Fluent/macOS inspired frosted
+surfaces with cold-white backgrounds, fine edges and soft shadows. Primary actions
+and connection selection keep the configured accent. Header descriptions no longer
+repeat product copy; the six-field product/API contract and stable installation/
+signing values remain unchanged. This is custom WebView presentation, not adoption
+of Fluent/SwiftUI native widgets or a new native launch-screen asset.
+
 Preview.4 painting refinements advance Android build code to100006. The
 compact-action preview.3 used100004; the
 earlier background release used100003. The
@@ -35,7 +44,7 @@ The iOS simulator composition retains the canonical io.github.zocs.inoutnext Bun
 
 The service reports its configured product in the API. The browser consumes that value after loading so a storage/host module does not bake in a brand. Generated metadata supplies the build-time page/window title and the separate stable native bundle identity.
 
-The app header, footer and startup presentation share a memoized product-aware dot-matrix SVG wordmark built from local 5×7 glyph geometry. ASCII uppercase/lowercase letters and digits use the matrix up to eight characters; unsupported or longer names use wrapped text. An accessible plain-name equivalent remains available. It needs no downloaded font, bitmap asset or per-dot animation. Branding is presentation; native diagnostic authority still comes from the command/window boundary.
+The app header, footer and startup presentation share a memoized product-aware dot-matrix SVG wordmark built from local 5×7 glyph geometry. ASCII uppercase/lowercase letters and digits use the matrix up to eight characters; unsupported or longer names use wrapped text. An accessible plain-name equivalent remains available. It needs no downloaded font, bitmap asset or per-dot animation. Three separate decorative pixels briefly signal initialization using transform/opacity, stop at readiness and honor reduced motion. Branding is presentation; native diagnostic authority still comes from the command/window boundary. Native pre-WebView launch artwork is not added by this source change.
 
 Startup dismissal follows actual initial web/native readiness, including authentication, stopped/no-folder setup and recoverable connection errors. There is no artificial minimum loading interval or fake progress. Opacity/transform motion uses the shared CSS timing, currently 160 ms. Cleanup reads actual computed transition durations and delays, capped at one second; ready controls never depend on an animation-completion event. Initial or live reduced-motion preference ends cleanup immediately at readiness. Escape can dismiss the waiting presentation without stopping sharing; later navigation and Start/Stop do not replay it. Browser cases cover 40/160/360 ms timings, alternate wordmarks/text and responsive layouts; they do not establish native device frame times.
 

@@ -1,0 +1,110 @@
+/* Fluent/macOS inspired materials. Blur stays on bounded chrome, never file rows
+   or QR modules. Opaque fallback is the default and remains fully functional. */
+:root {
+  --material-paper: #eef1f7;
+  --material-panel: rgba(255, 255, 255, 0.88);
+  --material-chrome: rgba(255, 255, 255, 0.8);
+  --material-edge: rgba(255, 255, 255, 0.94);
+  --material-shadow: 0 8px 28px rgb(30 45 75 / 6%), inset 0 1px 0 var(--material-edge);
+  --radius-control: 10px;
+}
+body {
+  background-color: var(--material-paper);
+  background-image: radial-gradient(ellipse at 8% 0%, var(--color-selected), transparent 58%),
+    radial-gradient(ellipse at 96% 8%, #e4eaf5, transparent 48%);
+}
+.app-header {
+  background: #f7f9fc;
+  color: var(--color-ink);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: 0 1px 0 var(--material-edge);
+}
+.brand > svg { color: var(--color-accent); }
+.brand-description { display: none; }
+.access-mode, .preferences label { color: var(--color-muted); }
+.preferences select {
+  background: var(--color-surface); color: var(--color-ink);
+  border-color: var(--color-input-border); border-radius: 10px;
+}
+.preferences select:hover, .header-button:hover:not(:disabled) { background: var(--color-secondary); }
+.preferences select:focus-visible, .header-button:focus-visible { outline-color: var(--color-accent); }
+.header-button { color: var(--color-ink); border-color: var(--color-input-border); }
+.header-button:active:not(:disabled) { background: var(--color-selected); border-color: var(--color-accent); }
+.touch-controls { background: #f7f9fc; }
+.side-rail { background: rgb(255 255 255 / 35%); border-right: 1px solid var(--color-border); }
+.rail-link.current { box-shadow: 0 2px 8px rgb(30 45 75 / 4%); }
+.file-view, .host-connection, .host-touch .host-connection, .host-section, .host-touch .host-section, .unlock-panel {
+  background: var(--material-panel);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  box-shadow: var(--material-shadow);
+}
+.host-main { max-width: 1160px; padding-top: 30px; }
+.host-heading { margin-bottom: 24px; }
+.host-heading h2 { font-size: 28px; letter-spacing: -0.025em; }
+.host-layout { column-gap: 24px; }
+.host-settings { display: grid; gap: 16px; }
+.host-section, .host-touch .host-section { padding: 20px; }
+.host-section h3 { display: flex; align-items: center; gap: 8px; }
+.host-section h3 svg { color: var(--color-muted); }
+.host-section:first-child { padding-top: 20px; }
+.host-root { margin: 12px 0 !important; font-weight: 500; }
+.host-port { margin-top: 16px; }
+.host-permissions { margin-top: 16px; gap: 8px; }
+.host-key-row { margin: 12px 0; }
+.host-section .host-session-note, .host-session-note { font-size: 13px; color: var(--color-muted); margin: 10px 0 0; }
+.host-connection, .host-touch .host-connection { padding: 20px; }
+.host-connection h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--color-ink); }
+.sharing-state-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; background: var(--color-input-border); }
+.host-connection[data-running="true"] .sharing-state-dot { background: var(--color-accent); }
+.host-primary-address { padding: 12px; border: 0; background: transparent; margin-top: 8px; }
+.host-scan-heading h4 { font-size: 18px; color: var(--color-ink); }
+.host-scan-heading h4 > svg { color: var(--color-accent); }
+.host-qr { border-color: var(--color-border); border-radius: 16px; padding: 12px; background: white; }
+.host-primary-label { font-size: 12px; }
+.host-network-details { margin-top: 6px; }
+.host-copy-feedback:empty { display: none; }
+.host-copy-feedback { overflow-wrap: anywhere; }
+.host-connection > .button { width: 100%; margin-top: 16px; }
+.sharing-help { grid-column: 1 / -1; color: var(--color-muted); min-width: 0; }
+.sharing-help summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 8px 12px; cursor: pointer; list-style: none; font-weight: 550; border-radius: 10px; }
+.sharing-help summary::-webkit-details-marker { display: none; }
+.sharing-help summary:hover { background: var(--color-secondary); }
+.sharing-help summary svg { transition: transform var(--duration-state) var(--ease-state); }
+.sharing-help[open] summary svg { transform: rotate(180deg); }
+.sharing-help-content { padding: 4px 12px 12px; font-size: 13px; line-height: 1.6; }
+.sharing-help-content p + p { margin-top: 10px; }
+.host-settings > .form-actions, .host-touch .form-actions { grid-column: 1 / -1; position: static; background: transparent; border: 0; margin: 0; padding: 0; }
+.host-settings > .form-actions > .button { border-radius: 12px; min-height: 48px; padding-inline: 20px; box-shadow: 0 4px 12px rgb(30 45 75 / 10%); }
+.host-settings > .form-actions > .button-secondary { background: #fff; border-color: var(--color-input-border); }
+.file-view { overflow: hidden; }
+.list-controls, th { background: rgb(255 255 255 / 50%); }
+.tools-column > section { padding: 16px; border-radius: 16px; background: var(--material-panel); border: 1px solid var(--color-border); }
+.unlock-panel { padding: 28px; max-width: 420px; }
+dialog { background: #f9fafc; border: 1px solid var(--color-border); border-radius: 24px; box-shadow: 0 24px 80px rgb(30 45 75 / 18%), inset 0 1px 0 white; }
+.preferences-dialog { background: #f9fafc; }
+dialog::backdrop { background: rgb(30 40 60 / 30%); }
+.button-secondary { box-shadow: 0 1px 2px rgb(30 45 75 / 4%); }
+.app-footer { opacity: 0.9; }
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .app-header { background: var(--material-chrome); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  dialog { background: rgb(249 250 252 / 94%); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+}
+@media (min-width: 1000px) {
+  .host-settings { column-gap: 16px; }
+  .host-settings > [aria-labelledby="host-folder-title"] { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .host-main { padding: 24px 16px 28px; }
+  .host-layout { row-gap: 16px; }
+  .host-heading { margin-bottom: 20px; }
+  .host-touch .host-heading h2 { font-size: 24px; }
+  .host-section, .host-touch .host-section, .host-connection, .host-touch .host-connection { padding: 16px; }
+  .host-section:first-child { padding-top: 16px; }
+}
+@media (max-width: 360px) { .host-scan-heading h4 { font-size: 16px; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  body { background-image: none; }
+  .app-header, dialog { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--color-surface); }
+  .file-view, .host-connection, .host-touch .host-connection, .host-section, .host-touch .host-section, .tools-column > section, .unlock-panel { background: var(--color-surface); box-shadow: none; }
+}

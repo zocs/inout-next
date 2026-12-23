@@ -1,5 +1,7 @@
 # Module interfaces
 
+Current build checkpoint: [0.1.1-preview.5](distribution/preview-0.1.1-5.md) adds the frosted connection UI and locally built Intel macOS/iOS ARM64 plus Linux/Android ARM64 artifacts. Android and iOS artifacts are unsigned; compilation, package inspection and actual device/installation validation remain separate. See the release guide for exact scopes.
+
 The [0.1.1 preview](distribution/preview-0.1.1.md) keeps these contracts across
 desktop and iOS private-storage hosts. Runner/test changes do not enable
 disabled modules or replace server-side permission checks.
@@ -82,8 +84,8 @@ Uploads use a module-owned sequential XHR queue with progress, cancellation, err
 This is composition through stable interfaces plus configurable availability. Native ABI plugin loading, hot-unloading active transfer modules and third-party executable plugins require a separate lifecycle/security design.
 
 The planned [network recommendation module](network-selection.md) separates platform snapshots/events, a deterministic address selector and QR rendering. It consumes the actual listener port and explicit user choice; it does not alter HTTP/file modules or running interface bindings. Missing platform metadata must produce conservative labels and recommendations. Current private-storage mobile controls implement address open/copy and
-manually selected LAN QR; encoding is independently decoded in browser tests.
-Desktop still lists IPv4 LAN addresses. The automatic selector, interface
+explicit primary-address selection and an enlarged LAN QR; encoding is independently decoded in browser tests.
+Desktop shares this presentation with start-time IPv4 LAN addresses. The automatic selector, interface
 classification and network-event subscriptions remain pending.
 
 ## Native diagnostic extension
@@ -93,6 +95,20 @@ Diagnostics belong to the native host, outside the public `files`/`uploads`/`man
 The Rust module owns temporary buffer validation, a private authentication handle and one bounded read-only loopback probe. It reuses the shared file API and the running service's `DownloadControl`. Cancellation and application-wide concurrency remain native lifecycle concerns; there is no public diagnostic HTTP route, saved test file or sampling when disabled. The panel owns each service session/action revision: old settings/probe replies, notices, errors and finalizers cannot alter a newer action. Stop/restart releases obsolete flags, while Cancel/Close retain their current ownership and focus behavior. Exact limits and data records are in [API v1](../contracts/api-v1.md).
 
 ## Brand and startup presentation
+
+`SharingHelp` is host-only presentation using native details/summary. It collects
+storage, port, key and lifecycle instructions without hiding controls or altering
+service configuration. The material stylesheet adds no module, permission or
+runtime dependency; disabled file modules still supply no actions or routes.
+
+`SharingAddresses` is a host presentation component, independent of HTTP feature
+registration. A larger static QR and primary address precede a collapsed list.
+Manual selection keeps the current valid address in the active UI session; a missing
+choice falls back to the first valid candidate. An accessible native HTML dialog
+provides enlargement. No platform metadata is inferred from IPs, and switching
+does not bind a different interface or restart sharing. Network events/recommendation
+remain an independent module milestone. Startup includes a bounded decorative pixel
+signal, disabled for reduced motion and cancelled when ready.
 
 `Wordmark({name})` is a memoized presentation component used by the header, footer and startup. Its local 5×7 ASCII letter/digit glyphs support up to eight characters; unsupported or longer names fall back to wrapped text. It owns neither installation identity nor a diagnostic command. `Header` exposes an optional native-only activation callback with the initiating button, preserving keyboard and focus ownership independently of the rendered brand.
 

@@ -1,5 +1,7 @@
 # Requirements
 
+Current build checkpoint: [0.1.1-preview.5](distribution/preview-0.1.1-5.md) adds the frosted connection UI and locally built Intel macOS/iOS ARM64 plus Linux/Android ARM64 artifacts. Android and iOS artifacts are unsigned; compilation, package inspection and actual device/installation validation remain separate. See the release guide for exact scopes.
+
 Status: experimental 0.1.1 source, 2026-12-19; current
 [preview.4](distribution/preview-0.1.1-4.md) includes signed Android direct and
 Intel/Apple Silicon macOS packages; [desktop preview.1](distribution/preview.md) and [Android foreground preview.2](distribution/android-preview.md) retain their separate earlier packages and usage scopes. App display name: **inout**; repository/distribution slug: **inout-next**. Display branding is configured independently in `product.json`. Current build/runtime readiness is recorded in [platforms](platforms.md), delivery costs in [package size and runtime](distribution/size-and-runtime.md). Android physical arm64/16 KiB/network acceptance and iOS device/security-scoped/store acceptance remain pending. No stable release is published yet.
@@ -21,6 +23,26 @@ LAN QR generation with manual address selection. Network classification, event
 subscriptions and automatic recommendation remain pending.
 
 ## Initial functional requirements
+
+Keep the default UI focused on state and actions. Storage, port and detailed
+lifecycle instructions belong in a keyboard-accessible sharing-help disclosure;
+foreground restrictions, actionable errors and the key requirement for deletion
+remain visible. Start/Stop precedes settings without an overlay. Frosted surfaces
+use readable foregrounds, bounded header/dialog blur and clear opaque fallback
+under increased contrast/reduced transparency or unsupported blur. File rows and
+QR modules must stay sharp and static. The browser manager avoids repeating product,
+folder and storage descriptions and retains transfer limits/error guidance.
+
+Current preview.5 connection UI presents a static, larger QR and explicit primary
+address before secondary actions. Secondary network/local addresses are collapsed;
+users can expand and choose a primary address with a labeled keyboard/touch control.
+Valid selections survive address ordering changes in the active UI session. Removed
+selections fall back to an available address and are forgotten. The QR uses the actual
+URL/port without credentials. A modal enlarges it and restores focus after closing.
+This selects presentation only; current native address snapshots do not subscribe
+to interface changes or classify network types. A finite three-pixel startup signal
+adds no readiness delay and is disabled under reduced motion. Native launch artwork
+and target-device animation performance remain separate work.
 
 - Browse directories with relative paths, names, file sizes and modified times; do not expose the absolute host root.
 - Stream file downloads through native browser links. Provide HEAD, full GET, single byte ranges, suffix/open-ended ranges, empty files and unsatisfiable ranges.

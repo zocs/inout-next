@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import product from "@/generated/product.json";
 import "./globals.css";
+import "./material.css";
 import { I18nProvider } from "@/i18n/provider";
 import { ThemeProvider } from "@/ui/theme";
 

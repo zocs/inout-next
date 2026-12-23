@@ -84,6 +84,8 @@ test("ordinary connection failures keep their separate localized recovery instru
   await page.getByLabel("语言", { exact: true }).selectOption("zh-Hant");
   await expect(alert).toHaveText("無法連線至共享裝置。請檢查連線後重試。");
 });
+test.describe("timestamp recovery in UTC", () => {
+test.use({ timezoneId: "UTC" });
 test("unrepresentable modified dates keep browsing usable with a localized fallback", async ({ page, service }) => {
   writeFileSync(join(service.root, "epoch.txt"), "A valid zero timestamp.\n");
   const pageErrors: string[] = [];
@@ -126,6 +128,7 @@ test("unrepresentable modified dates keep browsing usable with a localized fallb
   } finally {
     await test.info().attach("modified-date-recovery.json", { body: JSON.stringify({ injectedModified: 9007199254740991, validModified: 0, pageErrors, fileRows: await page.locator("tbody tr").count(), observations }), contentType: "application/json" });
   }
+});
 });
 for (const [languages, expected, language] of [
   [["zh-TW", "en"], "zh-Hant", "語言"], [["zh-CN", "en"], "zh-Hans", "语言"],
