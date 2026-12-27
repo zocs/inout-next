@@ -1,6 +1,9 @@
 # inout
 
-当前构建检查点：[0.1.1-preview.5](docs/distribution/preview-0.1.1-5.md)，包含磨砂连接界面与本地 Intel macOS／iOS ARM64、Linux／Android ARM64 编译产物。Android 和 iOS 产物未签名，编译、包检查与真机／安装验证分别记录，详见发布指南。
+preview.6 源码修复 Unix 大目录启动阻断，将初始化移出异步线程，记住所选目录，并默认开启局域网共享以显示二维码。Android 增加主动申请文件访问和原生目录选择，构建号100008。Ubuntu18.04／glibc2.27 服务验证与 Tauri／WebKitGTK 桌面兼容性分别记录。详见 [preview.6](docs/distribution/preview-0.1.1-6.md) 的各平台产物、签名和运行范围。
+
+
+上一构建检查点：[0.1.1-preview.5](docs/distribution/preview-0.1.1-5.md)，包含磨砂连接界面与本地 Intel macOS／iOS ARM64、Linux／Android ARM64 编译产物。Android 和 iOS 产物未签名，编译、包检查与真机／安装验证分别记录，详见发布指南。
 
 preview.5 的连接界面改进将更大的二维码和主地址放在最前面。展开“网络地址”可一键切换
 主地址，点击“放大二维码”可专注扫码。本次会话保持选择，切换不会修改服务监听。
@@ -10,11 +13,11 @@ preview.5 的连接界面改进将更大的二维码和主地址放在最前面�
 
 当前 [Android 后台共享源码](docs/distribution/android-background.md)增加了前台服务与通知停止、地址打开/复制/二维码，以及紧凑的移动端设置面板。已发布的旧预览仍保留各自记录的行为。
 
-独立实现的 Rust HTTP 文件服务、静态 Next.js 文件管理页面和 Tauri 桌面/Android/iOS 宿主。桌面端选择共享目录，Android 使用应用私有存储，其他设备通过浏览器上传、下载和管理文件。品牌配置、存储提供者、功能模块和原生生命周期分开设计，便于替换名称或扩展平台。应用显示名为 **inout**，仓库及分发 slug 保留 **inout-next**。
+独立实现的 Rust HTTP 文件服务、静态 Next.js 文件管理页面和 Tauri 桌面/Android/iOS 宿主。桌面端选择共享目录，Android 默认使用应用私有存储，也可授权后选择外部目录，其他设备通过浏览器上传、下载和管理文件。品牌配置、存储提供者、功能模块和原生生命周期分开设计，便于替换名称或扩展平台。应用显示名为 **inout**，仓库及分发 slug 保留 **inout-next**。
 
 后续应用采用 Rust 原生绘制的 GUI，Next.js 继续用于通过 HTTP 访问的浏览器文件管理器。现有 Tauri 安装包属于过渡预览。[原生 GUI 评估](docs/native-gui_zh.md)记录 egui、Slint、Iced 的取舍、Linux 初测结果，以及正式选型前的平台、输入法和无障碍验收要求。
 
-当前源码是实验性 **0.1.1**。下载 [preview.4](docs/distribution/preview-0.1.1-4.md) 获取 Android ARM64 签名 direct APK 和 Intel/Apple Silicon macOS DMG。主题切换模拟器 p95 帧耗时改善约61%，滚动仍有波动。Android 两个渠道功能测试和 iOS 模拟器测试通过；ARM Mac 完成目标编译与包检查，Intel Mac 还通过启动/退出验证。真机、签名/公证和商店验收仍分别记录。Windows/Linux 包继续见 [preview.1](docs/distribution/preview-0.1.1.md)，尚无稳定正式版本。
+当前源码是实验性 **0.1.1**。下载 [preview.6](docs/distribution/preview-0.1.1-6.md) 获取 macOS Intel、未签名 iOS ARM64、开发证书签名 Android ARM64、Linux x64 桌面／服务和 Windows x64 包。Apple Silicon、Windows x86 继续保留早期预览。各平台运行、真机、安装升级、签名和商店验证范围分别记录，尚无稳定正式版本。
 
 - [English README](README.md)
 - [全部文档索引与当前状态](docs/README.md)
@@ -83,9 +86,9 @@ npm --prefix apps/desktop run tauri -- build --no-bundle -- --locked
 p95 帧耗时改善约61%，滚动暂未证明改善。签名 direct APK 构建号为100006，
 保留原 direct 包名与证书；旧 `.preview` 数据仍独立，不自动迁移。
 
-Android 宿主将应用自己的存储共享给另一台设备的浏览器。启用上传/管理，生成访问密钥，再启动共享并使用页面显示的局域网地址。上传文件在停止、重启及 Activity 重建后保留；清除应用数据或卸载会删除文件。当前没有任意目录选择、文件导入界面或本机文件管理窗口。
+Android 宿主默认共享应用私有存储，也可主动授权后选择外部目录，由另一台设备的浏览器管理。启用上传/管理，生成访问密钥，再启动共享并使用页面显示的局域网地址。上传文件在停止、重启及 Activity 重建后保留；清除应用数据或卸载会删除文件。preview.6 已加入分页的原生目录选择器；文件导入界面和本机文件管理窗口仍待实现。
 
-已发布的 0.1.0-preview.2 共享时需要保持应用在屏幕上，Home 或系统返回键会停止共享，回来后需手动启动。当前源码已加入前台 Service 与通知停止，后台和设备验证范围见 [后台共享指南](docs/distribution/android-background.md)。SAF 目录授权仍待实现。预览渠道保留 `io.github.zocs.inoutnext.preview` 包名与原证书；显式的 canonical direct 渠道独立安装，不自动迁移文件。
+已发布的 0.1.0-preview.2 共享时需要保持应用在屏幕上，Home 或系统返回键会停止共享，回来后需手动启动。当前源码已加入前台 Service 与通知停止，后台和设备验证范围见 [后台共享指南](docs/distribution/android-background.md)。SAF 目录授权仍待实现。早期预览渠道保留 `io.github.zocs.inoutnext.preview` 包名与原证书；显式的 canonical direct 渠道独立安装，不自动迁移文件。
 
 ## Apple 构建与自动测试
 
@@ -148,4 +151,4 @@ ZIP 包含固定名称的服务程序、构建好的 `web/`、产品配置、许
 
 传输完成或取消后，磁盘上保留空的内部 `INOUTTMP` 目录，避免并发上传竞争临时目录清理。公共列表隐藏该目录，取消操作仍会移除未发布文件；进程或系统崩溃后的恢复仍待实现。
 
-公共网页资源必须经过存储提供者确认隔离，启动时生成不可变快照，上限 128 MiB、10,000 个资源文件、128 层目录，并最多扫描 100,000 个共享条目检查重叠及身份别名。过大或无法证明隔离的目录会拒绝网页启动；CLI 可省略 `--web-dir` 仅提供 API。文件系统范围下载在原句柄上定位，纯流式提供者保留向前读取支持；完整 ETag/If-Range 验证和持久续传尚未实现。部分文件系统操作同步执行，会话保存在进程内，HTTPS 反向代理的来源策略仍待设计。支持范围见[平台状态](docs/platforms.md)。
+公共网页资源必须经过存储提供者确认隔离，启动时生成不可变快照，上限 128 MiB、10,000 个资源文件、128 层目录，Unix 通过硬链接数和祖先身份验证，Linux 另检查有界挂载拓扑；Windows 保留最多 100,000 个共享条目的身份扫描。初始化在阻塞工作线程上执行，无法证明隔离时拒绝网页启动；CLI 可省略 `--web-dir` 仅提供 API。文件系统范围下载在原句柄上定位，纯流式提供者保留向前读取支持；完整 ETag/If-Range 验证和持久续传尚未实现。部分文件系统操作同步执行，会话保存在进程内，HTTPS 反向代理的来源策略仍待设计。支持范围见[平台状态](docs/platforms.md)。

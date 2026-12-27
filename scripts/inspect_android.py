@@ -180,6 +180,9 @@ def parse_badging(text, label, abi, version_name, version_code, application_id=P
     if version_code >= 100003:
         required += ["android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
                      "android.permission.POST_NOTIFICATIONS"]
+    if version_code >= 100008:
+        required += ["android.permission.MANAGE_EXTERNAL_STORAGE",
+                     "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"]
     allowed_permissions = [sorted(required), sorted(required + [application_id + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"])]
     if (not all((package, minimum, target, display, native))
             or package.groups() != (application_id, str(version_code), version_name)

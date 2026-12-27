@@ -10,7 +10,7 @@ import { Header } from "./file-manager";
 import { Wordmark } from "./branding";
 import { SharingAddresses } from "./sharing-addresses";
 import { SharingHelp } from "./sharing-help";
-import { presentError, type PresentationMessage } from "@/i18n/catalog";
+import { catalogs, describe, presentError, type MessageKey, type PresentationMessage } from "@/i18n/catalog";
 
 const DiagnosticPanel = lazy(() => import("@/features/diagnostics/panel"));
 
@@ -53,6 +53,7 @@ function sameStatus(previous: HostStatus | null, next: HostStatus) {
 }
 
 function nativeError(error: unknown): PresentationMessage {
+  if (typeof error === "string" && Object.hasOwn(catalogs.en, error)) return describe(error as MessageKey);
   return typeof error === "string" ? error : presentError(error, "The native action failed. Try again.");
 }
 
@@ -74,7 +75,7 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
     diagnosticOrigin.current?.focus();
   }, []);
   const [status, setStatus] = useState<HostStatus | null>(null);
-  const [network, setNetwork] = useState(false);
+  const [network, setNetwork] = useState(true);
   const [port, setPort] = useState("5050");
   const [uploads, setUploads] = useState(false);
   const [manage, setManage] = useState(false);
@@ -218,8 +219,8 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
   }
 
   return <>
-    <Header product={product} onBrandActivate={activateBrand} touchFriendly={privateStorage} />
-    <main className={`host-main${privateStorage ? " host-touch" : ""}`}>
+    <Header product={product} onBrandActivate={activateBrand} touchFriendly={privateStorage || !!capabilities.backgroundSharing} />
+    <main className={`host-main${privateStorage || capabilities.backgroundSharing ? " host-touch" : ""}`}>
       <div className="host-heading"><h2>{privateStorage ? t("Share files") : t("Share a folder")}</h2></div>
       {capabilities.foregroundOnly && <p className="notice" role="note">{t("Keep this app open while sharing.")}</p>}
       <p className="visually-hidden" role="status" aria-live="polite" aria-atomic="true">{status ? status.running ? t("Sharing is active.") : t("Sharing is stopped.") : ""}</p>

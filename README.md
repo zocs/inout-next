@@ -1,6 +1,9 @@
 # inout
 
-Current build checkpoint: [0.1.1-preview.5](docs/distribution/preview-0.1.1-5.md) adds the frosted connection UI and locally built Intel macOS/iOS ARM64 plus Linux/Android ARM64 artifacts. Android and iOS artifacts are unsigned; compilation, package inspection and actual device/installation validation remain separate. See the release guide for exact scopes.
+Preview.6 source fixes Unix large-folder startup, moves initialization off the runtime thread, remembers native folder choices and defaults desktop sharing to LAN/QR. Android adds user-initiated external folder authorization and native selection; build100008. Ubuntu18.04/glibc2.27 service compatibility is verified separately from Tauri/WebKitGTK desktop support. See [preview.6](docs/distribution/preview-0.1.1-6.md) for per-platform packages, signing and runtime limits.
+
+
+Previous build checkpoint: [0.1.1-preview.5](docs/distribution/preview-0.1.1-5.md) adds the frosted connection UI and locally built Intel macOS/iOS ARM64 plus Linux/Android ARM64 artifacts. Android and iOS artifacts are unsigned; compilation, package inspection and actual device/installation validation remain separate. See the release guide for exact scopes.
 
 Preview.5 connection refinements put a larger QR and its primary address first.
 The current UI uses Fluent/macOS inspired frosted surfaces and concise status
@@ -15,7 +18,7 @@ An independent Rust HTTP file service, a static Next.js file manager, and Tauri 
 
 The planned application uses a Rust-rendered native GUI, with Next.js retained for the HTTP/browser manager. Existing Tauri packages are transitional previews. [Native GUI evaluation](docs/native-gui.md) compares egui, Slint and Iced, records an exploratory Linux measurement and defines the target/input/accessibility gates before adoption.
 
-Current source is experimental **0.1.1**. Download [preview.4](docs/distribution/preview-0.1.1-4.md) for the signed Android ARM64 direct APK and Intel/Apple Silicon macOS DMGs. Theme-change emulator p95 improves by about61%; scroll remains variable. Both Android channels pass functional tests, and iOS simulator tests pass. ARM Mac is target/package verified; Intel Mac also passes launch/quit. Physical devices, signing/notarization and stores remain separate. Windows/Linux packages remain in [preview.1](docs/distribution/preview-0.1.1.md). No stable release is published yet.
+Current source is experimental **0.1.1**. Download [preview.6](docs/distribution/preview-0.1.1-6.md) for macOS Intel, iOS ARM64 unsigned, Android ARM64 development-signed, Linux x64 desktop/server and Windows x64 packages. Apple Silicon and Windows x86 retain earlier previews. Runtime, physical-device, installed-upgrade and signing/store scopes are recorded per platform; no stable release is published yet.
 
 - [中文说明](README_zh.md)
 - [Documentation index and current checkpoint](docs/README.md)
@@ -90,9 +93,9 @@ adds a foreground service with notification Stop, browser/copy/QR connection
 actions and compact mobile settings. Published older previews retain their
 earlier foreground-only scope.
 
-The Android host shares its own app storage with a browser on another device. Enable uploads/management and generate an access key, then start sharing and use a displayed local-network address. Uploaded files survive Stop, restart and Activity recreation; clearing app storage or uninstalling removes them. The native preview has no arbitrary-folder picker, file-import UI or local manager window.
+The Android host defaults to app-private storage and can select an external folder after file-access authorization. A browser on another device manages the share. Enable uploads/management and generate an access key, then start sharing and use a displayed local-network address. Uploaded files survive Stop, restart and Activity recreation; clearing app storage or uninstalling removes them. Preview.6 includes a native folder picker with paged directory lists; file-import UI and a local manager window remain open.
 
-The published 0.1.0-preview.2 requires keeping the app on screen: Home or system Back stops sharing, and returning requires explicit Start. Current source adds a foreground service and notification Stop; its background and device validation is recorded in the [background guide](docs/distribution/android-background.md). SAF directory grants remain pending. The preview uses the independent `io.github.zocs.inoutnext.preview` installation ID and retained preview certificate. The explicit canonical direct channel installs separately, with no automatic file migration.
+The published 0.1.0-preview.2 requires keeping the app on screen: Home or system Back stops sharing, and returning requires explicit Start. Current source adds a foreground service and notification Stop; its background and device validation is recorded in the [background guide](docs/distribution/android-background.md). SAF directory grants remain pending. Earlier preview channels use the independent `io.github.zocs.inoutnext.preview` installation ID and retained preview certificate. The explicit canonical direct channel installs separately, with no automatic file migration.
 
 ## Apple builds and automatic tests
 
@@ -176,4 +179,4 @@ Uploads default to a 2 GiB limit and stream continuously; resume and crash recov
 
 Empty reserved `INOUTTMP` directories persist physically after transfers to avoid races between concurrent uploads. Public listings hide them, and cancellation removes unpublished files. A process or OS crash can leave internal files; recovery is a later milestone.
 
-Public UI assets are provider-approved immutable snapshots, bounded to 128 MiB/10,000 files, depth 128, with up to 100,000 shared entries scanned for overlap/identity aliases. Startup can reject an unprovable or oversized share; API-only CLI operation can omit `--web-dir`. Filesystem ranges seek on the original opened handle; stream-only providers keep forward-reading support. Complete ETag/If-Range validation and durable resume are unfinished. Some filesystem work is synchronous, sessions are process-local, and HTTPS reverse proxies need a future explicit origin policy. See [platforms](docs/platforms.md) for support boundaries.
+Public UI assets are provider-approved immutable snapshots, bounded to 128 MiB/10,000 files, depth 128, with Unix hard-link/ancestor checks and bounded Linux mount-topology checks. Windows retains the 100,000-entry shared scan. Initialization runs on blocking workers and rejects unprovable resource isolation; API-only CLI operation can omit `--web-dir`. Filesystem ranges seek on the original opened handle; stream-only providers keep forward-reading support. Complete ETag/If-Range validation and durable resume are unfinished. Some filesystem work is synchronous, sessions are process-local, and HTTPS reverse proxies need a future explicit origin policy. See [platforms](docs/platforms.md) for support boundaries.

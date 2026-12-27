@@ -1,7 +1,7 @@
 # Documentation index
 
-Status updated: **2026-12-19**. The current public release is experimental
-[0.1.1-preview.4](https://github.com/zocs/inout-next/releases/tag/v0.1.1-preview.4).
+Status updated: **2026-12-28**. The current public release is experimental
+[0.1.1-preview.6](https://github.com/zocs/inout-next/releases/tag/v0.1.1-preview.6).
 The implementation remains Rust service + static Next.js UI + transitional
 Tauri hosts. A Rust-rendered replacement GUI has not been adopted or released.
 
@@ -16,7 +16,7 @@ Tauri hosts. A Rust-rendered replacement GUI has not been adopted or released.
 
 ## Distribution and validation
 
-- [Current release assets and measured results](distribution/preview-0.1.1-4.md)
+- [Current release assets and measured results](distribution/preview-0.1.1-6.md)
 - [Platform matrix and limits](platforms.md)
 - [Android service, connection actions and installation](distribution/android-background.md)
 - [Apple builds and automatic tests](distribution/apple-preview.md)
@@ -25,7 +25,7 @@ Tauri hosts. A Rust-rendered replacement GUI has not been adopted or released.
 - [Signing, channels and certificate continuity](distribution/signing.md)
 - [Store readiness](distribution/store-readiness.md) · [Privacy data inventory](distribution/privacy-data-inventory.md)
 
-Preview.4 includes the signed ARM64 Android direct APK/build100006 and two macOS
+Earlier preview.4 includes the signed ARM64 Android direct APK/build100006 and two macOS
 DMGs. Both Android x86_64 emulator channels pass functionality/background tests;
 four ABI/channel APKs build and pass inspection. Browser coverage is140 cases,
 tooling70 cases. iOS26.5/x86_64 builds, installs and passes3 native tests without
@@ -40,7 +40,7 @@ Home, but timeout/battery policy can end them; iOS remains foreground-only.
 ## Historical releases
 
 These guides retain the behavior and measurements of their own packages.
-Windows/Linux downloads remain in0.1.1-preview.1. Older attachments are unchanged.
+Preview.6 supplies current Windows x64/Linux x64 packages; earlier attachments remain unchanged.
 
 - [0.1.1-preview.3](distribution/preview-0.1.1-3.md): compact action/status refresh
 - [0.1.1-preview.2](distribution/preview-0.1.1-2.md): Android background sharing

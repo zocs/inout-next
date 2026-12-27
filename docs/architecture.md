@@ -1,6 +1,18 @@
 # Architecture
 
-Current build checkpoint: [0.1.1-preview.5](distribution/preview-0.1.1-5.md) adds the frosted connection UI and locally built Intel macOS/iOS ARM64 plus Linux/Android ARM64 artifacts. Android and iOS artifacts are unsigned; compilation, package inspection and actual device/installation validation remain separate. See the release guide for exact scopes.
+Unix public-asset validation uses the opened assets’ hard-link counts and ancestor
+identities, rejecting multiply linked assets and overlapping roots without a full
+shared-tree traversal. Linux additionally compares filesystem paths from bounded mount topology to reject bind aliases. Windows retains bounded shared-identity enumeration.
+Async startup offloads provider construction and immutable asset/router preparation
+to blocking workers, then binds the listener. Native folder preferences belong to
+the storage layer; no UI/HTTP module opens host paths. The Android bridge checks
+OS file access and provides native selected paths, while Rust applies containment
+and publication rules.
+
+Preview.6 source fixes Unix large-folder startup, moves initialization off the runtime thread, remembers native folder choices and defaults desktop sharing to LAN/QR. Android adds user-initiated external folder authorization and native selection; build100008. Ubuntu18.04/glibc2.27 service compatibility is verified separately from Tauri/WebKitGTK desktop support. See [preview.6](distribution/preview-0.1.1-6.md) for per-platform packages, signing and runtime limits.
+
+
+Previous build checkpoint: [0.1.1-preview.5](distribution/preview-0.1.1-5.md) adds the frosted connection UI and locally built Intel macOS/iOS ARM64 plus Linux/Android ARM64 artifacts. Android and iOS artifacts are unsigned; compilation, package inspection and actual device/installation validation remain separate. See the release guide for exact scopes.
 
 The runtime is an independently implemented Rust file service. Next.js exports static browser assets; current Tauri hosts own window/service lifecycle. The target application uses a Rust-rendered GUI with a renderer-independent controller, keeping Next.js for HTTP browsers. Node builds the web UI and Python supports configuration/packaging/verification; neither is a delivered file-server runtime or request handler.
 
@@ -71,7 +83,7 @@ Downloads use a 128 KiB default read buffer. `DownloadControl` holds one validat
 
 The filesystem provider uses no-follow directory capabilities, exclusive native rename on Linux/Android/Apple-family targets and exclusive hard-link publication of internal stages on Windows. Windows user moves are unsupported. Empty reserved `INOUTTMP` containers persist across operations; guards remove unpublished files and register active object identities to reject aliases. Nonrecursive user-folder deletion accounts for an empty internal container and closes its inspected child capability before removing the folder through its parent. Windows directory capabilities deliberately deny delete sharing; this lifetime correction preserves the existing containment and nonempty-directory checks.
 
-Static assets come through `FileStore::web_assets`, whose default is unsupported. `FsStore` proves separation against its actual root, rejects overlap/symlink/hard-link aliases, and returns bounded byte snapshots. HTTP serves the snapshot map instead of an ambient live directory. Limits are 128 MiB/10,000 asset files/depth 128 and 100,000 shared entries scanned; startup is synchronous and fails closed when isolation cannot be proved.
+Static assets come through `FileStore::web_assets`, whose default is unsupported. `FsStore` proves separation against its actual root, rejects overlap/symlink/hard-link aliases, and returns bounded byte snapshots. HTTP serves the snapshot map instead of an ambient live directory. Limits are 128 MiB/10,000 asset files/depth128. Unix uses hard-link/ancestor checks; Linux additionally bounds mount-table validation to4MiB/16,384 entries. Windows retains the100,000-entry shared scan. Startup preparation runs on blocking workers and fails closed when isolation cannot be proved.
 
 Tauri exposes local-main-window commands for status, native folder selection, start, stop, manager open, key generation and six diagnostic controls. Desktop's separate `files` webview loads the loopback service without native capabilities and cannot navigate off that exact origin or create popup windows. Android advertises and enforces unavailable folder/manager commands. The Next entry chooses host controls only at internal Tauri/development origins; injected Tauri IPC alone never switches an HTTP file-manager page to native controls. Desktop manager close stops sharing; app quit owns shutdown independently of a pending folder picker.
 

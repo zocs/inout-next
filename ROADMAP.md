@@ -1,9 +1,12 @@
 # Roadmap
 
-Current build checkpoint: [0.1.1-preview.5](docs/distribution/preview-0.1.1-5.md) adds the frosted connection UI and locally built Intel macOS/iOS ARM64 plus Linux/Android ARM64 artifacts. Android and iOS artifacts are unsigned; compilation, package inspection and actual device/installation validation remain separate. See the release guide for exact scopes.
+Preview.6 source fixes Unix large-folder startup, moves initialization off the runtime thread, remembers native folder choices and defaults desktop sharing to LAN/QR. Android adds user-initiated external folder authorization and native selection; build100008. Ubuntu18.04/glibc2.27 service compatibility is verified separately from Tauri/WebKitGTK desktop support. See [preview.6](docs/distribution/preview-0.1.1-6.md) for per-platform packages, signing and runtime limits.
 
-Current public checkpoint: [0.1.1-preview.4](docs/distribution/preview-0.1.1-4.md),
-2026-12-19. Next priorities are repeatable scrolling profiles and targeted UI
+
+Previous build checkpoint: [0.1.1-preview.5](docs/distribution/preview-0.1.1-5.md) adds the frosted connection UI and locally built Intel macOS/iOS ARM64 plus Linux/Android ARM64 artifacts. Android and iOS artifacts are unsigned; compilation, package inspection and actual device/installation validation remain separate. See the release guide for exact scopes.
+
+Current public checkpoint: [0.1.1-preview.6](docs/distribution/preview-0.1.1-6.md),
+2026-12-28. Next priorities are repeatable scrolling profiles and targeted UI
 improvements, physical Android upgrade/background/battery validation, and
 Apple Silicon execution. The [documentation index](docs/README.md) separates
 current packages, historical evidence and remaining platform/store gates.

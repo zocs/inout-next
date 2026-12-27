@@ -6,7 +6,11 @@ use share_domain::{Entry, EntryKind, Error, RelativePath};
 use std::{io::Write, path::Path, pin::Pin, sync::Arc};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncSeekExt};
 mod assets;
+mod folder_preference;
 mod identity;
+#[cfg(target_os = "linux")]
+mod mounts;
+pub use folder_preference::FolderPreference;
 #[cfg(test)]
 mod lifecycle_tests;
 mod protected;

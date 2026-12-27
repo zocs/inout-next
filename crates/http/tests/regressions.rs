@@ -103,6 +103,7 @@ async fn asset_aliases_are_rejected_and_post_start_filesystem_changes_cannot_exp
 
 #[derive(Clone, Copy, PartialEq)]
 enum Mode {
+    Assets,
     Open,
     Range,
     Copy,
@@ -152,6 +153,15 @@ impl PendingStore {
 }
 #[async_trait]
 impl FileStore for PendingStore {
+    fn web_assets(&self, path: &Path) -> Result<Vec<share_storage::WebAsset>, Error> {
+        if self.mode == Mode::Assets {
+            self.started.notify_one();
+            std::thread::sleep(Duration::from_millis(200));
+            self.actual.web_assets(path)
+        } else {
+            Err(Error::Unsupported)
+        }
+    }
     async fn list(&self, path: &RelativePath) -> Result<Vec<Entry>, Error> {
         if self.mode == Mode::List {
             self.wait().await
@@ -227,6 +237,33 @@ async fn unknown_injected_providers_reject_assets_without_opening_configured_roo
     assert!(router_with_store(&config, provider).is_err());
 }
 
+#[tokio::test(flavor = "current_thread")]
+async fn slow_asset_validation_does_not_block_the_runtime() {
+    let root = tempfile::tempdir().unwrap();
+    let assets = tempfile::tempdir().unwrap();
+    std::fs::write(assets.path().join("index.html"), "safe assets").unwrap();
+    let started = Arc::new(Notify::new());
+    let provider = Arc::new(PendingStore {
+        actual: FsStore::new(root.path()).unwrap(),
+        mode: Mode::Assets,
+        reader: tokio::sync::Mutex::new(None),
+        started: started.clone(),
+        released: Arc::new(AtomicUsize::new(0)),
+    });
+    let mut config = config(root.path());
+    config.web_dir = Some(assets.path().to_owned());
+    let startup = tokio::spawn(start_with_store(config, provider));
+    started.notified().await;
+    let start = std::time::Instant::now();
+    tokio::time::sleep(Duration::from_millis(10)).await;
+    assert!(start.elapsed() < Duration::from_millis(150));
+    assert!(
+        !startup.is_finished(),
+        "Asset validation blocked the runtime thread"
+    );
+    startup.await.unwrap().unwrap().stop().await.unwrap();
+}
+
 async fn check_pending_shutdown(mode: Mode, drop_server: bool) {
     let root = tempfile::tempdir().unwrap();
     std::fs::write(root.path().join("source"), b"abcdef").unwrap();
@@ -254,6 +291,7 @@ async fn check_pending_shutdown(mode: Mode, drop_server: bool) {
         .await
         .unwrap();
     let request = match mode {
+        Mode::Assets => unreachable!("asset validation has its own test"),
         Mode::Open => "GET /api/v1/content?path=source HTTP/1.1\r\n",
         Mode::Range => "GET /api/v1/content?path=source HTTP/1.1\r\nRange: bytes=2-4\r\n",
         Mode::Copy | Mode::UnknownCopy => {

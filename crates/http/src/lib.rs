@@ -26,6 +26,7 @@ use std::{net::SocketAddr, path::PathBuf, sync::Arc, time::Duration};
 use tokio::task::JoinHandle;
 use tokio_util::{sync::CancellationToken, task::TaskTracker};
 
+#[derive(Clone)]
 pub struct ServerConfig {
     pub root: PathBuf,
     pub listen: SocketAddr,
@@ -150,7 +151,13 @@ struct AppState {
 
 pub async fn start(config: ServerConfig) -> Result<RunningServer, ServerError> {
     config.validate()?;
-    let store = Arc::new(FsStore::new(&config.root).map_err(ServerError::Domain)?);
+    let root = config.root.clone();
+    let store = Arc::new(
+        tokio::task::spawn_blocking(move || FsStore::new(root))
+            .await
+            .map_err(|_| ServerError::Task)?
+            .map_err(ServerError::Domain)?,
+    );
     start_with_store(config, store).await
 }
 
@@ -158,7 +165,13 @@ pub async fn start(config: ServerConfig) -> Result<RunningServer, ServerError> {
 /// address-in-use bind failure. Port zero still requests one OS-assigned port.
 pub async fn start_with_port_fallback(config: ServerConfig) -> Result<RunningServer, ServerError> {
     config.validate()?;
-    let store = Arc::new(FsStore::new(&config.root).map_err(ServerError::Domain)?);
+    let root = config.root.clone();
+    let store = Arc::new(
+        tokio::task::spawn_blocking(move || FsStore::new(root))
+            .await
+            .map_err(|_| ServerError::Task)?
+            .map_err(ServerError::Domain)?,
+    );
     start_with_store_bind(config, store, 20).await
 }
 
@@ -180,7 +193,14 @@ async fn start_with_store_bind(
     let transfers = config.transfer_control.clone();
     let cancellation = CancellationToken::new();
     let requests = TaskTracker::new();
-    let (router, policy) = build_router(&config, store, cancellation.clone(), requests.clone())?;
+    let build_config = config.clone();
+    let build_cancel = cancellation.clone();
+    let build_requests = requests.clone();
+    let (router, policy) = tokio::task::spawn_blocking(move || {
+        build_router(&build_config, store, build_cancel, build_requests)
+    })
+    .await
+    .map_err(|_| ServerError::Task)??;
     let mut address = config.listen;
     let mut remaining = attempts;
     let listener = loop {

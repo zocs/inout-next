@@ -8,7 +8,8 @@ pub(crate) fn initialize_private_host(data_dir: &Path) -> Result<HostController,
     let web = resolve_web_dir(&resources, None)?;
     let shared = data_dir.join("files/shared");
     std::fs::create_dir_all(&shared).map_err(|_| "App storage could not be prepared")?;
-    HostController::new_android_private(web, shared)
+    Ok(HostController::new_android_private(web, shared)?
+        .with_folder_preference(data_dir.join("files/settings")))
 }
 
 /// iOS serves immutable resources from its bundle and keeps user files in the
@@ -74,7 +75,7 @@ mod tests {
             .canonicalize()
             .unwrap();
         assert_eq!(host.status().await.root.as_deref(), shared.to_str());
-        assert!(!host.capabilities().choose_folder);
+        assert!(host.capabilities().choose_folder);
         assert!(!host.capabilities().open_manager);
         assert!(!host.capabilities().foreground_only);
         assert!(host.capabilities().background_sharing);

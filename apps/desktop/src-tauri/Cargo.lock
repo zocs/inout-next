@@ -3480,6 +3480,7 @@ dependencies = [
  "serde_json",
  "share-domain",
  "share-http",
+ "share-storage",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",

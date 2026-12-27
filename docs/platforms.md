@@ -1,6 +1,9 @@
 # Platform readiness
 
-Current build checkpoint: [0.1.1-preview.5](distribution/preview-0.1.1-5.md) adds the frosted connection UI and locally built Intel macOS/iOS ARM64 plus Linux/Android ARM64 artifacts. Android and iOS artifacts are unsigned; compilation, package inspection and actual device/installation validation remain separate. See the release guide for exact scopes.
+Preview.6 source fixes Unix large-folder startup, moves initialization off the runtime thread, remembers native folder choices and defaults desktop sharing to LAN/QR. Android adds user-initiated external folder authorization and native selection; build100008. Ubuntu18.04/glibc2.27 service compatibility is verified separately from Tauri/WebKitGTK desktop support. See [preview.6](distribution/preview-0.1.1-6.md) for per-platform packages, signing and runtime limits.
+
+
+Previous build checkpoint: [0.1.1-preview.5](distribution/preview-0.1.1-5.md) adds the frosted connection UI and locally built Intel macOS/iOS ARM64 plus Linux/Android ARM64 artifacts. Android and iOS artifacts are unsigned; compilation, package inspection and actual device/installation validation remain separate. See the release guide for exact scopes.
 
 The preview.5 material/copy refinement uses semiopaque working surfaces and
 bounded CSS backdrop blur on header/dialogs. Unsupported blur uses solid chrome;
@@ -8,7 +11,7 @@ increased contrast/reduced transparency removes blur and supplies opaque working
 surfaces. Native WebView, target-device rendering/energy and assistive-device checks
 remain independent of browser layout, keyboard and screenshot validation.
 
-Unreleased QR/primary-address/disclosure and startup-pixel refinements apply to the
+Released QR/primary-address/disclosure and startup-pixel refinements apply to the
 shared Tauri WebView presentation. Browser interaction and screenshot inspection
 validate that presentation separately from native IPC, physical scanning, installation
 and device frame timing. The native host still supplies start-time IPv4 snapshots;
@@ -23,7 +26,7 @@ Intel macOS; the material update changes no Rust code. Browser native-host cases
 simulate Tauri IPC; they do not establish full native GUI, installed-package,
 physical scanning or device-motion acceptance.
 
-The project targets Windows, Linux, macOS and Android. Status distinguishes target compilation/tests, actual execution, installation, offline runtime, signing and store acceptance. Current 0.1.1 source is experimental; the latest Android/Intel/Apple Silicon macOS release is [0.1.1-preview.4](distribution/preview-0.1.1-4.md); Windows/Linux packages remain in [preview.1](distribution/preview-0.1.1.md). Earlier [desktop preview.1](distribution/preview.md) and [Android foreground preview.2](distribution/android-preview.md) have separate packages and validation scopes. Unreleased iOS source now has a private-storage foreground simulator composition; physical devices, scoped storage and signing remain separate.
+The project targets Windows, Linux, macOS and Android. Status distinguishes target compilation/tests, actual execution, installation, offline runtime, signing and store acceptance. Current 0.1.1 source is experimental; the current unified release is [0.1.1-preview.6](distribution/preview-0.1.1-6.md). Apple Silicon and Windows x86 retain their earlier packages. Earlier [desktop preview.1](distribution/preview.md) and [Android foreground preview.2](distribution/android-preview.md) have separate packages and validation scopes. Unreleased iOS source now has a private-storage foreground simulator composition; physical devices, scoped storage and signing remain separate.
 
 The application displays **inout** while repository/distribution names retain `inout-next`. Stable desktop installer/package labels remain `Inout Next`; Android's label uses the display name. See [branding and identity](branding.md). [Desktop CI at c004d68](https://github.com/zocs/inout-next/actions/runs/43649949553) completes all five targets serially; all five CLI ZIPs and six native packages match its 35 tested web resources and expected architectures. The Android extension has 32 native and 91 Chromium cases, bounded index/Kotlin asset checks and actual release-APK HTTP/browser/lifecycle checks on an API 36 x86_64 emulator with 4 KiB pages. Earlier Windows VM checks cover the prior picker/manager/shutdown behavior and do not establish current diagnostic IPC or startup frame times on target devices.
 
@@ -34,7 +37,7 @@ The application displays **inout** while repository/distribution names retain `i
 | Windows x86 | Actual `i686-pc-windows-msvc` core/native tests/builds, CLI ZIP/NSIS and PE/resource checks; x86 native picker/readonly manager/download/Range/stop/close on Windowsx64 | Actual32bit Windows OS, installation/offline/signing; move/rename unsupported |
 | macOS ARM64/Intel | Preview.4 app/DMG resources/identity/CPU/system-import checks; Intel relocated window/native quit; ARM target compilation on Intel | ARM execution, full native controls, installation/upgrades, older-macOS, signing/notarization and store profile |
 | Linux ARM64 | Planned target | Core/desktop artifacts and target runtime |
-| Ubuntu18.04/glibc2.27 | Independent compatibility goal | Actual compatible headless build/runtime and a separate WebKitGTK GUI strategy |
+| Ubuntu18.04/glibc2.27 | Preview.6 x64 service ZIP built on Ubuntu18.04, maximum GLIBC_2.25; real HTTP/UI/transfers/Stop | Desktop WebKitGTK4.1 compatibility and installation remain separate |
 | Android arm64/API24+ | Preview.4 signed direct100006 APK, 16,704,896bytes, min24/target36; exact resources/single ABI, signature continuity, 16KiB ELF/native ZIP alignment | Physical arm64, minimum-OS and16KiB runtime; two-device Wi-Fi; SAF/import/local manager, physical service/timeout/battery/upgrade validation, AAB/store acceptance |
 | Android x86_64 | Both API36/4KiB emulator channels: authenticated transfers/Range, native copy/open, background continuity/destruction/recreation, notification Stop, persistence and incomplete-upload cleanup; ABBA theme measurements | Additional OS/WebView/device coverage, scroll/60fps acceptance and separate public ABI delivery |
 | Android armv7 | Later ABI coverage | Build/package and target runtime following the initial arm64 preview |
@@ -122,9 +125,9 @@ Current Ubuntu22.04 native executables import GLIBC through2.34. This rules out 
 
 Tauri's [Windows installer guide](https://v2.tauri.app/distribute/windows-installer/#building-for-32-bit-or-arm) supports32bit `i686-pc-windows-msvc`. Executing that binary on Windowsx64 is distinct from testing a32bit Windows OS. Linux32bit is not a declared target. Modern browser/System WebView requirements remain relevant to the static Next export.
 
-Windows upload/copy publication requires a filesystem supporting hard links; file/directory move and rename are disabled. Linux/Android/Apple publication and moves require native exclusive rename support. Directory copying is unsupported. The Android preview uses the existing filesystem provider inside app-private storage. Future SAF URIs require a separate adapter with truthful provider capabilities.
+Windows upload/copy publication requires a filesystem supporting hard links; file/directory move and rename are disabled. Linux/Android/Apple publication and moves require native exclusive rename support. Directory copying is unsupported. The Android preview uses the existing filesystem provider for app-private storage or an explicitly authorized external directory. Future SAF URIs require a separate adapter with truthful provider capabilities.
 
-Android shares `files/shared`, separate from packaged runtime resources. The published 0.1.0-preview.2 requires keeping the app on screen and stops on Home/root Back. Current source adds foreground-service ownership across Activity suspension and recreation; Stop, task removal, process death and platform timeout end sharing. Saved files survive Stop, while clearing application data or uninstalling removes them. Another device's browser manages the share. Arbitrary-folder selection and a local manager remain unavailable.
+Android shares `files/shared`, separate from packaged runtime resources. The published 0.1.0-preview.2 requires keeping the app on screen and stops on Home/root Back. Current source adds foreground-service ownership across Activity suspension and recreation; Stop, task removal, process death and platform timeout end sharing. Saved files survive Stop, while clearing application data or uninstalling removes them. Another device's browser manages the share. Preview.6 adds authorized external-folder selection and remembers its path. A local manager remains unavailable.
 
 ## CI
 

@@ -228,7 +228,7 @@ test.describe("native finish behavior at the mocked command boundary", () => {
     await expect(page.getByRole("button", { name: "Show access key", exact: true })).toBeDisabled();
     await page.getByRole("button", { name: "Stop sharing", exact: true }).click();
     await expect(page.getByLabel("Port", { exact: true })).toHaveValue("49321");
-    await expect(page.getByLabel("Share on the local network", { exact: true })).not.toBeChecked();
+    await expect(page.getByLabel("Share on the local network", { exact: true })).toBeChecked();
     await expect(page.getByLabel("Allow uploads", { exact: true })).not.toBeChecked();
     await expect(page.getByLabel("Allow file management", { exact: true })).not.toBeChecked();
     await page.getByLabel("Allow uploads", { exact: true }).check();

@@ -1,5 +1,8 @@
 # Signing and application identity
 
+Preview.6 source fixes Unix large-folder startup, moves initialization off the runtime thread, remembers native folder choices and defaults desktop sharing to LAN/QR. Android adds user-initiated external folder authorization and native selection; build100008. Ubuntu18.04/glibc2.27 service compatibility is verified separately from Tauri/WebKitGTK desktop support. See [preview.6](preview-0.1.1-6.md) for per-platform packages, signing and runtime limits.
+
+
 Checked against the linked official guidance on 2026-11-15. The repository is `inout-next`; the application's display name is **inout**. Display names, installation IDs and signing identities have separate roles.
 
 The CLI's `--key-file` and native access-key generator provide HTTP authentication tokens. They are separate from application-signing keys and certificates.

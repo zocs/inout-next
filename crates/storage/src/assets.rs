@@ -10,6 +10,7 @@ use std::{collections::HashSet, io::Read, path::Path};
 
 pub const MAX_ASSET_BYTES: u64 = 128 * 1024 * 1024;
 pub const MAX_ASSET_FILES: usize = 10_000;
+#[cfg(not(unix))]
 const MAX_SCANNED_ENTRIES: usize = 100_000;
 const MAX_DEPTH: usize = 128;
 
@@ -43,9 +44,17 @@ pub(crate) fn snapshot(store: &FsStore, web_dir: &Path) -> Result<Vec<WebAsset>,
     {
         return Err(Error::Forbidden);
     }
+    #[cfg(target_os = "linux")]
+    crate::mounts::validate(&store.root_path, &path)?;
+    #[cfg(unix)]
+    let identities = HashSet::new();
+    #[cfg(not(unix))]
     let mut identities = HashSet::new();
-    let mut scanned = 0;
-    collect_shared(&store.root, &mut identities, &mut scanned, 0)?;
+    #[cfg(not(unix))]
+    {
+        let mut scanned = 0;
+        collect_shared(&store.root, &mut identities, &mut scanned, 0)?;
+    }
     let mut files = Vec::new();
     let mut total = 0;
     scan_assets(
@@ -60,6 +69,7 @@ pub(crate) fn snapshot(store: &FsStore, web_dir: &Path) -> Result<Vec<WebAsset>,
     Ok(files)
 }
 
+#[cfg(not(unix))]
 fn collect_shared(
     dir: &Dir,
     identities: &mut HashSet<Identity>,
@@ -136,6 +146,16 @@ fn scan_assets(
             )?;
         } else if metadata.is_file() {
             let file = dir.open_with(&name, &readonly()).map_err(io_error)?;
+            #[cfg(unix)]
+            {
+                use cap_std::fs::MetadataExt;
+                // One link proves this opened public file has no hard-link alias
+                // anywhere in the shared tree. Reject multiply linked assets
+                // instead of enumerating every unrelated user file.
+                if file.metadata().map_err(io_error)?.nlink() != 1 {
+                    return Err(Error::Forbidden);
+                }
+            }
             let identity = Identity::of(&file.try_clone().map_err(io_error)?.into_std())?;
             if shared.contains(&identity) {
                 return Err(Error::Forbidden);

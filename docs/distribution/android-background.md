@@ -1,15 +1,18 @@
 # Android background sharing
 
+Preview.6 source fixes Unix large-folder startup, moves initialization off the runtime thread, remembers native folder choices and defaults desktop sharing to LAN/QR. Android adds user-initiated external folder authorization and native selection; build100008. Ubuntu18.04/glibc2.27 service compatibility is verified separately from Tauri/WebKitGTK desktop support. See [preview.6](preview-0.1.1-6.md) for per-platform packages, signing and runtime limits.
+
+
 The [0.1.1-preview.4 release](preview-0.1.1-4.md) supplies a signed ARM64 direct
 APK. These changes follow the older Android preview.2 and desktop 0.1.1 preview.1.
 Those older downloads retain their recorded behavior. Current Android source
-uses package version 0.1.1 and explicit build code 100006; preview.3 uses100004
+uses package version 0.1.1 and explicit build code100008; preview.3 uses100004
 and the released
 preview.2 direct APK uses100003.
 
 ## Sharing and connection controls
 
-Start shares the app's private folder and establishes an Android foreground
+Start shares the selected folder (app-private by default) and establishes an Android foreground
 `dataSync` service with an ongoing notification. Home or switching to another
 app keeps the listener active while the service owns the session. Tap an address
 to open the browser on this device, or use its copy button. A QR code appears
@@ -22,17 +25,17 @@ is useful for testing in this device's browser and is not advertised as a QR
 address for other devices.
 
 Stop sharing or the notification's Stop action cancels the listener and
-incomplete transfers. Saved files remain in private app storage. Returning after
+incomplete transfers. Saved files remain in the selected directory. Private files are removed by app-data clearing/uninstall; external files remain until deleted. Returning after
 Stop does not automatically restart. Removing the task, force-stop, process
 death or Android's service timeout can end sharing. Android 15+ imposes a
 background time budget on `dataSync` services; indefinite sharing is not
 promised. Battery policies and physical-device behavior need separate checks.
 
-The manifest requests Internet, foreground-service/data-sync and notification
+The manifest requests all-files access on Android11+ or legacy READ/WRITE access through API29 for user-selected external folders, plus Internet, foreground-service/data-sync and notification
 permissions. Notification permission is requested once after user-initiated
 Start on Android 13+. Denial does not stop the foreground service; Android
 still lists it in system task controls.
-No camera, location, external-storage or battery-optimization exemption is
+No camera, location or battery-optimization exemption is
 requested by these changes. No boot-time or sticky automatic start is declared.
 
 ## Mobile interface

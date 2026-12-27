@@ -127,7 +127,7 @@ impl NativeState {
         result
     }
 
-    #[cfg(any(desktop, test))]
+    #[cfg(any(desktop, target_os = "android", test))]
     async fn pick_folder<F, Fut>(&self, picker: F) -> Result<HostStatus, String>
     where
         F: FnOnce() -> Fut,
@@ -206,13 +206,15 @@ async fn choose_folder(
     {
         state
             .pick_folder(|| async {
+                let previous = state.host.status().await.root;
                 let (sender, receiver) = tokio::sync::oneshot::channel();
-                app.dialog()
-                    .file()
-                    .set_parent(&window)
-                    .pick_folder(move |folder| {
-                        let _ = sender.send(folder);
-                    });
+                let mut picker = app.dialog().file().set_parent(&window);
+                if let Some(previous) = previous {
+                    picker = picker.set_directory(previous);
+                }
+                picker.pick_folder(move |folder| {
+                    let _ = sender.send(folder);
+                });
                 receiver
                     .await
                     .map_err(|_| "The folder dialog could not complete".to_owned())?
@@ -225,7 +227,19 @@ async fn choose_folder(
             })
             .await
     }
-    #[cfg(not(desktop))]
+    #[cfg(target_os = "android")]
+    {
+        state
+            .pick_folder(|| async {
+                let previous = state.host.status().await.root;
+                app.state::<crate::android::AndroidSharing>()
+                    .choose_folder(previous)
+                    .await
+                    .map(|path| path.map(std::path::PathBuf::from))
+            })
+            .await
+    }
+    #[cfg(not(any(desktop, target_os = "android")))]
     {
         let _ = (app, state);
         Err("Choosing another folder is not supported on this device".into())
@@ -248,6 +262,9 @@ async fn start_service(
     #[cfg(target_os = "android")]
     {
         let bridge = app.state::<crate::android::AndroidSharing>();
+        if let Some(root) = state.host.status().await.root {
+            bridge.check_folder(root).await?;
+        }
         bridge.start().await?;
         state.background_service.store(true, Ordering::Release);
         let result = state.start(options).await;
@@ -566,7 +583,7 @@ pub(crate) fn run() {
                 let fallback: Option<std::path::PathBuf> = None;
                 let web_dir = resolve_web_dir(&resources, fallback.as_deref())
                     .map_err(std::io::Error::other)?;
-                HostController::new(web_dir)
+                HostController::new(web_dir).with_folder_preference(app.path().app_config_dir()?)
             };
             #[cfg(target_os = "android")]
             let state = Arc::clone(ANDROID_STATE.get_or_init(|| Arc::new(NativeState::new(host))));

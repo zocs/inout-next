@@ -1,6 +1,9 @@
 # Requirements
 
-Current build checkpoint: [0.1.1-preview.5](distribution/preview-0.1.1-5.md) adds the frosted connection UI and locally built Intel macOS/iOS ARM64 plus Linux/Android ARM64 artifacts. Android and iOS artifacts are unsigned; compilation, package inspection and actual device/installation validation remain separate. See the release guide for exact scopes.
+Preview.6 source fixes Unix large-folder startup, moves initialization off the runtime thread, remembers native folder choices and defaults desktop sharing to LAN/QR. Android adds user-initiated external folder authorization and native selection; build100008. Ubuntu18.04/glibc2.27 service compatibility is verified separately from Tauri/WebKitGTK desktop support. See [preview.6](distribution/preview-0.1.1-6.md) for per-platform packages, signing and runtime limits.
+
+
+Previous build checkpoint: [0.1.1-preview.5](distribution/preview-0.1.1-5.md) adds the frosted connection UI and locally built Intel macOS/iOS ARM64 plus Linux/Android ARM64 artifacts. Android and iOS artifacts are unsigned; compilation, package inspection and actual device/installation validation remain separate. See the release guide for exact scopes.
 
 Status: experimental 0.1.1 source, 2026-12-19; current
 [preview.4](distribution/preview-0.1.1-4.md) includes signed Android direct and
@@ -94,7 +97,7 @@ Reject root mutation, parent traversal, absolute/drive/UNC paths, NUL/control by
 
 The filesystem provider reserves case-insensitive `INOUTTMP`, legacy `.inout-stage-*` names and conservative DOS short-name alias patterns. Empty internal containers persist so finishing one upload cannot detach another upload's acquired directory. Cancellation/error removes unpublished files; public listings hide the reserved containers. An otherwise-empty user folder remains removable nonrecursively. Process/OS crash recovery is a separate requirement.
 
-Public web resources must be isolated from the actual provider's shared storage, including filesystem aliases, and remain immutable for the server lifetime. The initial filesystem snapshot is bounded to 128 MiB, 10,000 files and depth 128, with 100,000 shared entries scanned. Unknown providers reject web assets by default. Provider injection must never open the configuration's advisory `root` path.
+Public web resources must be isolated from the actual provider's shared storage, including filesystem aliases, and remain immutable for the server lifetime. The initial filesystem snapshot is bounded to 128 MiB, 10,000 files and depth 128, with Unix hard-link/ancestor checks and bounded Linux mount-topology checks; Windows retains a100,000-entry shared scan. Unknown providers reject web assets by default. Provider injection must never open the configuration's advisory `root` path.
 
 Stopping cancels the whole request future, including body extraction, provider calls, copies and range positioning. Explicit stop drains tracked requests within two seconds or returns a shutdown error. Providers own their operations and release them when futures are dropped; detached writes and permanently blocking polls violate that contract.
 

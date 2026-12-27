@@ -39,11 +39,14 @@ export async function installNativeBoundary(page: Page, managerUrl: string, opti
   initialStatusError?: string;
   privateStorage?: boolean;
   backgroundSharing?: boolean;
+  androidFolders?: boolean;
 } = {}) {
   const state: Status = {
-    root: options.privateStorage ? "/app-private/files/shared" : null,
+    root: options.privateStorage || options.androidFolders ? "/app-private/files/shared" : null,
     running: false, managerUrl: null, addresses: [], activeSettings: null,
-    capabilities: options.privateStorage
+    capabilities: options.androidFolders
+      ? { storageKind: "folder", chooseFolder: true, openManager: false, foregroundOnly: false, backgroundSharing: true }
+      : options.privateStorage
       ? { storageKind: "app-private", chooseFolder: false, openManager: false, foregroundOnly: options.backgroundSharing === false, backgroundSharing: options.backgroundSharing !== false }
       : { storageKind: "folder", chooseFolder: true, openManager: true, foregroundOnly: false },
   };

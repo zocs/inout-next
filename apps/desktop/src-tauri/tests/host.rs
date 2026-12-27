@@ -11,6 +11,54 @@ fn create_assets(path: &Path) {
     .unwrap();
 }
 
+#[cfg(unix)]
+#[tokio::test]
+async fn startup_does_not_require_read_access_to_unrelated_shared_file_contents() {
+    use std::os::unix::fs::PermissionsExt;
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("files");
+    let web = temp.path().join("web");
+    std::fs::create_dir(&root).unwrap();
+    create_assets(&web);
+    let unreadable = root.join("private.txt");
+    std::fs::write(&unreadable, "not needed for startup").unwrap();
+    std::fs::set_permissions(&unreadable, std::fs::Permissions::from_mode(0o000)).unwrap();
+    let host = HostController::new(web);
+    host.select_root(root).await.unwrap();
+    let started = host.start(StartOptions::default()).await;
+    std::fs::set_permissions(&unreadable, std::fs::Permissions::from_mode(0o600)).unwrap();
+    assert!(
+        started.is_ok(),
+        "Startup failed for an unreadable file: {:?}",
+        started.err()
+    );
+    host.stop().await.unwrap();
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn startup_does_not_walk_a_large_or_deep_shared_tree() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("files");
+    let web = temp.path().join("web");
+    std::fs::create_dir(&root).unwrap();
+    create_assets(&web);
+    let mut child = root.clone();
+    for _ in 0..130 {
+        child = child.join("d");
+        std::fs::create_dir(&child).unwrap();
+    }
+    let host = HostController::new(web);
+    host.select_root(root).await.unwrap();
+    let started = host.start(StartOptions::default()).await;
+    assert!(
+        started.is_ok(),
+        "Shared tree triggered startup scan limit: {:?}",
+        started.err()
+    );
+    host.stop().await.unwrap();
+}
+
 #[test]
 fn asset_lookup_prefers_packaged_mapping_and_rejects_partial_folders() {
     let temp = tempfile::tempdir().unwrap();
@@ -72,6 +120,43 @@ async fn native_controller_uses_the_real_service_and_stops_it() {
 }
 
 #[tokio::test]
+async fn selected_folder_is_restored_without_starting_and_deleted_folder_can_be_replaced() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("files");
+    let web = temp.path().join("web");
+    let preferences = temp.path().join("preferences");
+    std::fs::create_dir(&root).unwrap();
+    create_assets(&web);
+    let host = HostController::new(web.clone()).with_folder_preference(preferences.clone());
+    host.select_root(root.clone()).await.unwrap();
+    drop(host);
+    let restored = HostController::new(web.clone()).with_folder_preference(preferences.clone());
+    let status = restored.status().await;
+    assert_eq!(
+        status.root,
+        Some(root.canonicalize().unwrap().to_string_lossy().into_owned())
+    );
+    assert!(!status.running);
+    assert!(status.active_settings.is_none());
+    restored.start(StartOptions::default()).await.unwrap();
+    restored.stop().await.unwrap();
+    std::fs::remove_dir(&root).unwrap();
+    drop(restored);
+    let host = HostController::new(web).with_folder_preference(preferences);
+    assert!(host
+        .start(StartOptions::default())
+        .await
+        .err()
+        .unwrap()
+        .contains("no longer available"));
+    let replacement = temp.path().join("replacement");
+    std::fs::create_dir(&replacement).unwrap();
+    host.select_root(replacement).await.unwrap();
+    host.start(StartOptions::default()).await.unwrap();
+    host.stop().await.unwrap();
+}
+
+#[tokio::test]
 async fn native_controller_requires_a_selected_root_and_rejects_blank_keys() {
     let temp = tempfile::tempdir().unwrap();
     let root = temp.path().join("files");
@@ -97,6 +182,52 @@ async fn native_controller_requires_a_selected_root_and_rejects_blank_keys() {
         })
         .await
         .is_err());
+}
+
+#[tokio::test]
+async fn network_sharing_reports_actual_interface_urls_and_local_mode_has_no_lan_urls() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path().join("files");
+    let web = temp.path().join("web");
+    std::fs::create_dir(&root).unwrap();
+    create_assets(&web);
+    let host = HostController::new(web);
+    host.select_root(root).await.unwrap();
+    let status = host
+        .start(StartOptions {
+            network: true,
+            ..Default::default()
+        })
+        .await
+        .unwrap();
+    let port = status.active_settings.as_ref().unwrap().port;
+    let mut expected: Vec<String> = if_addrs::get_if_addrs()
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|interface| match interface.ip() {
+            std::net::IpAddr::V4(ip)
+                if !ip.is_loopback()
+                    && !ip.is_unspecified()
+                    && !ip.is_link_local()
+                    && !ip.is_multicast()
+                    && !ip.is_broadcast() =>
+            {
+                Some(format!("http://{ip}:{port}"))
+            }
+            _ => None,
+        })
+        .collect();
+    expected.sort();
+    expected.dedup();
+    assert_eq!(status.addresses, expected);
+    host.stop().await.unwrap();
+    assert!(host
+        .start(StartOptions::default())
+        .await
+        .unwrap()
+        .addresses
+        .is_empty());
+    host.stop().await.unwrap();
 }
 
 async fn request(url: &str, method: &str, path: &str, extra: &str, body: &str) -> String {

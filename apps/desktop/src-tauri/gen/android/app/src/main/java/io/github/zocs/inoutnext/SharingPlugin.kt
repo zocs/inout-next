@@ -19,8 +19,21 @@ import app.tauri.plugin.Plugin
 @InvokeArg
 class AddressArgs { lateinit var address: String }
 
+@InvokeArg
+class FolderArgs { var previous: String? = null }
+
+@InvokeArg
+class FolderAccessArgs { lateinit var root: String }
+
 @TauriPlugin
 class SharingPlugin(private val activity: Activity) : Plugin(activity) {
+  private val folders = FolderAccess(activity)
+
+  @Command
+  fun chooseFolder(invoke: Invoke) { folders.choose(invoke, invoke.parseArgs(FolderArgs::class.java).previous) }
+
+  @Command
+  fun checkFolderAccess(invoke: Invoke) { folders.check(invoke, invoke.parseArgs(FolderAccessArgs::class.java).root) }
   @Command
   fun startSharing(invoke: Invoke) {
     try {

@@ -2,6 +2,12 @@ export const locales = ["en", "zh-Hans", "zh-Hant"] as const;
 export type Locale = typeof locales[number];
 // Complete phrases keep copy and word order explicit; data stays in arguments.
 const messages = [
+ ["The shared folder cannot be inspected or overlaps application resources. Choose a readable folder separate from the app.", "无法检查共享文件夹，或文件夹与应用资源重叠。请选择独立于应用的可读文件夹。", "無法檢查共享資料夾，或資料夾與應用程式資源重疊。請選擇獨立於應用程式的可讀資料夾。"],
+ ["The shared folder exceeds the startup scan limit. Choose a smaller folder.", "共享文件夹超过启动扫描上限。请选择较小的文件夹。", "共享資料夾超過啟動掃描上限。請選擇較小的資料夾。"],
+ ["The selected folder or application resources are no longer available.", "所选文件夹或应用资源已不可用。", "所選資料夾或應用程式資源已無法使用。"],
+ ["The shared folder or application resources could not be read. Check folder permissions.", "无法读取共享文件夹或应用资源。请检查文件夹权限。", "無法讀取共享資料夾或應用程式資源。請檢查資料夾權限。"],
+ ["The service could not bind its network address. Check the port and local network permissions.", "服务无法绑定网络地址。请检查端口和本地网络权限。", "服務無法綁定網路位址。請檢查連接埠和區域網路權限。"],
+ ["The service startup task could not complete. Try again.", "服务启动任务未能完成。请重试。", "服務啟動工作未能完成。請重試。"],
  ["About sharing", "共享说明", "共享說明"],
  ["Keep this app open while sharing.", "共享时请保持应用在前台。", "共享時請保持應用程式在前景。"],
  ["Background sharing on", "后台共享已开启", "背景共享已啟用"],

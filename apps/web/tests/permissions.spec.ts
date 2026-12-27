@@ -80,6 +80,23 @@ test("older context responses retain their management actions", async ({ page, s
 test.describe("optional native access key", () => {
   test.use({ serviceOptions: { writable: false, modules: "files" } });
 
+  test("Android folder sharing retains mobile controls and exposes the LAN QR", async ({ page, service }) => {
+    const boundary = await installNativeBoundary(page, service.url, { androidFolders: true });
+    await page.goto("http://tauri.localhost");
+    await expect(page.getByRole("button", { name: "Start sharing", exact: true })).toBeEnabled();
+    await page.getByRole("button", { name: "Choose folder", exact: true }).click();
+    await expect(page.getByText("/folder-from-native-dialog", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Start sharing", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Stop sharing", exact: true })).toBeVisible();
+    await expect(page.getByRole("img", { name: "QR code for http://192.168.1.20:5050", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Open file manager", exact: true })).toHaveCount(0);
+    expect(boundary.calls.find((call) => call.command === "start_service")?.args).toMatchObject({ options: { network: true } });
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Stop sharing", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Stop sharing", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Choose folder", exact: true })).toBeEnabled();
+  });
+
   test("native setup can submit explicitly enabled writes without a key", async ({ page, service }) => {
     const boundary = await installNativeBoundary(page, service.url);
     await page.goto("http://tauri.localhost");
@@ -94,7 +111,7 @@ test.describe("optional native access key", () => {
     await page.getByRole("button", { name: "Start sharing", exact: true }).click();
     await expect(page.getByRole("button", { name: "Stop sharing", exact: true })).toBeVisible();
     expect(boundary.calls.find((call) => call.command === "start_service")?.args).toEqual({ options: {
-      network: false, port: 5050, uploads: true, manage: true, key: null,
+      network: true, port: 5050, uploads: true, manage: true, key: null,
     } });
   });
 });

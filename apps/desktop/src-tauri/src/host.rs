@@ -79,6 +79,7 @@ pub struct HostController {
     capabilities: HostCapabilities,
     state: Mutex<HostState>,
     probe_permit: Arc<Semaphore>,
+    preference: Option<Arc<share_storage::FolderPreference>>,
 }
 
 impl HostController {
@@ -86,6 +87,8 @@ impl HostController {
         let mut host = Self::new_app_private(web_dir, root)?;
         host.capabilities.foreground_only = false;
         host.capabilities.background_sharing = true;
+        host.capabilities.choose_folder = true;
+        host.capabilities.storage_kind = StorageKind::Folder;
         Ok(host)
     }
     pub fn new(web_dir: PathBuf) -> Self {
@@ -94,6 +97,7 @@ impl HostController {
             capabilities: HostCapabilities::default(),
             state: Mutex::new(HostState::default()),
             probe_permit: Arc::new(Semaphore::new(1)),
+            preference: None,
         }
     }
 
@@ -116,11 +120,22 @@ impl HostController {
                 ..HostState::default()
             }),
             probe_permit: Arc::new(Semaphore::new(1)),
+            preference: None,
         })
     }
 
     pub fn capabilities(&self) -> HostCapabilities {
         self.capabilities
+    }
+
+    pub fn with_folder_preference(mut self, directory: PathBuf) -> Self {
+        let preference = Arc::new(share_storage::FolderPreference::new(directory));
+        // Loading is bounded; actual filesystem validation happens on selection/start.
+        if let Some(root) = preference.load() {
+            self.state.get_mut().root = Some(root);
+        }
+        self.preference = Some(preference);
+        self
     }
 
     pub async fn select_root(&self, root: PathBuf) -> Result<HostStatus, String> {
@@ -131,7 +146,16 @@ impl HostController {
         if state.running.is_some() {
             return Err("Stop the service before choosing another folder".into());
         }
-        let root = checked_root(root)?;
+        let root = tokio::task::spawn_blocking(move || checked_root(root))
+            .await
+            .map_err(|_| "The folder validation could not complete")??;
+        if let Some(preference) = self.preference.clone() {
+            let selected = root.clone();
+            tokio::task::spawn_blocking(move || preference.save(&selected))
+                .await
+                .map_err(|_| "The folder preference could not be saved")?
+                .map_err(|_| "The folder preference could not be saved")?;
+        }
         state.root = Some(root);
         Ok(state.status(self.capabilities))
     }
@@ -170,7 +194,12 @@ impl HostController {
             .await
             .map_err(|error| match error {
                 share_http::ServerError::Policy => "The access key must not be blank",
-                _ => "The service could not start; check the folder, assets and port",
+                share_http::ServerError::Domain(share_domain::Error::Forbidden) => "The shared folder cannot be inspected or overlaps application resources. Choose a readable folder separate from the app.",
+                share_http::ServerError::Domain(share_domain::Error::TooLarge) => "The shared folder exceeds the startup scan limit. Choose a smaller folder.",
+                share_http::ServerError::Domain(share_domain::Error::NotFound) => "The selected folder or application resources are no longer available.",
+                share_http::ServerError::Domain(_) => "The shared folder or application resources could not be read. Check folder permissions.",
+                share_http::ServerError::Io(_) => "The service could not bind its network address. Check the port and local network permissions.",
+                _ => "The service startup task could not complete. Try again.",
             })?;
         state.addresses = if options.network {
             lan_addresses(running.address().port())

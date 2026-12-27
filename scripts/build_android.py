@@ -320,6 +320,14 @@ def main():
                 write_index(index, actual_index)
             elif index.read_bytes() != actual_index:
                 raise ValueError("Existing web export/index differ; choose --export index or build explicitly")
+            # Tauri copies resources into this generated directory without
+            # removing old export names. A reused checkout must package exactly
+            # the indexed export, including when Next changes its chunk names.
+            packaged_web = project / "apps/desktop/src-tauri/gen/android/app/src/main/assets/web"
+            if packaged_web.is_symlink():
+                packaged_web.unlink()
+            elif packaged_web.exists():
+                shutil.rmtree(packaged_web)
             if lock_hashes(project) != report["lock_hashes"]:
                 raise ValueError("Cargo lockfiles changed while preparing Android resources")
             env = dict(os.environ, **report["environment"], ANDROID_SDK_ROOT=str(sdk),
