@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 — 2026-12-28
+
+First regular release. Integrates the renderer-free host and optional Slint trial with current Tauri hosts. Moves the static manager to Vite while preserving resource paths, frosted controls and LAN/QR. Adds previews, permission summaries, return-to-top, compressed delivery, validated mutation receipts and cancellation-owned storage work. Retains folder memory, Unix large-folder startup, Android external grants/background ownership and native/CLI port fallback. Android fixes provider-validated private resources in an immutable bundle before external selection, preserving FUSE sharing without relaxing generic isolation checks.
+
+The [release guide](docs/distribution/0.1.1.md) records packages and verified scope. Slint adoption, devices, installation/upgrades, signing and stores remain independent. Earlier previews retain their artifacts.
+
 ## 0.1.1 preview.6 — startup recovery and multi-platform packages
 
 Preview.6 fixes Unix large-folder startup, moves initialization off the runtime thread, remembers native folder choices and defaults desktop sharing to LAN/QR. Android adds user-initiated external folder authorization and native selection; build100008. Ubuntu18.04/glibc2.27 service compatibility is verified separately from Tauri/WebKitGTK desktop support. See [preview.6](docs/distribution/preview-0.1.1-6.md) for per-platform packages, signing and runtime limits.
@@ -142,6 +148,7 @@ cases before simulator control/focus failures and has no five-hour pass.
 - Synchronize the live-permission upload regression with actual admitted transfer progress, preserving its real paused body and publication/revision checks across desktop platforms.
 
 The earlier 0.1.0 localization/live-policy checkpoint [CI 43744797175 at abeabd1](https://github.com/zocs/inout-next/actions/runs/43744797175) passes all six serial targets. Every desktop target passes 33 native tests; Linux passes 53 tool/131 browser cases, and Android passes seven Kotlin cases and locked arm64 compilation. Five server ZIPs, six desktop packages and the unsigned APK pass architecture/resource inspection against its exact 36-file export. [Platform status](docs/platforms.md) and [package measurements](docs/distribution/size-and-runtime.md) retain this historical checkpoint separately from 0.1.1.
+[CI 43744797175 at abeabd1](https://github.com/zocs/inout-next/actions/runs/43744797175) passes all six serial targets for the earlier localization/live-admission source, before host extraction and Slint composition. Every desktop target passes 33 Tauri native tests; Linux passes 53 tool/131 browser cases, and Android passes seven Kotlin cases and locked arm64 compilation. Five server ZIPs, six desktop packages and the unsigned APK pass architecture/resource inspection against the exact 36-file export. [Platform status](docs/platforms.md) and [package measurements](docs/distribution/size-and-runtime.md) record the historical checkpoint and its limits.
 
 Existing desktop preview.1 and Android preview.2 assets remain separate earlier releases. No Rust-rendered application preview or stable release is published by these changes.
 

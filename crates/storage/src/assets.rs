@@ -44,8 +44,10 @@ pub(crate) fn snapshot(store: &FsStore, web_dir: &Path) -> Result<Vec<WebAsset>,
     {
         return Err(Error::Forbidden);
     }
-    #[cfg(target_os = "linux")]
-    crate::mounts::validate(&store.root_path, &path)?;
+    if !crate::mounts::isolated(&store.root, &assets)? {
+        #[cfg(any(target_os = "linux", target_os = "android"))]
+        return Err(Error::Forbidden);
+    }
     #[cfg(unix)]
     let identities = HashSet::new();
     #[cfg(not(unix))]
@@ -146,17 +148,13 @@ fn scan_assets(
             )?;
         } else if metadata.is_file() {
             let file = dir.open_with(&name, &readonly()).map_err(io_error)?;
-            #[cfg(unix)]
-            {
-                use cap_std::fs::MetadataExt;
-                // One link proves this opened public file has no hard-link alias
-                // anywhere in the shared tree. Reject multiply linked assets
-                // instead of enumerating every unrelated user file.
-                if file.metadata().map_err(io_error)?.nlink() != 1 {
-                    return Err(Error::Forbidden);
-                }
+            let handle = file.try_clone().map_err(io_error)?.into_std();
+            // A public file must have no hard-link aliases, including aliases
+            // outside the selected shared root.
+            if crate::identity::link_count(&handle)? != 1 {
+                return Err(Error::Forbidden);
             }
-            let identity = Identity::of(&file.try_clone().map_err(io_error)?.into_std())?;
+            let identity = Identity::of(&handle)?;
             if shared.contains(&identity) {
                 return Err(Error::Forbidden);
             }

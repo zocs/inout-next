@@ -1,4 +1,4 @@
-use share_desktop_lib::{HostController, StartOptions};
+use share_host::{HostController, StartOptions};
 
 struct Fixture {
     _temp: tempfile::TempDir,
@@ -336,8 +336,7 @@ async fn real_core_rejects_an_alias_of_a_protected_inflight_upload_inode() {
         .host
         .run_diagnostic_test("staged-alias.bin".into(), 1)
         .await
-        .err()
-        .expect("Diagnostic HEAD bypassed protected inode checks");
+        .expect_err("Diagnostic HEAD bypassed protected inode checks");
     assert!(error.contains("access is denied"));
     drop(upload);
     fixture.host.stop().await.unwrap();

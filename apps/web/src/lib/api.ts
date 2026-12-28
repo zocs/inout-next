@@ -1,4 +1,5 @@
 import type { Entry, EntryList, Operation, ServerContext, ServerStatus } from "./contracts";
+import { entry as validEntry, entryList, entryResult, serverContext, serverStatus } from "./response-shapes";
 
 export class ApiError extends Error {
   constructor(public code: string, message: string, public status = 0) {
@@ -15,8 +16,16 @@ function errorFromBody(body: unknown, status: number): ApiError {
   return new ApiError("request_failed", "The request failed. Refresh the folder and try again.", status);
 }
 
+function matchesPath(entry: Entry, path: string): boolean {
+  return entry.path === path && entry.name === path.slice(path.lastIndexOf("/") + 1);
+}
+
+function resultAt(path: string) {
+  return (value: unknown): value is { entry: Entry } => entryResult(value) && matchesPath(value.entry, path);
+}
+
 export class FileApi {
-  private async request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  private async request<T>(path: string, options: RequestInit = {}, validate?: (value: unknown) => value is T): Promise<T> {
     let response: Response;
     try {
       response = await fetch("/api/v1" + path, { ...options, credentials: "same-origin" });
@@ -24,31 +33,85 @@ export class FileApi {
       if (error instanceof DOMException && error.name === "AbortError") throw error;
       throw new ApiError("connection_lost", "Cannot reach the sharing device. Check the connection and try again.");
     }
-    const body: unknown = response.status === 204 ? undefined : await response.json().catch(() => null);
+    let body: unknown;
+    if (response.status !== 204) {
+      try { body = await response.json(); }
+      catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") throw error;
+        if (response.ok) throw new ApiError("unreadable_response", "The device returned an unreadable response. Refresh and try again.", response.status);
+        body = null;
+      }
+    }
     if (!response.ok) throw errorFromBody(body, response.status);
+    if (response.status !== 204 && (body === null || typeof body !== "object" || Array.isArray(body))) {
+      throw new ApiError("unreadable_response", "The device returned an unreadable response. Refresh and try again.", response.status);
+    }
+    if (validate && !validate(body)) {
+      throw new ApiError("unreadable_response", "The device returned an unreadable response. Refresh and try again.", response.status);
+    }
     return body as T;
   }
 
-  status(): Promise<ServerStatus> { return this.request("/status"); }
-  context(): Promise<ServerContext> { return this.request("/context"); }
+  status(): Promise<ServerStatus> { return this.request("/status", {}, serverStatus); }
+  context(): Promise<ServerContext> { return this.request("/context", {}, serverContext); }
   login(key: string): Promise<void> { return this.json("/session", "POST", { key }); }
   logout(): Promise<void> { return this.request("/session", { method: "DELETE" }); }
   entries(path: string, signal?: AbortSignal): Promise<EntryList> {
-    return this.request("/entries?path=" + encodeURIComponent(path), { signal });
+    return this.request("/entries?path=" + encodeURIComponent(path), { signal }, (value): value is EntryList =>
+      entryList(value) && value.path === path && value.entries.every(entry =>
+        entry.name.length > 0 && !entry.name.includes("/")
+        && entry.path === (path ? `${path}/${entry.name}` : entry.name)));
   }
-  mkdir(path: string): Promise<{ entry: Entry }> { return this.json("/directories", "POST", { path }); }
+  mkdir(path: string): Promise<{ entry: Entry }> { return this.json("/directories", "POST", { path }, resultAt(path)); }
   operate(action: Operation, source: string, destination: string): Promise<{ entry: Entry }> {
-    return this.json("/operations", "POST", { action, source, destination });
+    return this.json("/operations", "POST", { action, source, destination }, resultAt(destination));
   }
   remove(path: string, recursive: boolean): Promise<void> {
     return this.request("/entries?path=" + encodeURIComponent(path) + "&recursive=" + recursive, { method: "DELETE" });
   }
   downloadUrl(path: string): string { return "/api/v1/content?path=" + encodeURIComponent(path); }
+  /** The same authorized download, presented inline for the server's allow-listed inert types. */
+  previewUrl(path: string, revision?: number): string {
+    // Browsers retain decoded media by URL even after its DOM node is replaced.
+    // A successful folder refresh supplies a new local cache identity.
+    return this.downloadUrl(path) + (revision === undefined ? "" : `&rev=${revision}`) + "&inline=1";
+  }
+  /** Reads at most `limit` leading bytes. Anything the server does not present as inline text is unsupported. */
+  async previewText(path: string, limit: number, signal?: AbortSignal, revision?: number): Promise<TextPreview | null> {
+    let response: Response;
+    try {
+      response = await fetch(this.previewUrl(path, revision), { headers: { range: `bytes=0-${limit - 1}` }, credentials: "same-origin", signal });
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") throw error;
+      throw new ApiError("connection_lost", "Cannot reach the sharing device. Check the connection and try again.");
+    }
+    if (!response.ok) throw errorFromBody(await response.json().catch(() => null), response.status);
+    if (!response.headers.get("content-type")?.startsWith("text/plain") || !response.body) { await response.body?.cancel(); return null; }
+    // The bound holds even if a server ignores Range and answers with the whole file.
+    const reader = response.body.getReader();
+    const bytes = new Uint8Array(limit);
+    let length = 0, complete = false;
+    while (length < limit) {
+      const { done, value } = await reader.read();
+      if (done) { complete = true; break; }
+      const chunk = value.subarray(0, limit - length);
+      bytes.set(chunk, length); length += chunk.length;
+      if (chunk.length < value.length) break;
+    }
+    if (!complete) await reader.cancel().catch(() => undefined);
+    const total = Number(response.headers.get("content-range")?.split("/")[1]);
+    const content = bytes.subarray(0, length);
+    if (content.includes(0)) return null;
+    // Streaming mode withholds a multi-byte character cut by the byte limit.
+    return { text: new TextDecoder("utf-8").decode(content, { stream: true }), truncated: Number.isFinite(total) ? total > length : !complete };
+  }
 
-  private json<T>(path: string, method: string, body: unknown): Promise<T> {
-    return this.request(path, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  private json<T>(path: string, method: string, body: unknown, validate?: (value: unknown) => value is T): Promise<T> {
+    return this.request(path, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) }, validate);
   }
 }
+
+export interface TextPreview { text: string; truncated: boolean }
 
 export interface UploadProgress { sent: number; total: number; finalizing: boolean }
 
@@ -65,7 +128,8 @@ export function sendFile(file: File, path: string, onProgress: (progress: Upload
       try { body = JSON.parse(xhr.responseText); } catch { body = null; }
       if (xhr.status !== 201) { reject(errorFromBody(body, xhr.status)); return; }
       const entry = (body as { entry?: Entry } | null)?.entry;
-      if (!entry) { reject(new ApiError("invalid_response", "The server did not confirm that the file was saved.")); return; }
+      if (!validEntry(entry) || !matchesPath(entry, path) || entry.kind !== "file"
+        || (entry.size !== null && entry.size !== file.size)) { reject(new ApiError("invalid_response", "The server did not confirm that the file was saved.")); return; }
       resolve(entry);
     };
     xhr.onerror = () => reject(new ApiError("connection_lost", "Upload interrupted. Refresh the folder to check whether it was saved, then try again."));

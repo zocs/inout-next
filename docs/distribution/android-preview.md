@@ -1,5 +1,7 @@
 # Android foreground preview
 
+Current 0.1.1 uses Vite + React static pages, retains the existing resource paths and separates regular service delivery from transitional native hosts. See [current release scope](0.1.1.md). Historical package/device results below retain their original checkpoint scope.
+
 This page preserves the published 0.1.0-preview.2 behavior.
 [Preview.4](preview-0.1.1-4.md) supplies the current signed direct APK. Current
 [background-sharing source](android-background.md) adds notification-owned
@@ -7,6 +9,12 @@ sharing, connection copy/open/QR controls and compact settings; the older APK
 does not gain those changes automatically.
 
 [Download v0.1.0-preview.2](https://github.com/zocs/inout-next/releases/tag/v0.1.0-preview.2). This experimental inout Android arm64 preview has package version `0.1.0` and shares files in the app's own storage with a browser on another device. The [desktop preview](preview.md) remains a separate download. Android's native foreground Service, SAF folder grants, local file import/manager and store distribution are later milestones.
+
+This release uses the transitional Tauri/System WebView host. The separate [Slint native desktop trial](../../apps/native-slint/README.md) controls the extracted Rust host/session without WebView, but has no validated Android composition or APK. Slint's API26/Skia, Android input/accessibility, Service/SAF, arm64 and 16 KiB runtime require independent work. The released preview's API24 minimum, `.preview` ID, certificate and foreground lifetime below remain its actual scope.
+
+Pinned Slint Android uses native-activity and source-level IME/Back forwarding. Its included royalty-free2.0 terms permit general-purpose mobile apps with attribution; actual app input/TalkBack, persistent Service/SAF, device/API26/16KiB, F-Droid free-source/channel selection and store checks remain separate. The [Windows source fixes](../native-gui.md#windows-default-renderer-and-input) do not add a Slint APK or alter this preview's signing/installation identity.
+
+Historical [serial CI at d42048d](https://github.com/zocs/inout-next/actions/runs/44239092778) built the Tauri arm64 composition. Its 16,149,852-byte APK has 36 exact web resources and one 13,304,800-byte Rust library. The package is unsigned and has no signature-based installation clearance; [historical CI measurements](size-and-runtime.md#windows-fallback-and-input-ci-packages) retain its separate provenance. It does not replace the signed preview.2 download or establish a Slint Android build, new emulator/device validation or store acceptance.
 
 ## Install and connect
 
@@ -61,6 +69,8 @@ These results establish that emulator/release-APK combination. Physical arm64, a
 
 ## Build from source
 
+Current source builds the static React manager with Vite, preserving `out/index.html`, underscore-prefixed `_next/` assets, the bounded raw-resource index and existing installation/signing values. The index includes the separately loaded native-host chunk; local checks verify all six exported resources without producing or validating a new Android APK. The signed preview and historical Android CI/runtime results above retain their Next-built resources.
+
 Use pinned Rust1.99.1, Node26.13.1, JDK17, Android API36/build-tools36.0.0 and NDK28.2.13676358. The committed text scaffold uses AGP8.13.1, Kotlin2.2.20 and Gradle8.14. Install the `aarch64-linux-android` Rust target and the corresponding SDK/NDK tools first. CI provisions Android command-line tools build13114758 and platform tools in an isolated SDK directory through a fixed-commit setup action before the locked target build.
 
 ```sh
@@ -72,5 +82,7 @@ python3 scripts/build_android.py --abi aarch64 --export build \
 ```
 
 The helper fetches only the checksum-pinned official Gradle wrapper when requested, creates the bounded web index, invokes real single-target locked Cargo children, preserves both lockfiles and inspects the unsigned APK. The report identifies the exact output and checks. Signing is a separate private operation. Build-tool tests use real temporary files/recording children/ZIP/ELF inputs; Kotlin assets tests use the production bounded-stream installer. A GitHub source build is separate from an actual F-Droid recipe and reproducible APK acceptance.
+
+Current source maps `LICENSES/public-assets.md` into Tauri resources outside the raw `web/` tree. Android preflight rejects a missing mapping or a missing/linked notice; APK inspection requires `assets/LICENSES/public-assets.md` to match the complete source document. This covers the shared HTTP gzip dependencies and preserves the existing web/index, package ID and signing contracts. Local metadata/synthetic-APK tests verify the new notice pipeline; the signed download and earlier CI/device results above precede it, with no new Android build or device acceptance.
 
 When reporting a test problem, include the release asset, Android/API and System WebView version, network type, sharing permissions, approximate file size and repeatable steps. Keep access keys and private filenames out of public reports.

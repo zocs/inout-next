@@ -124,7 +124,8 @@ class AndroidBuildTests(unittest.TestCase):
                      "apps/desktop/src-tauri/tauri.android.conf.json",
                      "apps/desktop/src-tauri/gen/android/app/build.gradle.kts",
                      "apps/desktop/src-tauri/gen/android/build.gradle.kts",
-                     "apps/desktop/src-tauri/gen/android/gradle/wrapper/gradle-wrapper.properties"]
+                     "apps/desktop/src-tauri/gen/android/gradle/wrapper/gradle-wrapper.properties",
+                     "LICENSES/public-assets.md"]
             for name in files:
                 destination = root / name
                 destination.parent.mkdir(parents=True, exist_ok=True)
@@ -142,6 +143,43 @@ class AndroidBuildTests(unittest.TestCase):
             gradle.write_text(gradle.read_text().replace('applicationIdSuffix = ".preview"', 'applicationIdSuffix = ".wrong"'))
             with self.assertRaises(ValueError):
                 build.validate_preview_project(root)
+
+    def test_preview_preflight_requires_compression_notice_and_mapping(self):
+        project = Path(__file__).resolve().parents[1]
+        files = ["product.json", "apps/desktop/src-tauri/tauri.conf.json",
+                 "apps/desktop/src-tauri/tauri.android.conf.json",
+                 "apps/desktop/src-tauri/gen/android/app/build.gradle.kts",
+                 "apps/desktop/src-tauri/gen/android/build.gradle.kts",
+                 "apps/desktop/src-tauri/gen/android/gradle/wrapper/gradle-wrapper.properties",
+                 "LICENSES/public-assets.md"]
+        for problem in ("missing-mapping", "missing-notice", "linked-notice"):
+            with self.subTest(problem=problem), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                for name in files:
+                    destination = root / name
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(project / name, destination)
+                config = root / "apps/desktop/src-tauri/tauri.conf.json"
+                candidate = json.loads(config.read_text())
+                candidate["bundle"]["resources"]["../../../LICENSES/public-assets.md"] = "LICENSES/public-assets.md"
+                config.write_text(json.dumps(candidate))
+                build.validate_preview_project(root)
+                notice = root / "LICENSES/public-assets.md"
+                if problem == "missing-mapping":
+                    del candidate["bundle"]["resources"]["../../../LICENSES/public-assets.md"]
+                    config.write_text(json.dumps(candidate))
+                elif problem == "missing-notice":
+                    notice.unlink()
+                else:
+                    notice.unlink()
+                    external = root / "external-notice.txt"
+                    external.write_bytes(b"Must not follow this link")
+                    try:
+                        notice.symlink_to(external)
+                    except OSError:
+                        self.skipTest("host does not permit creating symlinks")
+                with self.assertRaisesRegex(ValueError, "notice|mapping"):
+                    build.validate_preview_project(root)
 
     def test_clean_source_icons_are_generated_instead_of_using_old_mipmap_cache(self):
         with tempfile.TemporaryDirectory(prefix="Android icon recipe ") as directory:

@@ -19,6 +19,15 @@ MAX_WEB_BYTES = 128 * 1024 * 1024
 MAX_WEB_FILES = 10_000
 
 
+def public_asset_notices(root: Path) -> dict[str, tuple[bytes, int]]:
+    """Keep the complete compression notices in every standalone runtime ZIP."""
+    directory = root / "LICENSES"
+    path = directory / "public-assets.md"
+    if directory.is_symlink() or path.is_symlink() or not path.is_file():
+        raise ValueError("The current LICENSES/public-assets.md is required and must not contain a symlink")
+    return {"LICENSES/public-assets.md": (path.read_bytes(), 0o644)}
+
+
 def runtime_inputs(root: Path, binary: Path, target: str) -> dict[str, tuple[bytes, int]]:
     web = root / "apps/web/out"
     if not web.is_dir() or not (web / "index.html").is_file() or not (web / "_next").is_dir():
@@ -42,11 +51,12 @@ def runtime_inputs(root: Path, binary: Path, target: str) -> dict[str, tuple[byt
         raise ValueError("The server binary must be a regular file, not a symlink")
     name = "share-server.exe" if target.startswith("windows-") else "share-server"
     inputs[name] = (binary.read_bytes(), 0o755)
-    for name in ("LICENSE", "README.md"):
+    for name in ("LICENSE", "README.md", "THIRD_PARTY.md"):
         path = root / name
         if path.is_symlink() or not path.is_file():
             raise ValueError(f"The current {name} is required for packaging")
         inputs[name] = (path.read_bytes(), 0o644)
+    inputs.update(public_asset_notices(root))
     command = ".\\share-server.exe" if target.startswith("windows-") else "./share-server"
     instructions = f"""Standalone file service
 
@@ -68,26 +78,18 @@ HTTP on a LAN does not encrypt transferred files or access keys.
 The web UI is already built. Node and Python are not required to run this server.
 This archive is the CLI host, not the Tauri desktop installer. See README.md
 for filesystem/platform limitations and validated targets.
+Retain THIRD_PARTY.md and LICENSES/public-assets.md with the application.
 """
     inputs["QUICKSTART.txt"] = (instructions.encode("utf-8"), 0o644)
     return inputs
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
-    parser.add_argument("--binary", type=Path, required=True)
-    parser.add_argument("--target", choices=sorted(TARGETS), required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args()
+def write_archive(archive_path: Path, inputs: dict[str, tuple[bytes, int]]) -> str:
+    """Publish a deterministic runtime ZIP and checksum after input validation."""
     temporary = None
     try:
-        product = load_product(args.root)
-        inputs = runtime_inputs(args.root, args.binary, args.target)
-        inputs["product.json"] = ((json.dumps(product, ensure_ascii=False, indent=2) + "\n").encode("utf-8"), 0o644)
-        args.output.mkdir(parents=True, exist_ok=True)
-        archive_path = args.output / f'{product["slug"]}-{product["version"]}-{args.target}-server.zip'
-        with tempfile.NamedTemporaryFile(prefix=".package-", suffix=".tmp", dir=args.output, delete=False) as stream:
+        archive_path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(prefix=".package-", suffix=".tmp", dir=archive_path.parent, delete=False) as stream:
             temporary = Path(stream.name)
         with ZipFile(temporary, "w", compression=ZIP_DEFLATED) as archive:
             for name, (contents, mode) in sorted(inputs.items()):
@@ -101,14 +103,30 @@ def main() -> int:
         os.replace(temporary, archive_path)
         temporary = None
         archive_path.with_suffix(".zip.sha256").write_text(f"{digest}  {archive_path.name}\n", encoding="ascii")
+        return digest
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--binary", type=Path, required=True)
+    parser.add_argument("--target", choices=sorted(TARGETS), required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        product = load_product(args.root)
+        inputs = runtime_inputs(args.root, args.binary, args.target)
+        inputs["product.json"] = ((json.dumps(product, ensure_ascii=False, indent=2) + "\n").encode("utf-8"), 0o644)
+        archive_path = args.output / f'{product["slug"]}-{product["version"]}-{args.target}-server.zip'
+        digest = write_archive(archive_path, inputs)
         print(f"Packaged {archive_path.name} (SHA-256 {digest}).")
         return 0
     except (OSError, ValueError, json.JSONDecodeError) as error:
         print(f"Packaging error: {error}", file=sys.stderr)
         return 1
-    finally:
-        if temporary is not None:
-            temporary.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

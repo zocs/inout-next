@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { test } from "./service";
+import { installNativeBoundary } from "./native-boundary";
 
 test.describe("native host entry", () => {
   test.use({ serviceOptions: { writable: false, modules: "files" } });
@@ -79,5 +80,108 @@ test.describe("native host entry", () => {
     await page.goto(service.url);
     await expect(page.getByRole("table", { name: "Shared files" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Choose folder", exact: true })).toHaveCount(0);
+  });
+
+  test("HTTP manager loads its own scripts without native host commands", async ({ page, service, request }) => {
+    const scripts = new Set<string>();
+    page.on("request", request => { if (request.resourceType() === "script") scripts.add(request.url()); });
+    await page.goto(service.url);
+    await expect(page.getByRole("table", { name: "Shared files", exact: true })).toBeVisible();
+    expect(scripts.size).toBeGreaterThan(0);
+    for (const script of scripts) {
+      const response = await request.get(script);
+      expect(response.ok()).toBe(true);
+      expect(await response.text()).not.toContain("choose_folder");
+    }
+  });
+
+  test("native chunk load failure releases startup and retry restores host controls", async ({ page, service }) => {
+    await installNativeBoundary(page, service.url);
+    let blocked = true;
+    await page.route("**/native-host-*.js", route => blocked ? route.abort() : route.fallback());
+    await page.goto("http://tauri.localhost");
+    await expect(page.getByRole("heading", { name: "Cannot connect", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Try again", exact: true })).toBeEnabled();
+    await expect(page.locator(".startup-screen")).toHaveCount(0);
+    blocked = false;
+    await page.getByRole("button", { name: "Try again", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Choose folder", exact: true })).toBeEnabled();
+  });
+
+  test("pending passive status refresh coalesces timer and focus events", async ({ page, service }) => {
+    const boundary = await installNativeBoundary(page, service.url, { holdInitialStatus: true });
+    await page.clock.install();
+    await page.goto("http://tauri.localhost");
+    await expect.poll(() => boundary.calls.filter(call => call.command === "host_status").length).toBe(1);
+    await page.evaluate(() => {
+      window.dispatchEvent(new Event("focus"));
+      window.dispatchEvent(new Event("focus"));
+    });
+    await page.clock.runFor(4_000);
+    expect(boundary.calls.filter(call => call.command === "host_status")).toHaveLength(1);
+    boundary.releaseInitialStatus();
+    await expect(page.getByRole("button", { name: "Choose folder", exact: true })).toBeEnabled();
+    await page.clock.runFor(2_000);
+    await expect.poll(() => boundary.calls.filter(call => call.command === "host_status").length).toBe(2);
+  });
+
+  test("a pending passive reply does not block Stop or restore its old state", async ({ page, service }) => {
+    const boundary = await installNativeBoundary(page, service.url);
+    await page.clock.install();
+    await page.goto("http://tauri.localhost");
+    await page.getByRole("button", { name: "Choose folder", exact: true }).click();
+    await page.getByRole("button", { name: "Start sharing", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Stop sharing", exact: true })).toBeEnabled();
+    boundary.holdCompletedReplies.add("host_status");
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect.poll(() => boundary.completedReplyCount("host_status")).toBe(1);
+    await page.getByRole("button", { name: "Stop sharing", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Start sharing", exact: true })).toBeEnabled();
+    boundary.releaseCompletedReply("host_status");
+    await expect.poll(() => page.evaluate(() => (window as unknown as { fixtureDeliveredReplies: string[] }).fixtureDeliveredReplies.filter(command => command === "host_status").length)).toBe(2);
+    await expect(page.getByRole("button", { name: "Stop sharing", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Start sharing", exact: true })).toBeEnabled();
+  });
+
+  test("renderer-free startup errors retain localization across language changes", async ({ page, service }) => {
+    const boundary = await installNativeBoundary(page, service.url);
+    await page.goto("http://tauri.localhost");
+    await page.getByRole("button", { name: "Choose folder", exact: true }).click();
+    boundary.commandErrors.set("start_service", "The selected folder is no longer available; choose another folder");
+    await page.getByRole("button", { name: "Start sharing", exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText("The selected folder is no longer available");
+    await page.getByLabel("Language", { exact: true }).selectOption("zh-Hans");
+    await expect(page.getByRole("alert")).toContainText("所选文件夹已不可用");
+    await expect(page.getByRole("button", { name: "开始共享", exact: true })).toBeEnabled();
+  });
+
+  test("successful passive status clears its earlier connection error", async ({ page, service }) => {
+    await installNativeBoundary(page, service.url, { initialStatusError: "Native status temporarily unavailable" });
+    await page.clock.install();
+    await page.goto("http://tauri.localhost");
+    await expect(page.getByRole("alert")).toContainText("Native status temporarily unavailable");
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect(page.getByRole("button", { name: "Choose folder", exact: true })).toBeEnabled();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+  });
+
+  test("successful passive status preserves an unrelated action error", async ({ page, service }) => {
+    const boundary = await installNativeBoundary(page, service.url);
+    await page.clock.install();
+    await page.goto("http://tauri.localhost");
+    await page.getByRole("button", { name: "Choose folder", exact: true }).click();
+    await page.getByRole("button", { name: "Start sharing", exact: true }).click();
+    boundary.commandErrors.set("open_manager", "The local manager could not open");
+    await page.getByRole("button", { name: "Open file manager", exact: true }).click();
+    await expect(page.getByRole("alert")).toContainText("The local manager could not open");
+    const deliveredBefore = await page.evaluate(() => (window as unknown as { fixtureDeliveredReplies: string[] }).fixtureDeliveredReplies.filter(command => command === "host_status").length);
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect.poll(() => page.evaluate(() => (window as unknown as { fixtureDeliveredReplies: string[] }).fixtureDeliveredReplies.filter(command => command === "host_status").length)).toBe(deliveredBefore + 1);
+    await expect(page.getByRole("alert")).toContainText("The local manager could not open");
+    boundary.commandErrors.set("host_status", "Native status temporarily unavailable");
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await expect.poll(() => page.evaluate(() => (window as unknown as { fixtureDeliveredReplies: string[] }).fixtureDeliveredReplies.filter(command => command === "host_status").length)).toBe(deliveredBefore + 2);
+    await expect(page.getByRole("alert")).toContainText("The local manager could not open");
+    await expect(page.getByRole("button", { name: "Stop sharing", exact: true })).toBeEnabled();
   });
 });

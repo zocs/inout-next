@@ -1,0 +1,103 @@
+import { Palette } from "std-widgets.slint";
+
+// One role set per accent and appearance. Every authored surface and control
+// reads these tokens; none takes a colour from the toolkit style.
+export struct Tokens {
+    paper: color, surface: color, sunken: color, wash: color,
+    ink: color, muted: color, border: color, field-border: color,
+    accent: color, accent-strong: color, on-accent: color,
+    shell: color, shell-ink: color, shell-muted: color, shell-control: color,
+    error: color, error-bg: color,
+}
+
+export global Theme {
+    // 0 evergreen, 1 tangerine, 2 ocean, 3 berry.
+    in-out property <int> accent-index: 0;
+    // 0 follows the system, 1 light, 2 dark.
+    in-out property <int> appearance: 0;
+    in property <bool> reduce-motion;
+    out property <bool> dark: appearance == 2 || (appearance == 0 && Palette.color-scheme == ColorScheme.dark);
+    out property <duration> quick: reduce-motion ? 0ms : 120ms;
+    out property <duration> settle: reduce-motion ? 0ms : 220ms;
+
+    property <[Tokens]> lights: [
+        {
+            paper: #f5f5f7, surface: #ffffff, sunken: #eeeef0, wash: #e7f3eb, ink: #1d1d1f, muted: #636366, border: #d2d2d7, field-border: #86868b, accent: #187a42, accent-strong: #126233, on-accent: #ffffff, shell: #edf7f0, shell-ink: #1d1d1f, shell-muted: #636366, shell-control: #ffffff, error: #b3261e, error-bg: #fff1ef,
+        },
+        {
+            paper: #f5f5f7, surface: #ffffff, sunken: #eeeef0, wash: #fff0e2, ink: #1d1d1f, muted: #636366, border: #d2d2d7, field-border: #86868b, accent: #a44700, accent-strong: #823800, on-accent: #ffffff, shell: #fff5ec, shell-ink: #1d1d1f, shell-muted: #636366, shell-control: #ffffff, error: #b3261e, error-bg: #fff1ef,
+        },
+        {
+            paper: #f5f5f7, surface: #ffffff, sunken: #eeeef0, wash: #e7f1fc, ink: #1d1d1f, muted: #636366, border: #d2d2d7, field-border: #86868b, accent: #0066cc, accent-strong: #0052a3, on-accent: #ffffff, shell: #edf5ff, shell-ink: #1d1d1f, shell-muted: #636366, shell-control: #ffffff, error: #b3261e, error-bg: #fff1ef,
+        },
+        {
+            paper: #f5f5f7, surface: #ffffff, sunken: #eeeef0, wash: #f0e8f7, ink: #1d1d1f, muted: #636366, border: #d2d2d7, field-border: #86868b, accent: #7c39a6, accent-strong: #622a85, on-accent: #ffffff, shell: #f7f1fb, shell-ink: #1d1d1f, shell-muted: #636366, shell-control: #ffffff, error: #b3261e, error-bg: #fff1ef,
+        },
+    ];
+    property <[Tokens]> darks: [
+        {
+            paper: #161617, surface: #212124, sunken: #29292d, wash: #193a26, ink: #f5f5f7, muted: #ababb0, border: #45454a, field-border: #86868b, accent: #63d78b, accent-strong: #8be5a9, on-accent: #161617, shell: #1b3023, shell-ink: #f5f5f7, shell-muted: #ababb0, shell-control: #333338, error: #ffb4ab, error-bg: #44231f,
+        },
+        {
+            paper: #161617, surface: #212124, sunken: #29292d, wash: #3a291b, ink: #f5f5f7, muted: #ababb0, border: #45454a, field-border: #86868b, accent: #ffb16b, accent-strong: #ffc693, on-accent: #161617, shell: #30251c, shell-ink: #f5f5f7, shell-muted: #ababb0, shell-control: #333338, error: #ffb4ab, error-bg: #44231f,
+        },
+        {
+            paper: #161617, surface: #212124, sunken: #29292d, wash: #182d43, ink: #f5f5f7, muted: #ababb0, border: #45454a, field-border: #86868b, accent: #73b9ff, accent-strong: #9aceff, on-accent: #161617, shell: #1b2a3b, shell-ink: #f5f5f7, shell-muted: #ababb0, shell-control: #333338, error: #ffb4ab, error-bg: #44231f,
+        },
+        {
+            paper: #161617, surface: #212124, sunken: #29292d, wash: #30223d, ink: #f5f5f7, muted: #ababb0, border: #45454a, field-border: #86868b, accent: #d1a5f3, accent-strong: #e0c1f8, on-accent: #161617, shell: #2a2232, shell-ink: #f5f5f7, shell-muted: #ababb0, shell-control: #333338, error: #ffb4ab, error-bg: #44231f,
+        },
+    ];
+    out property <Tokens> t: dark ? darks[clamp(accent-index, 0, 3)] : lights[clamp(accent-index, 0, 3)];
+
+    out property <color> paper: t.paper;
+    out property <color> surface: t.surface;
+    out property <color> sunken: t.sunken;
+    out property <color> wash: t.wash;
+    out property <color> ink: t.ink;
+    out property <color> muted: t.muted;
+    out property <color> border: t.border;
+    out property <color> field-border: t.field-border;
+    out property <color> accent: t.accent;
+    out property <color> accent-strong: t.accent-strong;
+    out property <color> on-accent: t.on-accent;
+    out property <color> shell: t.shell;
+    out property <color> shell-ink: t.shell-ink;
+    out property <color> shell-muted: t.shell-muted;
+    out property <color> shell-control: t.shell-control;
+    out property <color> error: t.error;
+    out property <color> error-bg: t.error-bg;
+    // Swatches for the accent picker, independent of the current appearance.
+    out property <[color]> swatches: dark
+        ? [darks[0].accent, darks[1].accent, darks[2].accent, darks[3].accent]
+        : [lights[0].accent, lights[1].accent, lights[2].accent, lights[3].accent];
+    // A QR symbol keeps dark modules on a light plate in every theme.
+    out property <color> code-plate: #ffffff;
+    out property <color> code-ink: #141c18;
+}
+
+export component Heading inherits Text {
+    font-size: 20px;
+    font-weight: 650;
+    color: Theme.ink;
+    wrap: word-wrap;
+}
+
+export component Label inherits Text {
+    font-size: 14px;
+    font-weight: 600;
+    color: Theme.ink;
+    wrap: word-wrap;
+}
+
+export component Body inherits Text {
+    font-size: 14px;
+    color: Theme.ink;
+    wrap: word-wrap;
+}
+
+export component Hint inherits Text {
+    font-size: 13px;
+    color: Theme.muted;
+    wrap: word-wrap;
+}

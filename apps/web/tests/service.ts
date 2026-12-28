@@ -2,9 +2,10 @@ import { test as base } from "@playwright/test";
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { resolve, join } from "node:path";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const projectRoot = resolve(__dirname, "../../..");
+const projectRoot = fileURLToPath(new URL("../../..", import.meta.url));
 const fixtureKey = "browser-fixture-key-32-characters-minimum";
 
 export interface ServiceOptions {

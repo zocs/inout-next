@@ -6,17 +6,20 @@ use share_domain::{Entry, EntryKind, Error, RelativePath};
 use std::{io::Write, path::Path, pin::Pin, sync::Arc};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncSeekExt};
 mod assets;
+mod blocking;
 mod folder_preference;
 mod identity;
-#[cfg(target_os = "linux")]
-mod mounts;
 pub use folder_preference::FolderPreference;
 #[cfg(test)]
 mod lifecycle_tests;
+mod mounts;
 mod protected;
 mod reader;
+mod write_ancestors;
+pub use assets::{MAX_ASSET_BYTES, MAX_ASSET_FILES};
 use protected::{ProtectedObjects, Protection};
 pub use reader::FileReader;
+use write_ancestors::{Reservation, WriteAncestors};
 
 /// A provider-validated immutable public asset; no live user-file paths remain.
 pub struct WebAsset {
@@ -63,8 +66,9 @@ pub trait FileStore: Send + Sync {
 
 pub struct FsStore {
     root: Arc<Dir>,
-    mutations: tokio::sync::Mutex<()>,
+    mutations: Arc<tokio::sync::Mutex<()>>,
     protected: Arc<ProtectedObjects>,
+    write_ancestors: Arc<WriteAncestors>,
     root_path: std::path::PathBuf,
 }
 impl FsStore {
@@ -74,44 +78,17 @@ impl FsStore {
             .map_err(io_error)?;
         Ok(Self {
             root: Arc::new(root),
-            mutations: tokio::sync::Mutex::new(()),
+            mutations: Arc::new(tokio::sync::Mutex::new(())),
             protected: Arc::new(ProtectedObjects::default()),
+            write_ancestors: Arc::new(WriteAncestors::default()),
             root_path,
         })
     }
-    fn directory(&self, path: &str) -> Result<Dir, Error> {
-        let mut dir = self.root.try_clone().map_err(io_error)?;
-        if !path.is_empty() {
-            for part in path.split('/') {
-                if !self.metadata(&dir, part)?.is_dir() {
-                    return Err(Error::Unsupported);
-                }
-                dir = dir.open_dir_nofollow(part).map_err(io_error)?;
-                self.protected.check_dir(&dir)?;
-            }
-        }
-        Ok(dir)
-    }
     fn parent(&self, path: &RelativePath) -> Result<(Dir, String), Error> {
-        if path.as_str().is_empty() {
-            return Err(Error::InvalidPath);
-        }
-        let (parent, name) = path
-            .as_str()
-            .rsplit_once('/')
-            .unwrap_or(("", path.as_str()));
-        Ok((self.directory(parent)?, name.to_owned()))
+        parent(&self.root, &self.protected, path)
     }
     fn metadata(&self, dir: &Dir, name: &str) -> Result<Metadata, Error> {
-        let metadata = dir.symlink_metadata(name).map_err(io_error)?;
-        if metadata.file_type().is_symlink() {
-            return Err(Error::Forbidden);
-        }
-        if !metadata.is_file() && !metadata.is_dir() {
-            return Err(Error::Unsupported);
-        }
-        self.protected.check_entry(dir, name, &metadata)?;
-        Ok(metadata)
+        metadata(&self.protected, dir, name)
     }
     fn absent(dir: &Dir, name: &str) -> Result<(), Error> {
         match dir.symlink_metadata(name) {
@@ -120,6 +97,47 @@ impl FsStore {
             Err(error) => Err(io_error(error)),
         }
     }
+}
+
+fn directory(root: &Dir, protected: &ProtectedObjects, path: &str) -> Result<Dir, Error> {
+    let mut dir = root.try_clone().map_err(io_error)?;
+    if !path.is_empty() {
+        for part in path.split('/') {
+            if !metadata(protected, &dir, part)?.is_dir() {
+                return Err(Error::Unsupported);
+            }
+            dir = dir.open_dir_nofollow(part).map_err(io_error)?;
+            protected.check_dir(&dir)?;
+        }
+    }
+    Ok(dir)
+}
+
+fn parent(
+    root: &Dir,
+    protected: &ProtectedObjects,
+    path: &RelativePath,
+) -> Result<(Dir, String), Error> {
+    if path.as_str().is_empty() {
+        return Err(Error::InvalidPath);
+    }
+    let (parent, name) = path
+        .as_str()
+        .rsplit_once('/')
+        .unwrap_or(("", path.as_str()));
+    Ok((directory(root, protected, parent)?, name.to_owned()))
+}
+
+fn metadata(protected: &ProtectedObjects, dir: &Dir, name: &str) -> Result<Metadata, Error> {
+    let metadata = dir.symlink_metadata(name).map_err(io_error)?;
+    if metadata.file_type().is_symlink() {
+        return Err(Error::Forbidden);
+    }
+    if !metadata.is_file() && !metadata.is_dir() {
+        return Err(Error::Unsupported);
+    }
+    protected.check_entry(dir, name, &metadata)?;
+    Ok(metadata)
 }
 
 fn io_error(error: std::io::Error) -> Error {
@@ -172,13 +190,17 @@ fn entry(path: &RelativePath, metadata: &Metadata) -> Entry {
 }
 
 /// Removes unpublished files on errors and future cancellation. The file is closed
-/// before unlinking, including on Windows. No asynchronous writes outlive the guard.
+/// before unlinking, including on Windows. Each in-flight job is joined before
+/// the guard is destroyed, so no asynchronous writes outlive it.
 struct Stage {
     dir: Dir,
     destination: Dir,
     name: String,
     file: Option<File>,
     _protection: Protection,
+    // Released after Drop removes any unpublished stage, including when the
+    // stage is owned by an in-flight blocking job.
+    _reservation: Option<Reservation>,
     published: bool,
 }
 impl Stage {
@@ -229,6 +251,7 @@ impl Stage {
                         name,
                         file: Some(file),
                         _protection: protection,
+                        _reservation: None,
                         published: false,
                     });
                 }
@@ -238,18 +261,16 @@ impl Stage {
         }
         Err(Error::Conflict)
     }
+    fn prepare(&mut self) -> Result<(), Error> {
+        if let Some(file) = self.file.as_mut() {
+            file.flush().map_err(io_error)?;
+            file.sync_all().map_err(io_error)?;
+            self.file.take();
+        }
+        Ok(())
+    }
     fn publish(&mut self, destination: &str) -> Result<(), Error> {
-        self.file
-            .as_mut()
-            .ok_or(Error::Conflict)?
-            .flush()
-            .map_err(io_error)?;
-        self.file
-            .as_ref()
-            .ok_or(Error::Conflict)?
-            .sync_all()
-            .map_err(io_error)?;
-        self.file.take();
+        self.prepare()?;
         #[cfg(any(
             target_os = "linux",
             target_os = "android",
@@ -278,10 +299,12 @@ impl Stage {
 }
 impl Drop for Stage {
     fn drop(&mut self) {
-        self.file.take();
-        if !self.published {
-            let _ = self.dir.remove_file(&self.name);
-        }
+        blocking::section(|| {
+            self.file.take();
+            if !self.published {
+                let _ = self.dir.remove_file(&self.name);
+            }
+        });
         // Keep the empty reserved container attached. Another provider/process
         // may have opened it for setup but not yet created a staging file.
         // Eager removal here would invalidate that provider's capability.
@@ -300,29 +323,38 @@ impl FileStore for FsStore {
         native_move_supported()
     }
     async fn list(&self, path: &RelativePath) -> Result<Vec<Entry>, Error> {
-        let dir = self.directory(path.as_str())?;
-        let mut result = Vec::new();
-        for item in dir.entries().map_err(io_error)? {
-            let item = item.map_err(io_error)?;
-            let Ok(name) = item.file_name().into_string() else {
-                continue;
-            };
-            let joined = if path.as_str().is_empty() {
-                name.clone()
-            } else {
-                format!("{}/{name}", path.as_str())
-            };
-            let Ok(relative) = RelativePath::parse(&joined, false) else {
-                continue;
-            };
-            match self.metadata(&dir, &name) {
-                Ok(metadata) => result.push(entry(&relative, &metadata)),
-                Err(Error::Forbidden | Error::Unsupported | Error::NotFound) => continue,
-                Err(error) => return Err(error),
+        let root = self.root.clone();
+        let protected = self.protected.clone();
+        let path = path.clone();
+        blocking::run(move |cancellation| {
+            let dir = directory(&root, &protected, path.as_str())?;
+            let mut result = Vec::new();
+            for item in dir.entries().map_err(io_error)? {
+                cancellation.check()?;
+                let item = item.map_err(io_error)?;
+                let Ok(name) = item.file_name().into_string() else {
+                    continue;
+                };
+                let joined = if path.as_str().is_empty() {
+                    name.clone()
+                } else {
+                    format!("{}/{name}", path.as_str())
+                };
+                let Ok(relative) = RelativePath::parse(&joined, false) else {
+                    continue;
+                };
+                match metadata(&protected, &dir, &name) {
+                    Ok(metadata) => result.push(entry(&relative, &metadata)),
+                    Err(Error::Forbidden | Error::Unsupported | Error::NotFound) => continue,
+                    Err(error) => return Err(error),
+                }
             }
-        }
-        result.sort_by(|a, b| a.name.cmp(&b.name));
-        Ok(result)
+            cancellation.check()?;
+            result.sort_by(|a, b| a.name.cmp(&b.name));
+            cancellation.check()?;
+            Ok(result)
+        })
+        .await
     }
     async fn open(&self, path: &RelativePath, offset: u64) -> Result<OpenFile, Error> {
         let (dir, name) = self.parent(path)?;
@@ -355,9 +387,21 @@ impl FileStore for FsStore {
         mut reader: Reader,
         limit: u64,
     ) -> Result<Entry, Error> {
-        let (dir, name) = self.parent(path)?;
-        Self::absent(&dir, &name)?;
-        let mut stage = Stage::new(&dir, &self.protected)?;
+        let root = self.root.clone();
+        let protected = self.protected.clone();
+        let destination = path.clone();
+        let ancestors = self.write_ancestors.clone();
+        let admission = self.mutations.clone().lock_owned().await;
+        let (dir, name, mut stage) = blocking::run(move |_| {
+            let _admission = admission;
+            let (dir, name, reservation) =
+                ancestors.reserve_parent(&root, &protected, &destination)?;
+            Self::absent(&dir, &name)?;
+            let mut stage = Stage::new(&dir, &protected)?;
+            stage._reservation = Some(reservation);
+            Ok((dir, name, stage))
+        })
+        .await?;
         let mut buffer = vec![0_u8; 64 * 1024];
         let mut written = 0_u64;
         loop {
@@ -369,14 +413,31 @@ impl FileStore for FsStore {
             if written > limit {
                 return Err(Error::TooLarge);
             }
-            stage
-                .file
-                .as_mut()
-                .ok_or(Error::Conflict)?
-                .write_all(&buffer[..count])
-                .map_err(io_error)?;
+            (stage, buffer) = blocking::run(move |_| {
+                stage
+                    .file
+                    .as_mut()
+                    .ok_or(Error::Conflict)?
+                    .write_all(&buffer[..count])
+                    .map_err(io_error)?;
+                Ok((stage, buffer))
+            })
+            .await?;
         }
+        stage = blocking::run(move |_| {
+            stage.prepare()?;
+            Ok(stage)
+        })
+        .await?;
+        // Final publication and receipt metadata share mutation admission.
+        // Waiting retains Stage protection and the ancestor reservation.
+        let _publication = self.mutations.lock().await;
+        // Only the still-owned upload future can publish. A cancelled blocking
+        // write/fsync job can return or clean Stage, but can never publish it.
         stage.publish(&name)?;
+        // Keep ancestor identity reservations until receipt metadata is read,
+        // after releasing the separate staging-file read protection.
+        let _reservation = stage._reservation.take();
         // Published inode remains protected until the guard leaves this scope.
         drop(stage);
         Ok(entry(path, &self.metadata(&dir, &name)?))
@@ -402,7 +463,14 @@ impl FileStore for FsStore {
         }
         let (source_dir, source_name) = self.parent(source)?;
         let (destination_dir, destination_name) = self.parent(destination)?;
-        self.metadata(&source_dir, &source_name)?;
+        let source_metadata = self.metadata(&source_dir, &source_name)?;
+        if source_metadata.is_dir() {
+            self.write_ancestors.check(
+                &source_dir
+                    .open_dir_nofollow(&source_name)
+                    .map_err(io_error)?,
+            )?;
+        }
         Self::absent(&destination_dir, &destination_name)?;
         move_exclusively(
             &source_dir,
@@ -429,6 +497,8 @@ impl FileStore for FsStore {
         let (dir, name) = self.parent(path)?;
         let metadata = self.metadata(&dir, &name)?;
         if metadata.is_dir() {
+            self.write_ancestors
+                .check(&dir.open_dir_nofollow(&name).map_err(io_error)?)?;
             if recursive {
                 dir.remove_dir_all(&name).map_err(io_error)
             } else {

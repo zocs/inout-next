@@ -1,5 +1,7 @@
 # Android background sharing
 
+Current 0.1.1 uses Vite + React static pages, retains the existing resource paths and separates regular service delivery from transitional native hosts. See [current release scope](0.1.1.md). Historical package/device results below retain their original checkpoint scope.
+
 Preview.6 source fixes Unix large-folder startup, moves initialization off the runtime thread, remembers native folder choices and defaults desktop sharing to LAN/QR. Android adds user-initiated external folder authorization and native selection; build100008. Ubuntu18.04/glibc2.27 service compatibility is verified separately from Tauri/WebKitGTK desktop support. See [preview.6](preview-0.1.1-6.md) for per-platform packages, signing and runtime limits.
 
 

@@ -1,4 +1,4 @@
-use share_desktop_lib::{resolve_web_dir, HostController, StartOptions};
+use share_host::{resolve_web_dir, HostController, StartOptions};
 use std::path::Path;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
@@ -9,6 +9,31 @@ fn create_assets(path: &Path) {
         "<!doctype html><title>Host fixture</title>",
     )
     .unwrap();
+}
+
+#[tokio::test]
+async fn android_public_resources_stay_trusted_when_the_selected_root_changes() {
+    let temporary = tempfile::tempdir().unwrap();
+    let private = temporary.path().join("private/shared");
+    let external = temporary.path().join("external");
+    let web = external.join("runtime/web");
+    std::fs::create_dir_all(&private).unwrap();
+    create_assets(&web);
+    std::fs::write(external.join("user.txt"), "user bytes").unwrap();
+    let host = HostController::new_android_private(web.clone(), private).unwrap();
+    host.select_root(external).await.unwrap();
+    std::fs::write(web.join("index.html"), "untrusted replacement").unwrap();
+    let started = host.start(StartOptions::default()).await.unwrap();
+    let url = started.manager_url.unwrap();
+    let page = request(&url, "GET", "/", "", "").await;
+    assert!(page.starts_with("HTTP/1.1 200") && page.contains("Host fixture"));
+    assert!(!page.contains("untrusted replacement"));
+    assert!(
+        request(&url, "GET", "/api/v1/content?path=user.txt", "", "")
+            .await
+            .ends_with("user bytes")
+    );
+    host.stop().await.unwrap();
 }
 
 #[cfg(unix)]
@@ -219,7 +244,9 @@ async fn network_sharing_reports_actual_interface_urls_and_local_mode_has_no_lan
         .collect();
     expected.sort();
     expected.dedup();
-    assert_eq!(status.addresses, expected);
+    let mut actual = status.addresses;
+    actual.sort();
+    assert_eq!(actual, expected);
     host.stop().await.unwrap();
     assert!(host
         .start(StartOptions::default())

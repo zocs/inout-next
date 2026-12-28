@@ -1,0 +1,42 @@
+import { AboutSlint } from "std-widgets.slint";
+import { ActionButton, ButtonKind } from "controls.slint";
+import { Tr } from "text.slint";
+import { Theme, Body, Hint } from "theme.slint";
+
+export component AboutCard inherits Rectangle {
+    in property <string> product-name;
+    in property <string> product-version;
+    in property <string> product-description;
+    callback close();
+    public function focus-close() { close-button.focus(); }
+    forward-focus: close-button;
+    min-height: layout.min-height;
+    background: Theme.surface;
+    border-radius: 16px;
+    border-width: 1px;
+    border-color: Theme.border;
+    drop-shadow-blur: 32px;
+    drop-shadow-offset-y: 12px;
+    drop-shadow-color: #00000040;
+
+    layout := VerticalLayout {
+        padding: 28px;
+        spacing: 14px;
+        Body { text: Tr.l.about; font-size: 20px; font-weight: 650; }
+        Body { text: root.product-name + " · " + root.product-version; font-weight: 600; }
+        Hint { text: root.product-description; }
+        // The attribution artwork is drawn for a light background.
+        Rectangle {
+            height: 104px;
+            border-radius: 10px;
+            background: #ffffff;
+            AboutSlint { height: 96px; }
+        }
+        close-button := ActionButton {
+            kind: ButtonKind.primary;
+            control-height: 40px;
+            text: Tr.l.close-about;
+            activated => { root.close(); }
+        }
+    }
+}

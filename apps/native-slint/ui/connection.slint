@@ -1,0 +1,158 @@
+import { ActionButton, ButtonKind, Choice, Disclosure, StateChip, TextField } from "controls.slint";
+import { CodeModule, ShareCode } from "code.slint";
+import { Tr } from "text.slint";
+import { Theme, Heading, Label, Body, Hint } from "theme.slint";
+export struct EndpointRow { url: string, title: string }
+export struct PermissionChip { text: string, state: string, on: bool }
+
+component SharingStep inherits HorizontalLayout {
+    in property <string> number;
+    in property <string> text;
+    spacing: 12px;
+    Rectangle {
+        width: 28px; height: 28px; vertical-stretch: 0;
+        border-radius: 14px; background: Theme.surface;
+        Text { text: root.number; color: Theme.accent; font-size: 14px; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; accessible-role: none; }
+    }
+    Body { text: root.text; }
+}
+export component SharePanel inherits Rectangle {
+    in property <bool> running;
+    in property <bool> enabled;
+    in property <length> qr-size: 212px;
+    in property <float> arrival: 1;
+    in property <[CodeModule]> code-modules;
+    in property <int> code-side;
+    in property <[EndpointRow]> endpoints;
+    in property <string> selected-address;
+    in property <string> selected-title;
+    in property <bool> local-only;
+    in property <bool> lan-missing;
+    in property <[PermissionChip]> permissions;
+    in property <string> access-summary;
+    in property <string> notice;
+    in-out property <int> endpoint-index: 0;
+    in-out property <bool> connections-open;
+    callback endpoint-selected(int);
+    callback copy-address();
+    callback browser-result(bool);
+    min-width: 0px;
+    min-height: layout.min-height;
+    background: transparent;
+    layout := VerticalLayout {
+        alignment: start;
+        spacing: 12px;
+        Rectangle {
+            min-height: connection.min-height;
+            background: root.running ? Theme.shell : Theme.sunken;
+            border-radius: 12px;
+            border-width: 1px;
+            border-color: Theme.border;
+            connection := VerticalLayout {
+                alignment: start;
+                padding: 16px;
+                spacing: 12px;
+                Heading {
+                    text: Tr.l.connection-heading;
+                    font-size: 20px;
+                    color: root.running ? Theme.shell-ink : Theme.ink;
+                }
+                if !root.running: VerticalLayout {
+                    spacing: 12px;
+                    Hint { text: Tr.l.no-address; }
+                    SharingStep { number: "1"; text: Tr.l.step-choose; }
+                    SharingStep { number: "2"; text: Tr.l.step-start; }
+                    SharingStep { number: "3"; text: Tr.l.step-scan; }
+                }
+                if root.running: VerticalLayout {
+                    spacing: 12px;
+                    opacity: root.arrival;
+                    animate opacity { duration: Theme.reduce-motion ? 0ms : 180ms; easing: ease-out; }
+                    Hint { text: root.selected-title; color: Theme.shell-muted; }
+                    if !root.local-only && root.code-side > 0: HorizontalLayout {
+                        alignment: center;
+                        ShareCode {
+                            width: root.qr-size;
+                            height: root.qr-size;
+                            modules: root.code-modules;
+                            side: root.code-side;
+                            label: Tr.l.code + ": " + root.selected-address + ". " + Tr.l.scan;
+                        }
+                    }
+                    if root.local-only: Body {
+                        text: root.lan-missing ? Tr.l.no-lan : Tr.l.local-only-note;
+                        color: Theme.shell-ink;
+                    }
+                    TextField {
+                        focus-tint: Theme.shell-ink;
+                        text: root.selected-address;
+                        label: Tr.l.address;
+                        description: Tr.l.scan;
+                        read-only: true;
+                        enabled: root.enabled;
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        ActionButton {
+                            focus-tint: Theme.shell-ink;
+                            text: Tr.l.copy-address;
+                            available: root.enabled && !root.selected-address.is-empty;
+                            horizontal-stretch: 1;
+                            activated => { root.copy-address(); }
+                        }
+                        ActionButton {
+                            focus-tint: Theme.shell-ink;
+                            text: Tr.l.open-browser;
+                            available: root.enabled && !root.selected-address.is-empty;
+                            horizontal-stretch: 1;
+                            activated => { root.browser-result(Platform.open-url(root.selected-address)); }
+                        }
+                    }
+                    if !root.notice.is-empty: Body {
+                        text: root.notice;
+                        color: Theme.shell-ink;
+                        font-weight: 600;
+                        accessible-live-region: polite;
+                    }
+                }
+            }
+        }
+        if root.running && root.endpoints.length > 1: VerticalLayout {
+            spacing: 8px;
+            Disclosure {
+                text: Tr.l.switch-connection + " (" + root.endpoints.length + ")";
+                open <=> root.connections-open;
+                enabled: root.enabled;
+            }
+            if root.connections-open: VerticalLayout {
+                spacing: 6px;
+                for endpoint[index] in root.endpoints: Choice {
+                    title: endpoint.title; detail: endpoint.url;
+                    checked: index == root.endpoint-index;
+                    enabled: root.enabled;
+                    chosen => { root.endpoint-selected(index); }
+                }
+            }
+        }
+        if root.running: Rectangle {
+            min-height: permission-layout.min-height;
+            background: Theme.surface;
+            border-radius: 12px;
+            border-width: 1px;
+            border-color: Theme.border;
+            permission-layout := VerticalLayout {
+            padding: 16px;
+            spacing: 12px;
+            accessible-role: groupbox;
+            accessible-label: Tr.l.current-permissions;
+            Label { text: Tr.l.current-permissions; accessible-role: none; }
+            for pair in ceil(root.permissions.length / 2): HorizontalLayout {
+                spacing: 8px;
+                StateChip { text: root.permissions[pair * 2].text; state: root.permissions[pair * 2].state; on: root.permissions[pair * 2].on; }
+                if pair * 2 + 1 < root.permissions.length: StateChip { text: root.permissions[pair * 2 + 1].text; state: root.permissions[pair * 2 + 1].state; on: root.permissions[pair * 2 + 1].on; }
+            }
+            Hint { text: root.access-summary; }
+            }
+        }
+    }
+}

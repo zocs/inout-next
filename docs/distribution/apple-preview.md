@@ -1,5 +1,7 @@
 # Apple source preview and automatic validation
 
+Current 0.1.1 uses Vite + React static pages, retains the existing resource paths and separates regular service delivery from transitional native hosts. See [current release scope](0.1.1.md). Historical package/device results below retain their original checkpoint scope.
+
 The 0.1.1 preview source provides a transitional Tauri macOS host and an iOS
 foreground host using the same Rust file service. Next.js remains the HTTP file
 manager. These hosts do not adopt the planned Rust renderer. The current [preview.4](preview-0.1.1-4.md) publishes both macOS architectures;

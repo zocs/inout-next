@@ -4,6 +4,7 @@ import { ApiError } from "@/lib/api";
 import { catalogs, interpolate, type Catalog, type Locale, type MessageKey, type PresentationMessage } from "./catalog";
 import { isLocalePreference, localeKey, readPreference, resolveLocale, savePreference, type LocalePreference } from "./preferences";
 const knownErrors: Record<string, MessageKey> = {
+  unreadable_response: "The device returned an unreadable response. Refresh and try again.",
   target_exists: "The destination already exists. Choose another name.", not_empty: "The folder is not empty. Confirm removal of all files and subfolders to delete it.", invalid_range: "The requested byte range is unavailable. Start the download again.", io_error: "The device could not complete the storage operation. Refresh and try again.",
   unauthorized: "Check the access key and unlock files again.", forbidden: "This action is not allowed by the sharing device.", invalid_path: "This path is invalid. Use a path inside the shared folder.", not_found: "The entry was not found. Refresh the folder.", conflict: "The destination already exists or the entry is busy. Refresh and try again.", unsupported: "This operation is not supported by the sharing device.", too_large: "The upload exceeds the device’s file size limit.", request_failed: "The request failed. Refresh the folder and try again.", connection_lost: "Cannot reach the sharing device. Check the connection and try again.", invalid_response: "The server did not confirm that the file was saved.", canceled: "Canceled",
 };

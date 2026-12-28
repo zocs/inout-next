@@ -51,7 +51,10 @@ class ProductSyncTests(unittest.TestCase):
         self.assertEqual(native["identifier"], "io.github.zocs.inoutnext")
         self.assertEqual(native["bundle"]["windows"]["wix"]["upgradeCode"],
                          "ccf507b8-b478-5af7-855b-a5e8fb9bc2d1")
-        self.assertEqual(native["bundle"]["resources"], {"../../web/out/": "web/"})
+        self.assertEqual(native["bundle"]["resources"], {
+            "../../web/out/": "web/",
+            "../../../LICENSES/public-assets.md": "LICENSES/public-assets.md",
+        })
         self.assertEqual(distribution["archive_prefix"], "inout-next")
         self.assertEqual(distribution["server_binary"], "share-server")
         self.assertEqual(distribution["desktop_binary"], "share-desktop")
@@ -162,6 +165,24 @@ class ProductSyncTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("slug", result.stderr.lower())
         self.assertFalse((self.root / "config/distribution.json").exists())
+
+    def test_compression_notice_mapping_survives_display_renaming(self):
+        notice = self.root / "LICENSES/public-assets.md"
+        notice.parent.mkdir()
+        notice.write_bytes(b"Complete dependency notice fixture\n")
+        self.assertEqual(self.sync().returncode, 0)
+        native_path = self.root / "apps/desktop/src-tauri/tauri.conf.json"
+        native = json.loads(native_path.read_text())
+        source = "../../../LICENSES/public-assets.md"
+        self.assertEqual(native["bundle"]["resources"].get(source), "LICENSES/public-assets.md")
+        self.assertEqual((native_path.parent / source).resolve().read_bytes(), notice.read_bytes())
+        product = json.loads((self.root / "product.json").read_text())
+        product.update(name="Harbor", slug="harbor")
+        (self.root / "product.json").write_text(json.dumps(product))
+        self.assertEqual(self.sync().returncode, 0)
+        renamed = json.loads(native_path.read_text())
+        self.assertEqual(renamed["bundle"]["resources"], native["bundle"]["resources"])
+        self.assertEqual(renamed["identifier"], native["identifier"])
 
 
 class PrivateKeyTests(unittest.TestCase):

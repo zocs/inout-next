@@ -27,16 +27,19 @@ export default function DiagnosticPanel({ serviceRunning, onClose }: { serviceRu
   const heading = useRef<HTMLHeadingElement>(null);
   const mounted = useRef(false);
   const busy = useRef(false);
+  const refreshing = useRef(false);
   const revision = useRef(0);
   const didClose = useRef(false);
 
   const refresh = useCallback(async () => {
-    if (busy.current) return;
+    if (busy.current || refreshing.current) return;
+    refreshing.current = true;
     const version = revision.current;
     try {
       const next = await invoke<DiagnosticStatus>("diagnostic_status");
       if (mounted.current && version === revision.current) setStatus(next);
     } catch (error) { if (mounted.current && version === revision.current) setError(message(error)); }
+    finally { refreshing.current = false; }
   }, []);
 
   useEffect(() => {
