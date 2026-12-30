@@ -1,5 +1,10 @@
 # inout
 
+图形界面请选择 Windows 的 *-portable.zip、Linux 的 .AppImage/.deb 或 macOS 的
+.dmg。*-cli.zip 是无桌面窗口的命令行版，适合无桌面服务器或脚本启动，使用方式
+类似 dufs 命令程序，但服务由 inout 独立实现。桌面应用已内置服务，无需额外
+下载 CLI 包；CLI 内部程序名仍为 share-server。
+
 [0.1.2 预览版](https://github.com/zocs/inout-next/releases/tag/v0.1.2-preview.1)新增首页/设置导航、首次预置系统下载目录、常用目录快捷入口、桌面指定文件共享、每个地址独立二维码和服务记录。所选文件组成只读共享空间，不公开同目录的其他文件。桌面设置提供关闭后进入托盘，托盘显示本地化状态并提供停止和退出。可选工具页通过独立工具端口上的同一鉴权服务共享文本，并在本机生成二维码。默认上传上限改为 1 TiB，可用 --max-upload-bytes 调整。已验证真实 3 GiB 上传、落盘和下载哈希、后缀范围读取；尚不代表 70+ GiB 长时间稳定性。见[预览说明](docs/distribution/0.1.2-preview.md)。
 
 inout 通过浏览器在设备间共享文件夹，由独立 Rust 服务、Vite + React 静态管理界面和 Tauri 桌面/移动端宿主组成。首个正式小版本为 [0.1.1](docs/distribution/0.1.1.md)，从 [GitHub Releases](https://github.com/zocs/inout-next/releases/tag/v0.1.1) 获取。下载前请查看包、运行及签名范围。

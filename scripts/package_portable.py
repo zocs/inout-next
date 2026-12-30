@@ -61,7 +61,10 @@ def runtime_inputs(root: Path, binary: Path, target: str) -> dict[str, tuple[byt
         inputs[name] = (path.read_bytes(), 0o644)
     inputs.update(public_asset_notices(root))
     command = ".\\share-server.exe" if target.startswith("windows-") else "./share-server"
-    instructions = f"""Standalone file service
+    instructions = f"""Command-line file sharing (CLI)
+
+This package has no desktop application window. The desktop editions include
+the file service already and do not require this CLI package.
 
 Extract the entire archive. Run the command from the extracted directory:
 
@@ -123,7 +126,7 @@ def main() -> int:
         product = load_product(args.root)
         inputs = runtime_inputs(args.root, args.binary, args.target)
         inputs["product.json"] = ((json.dumps(product, ensure_ascii=False, indent=2) + "\n").encode("utf-8"), 0o644)
-        archive_path = args.output / f'{product["slug"]}-{product["version"]}-{args.target}-server.zip'
+        archive_path = args.output / f'{product["slug"]}-{product["version"]}-{args.target}-cli.zip'
         digest = write_archive(archive_path, inputs)
         print(f"Packaged {archive_path.name} (SHA-256 {digest}).")
         return 0

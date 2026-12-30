@@ -2,6 +2,8 @@
 
 ## 0.1.2 preview.1 — app workflow and portable delivery
 
+Command-line archives now use the cli suffix. Release guidance distinguishes CLI from desktop editions; desktop apps include the service and need no extra CLI package. Existing executable names and package bytes remain compatible.
+
 Add native Home/Settings navigation, system Downloads/shortcuts, read-only selected-file sharing, per-address QR dialogs, bounded private host activity and localized tray lifecycle controls. Raise the configurable default upload ceiling from 2 GiB to 1 TiB; a real 3 GiB integrity/range/clean-stop probe passes. Add opt-in shared clipboard and local QR tools with sharing-page URLs, existing-key authentication, text/revision limits and Stop cleanup. Android updates actual-address notification state and adds a Quick Settings tile with in-process restart or cold-open behavior. Windows adds GUI portable packaging; Linux retains AppImage. Follow Fluent 2/Apple HIG hierarchy, targets and focus guidance. See [preview scope](docs/distribution/0.1.2-preview.md); compilation, native execution and signing remain separate.
 
 ## 0.1.1 — 2026-12-28

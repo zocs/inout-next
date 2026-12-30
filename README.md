@@ -1,5 +1,11 @@
 # inout
 
+Choose desktop packages for a graphical app: Windows *-portable.zip, Linux
+.AppImage/.deb, or macOS .dmg. Packages ending in *-cli.zip are command-line
+editions without a desktop window, intended for headless or scripted use. Desktop
+apps already include the service and need no separate CLI download. The CLI
+executable remains share-server.
+
 [The0.1.2 preview](https://github.com/zocs/inout-next/releases/tag/v0.1.2-preview.1) adds Home/Settings navigation, system Downloads on first launch, common-folder shortcuts, desktop selection of individual files, independent address QR buttons and service activity. Selected files form a read-only namespace; sibling files stay private. Desktop Settings controls closing to the tray, with localized status, Stop and Quit. Optional tools share text through the dedicated authorized tools listener and generate QR codes locally. The default upload ceiling is now 1 TiB; --max-upload-bytes remains configurable. A real 3 GiB upload, disk hash, download hash and suffix range passed; 70+ GiB endurance is not yet established. See [the preview guide](docs/distribution/0.1.2-preview.md).
 
 inout shares a folder with another device through a browser. It combines an independent Rust service, a static Vite + React manager and Tauri desktop/mobile hosts. The first regular release is [0.1.1](docs/distribution/0.1.1.md), available from [GitHub Releases](https://github.com/zocs/inout-next/releases/tag/v0.1.1). Check the release guide for package, runtime and signing scope.
