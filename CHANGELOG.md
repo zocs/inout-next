@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Emit Android shared libraries only in the Android builder; desktop native clients use Rust libraries and portable application executables.
+
 - Route Android directory/file enumeration through a private host/storage interface, with bounded pages and symlink exclusion. Add native Quick Settings Stop/setup tiles and the shared notification icon.
 
 - Add native desktop service status with event wakeups, Open/Stop/Quit menus and persisted closing-to-background. Validate Intel egui isolated-root transfers and tray controls. Isolate native menu classes while preserving dependency licenses.
