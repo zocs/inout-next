@@ -29,6 +29,7 @@ pub enum SessionCommand {
         options: StartOptions,
         permissions: SharingPermissions,
     },
+    StartWithFiles { files: Vec<PathBuf>, options: StartOptions },
     UpdatePermissions {
         expected_revision: u64,
         permissions: SharingPermissions,
@@ -104,6 +105,8 @@ pub struct SessionSnapshot {
     /// Labelled share addresses in recommended order; empty while stopped.
     pub endpoints: Vec<ShareEndpoint>,
     pub transfers: TransferSnapshot,
+    /// Bounded host-only HTTP observations; never exposed by a guest API.
+    pub access: Vec<share_http::AccessRecord>,
     pub confirmation: Option<Interrupt>,
     pub exit_ready: bool,
     pub problem: Option<SessionProblem>,
@@ -155,6 +158,7 @@ impl HostSession {
                 policy: None,
                 endpoints: Vec::new(),
                 transfers: TransferSnapshot::default(),
+                access: Vec::new(),
                 confirmation: None,
                 exit_ready: false,
                 problem: None,
@@ -181,6 +185,7 @@ impl HostSession {
         self.state.host = self.host.status().await;
         self.state.policy = self.host.policy_status().await;
         self.state.endpoints = self.host.endpoints().await;
+        self.state.access = self.host.activity().await.0;
         if self.state.host.running && self.transfers.is_none() {
             self.transfers = self.host.transfer_control().await;
         }
@@ -233,6 +238,7 @@ impl HostSession {
                     | SessionCommand::Start(_)
                     | SessionCommand::StartWithRoot { .. }
                     | SessionCommand::StartWithPermissions { .. }
+                    | SessionCommand::StartWithFiles { .. }
             )
         {
             return;
@@ -247,6 +253,12 @@ impl HostSession {
                 Some(self.host.select_root(root).await.err().map(folder))
             }
             SessionCommand::Start(options) => Some(self.start(options).await.err()),
+            SessionCommand::StartWithFiles { files, options } => {
+                match self.host.select_files(files).await {
+                    Ok(_) => Some(self.start_with_permissions(options, SharingPermissions::default()).await.err()),
+                    Err(detail) => Some(Some(folder(detail))),
+                }
+            }
             SessionCommand::StartWithRoot { root, options } => {
                 match self.host.select_root(root).await {
                     Ok(_) => Some(self.start(options).await.err()),

@@ -87,6 +87,44 @@ async fn request(url: &str) -> String {
 }
 
 #[tokio::test]
+async fn selected_files_session_is_read_only_and_private_activity_survives_stop() {
+    let mut fixture = Fixture::new().await;
+    let chosen = fixture.root.join("chosen.txt");
+    std::fs::write(&chosen, b"selected").unwrap();
+    std::fs::write(fixture.root.join("private.txt"), b"private sibling").unwrap();
+    fixture.session.apply(SessionCommand::StartWithFiles {
+        files: vec![chosen.clone()],
+        options: StartOptions { uploads: true, manage: true, tools: true, tools_port: Some(0), ..Default::default() },
+    }).await;
+    let state = fixture.session.snapshot();
+    assert!(state.host.running);
+    assert_eq!(state.host.selected_files, vec!["chosen.txt"]);
+    let policy = state.policy.as_ref().unwrap();
+    assert!(!policy.permissions.upload && !policy.permissions.manage && !policy.permissions.delete);
+    let url = state.host.manager_url.unwrap();
+    assert!(request(&url).await.contains("200 OK"));
+    let address = url.strip_prefix("http://").unwrap();
+    let mut stream = tokio::net::TcpStream::connect(address).await.unwrap();
+    stream.write_all(format!("GET /api/v1/entries?path= HTTP/1.1\r\nHost: {address}\r\nConnection: close\r\n\r\n").as_bytes()).await.unwrap();
+    let mut listing = String::new();
+    stream.read_to_string(&mut listing).await.unwrap();
+    assert!(listing.contains("chosen.txt") && !listing.contains("private.txt"));
+    fixture.session.observe().await;
+    let observed = fixture.session.snapshot();
+    assert!(observed.access.iter().any(|record| record.route == "/api/v1/entries" && record.status == 200));
+    fixture.session.apply(SessionCommand::RequestStop).await;
+    fixture.session.apply(SessionCommand::StartWithFiles { files: vec![fixture.root.join("private.txt")], options: StartOptions::default() }).await;
+    assert_eq!(fixture.session.snapshot().host.selected_files, vec!["chosen.txt"]);
+    fixture.session.apply(SessionCommand::ConfirmInterrupt).await;
+    let stopped = fixture.session.snapshot();
+    assert!(!stopped.host.running);
+    assert_eq!(stopped.access, observed.access);
+    fixture.session.apply(SessionCommand::StartWithFiles { files: vec![chosen], options: StartOptions::default() }).await;
+    assert!(fixture.session.snapshot().access.is_empty());
+    fixture.session.shutdown().await;
+}
+
+#[tokio::test]
 async fn requesting_stop_and_canceling_keep_a_paused_upload_admitted_until_publication() {
     let mut fixture = Fixture::new().await;
     let url = fixture.start().await;

@@ -19,6 +19,8 @@ Keep modern Linux and any old-glibc compatibility package distinct. Preserve sta
 
 ## Sharing workflow
 
+FileInfra is the minimum functional reference for native clients: real notification/tray service status with Open/Stop, a tools workspace reachable from sharing, first-launch Downloads, detected Downloads/Pictures/DCIM/Documents shortcuts, directory grant checks, and access/transfer records. Do not count a visual placeholder or target compilation as completion of these behaviors.
+
 - First launch prefers an available system Downloads directory; a remembered explicit choice takes precedence. Starting is always explicit.
 - Offer detected common directories and platform-specific authorization on selection. Selected files form a flat read-only namespace without sibling access.
 - Home groups selection, permissions, Start/Stop and connection. Settings contains appearance, language, supported lifecycle options and About.

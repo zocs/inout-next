@@ -127,6 +127,8 @@ impl Bridge {
                 sink(BridgeUpdate { snapshot: last.clone(), completed_command });
                 let mut dirty = false;
                 let mut next_sample = Instant::now();
+                let mut access_tick = tokio::time::interval(Duration::from_secs(1));
+                access_tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
                 loop {
                     if last.exit_ready {
                         break;
@@ -179,6 +181,10 @@ impl Bridge {
                             dirty = false;
                             publish(&session, &sink, &mut last, completed_command);
                             next_sample = Instant::now() + Duration::from_millis(250);
+                        },
+                        _ = access_tick.tick(), if running => {
+                            session.observe().await;
+                            publish(&session, &sink, &mut last, completed_command);
                         },
                     }
                 }
