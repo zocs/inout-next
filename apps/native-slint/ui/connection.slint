@@ -5,18 +5,12 @@ import { Theme, Heading, Label, Body, Hint } from "theme.slint";
 export struct EndpointRow { url: string, title: string }
 export struct PermissionChip { text: string, state: string, on: bool }
 
-component SharingStep inherits HorizontalLayout {
-    in property <string> number;
-    in property <string> text;
-    spacing: 12px;
-    Rectangle {
-        width: 28px; height: 28px; vertical-stretch: 0;
-        border-radius: 14px; background: Theme.surface;
-        Text { text: root.number; color: Theme.accent; font-size: 14px; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; accessible-role: none; }
-    }
-    Body { text: root.text; }
-}
 export component SharePanel inherits Rectangle {
+    in property <string> tools-address;
+    in property <string> tools-label;
+    callback show-code(int);
+    callback open-tools();
+    in property <int> restore-code-index: -1;
     in property <bool> running;
     in property <bool> enabled;
     in property <length> qr-size: 212px;
@@ -60,9 +54,9 @@ export component SharePanel inherits Rectangle {
                 if !root.running: VerticalLayout {
                     spacing: 12px;
                     Hint { text: Tr.l.no-address; }
-                    SharingStep { number: "1"; text: Tr.l.step-choose; }
-                    SharingStep { number: "2"; text: Tr.l.step-start; }
-                    SharingStep { number: "3"; text: Tr.l.step-scan; }
+
+
+
                 }
                 if root.running: VerticalLayout {
                     spacing: 12px;
@@ -93,6 +87,12 @@ export component SharePanel inherits Rectangle {
                     }
                     HorizontalLayout {
                         spacing: 8px;
+                        ActionButton {
+                            text: Tr.l.code; available: root.enabled && !root.selected-address.is-empty;
+                            private property <bool> restore-focus: root.restore-code-index == root.endpoint-index && !root.connections-open;
+                            changed restore-focus => { if self.restore-focus { self.focus(); } }
+                            activated => { root.show-code(root.endpoint-index); }
+                        }
                         ActionButton {
                             focus-tint: Theme.shell-ink;
                             text: Tr.l.copy-address;
@@ -126,13 +126,19 @@ export component SharePanel inherits Rectangle {
             }
             if root.connections-open: VerticalLayout {
                 spacing: 6px;
-                for endpoint[index] in root.endpoints: Choice {
-                    title: endpoint.title; detail: endpoint.url;
-                    checked: index == root.endpoint-index;
-                    enabled: root.enabled;
-                    chosen => { root.endpoint-selected(index); }
+                for endpoint[index] in root.endpoints: HorizontalLayout {
+                    spacing: 8px;
+                    Choice { title: endpoint.title; detail: endpoint.url; checked: index == root.endpoint-index; enabled: root.enabled; chosen => { root.endpoint-selected(index); } }
+                    ActionButton { text: Tr.l.code; available: root.enabled;
+                        private property <bool> restore-focus: root.restore-code-index == index && root.connections-open;
+                        changed restore-focus => { if self.restore-focus { self.focus(); } }
+                        activated => { root.show-code(index); } }
                 }
             }
+        }
+        if root.running && !root.tools-address.is-empty: ActionButton {
+            text: root.tools-label; description: root.tools-address; available: root.enabled;
+            activated => { root.open-tools(); }
         }
         if root.running: Rectangle {
             min-height: permission-layout.min-height;

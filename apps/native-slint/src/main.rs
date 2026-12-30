@@ -32,6 +32,7 @@ slint::include_modules!();
 struct PickerReply {
     ticket: u64,
     path: Option<PathBuf>,
+    files: Option<Vec<PathBuf>>,
 }
 
 fn send(
@@ -334,6 +335,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             };
             let mut state = state.borrow_mut();
             if ui.get_running()
+                || ui.get_settings_page()
+                || ui.get_tools_page()
+                || ui.get_interaction_blocked()
                 || ui.get_busy()
                 || ui.get_confirming()
                 || state.pending.is_pending()
@@ -355,8 +359,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let key = ui.get_key();
             let permissions = ViewState::draft_permissions(&ui);
             let options = StartOptions {
-            tools_port: None,
-            tools: false,
+                tools_port: None,
+                tools: ui.get_tools_enabled(),
                 network: ui.get_network(),
                 port,
                 uploads: permissions.upload,
@@ -366,17 +370,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             remember(&ui, &state, preferences.as_deref());
             state.local_problem = None;
             state.notice = None;
-            send(
-                &handle,
-                &ui,
-                &mut state,
+            let command = if state.selected_files.is_empty() {
                 SessionCommand::StartWithPermissions {
                     root,
                     options,
                     permissions,
-                },
-                Pending::Start,
-            );
+                }
+            } else {
+                SessionCommand::StartWithFiles {
+                    files: state.selected_files.clone(),
+                    options,
+                }
+            };
+            send(&handle, &ui, &mut state, command, Pending::Start);
         });
     }
     {
@@ -511,6 +517,39 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     {
         let weak = ui.as_weak();
         let state = state.clone();
+        ui.on_show_address_code(move |index| {
+            if let Some(ui) = weak.upgrade() {
+                state.borrow().show_endpoint_code(&ui, index);
+            }
+        });
+    }
+    {
+        let weak = ui.as_weak();
+        let state = state.clone();
+        let handle = handle.clone();
+        ui.on_send_shared_text(move || {
+            let Some(ui) = weak.upgrade() else { return; };
+            let mut state = state.borrow_mut();
+            if ui.get_busy() || ui.get_interaction_blocked() || !ui.get_running() { return; }
+            let Some(revision) = state.shared_revision else { return; };
+            let command = SessionCommand::PublishSharedText { text: ui.get_shared_draft().to_string(), expected_revision: revision };
+            send(&handle, &ui, &mut state, command, Pending::PublishText);
+        });
+    }
+    {
+        let weak = ui.as_weak();
+        let state = state.clone();
+        ui.on_refresh_shared_text(move || {
+            let Some(ui) = weak.upgrade() else { return; };
+            let mut state = state.borrow_mut();
+            if let Some(text) = state.snapshot.as_ref().and_then(|s| s.shared_text.clone()) {
+                ui.set_shared_draft(text.text.into()); state.shared_revision = Some(text.revision);
+            }
+        });
+    }
+    {
+        let weak = ui.as_weak();
+        let state = state.clone();
         ui.on_quick_folder(move |index| {
             let Some(ui) = weak.upgrade() else {
                 return;
@@ -524,6 +563,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             };
             state.picker_ticket = state.picker_ticket.wrapping_add(1);
             ui.set_folder(path.to_string_lossy().into_owned().into());
+            state.selected_files.clear();
+            ui.set_file_selection("".into());
             state.native_folder = Some(path);
             state.local_problem = None;
             state.render(&ui, false);
@@ -577,7 +618,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     {
         let state = state.clone();
-        ui.on_folder_edited(move || state.borrow_mut().invalidate_picker());
+        let weak = ui.as_weak();
+        ui.on_folder_edited(move || {
+            let mut state = state.borrow_mut();
+            state.invalidate_picker();
+            state.selected_files.clear();
+            if let Some(ui) = weak.upgrade() {
+                ui.set_file_selection("".into());
+            }
+        });
     }
     let picker_updates = Arc::new(Latest::<PickerReply>::default());
     {
@@ -601,10 +650,78 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 return;
             }
             if let Some(path) = reply.path {
+                state.selected_files.clear();
+                ui.set_file_selection("".into());
                 ui.set_folder(path.to_string_lossy().into_owned().into());
                 state.native_folder = Some(path);
                 state.local_problem = None;
                 state.render(&ui, false);
+            }
+            if let Some(files) = reply.files.filter(|files| !files.is_empty()) {
+                ui.set_file_selection(
+                    files
+                        .iter()
+                        .filter_map(|path| path.file_name())
+                        .map(|name| name.to_string_lossy())
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                        .into(),
+                );
+                state.selected_files = files;
+                ViewState::set_draft_permissions(&ui, share_host::SharingPermissions::default());
+            }
+        });
+    }
+    {
+        let weak = ui.as_weak();
+        let state = state.clone();
+        let handle = handle.clone();
+        let replies = picker_updates.clone();
+        ui.on_choose_files(move || {
+            let Some(ui) = weak.upgrade() else {
+                return;
+            };
+            if ui.get_running()
+                || ui.get_busy()
+                || ui.get_picker_busy()
+                || ui.get_interaction_blocked()
+            {
+                return;
+            }
+            let mut state = state.borrow_mut();
+            state.picker_ticket = state.picker_ticket.wrapping_add(1);
+            let ticket = state.picker_ticket;
+            let title = ui.get_files_label().to_string();
+            let replies = replies.clone();
+            let weak = ui.as_weak();
+            ui.set_picker_busy(true);
+            if handle
+                .spawn_background(async move {
+                    let files = rfd::AsyncFileDialog::new()
+                        .set_title(&title)
+                        .pick_files()
+                        .await
+                        .map(|files| {
+                            files
+                                .into_iter()
+                                .map(|file| file.path().to_path_buf())
+                                .collect()
+                        });
+                    if replies.push(PickerReply {
+                        ticket,
+                        path: None,
+                        files,
+                    }) && weak
+                        .upgrade_in_event_loop(|ui| ui.invoke_picker_ready())
+                        .is_err()
+                    {
+                        replies.discard();
+                    }
+                })
+                .is_err()
+            {
+                ui.set_picker_busy(false);
+                state.error(&ui, TextKey::ErrorPicker);
             }
         });
     }
@@ -616,6 +733,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let Some(ui) = weak.upgrade() else {
                 return;
             };
+            if ui.get_running()
+                || ui.get_busy()
+                || ui.get_picker_busy()
+                || ui.get_interaction_blocked()
+            {
+                return;
+            }
             let mut state = state.borrow_mut();
             state.picker_ticket = state.picker_ticket.wrapping_add(1);
             let ticket = state.picker_ticket;
@@ -629,10 +753,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     .pick_folder()
                     .await
                     .map(|folder| folder.path().to_path_buf());
-                if replies.push(PickerReply { ticket, path })
-                    && weak
-                        .upgrade_in_event_loop(|ui| ui.invoke_picker_ready())
-                        .is_err()
+                if replies.push(PickerReply {
+                    ticket,
+                    path,
+                    files: None,
+                }) && weak
+                    .upgrade_in_event_loop(|ui| ui.invoke_picker_ready())
+                    .is_err()
                 {
                     replies.discard();
                 }

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Slint branch adds Home/Settings, selected-file sharing, per-address QR dialogs with focus return, detected shortcuts, native shared-text tools and private access records. Fix Home-key horizontal scrolling for ordinary clipboard selection. Existing release packages remain unchanged; four-platform/background gates remain open.
+
 - Develop separate Slint/egui preview branches against the Tauri layout and FileInfra functional baseline. Share read-only selected-file commands, private activity snapshots and revision-checked native tools text; retain four-platform publication gates.
 
 - Remove BUILD-INFO.json release attachments. Keep detailed build metadata local; release notes and SHA256SUMS.txt describe distributed files.

@@ -2,7 +2,7 @@
 
 ## Goal
 
-Evaluate Rust native clients using the same service/storage contracts. Slint is the first candidate; egui/eframe is an active comparison. Neither is adopted. Tauri remains transitional.
+Develop Slint as the selected primary client and continue egui/eframe as a separate preview comparison. Both use the same service/storage contracts, Tauri layout reference and FileInfra functional baseline. Production adoption still requires platform gates; Tauri remains transitional.
 
 ## Current candidates
 

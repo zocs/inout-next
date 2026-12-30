@@ -1,18 +1,43 @@
 import { ScrollView } from "std-widgets.slint";
 import { ActionButton, ButtonKind, Select } from "controls.slint";
-import { Theme, Body, Hint } from "theme.slint";
+import { Theme, Body, Hint, Heading } from "theme.slint";
 import { MatrixDot, Wordmark } from "wordmark.slint";
 import { Labels, Tr } from "text.slint";
 import { SharingSetup } from "setup.slint";
 import { EndpointRow, PermissionChip, SharePanel } from "connection.slint";
-import { CodeModule } from "code.slint";
+import { CodeModule, ShareCode } from "code.slint";
 import { TransferRow, Transfers } from "transfers.slint";
 import { BrandActivation } from "brand-activation.slint";
 import { DiagnosticsPanel } from "diagnostics.slint";
 import { AboutCard } from "about.slint";
+import { TextEdit } from "std-widgets.slint";
 export { Theme, Tr, MatrixDot, Labels, TransferRow, EndpointRow, PermissionChip, CodeModule }
 
 export component AppWindow inherits Window {
+    in-out property <bool> settings-page;
+    in-out property <bool> tools-enabled;
+    in-out property <bool> tools-page;
+    in-out property <string> shared-draft;
+    in property <string> shared-current;
+    in property <string> tools-problem;
+    callback send-shared-text();
+    callback refresh-shared-text();
+    in property <string> tools-address;
+    in property <[string]> access-records;
+    in-out property <bool> qr-visible;
+    in-out property <int> code-origin-index;
+    in-out property <int> restore-code-index: -1;
+    in property <string> qr-address;
+    in property <[CodeModule]> qr-modules;
+    in property <int> qr-side;
+    in property <string> home-label: root.locale-index == 0 ? "Sharing" : root.locale-index == 1 ? "分享" : "分享";
+    in property <string> settings-label: root.locale-index == 0 ? "Settings" : "设置";
+    in property <string> tools-label: root.locale-index == 0 ? "Tools" : "工具";
+    in property <string> records-label: root.locale-index == 0 ? "Access records" : root.locale-index == 1 ? "访问记录" : "存取記錄";
+    callback show-address-code(int);
+    callback choose-files();
+    in-out property <string> file-selection;
+    in property <string> files-label: root.locale-index == 0 ? "Choose files" : root.locale-index == 1 ? "选择文件" : "選擇檔案";
     in property <string> product-name;
     in property <string> product-version;
     in property <string> product-description;
@@ -67,12 +92,12 @@ export component AppWindow inherits Window {
     in-out property <float> opening-opacity: 1;
     private property <bool> about-visible;
     private property <length> brand-width: root.wordmark-columns > 0 ? root.wordmark-columns * 3.5px + 8px : brand.fallback-width;
-    private property <bool> header-wrap: root.brand-width + header-controls.min-width + 56px > root.width;
+    private property <bool> header-wrap: false;
     private property <bool> motion-reduced: Theme.reduce-motion;
     changed motion-reduced => { if root.motion-reduced { arrival-timer.stop(); root.connection-arrival = 1; } }
-    out property <bool> interaction-blocked: root.confirming || root.about-visible;
-    private property <bool> controls-enabled: ready && !confirming && !about-visible && !busy;
-    private property <bool> choices-enabled: !confirming && !about-visible;
+    out property <bool> interaction-blocked: root.confirming || root.about-visible || root.qr-visible;
+    private property <bool> controls-enabled: ready && !confirming && !about-visible && !qr-visible && !busy;
+    private property <bool> choices-enabled: !confirming && !about-visible && !qr-visible;
     in-out property <bool> diagnostics-visible;
     in property <bool> diagnostic-enabled;
     in property <bool> diagnostic-pending;
@@ -171,6 +196,34 @@ export component AppWindow inherits Window {
                 height: 40px;
                 width: self.min-width;
                 spacing: 8px;
+                ActionButton {
+                    width: 110px; text: root.home-label; kind: root.settings-page ? ButtonKind.quiet : ButtonKind.chip;
+                    available: root.choices-enabled;
+                    activated => { root.settings-page = false; root.tools-page = false; }
+                }
+                ActionButton {
+                    width: 110px; text: root.settings-label; kind: root.settings-page ? ButtonKind.chip : ButtonKind.quiet;
+                    available: root.choices-enabled;
+                    activated => { root.settings-page = true; root.tools-page = false; }
+                }
+                about-button := ActionButton {
+                    width: 80px;
+                    control-height: 40px;
+                    text: Tr.l.about;
+                    available: root.choices-enabled;
+                    activated => { root.show-about(); }
+                }
+            }
+        }
+        Rectangle {
+        settings-document := ScrollView {
+            width: parent.width; height: parent.height;
+            visible: root.settings-page;
+            enabled: root.settings-page;
+            VerticalLayout {
+                alignment: start; padding: 24px; spacing: 20px;
+                Heading { text: root.settings-label; }
+                HorizontalLayout { spacing: 12px; alignment: start;
                 Select {
                     width: 140px;
                     label: Tr.l.language;
@@ -196,15 +249,18 @@ export component AppWindow inherits Window {
                     enabled: root.choices-enabled;
                     selected(index) => { root.appearance-selected(index); }
                 }
-                about-button := ActionButton {
-                    control-height: 40px;
-                    text: Tr.l.about;
-                    available: root.choices-enabled;
-                    activated => { root.show-about(); }
                 }
+                Rectangle { height: 1px; background: Theme.border; }
+                Heading { text: Tr.l.about; }
+                Body { text: root.product-name + " · " + root.product-version; }
+                Body { text: root.locale-index == 0 ? "A friendlier file transfer tool you control." : root.locale-index == 1 ? "也许是更友好的可控文件传输工具" : "也許是更友好的可控檔案傳輸工具"; }
+                ActionButton { text: Tr.l.about; available: root.choices-enabled; activated => { root.show-about(); } }
+                Rectangle { vertical-stretch: 1; }
             }
         }
         document := ScrollView {
+            width: parent.width; height: parent.height;
+            visible: !root.settings-page && !root.tools-page;
             VerticalLayout {
                 padding-left: 24px;
                 padding-right: 24px;
@@ -218,11 +274,11 @@ export component AppWindow inherits Window {
                     setup := SharingSetup {
                         width: min(400px, max(340px, (root.width - 780px) * 0.273 + 340px));
                         horizontal-stretch: 0;
-                        enabled: root.controls-enabled && root.resources-ready;
+                        enabled: root.controls-enabled && root.resources-ready && !root.settings-page && !root.tools-page;
                         running: root.running;
                         busy: root.busy || root.picker-busy;
-                        start-available: root.controls-enabled && root.resources-ready && !root.running && !root.picker-busy && !root.folder.is-empty;
-                        stop-available: root.controls-enabled && root.running;
+                        start-available: root.controls-enabled && !root.settings-page && !root.tools-page && root.resources-ready && !root.running && !root.picker-busy && (!root.folder.is-empty || !root.file-selection.is-empty);
+                        stop-available: root.controls-enabled && !root.settings-page && !root.tools-page && root.running;
                         applying-permissions: root.applying-permissions;
                         permissions-dirty: root.permissions-dirty;
                         key-available: root.key-available;
@@ -238,6 +294,11 @@ export component AppWindow inherits Window {
                         port <=> root.port;
                         network <=> root.network;
                         access-index <=> root.access-index;
+                        tools-enabled <=> root.tools-enabled;
+                        tools-label: root.tools-label;
+                        files-label: root.files-label;
+                        file-selection: root.file-selection;
+                        choose-files => { root.choose-files(); }
                         folder-edited => { root.folder-edited(); }
                         choose-folder => { root.choose-folder(); }
                         quick-folder(index) => { root.quick-folder(index); }
@@ -246,9 +307,10 @@ export component AppWindow inherits Window {
                         stop-sharing => { root.stop-sharing(); }
                     }
                     SharePanel {
+                        width: max(280px, root.width - setup.width - 64px);
                         horizontal-stretch: 1;
                         running: root.running;
-                        enabled: root.controls-enabled;
+                        enabled: root.controls-enabled && !root.settings-page && !root.tools-page;
                         qr-size: root.width < 900px || root.height < 700px ? 168px : 212px;
                         arrival: root.connection-arrival;
                         code-modules: root.code-modules;
@@ -265,6 +327,11 @@ export component AppWindow inherits Window {
                         endpoint-selected(index) => { root.endpoint-selected(index); }
                         copy-address => { root.copy-address(); }
                         browser-result(opened) => { root.browser-result(opened); }
+                        show-code(index) => { root.show-address-code(index); }
+                        restore-code-index: root.restore-code-index;
+                        tools-address: root.tools-address;
+                        tools-label: root.tools-label;
+                        open-tools => { root.refresh-shared-text(); root.tools-page = true; }
                     }
                 }
                 diagnostics := DiagnosticsPanel {
@@ -289,8 +356,29 @@ export component AppWindow inherits Window {
                     cancel => { root.diagnostic-cancel(); }
                     close => { root.diagnostic-close(); }
                 }
+                if root.access-records.length > 0: VerticalLayout {
+                    spacing: 8px;
+                    Heading { text: root.records-label; }
+                    for record in root.access-records: Body { text: record; wrap: char-wrap; }
+                }
                 Transfers { records: root.transfers; }
             }
+        }
+        ScrollView {
+            width: parent.width; height: parent.height; visible: root.tools-page;
+            VerticalLayout { padding: 24px; spacing: 16px; alignment: start;
+                Heading { text: root.tools-label; }
+                Body { text: root.shared-current; wrap: char-wrap; }
+                TextEdit { text <=> root.shared-draft; enabled: root.controls-enabled && root.running; height: 140px; }
+                HorizontalLayout { spacing: 12px;
+                    ActionButton { text: root.locale-index == 0 ? "Refresh" : "刷新"; available: root.controls-enabled; activated => { root.refresh-shared-text(); } }
+                    ActionButton { text: root.locale-index == 0 ? "Send" : "发送"; available: root.controls-enabled && root.running; activated => { root.send-shared-text(); } }
+                    ActionButton { text: Tr.l.open-browser; available: root.controls-enabled && !root.tools-address.is-empty; activated => { root.browser-result(Platform.open-url(root.tools-address)); } }
+                }
+                if !root.tools-problem.is-empty: Body { text: root.tools-problem; color: Theme.error; }
+                Rectangle { vertical-stretch: 1; }
+            }
+        }
         }
 
     }
@@ -354,6 +442,33 @@ export component AppWindow inherits Window {
                             activated => { root.confirm-interrupt(); }
                         }
                     }
+                }
+            }
+        }
+    }
+
+    public function show-qr() { root.restore-code-index = -1; root.qr-visible = true; code-dialog.show(); }
+    public function hide-qr() { code-dialog.close(); root.qr-visible = false; root.restore-code-index = root.code-origin-index; }
+    code-dialog := PopupWindow {
+        x: (root.width - self.width) / 2; y: (root.height - self.height) / 2;
+        width: 360px; height: 408px; close-policy: no-auto-close;
+        forward-focus: code-close;
+        FocusScope {
+            key-pressed(event) => {
+                if event.text == Key.Escape { root.hide-qr(); return accept; }
+                if event.text == Key.Tab || event.text == Key.Backtab { code-close.focus(); return accept; }
+                return reject;
+            }
+            Rectangle {
+                background: Theme.surface; border-radius: 12px;
+                border-width: 1px; border-color: Theme.border;
+                VerticalLayout { padding: 24px; spacing: 12px;
+                    Heading { text: Tr.l.code; }
+                    HorizontalLayout { alignment: center;
+                        ShareCode { width: 240px; height: 240px; modules: root.qr-modules; side: root.qr-side; label: root.qr-address; }
+                    }
+                    Body { text: root.qr-address; wrap: char-wrap; }
+                    code-close := ActionButton { text: Tr.l.close-about; activated => { root.hide-qr(); } }
                 }
             }
         }

@@ -6,6 +6,8 @@ inout 是局域网文件分享工具。在一台设备选择目录并开启服�
 
 项目由独立 Rust 服务、React 静态管理界面和原生客户端组成，不依赖 dufs。Tauri 是过渡桌面/Android 客户端；Slint 与 egui 用于原生框架评估。
 
+开发分为 Slint 与 egui 两条预览分支，均以 FileInfra 功能和 Tauri 布局为基准。Slint 是主要方向；分支改动需通过四平台门槛后才成为新的发布包。
+
 ## 下载
 
 [GitHub Releases](https://github.com/zocs/inout-next/releases)

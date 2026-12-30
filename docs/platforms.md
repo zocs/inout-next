@@ -40,6 +40,8 @@ Exact Windows runtime, restricted accounts, physical input/accessibility, instal
 
 ## Platform work remaining
 
+The Slint development branch now adds Home/Settings, file selection, individual QR dialogs, native tools text and private access records. Existing downloadable Slint packages retain their older feature scope. Android, tray and full target execution remain release gates.
+
 1. Complete egui/Slint Android application adapters: storage grants, lifecycle, input/accessibility and ARM64 APK validation.
 2. Diagnose macOS egui pending Start and validate isolated-root sharing; execute ARM64 packages.
 3. Validate exact Windows portable packages, software/basic graphics, IME and restricted accounts.

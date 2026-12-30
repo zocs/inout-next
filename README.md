@@ -6,6 +6,8 @@ inout shares files between devices on a local network. Select a folder, start sh
 
 The project combines an independent Rust service, a static React manager and native clients. It has no dufs dependency. Tauri is the transitional desktop/Android client; Slint and egui are framework evaluations.
 
+Development proceeds on separate Slint and egui preview branches against the same FileInfra functional baseline and Tauri layout. Slint is the selected primary direction; branch changes are not additional released packages until the four-platform gate passes.
+
 ## Download
 
 [GitHub Releases](https://github.com/zocs/inout-next/releases)

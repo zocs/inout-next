@@ -2,7 +2,7 @@
 
 ## 目标
 
-复用同一 Rust 服务/存储契约，比较原生客户端。Slint 是第一候选，egui/eframe 是主动对照；两者尚未正式采用，Tauri 仍为过渡宿主。
+Slint 是选定的主要客户端方向，egui/eframe 作为独立预览对照继续开发。两者复用同一 Rust 服务/存储契约，以 Tauri 布局和 FileInfra 功能为基准；正式采用仍需平台验收，Tauri 保留过渡作用。
 
 ## 当前候选
 

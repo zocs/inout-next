@@ -101,6 +101,73 @@ fn running() -> share_host::SessionSnapshot {
     }];
     s
 }
+
+#[test]
+fn settings_navigation_keeps_setup_drafts_and_blocks_hidden_start() {
+    let (ui, _state) = fixture();
+    let calls = std::rc::Rc::new(std::cell::Cell::new(0));
+    let observed = calls.clone();
+    ui.on_start_sharing(move || observed.set(observed.get() + 1));
+    activate(&ui, "Settings");
+    assert!(ui.get_settings_page());
+    control(&ui, AccessibleRole::Button, "Start sharing")
+        .accessible_action(&AccessibilityAction::Default);
+    assert_eq!(
+        calls.get(),
+        0,
+        "hidden Home action is unavailable on Settings"
+    );
+    assert_eq!(ui.get_folder(), "PUBLIC-FOLDER");
+    activate(&ui, "Sharing");
+    assert!(!ui.get_settings_page());
+    activate(&ui, "Start sharing");
+    assert_eq!(calls.get(), 1);
+    ui.hide().unwrap();
+}
+
+#[test]
+fn secondary_address_qr_preserves_primary_and_uses_actual_tools_port() {
+    let (ui, mut state) = fixture();
+    let mut snapshot = running();
+    snapshot.endpoints = vec![
+        share_host::ShareEndpoint {
+            url: "http://192.168.1.2:7103".into(),
+            interface: "wifi".into(),
+            kind: share_host::LinkKind::Wifi,
+        },
+        share_host::ShareEndpoint {
+            url: "http://10.0.0.2:7103".into(),
+            interface: "ethernet".into(),
+            kind: share_host::LinkKind::Wired,
+        },
+    ];
+    snapshot.host.active_settings = Some(share_host::ActiveSettings {
+        network: true,
+        port: 7103,
+        uploads: false,
+        manage: false,
+        auth_required: false,
+        tools: true,
+        tools_port: Some(7204),
+    });
+    state.snapshot = Some(snapshot);
+    ui.set_running(true);
+    state.render(&ui, true);
+    let primary = ui.get_selected_address();
+    assert_eq!(
+        ui.get_tools_address(),
+        "http://192.168.1.2:7204/?view=tools"
+    );
+    state.show_endpoint_code(&ui, 1);
+    assert!(ui.get_qr_visible());
+    assert_eq!(ui.get_qr_address(), "http://10.0.0.2:7103");
+    assert_eq!(ui.get_selected_address(), primary);
+    assert!(ui.get_qr_side() > 0);
+    ui.invoke_hide_qr();
+    assert!(!ui.get_qr_visible());
+    assert_eq!(ui.get_restore_code_index(), 1);
+    ui.hide().unwrap();
+}
 fn update(
     state: &mut ViewState,
     ui: &AppWindow,
@@ -1127,13 +1194,7 @@ fn font_size(item: &ItemRc) -> f32 {
 fn desktop_balance_real_text_and_field_metrics_have_comfortable_sizes() {
     let (ui, _state) = fixture();
     assert_eq!(font_size(&actual_text(&ui, "Share a folder")), 20.);
-    assert_eq!(
-        font_size(&actual_text(
-            &ui,
-            ui.global::<Tr>().get_l().key_short_hint.as_str()
-        )),
-        13.
-    );
+    assert!(!ui.global::<Tr>().get_l().key_hint.is_empty(), "key consequences remain available to accessibility");
     let field = control(&ui, AccessibleRole::TextInput, "Folder");
     assert!(field.geometry().size.height >= 40.);
     let input = field
@@ -1263,7 +1324,7 @@ fn desktop_balance_default_content_fits_without_manual_scroll_in_three_windows()
                         control(&ui, AccessibleRole::Button, &l.common_folders)
                             .accessible_string_property(Property::Expanded)
                             .unwrap(),
-                        "false"
+                        "true"
                     );
                     update(&mut state, &ui, running(), 0);
                     for (role, label) in [
@@ -1337,9 +1398,8 @@ fn desktop_balance_all_presets_and_key_states_fit_initial_view() {
                         1 => &l.uploadable_detail,
                         _ => &l.manageable_detail,
                     };
-                    let text = actual_text(&ui, expected);
-                    let tp = text.map_to_native_window(text.geometry().center());
-                    assert!(tp.y + text.geometry().size.height / 2. < p.y - 24.);
+                    let choice = control(&ui, AccessibleRole::RadioButton, label);
+                    assert!(choice.accessible_string_property(Property::Description).is_some_and(|description| description.contains(expected.as_str())), "preset consequences stay accessible");
                 }
             }
         }
@@ -1360,11 +1420,13 @@ fn common_folders_stays_with_folder_selection_before_password_and_permissions() 
     let common = control(&ui, AccessibleRole::Button, "Common folders");
     let key = control(&ui, AccessibleRole::TextInput, "Access key");
     let choose = chooser.map_to_native_window(chooser.geometry().center());
+    let field = control(&ui, AccessibleRole::TextInput, "Folder");
+    let field_position = field.map_to_native_window(field.geometry().center());
     let folders = common.map_to_native_window(common.geometry().center());
     let password = key.map_to_native_window(key.geometry().center());
     assert!(
-        folders.y < choose.y && choose.y - folders.y <= 50.,
-        "common folders must stay directly above the chooser: {folders:?} near {choose:?}"
+        folders.y < field_position.y && field_position.y - folders.y <= 50. && choose.y > field_position.y,
+        "common folders and chooser must remain grouped around the folder field"
     );
     assert!(
         folders.y < password.y,

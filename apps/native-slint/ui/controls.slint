@@ -261,6 +261,7 @@ export component TextField {
                         : root.numeric ? InputType.number : InputType.text;
                     accessible-role: none;
                     key-pressed(event) => {
+                        if event.text == Key.Home { self.offset = 0px; }
                         if (event.text == Key.Backtab || (event.text == Key.Tab && event.modifiers.shift)) && root.previous-focus() { return accept; }
                         if root.secret && event.modifiers.control
                             && (event.text == "c" || event.text == "C" || event.text == "x" || event.text == "X") {

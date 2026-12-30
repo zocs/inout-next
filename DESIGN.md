@@ -2,6 +2,8 @@
 
 ## Platform direction
 
+Use the current Tauri preview as the primary layout and feature reference for both native branches. FileInfra defines the functional baseline: notification/tray status and controls, tools, defaults/shortcuts and records. Arke supplies optional desktop visual observations only; it uses GPUI, not egui.
+
 Use [Fluent2](https://fluent2.microsoft.design/layout) for desktop hierarchy and [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/layout) for mobile/web interaction. Desktop uses compact top navigation; mobile uses bottom navigation. Borrow useful patterns without replacing platform conventions indiscriminately.
 
 The minimum release platforms are Android, Windows, Linux and macOS. A toolkit theme alone does not provide mature application behavior or accessibility.

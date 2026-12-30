@@ -23,6 +23,7 @@ pub enum Pending {
     RequestClose,
     Confirm,
     Cancel,
+    PublishText,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -41,6 +42,8 @@ pub struct ViewState {
     pub locale_chosen: bool,
     pub snapshot: Option<SessionSnapshot>,
     pub native_folder: Option<PathBuf>,
+    pub selected_files: Vec<PathBuf>,
+    pub shared_revision: Option<u64>,
     pub picker_ticket: u64,
     pub pending: CommandCompletion<Pending>,
     pub local_problem: Option<TextKey>,
@@ -72,6 +75,8 @@ impl ViewState {
             locale_chosen,
             snapshot: None,
             native_folder: None,
+            selected_files: Vec::new(),
+            shared_revision: None,
             picker_ticket: 0,
             pending: CommandCompletion::default(),
             local_problem: None,
@@ -142,6 +147,9 @@ impl ViewState {
         let draft = Self::draft_permissions(ui);
         let previous_confirmation = self.snapshot.as_ref().and_then(|state| state.confirmation);
         let pending = self.pending.finish_through(update.completed_command);
+        if pending == Some(Pending::PublishText) && snapshot.tools_problem.is_none() {
+            self.shared_revision = snapshot.shared_text.as_ref().map(|text| text.revision);
+        }
         let was_running = ui.get_running();
         ui.set_running(snapshot.host.running);
         if was_running && !ui.get_running() {
@@ -332,6 +340,23 @@ impl ViewState {
         let Some(snapshot) = &self.snapshot else {
             return;
         };
+        ui.set_access_records(ModelRc::new(VecModel::from(
+            snapshot
+                .access
+                .iter()
+                .rev()
+                .map(|record| {
+                    format!(
+                        "{}  {}  {}  {}",
+                        record.peer.as_deref().unwrap_or("—"),
+                        record.method,
+                        record.route,
+                        record.status
+                    )
+                    .into()
+                })
+                .collect::<Vec<slint::SharedString>>(),
+        )));
         let diagnostics = &snapshot.diagnostics;
         ui.set_diagnostic_current_buffer(
             text(self.locale, TextKey::DiagnosticCurrentBuffer)
@@ -495,6 +520,9 @@ impl ViewState {
             return;
         };
         ui.set_shared_folder(snapshot.host.root.clone().unwrap_or_default().into());
+        ui.set_shared_current(snapshot.shared_text.as_ref().map(|text| text.text.clone()).unwrap_or_default().into());
+        ui.set_tools_problem(snapshot.tools_problem.clone().unwrap_or_default().into());
+        if snapshot.shared_text.is_none() { ui.set_tools_page(false); ui.set_shared_draft("".into()); self.shared_revision = None; }
         let settings = snapshot.host.active_settings.as_ref();
         let policy = snapshot.policy.as_ref();
         let uploads = policy.is_some_and(|policy| policy.permissions.upload);
@@ -603,6 +631,21 @@ impl ViewState {
         let url = endpoint.map(|endpoint| endpoint.url.as_str()).unwrap_or("");
         ui.set_endpoint_index(index as i32);
         ui.set_selected_address(url.into());
+        let tools_port = self
+            .snapshot
+            .as_ref()
+            .and_then(|snapshot| snapshot.host.active_settings.as_ref())
+            .filter(|settings| settings.tools)
+            .and_then(|settings| settings.tools_port);
+        ui.set_tools_address(
+            tools_port
+                .and_then(|port| {
+                    url.rsplit_once(':')
+                        .map(|(host, _)| format!("{host}:{port}/?view=tools"))
+                })
+                .unwrap_or_default()
+                .into(),
+        );
         ui.set_selected_title(
             endpoint
                 .map(|endpoint| endpoint_title(self.locale, endpoint))
@@ -629,6 +672,36 @@ impl ViewState {
                 })
                 .collect::<Vec<_>>(),
         )));
+    }
+
+    /// Display another endpoint code without changing the preferred connection.
+    pub fn show_endpoint_code(&self, ui: &AppWindow, index: i32) {
+        if ui.get_interaction_blocked() || !ui.get_running() {
+            return;
+        }
+        let Some(endpoint) = usize::try_from(index)
+            .ok()
+            .and_then(|index| self.endpoints.get(index))
+        else {
+            return;
+        };
+        let Some(symbol) = Symbol::encode(&endpoint.url) else {
+            return;
+        };
+        ui.set_qr_address(endpoint.url.clone().into());
+        ui.set_code_origin_index(index);
+        ui.set_qr_side(symbol.size());
+        ui.set_qr_modules(ModelRc::new(VecModel::from(
+            symbol
+                .data_modules()
+                .into_iter()
+                .map(|module| CodeModule {
+                    x: module.x,
+                    y: module.y,
+                })
+                .collect::<Vec<_>>(),
+        )));
+        ui.invoke_show_qr();
     }
 
     pub fn invalidate_picker(&mut self) {
