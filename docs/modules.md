@@ -1,5 +1,7 @@
 # Modules and interfaces
 
+The preview.2 Slint compatibility trial uses the existing host modules and authorization. Its setup exposes folder sharing, independent permissions and diagnostics; it does not expose Tauri selected-file sharing or tools enablement. A module available elsewhere must not be advertised as a usable trial action. Framework comparison must preserve the same manifest/storage/service contracts.
+
 ## Optional tools and host observations
 
 ToolsModule (tools, no file-module dependency) registers GET/PUT /api/v1/tools/text only when enabled. The React tools manifest supplies an available toolbar action; /?view=tools opens the tools workspace only when the authenticated context lists tools. Native service setup explicitly enables shared clipboard/tools and shows the tools URL beside the primary connection. The module shares session authentication, validates mutation origins, limits UTF-8 text to 32 KiB and rejects stale revisions. QR text is generated locally, bounded to 1 KiB per code and eight rows, with square/rounded/dot styles, colors and SVG export. Shared text is cleared at Stop.

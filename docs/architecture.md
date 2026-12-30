@@ -1,5 +1,9 @@
 # Architecture
 
+## Native trial distribution
+
+Slint trial packages embed only static browser assets, not a browser engine. The sharing desktop uses native widgets; receiving devices render the HTTP manager in their own browsers. Windows x86/x64 ZIPs require no WebView2. The separate legacy AppImage uses an Ubuntu 18.04-built executable, checks the highest GLIBC symbol against 2.27 and uses a checksum-pinned static Type 2 runtime with gzip SquashFS. Desktop fonts, graphics drivers and portal services remain system dependencies. egui/eframe comparison must reuse share-host and storage interfaces; it has not been implemented or adopted.
+
 ## Native workflow and optional tools
 
 The 0.1.2 native host keeps Home and Settings separate. Storage resolves system directories and owns selected-file providers. SelectedFilesStore maps exact names to retained parent capabilities, rejects duplicates/symlinks and all mutation methods, and never lists sibling files. The host registers only files for this mode, plus explicitly enabled tools; HTTP cannot select ambient paths. Folder preferences remain durable, while file selections are session-only.

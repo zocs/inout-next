@@ -1,5 +1,9 @@
 # Package size and runtime
 
+## Preview.2 native compatibility packages
+
+Windows Slint x86/x64 ZIPs are 7,837,516/7,939,869 bytes (7.47/7.57 MiB), without WebView2. The separate Ubuntu 18.04-built native AppImage is about 10.33 MiB; final bytes are in BUILD-INFO.json. Static HTTP resources are embedded in the native executable, while browsers on receiving devices render them. A full fixed WebView2 bundle would add hundreds of MiB and is excluded. These Slint packages use a different interface and do not establish a matched Tauri/egui performance comparison. See [scope and dependencies](0.1.2-preview.2.md).
+
 [0.1.1](0.1.1.md) records measured artifacts and runtime separately from installation, signing and target-device acceptance. Package bytes/digests are listed in the release assets and BUILD-INFO.json.
 
 ## Local Vite browser build

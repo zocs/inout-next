@@ -1,5 +1,7 @@
 # Branding and native identity
 
+Native trial archives use the product slug/version and the explicit native-slint-trial suffix; the legacy AppImage also includes ubuntu18. The internal executable remains share-native-slint. This distribution change creates no new native application ID, signing key or Tauri installation identity. Trial suffixes identify evaluation scope, not a new product brand.
+
 ## 0.1.2 native presentation
 
 Home, Settings, About, tools and tray labels use product/i18n data. The About sentence is “也许是更友好的可控文件传输工具” in Simplified Chinese. This update changes neither native application IDs nor resource/install/upgrade/signing identities. Portable ZIP names use the product slug/version; the internal executable remains share-desktop.exe. Android notification/tile names use the existing generated product string.

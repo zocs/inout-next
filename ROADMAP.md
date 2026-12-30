@@ -1,10 +1,14 @@
 # Roadmap
 
+## Native framework comparison
+
+Slint remains the first evaluation, now with lightweight Windows x86/x64 and Ubuntu 18.04 AppImage trials. egui/eframe is an active comparison candidate for Fluent desktop presentation, rather than waiting for Slint to fail. Compare the same directory selection, Start/Stop, address/QR and permission workflow using the same host/storage contracts; measure package size, offline dependencies, input/accessibility, renderer compatibility and feature coverage before adoption. Mobile Slint feedback is encouraging but does not replace grant/lifecycle/input/device acceptance. Do not ship a full browser engine as the default portable solution.
+
 ## 0.1.2 preview
 
 The current source completes the native Home/Settings hierarchy, system Downloads/shortcuts, read-only selected-file sharing, per-address QR, bounded host activity, optional shared-text/QR tools and desktop tray controls. Android adds actual-address notification updates and a Quick Settings tile for Stop or restart using the last confirmed in-process configuration. Cold tile activation opens setup; access keys are not saved.
 
-Prioritize real two-device 70+ GiB endurance, locked-down Windows portable execution, Linux AppImage GUI on representative distributions, and physical Android notification/tile/grant/background behavior. The 3 GiB integrity probe establishes transfer behavior beyond the old default limit, not those target gates. Renderer adoption remains a separate decision; retain Slint-first evaluation and egui as the declared fallback; iced is an additional comparison candidate.
+Prioritize real two-device 70+ GiB endurance, locked-down Windows portable execution, Linux AppImage GUI on representative distributions, and physical Android notification/tile/grant/background behavior. The 3 GiB integrity probe establishes transfer behavior beyond the old default limit, not those target gates. Renderer adoption remains a separate decision; retain Slint-first evaluation with egui/eframe as an active comparison; iced is an additional candidate.
 
 [0.1.1](docs/distribution/0.1.1.md) is the first regular Rust service/static manager/Tauri release. Historical previews retain their scope. Slint stays opt-in.
 
@@ -31,10 +35,10 @@ Network events, confirmed hotspots and successful-use feedback; real two-device 
 
 ## Technology direction
 
-Retain Rust storage/HTTP/host contracts and static Vite + React pages with the existing exported resource layout. Slint is evaluated first, with egui as the fallback; Tauri remains the transitional delivery host.
+Retain Rust storage/HTTP/host contracts and static Vite + React pages with the existing exported resource layout. Slint is evaluated first, with egui/eframe as an active comparison; Tauri remains the transitional delivery host.
 
 ## Native adoption and stores
 
-Evaluate Slint first, egui as fallback. Complete platform, Chinese input, keyboard/accessibility, licensing/distribution and measured frame/idle/energy gates before replacing Tauri. Target compilation is not device acceptance. See [native evaluation](docs/native-gui.md).
+Evaluate Slint first and actively compare egui/eframe. Complete platform, Chinese input, keyboard/accessibility, licensing/distribution and measured frame/idle/energy gates before replacing Tauri. Target compilation is not device acceptance. See [native evaluation](docs/native-gui.md).
 
 Complete [store gates](docs/distribution/store-readiness.md), [privacy](docs/distribution/privacy-data-inventory.md), reproducible builds, signing/upgrade checks and device/reviewer flows. Direct packages and store candidates stay distinct; Mac App Store needs a separate sandboxed/signed profile.

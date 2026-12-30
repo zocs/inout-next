@@ -1,5 +1,9 @@
 # Design guidance
 
+## Framework comparison
+
+Evaluate Fluent desktop hierarchy, typography, compact navigation, focus and pointer targets in both Slint and egui/eframe. A framework’s default theme does not determine the finished application’s style. Keep Apple-oriented mobile/web guidance and shared service behavior; compare actual interaction and accessibility rather than screenshots alone. The current native compatibility packages retain the existing Slint trial layout and do not claim the Tauri redesign’s feature parity.
+
 ## 0.1.2 app workflow
 
 Follow [Fluent 2 layout](https://fluent2.microsoft.design/layout), [Apple HIG layout](https://developer.apple.com/design/human-interface-guidelines/layout) and the [official Fluent UI repository](https://github.com/microsoft/fluentui). Use a 4 px spacing ramp, proximity for grouping, left-aligned labels and predictable Home/Settings navigation: compact top tabs on desktop and bottom navigation on mobile, with an optional Tools destination only while its service module is enabled. Use 48 px targets for native touch actions. Reserve primary emphasis for starting a prepared share and scanning its address; quiet controls expose alternatives.

@@ -1,6 +1,6 @@
 # 原生 GUI 评估
 
-[0.1.1 正式版](distribution/0.1.1.md)保留 Tauri 作为过渡桌面/移动端宿主，Vite + React 提供静态 HTTP 管理页面。Slint 仍是可选桌面试验，先验证 Slint，不满足必要条件再切换 egui；正式包尚未采用替代绘制器。
+[0.1.1 正式版](distribution/0.1.1.md)保留 Tauri 作为过渡桌面/移动端宿主，Vite + React 提供静态 HTTP 管理页面。Slint 是第一评估，egui/eframe 纳入 Fluent 桌面主动对照；正式包尚未采用替代绘制器。[Preview.2](distribution/0.1.2-preview.2.md) 提供无需 WebView2 的轻量 Windows x86/x64 和 Ubuntu 18.04 AppImage 原生试验包。
 
 ## Slint 桌面试验
 
@@ -20,7 +20,7 @@ GUI 发布构建要求内嵌同一份静态网页导出。偏好不保存密钥�
 - 分发：依赖/SDK 许可、声明、渠道身份/签名和可重复打包。
 - 性能：同条件目标设备上的实际显示帧、输入延迟、空闲/RSS、资源/迁移包及能耗。
 
-必要的平台、无障碍/分发或同条件性能门槛无法满足时才切换 egui。未验证的平台属于待办，不代表失败；Iced 保留为比较选项。Tauri 的 API24 目标不等于 Slint Android 的最低系统验收。
+以同一目录选择、启停、地址/二维码和权限流程主动比较 egui/eframe 与 Slint 的体积、离线依赖、交互和绘制兼容性；不必等 Slint 失败才尝试 egui。未验证的平台属于待办，不代表失败；Iced 保留为比较选项。Tauri 的 API24 目标不等于 Slint Android 的最低系统验收。
 
 ## Windows 绘制与输入
 
@@ -34,7 +34,7 @@ GUI 发布构建要求内嵌同一份静态网页导出。偏好不保存密钥�
 
 ## 其他 Rust 候选
 
-保持 Slint 优先、egui 回退。可比较 iced（桌面状态/消息架构）、GPUI（GPU 桌面
+保持 Slint 优先、egui 主动对照。可比较 iced（桌面状态/消息架构）、GPUI（GPU 桌面
 工具包）、Floem（响应式桌面视图）、Freya（Skia 与组件模型）、Relm4（GTK4，
 更适合 Linux）。这些框架尚未在本项目完成平台、输入、可访问性和发行验证，
 不能仅因界面观感问题直接宣布替换。详见[候选与边界](native-gui.md#additional-rust-candidates)。

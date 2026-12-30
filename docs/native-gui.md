@@ -1,6 +1,6 @@
 # Native GUI evaluation
 
-The [0.1.1 regular release](distribution/0.1.1.md) keeps Tauri as the transitional desktop/mobile host and Vite + React as the static HTTP manager. Slint is an opt-in desktop trial, evaluated first; egui is the fallback. No replacement renderer is adopted for release packages.
+The [0.1.1 regular release](distribution/0.1.1.md) keeps Tauri as the transitional desktop/mobile host and Vite + React as the static HTTP manager. Slint is the first opt-in evaluation; egui/eframe is an active Fluent desktop comparison candidate. No replacement renderer has been adopted. [Preview.2](distribution/0.1.2-preview.2.md) supplies lightweight Slint Windows x86/x64 and Ubuntu 18.04 AppImage trials without WebView2.
 
 ## Functional Slint desktop trial
 
@@ -36,7 +36,7 @@ The trial's [README](../apps/native-slint/README.md), [third-party notices](../a
 
 ## Additional Rust candidates
 
-Keep Slint-first evaluation and egui as the declared fallback. Other candidates
+Keep Slint-first evaluation and actively compare egui/eframe. Other candidates
 for a focused prototype are [iced](https://github.com/iced-rs/iced) (retained
 state/update architecture and custom desktop controls), [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui)
 (GPU-oriented desktop application toolkit, requiring platform/accessibility

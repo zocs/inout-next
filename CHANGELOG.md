@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 preview.2 — lightweight native compatibility trials
+
+Publish separate Slint Windows x86/x64 ZIPs without WebView2 and an Ubuntu 18.04-built/glibc 2.27 AppImage. The packaged AppImage passes Xvfb/Mesa launch, actual Start, upload/download and confirmed Stop in an Ubuntu 18.04 container using extraction mode. Windows PE architecture/GUI subsystem and package digests pass; Windows execution remains unverified. Modern Tauri/Android/Apple packages remain unchanged in preview.1. Reject bundled full WebView2 delivery because of its size. egui becomes an active Fluent desktop comparison candidate; renderer adoption and mobile validation remain separate. See [package scope](docs/distribution/0.1.2-preview.2.md).
+
 ## 0.1.2 preview.1 — app workflow and portable delivery
 
 Command-line archives now use the cli suffix. Release guidance distinguishes CLI from desktop editions; desktop apps include the service and need no extra CLI package. Existing executable names and package bytes remain compatible.
