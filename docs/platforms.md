@@ -48,3 +48,12 @@ Retain channel application IDs, monotonic native build numbers and signing certi
 ## CI
 
 The verification workflow runs source, browser, packaging and target checks in a serial repository-wide queue. Historical CI links in renderer/distribution guides establish only those named checkpoints. Current local target/runtime and package evidence is recorded separately in the 0.1.1 release guide; no uncompleted runner or device check is labelled successful.
+
+## Preview.1 delivery
+
+The[0.1.2 preview](distribution/0.1.2-preview.md#preview1-packages) supplies separate
+Windows x86/x64 desktop portable ZIPs, Linux x64 AppImage/DEB, Android arm64-v8a
+preview APK, macOS Intel/Apple Silicon DMGs, unsigned iOS ARM64 app ZIP and portable
+servers. Exact resources, identities and architecture are checked. Android's
+preview signer is unchanged from0.1.1. No cross-compilation result is treated as
+Windows/Apple Silicon/physical Android execution or installed-upgrade clearance.

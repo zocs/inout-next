@@ -54,3 +54,9 @@ Android separates resources, preferences and private shared files. It validates 
 Product display values are generated from product.json; native installation/resource/upgrade identities are stable in config/native-identity.json. The Slint trial has independent internal packaging. No branding change silently changes native IDs or signing.
 
 Real filesystem/HTTP tests, browser interaction/accessibility/layout checks, native/emulator tests and package-byte verification are distinct. Compilation does not establish device or installed-upgrade acceptance. See [requirements](requirements.md), [API](../contracts/api-v1.md), [modules](modules.md), [platforms](platforms.md) and [release guidance](distribution/0.1.1.md).
+
+Files default to7100 and the opt-in tools listener to7200. A shared ServiceLinks
+snapshot supplies actual bound ports to the UI; tools delegates authentication
+to the file listener's PolicyControl, so login/logout/key revocation share the
+same authority while tools exposes no file routes. Start prepares immutable
+public assets once and Stop cancels both listeners and clears session text.
