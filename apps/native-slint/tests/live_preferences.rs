@@ -52,6 +52,7 @@ fn explicit_fields_override_independently_even_before_the_preset_line() {
 fn explicit_flags_roundtrip_without_a_key_or_live_revision() {
     let saved = Preferences {
         access: Access::Manage,
+        close_to_background: true,
         permissions: Some(SharingPermissions {
             upload: false,
             manage: false,

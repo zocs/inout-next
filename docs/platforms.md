@@ -40,10 +40,12 @@ Exact Windows runtime, restricted accounts, physical input/accessibility, instal
 
 ## Platform work remaining
 
-1. Complete egui/Slint Android application adapters: storage grants, lifecycle, input/accessibility and ARM64 APK validation.
-2. Diagnose macOS egui pending Start and validate isolated-root sharing; execute ARM64 packages.
+1. Complete Slint Android adaptation and egui physical-device/storage-revocation/input/accessibility checks. egui ARM64 development APK runs in API36 ARM64 translation; text publication, background service and notification Stop are verified there.
+2. Validate macOS ARM64 and older macOS. Current Intel egui isolated-root Start/upload/download/range, background sharing, tray Open/Stop and confirmed Stop pass; this does not validate old preview.3 artifacts.
 3. Validate exact Windows portable packages, software/basic graphics, IME and restricted accounts.
 4. Add Linux AppImage to egui and validate representative physical desktops.
 5. Complete signing/upgrade/device gates before framework adoption.
 
 [iOS](distribution/apple-preview.md) is an additional foreground/unsigned build target, not part of the four-platform minimum. [CLI](../README.md) suits headless/script use and does not replace an application package.
+
+The current egui Intel macOS development build validates isolated-root sharing, upload/download/range, background retention, native tray Open/Stop and confirmed cleanup. Older macOS, ARM64 execution and installation/signing remain separate.

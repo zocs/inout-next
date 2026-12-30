@@ -9,7 +9,8 @@ license = "MIT"
 
 [features]
 default = ["gui"]
-gui = ["dep:slint", "dep:slint-build", "dep:rfd", "dep:arboard", "dep:sys-locale", "dep:i-slint-core", "dep:i-slint-backend-selector"]
+desktop-status = ["dep:tray-icon", "dep:png"]
+gui = ["desktop-status","dep:slint", "dep:slint-build", "dep:rfd", "dep:arboard", "dep:sys-locale", "dep:i-slint-core", "dep:i-slint-backend-selector"]
 
 [[bin]]
 name = "share-native-slint"
@@ -36,6 +37,16 @@ sys-locale = { version = "=0.3.2", optional = true }
 qrcodegen = "=1.8.0"
 tempfile = "3"
 
+[target.'cfg(not(target_os = "android"))'.dependencies.tray-icon]
+version = "=0.25.1"
+default-features = false
+features = ["ksni", "muda-common-controls-v6"]
+optional = true
+
+[target.'cfg(not(target_os = "android"))'.dependencies.png]
+version = "=0.18.1"
+optional = true
+
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Threading"] }
 # Keep FemtoVG first. Slint's winit backend tries this renderer if Windows has
@@ -43,6 +54,7 @@ windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Secu
 slint = { version = "=1.18.1", default-features = false, features = ["renderer-software"], optional = true }
 
 [build-dependencies]
+serde_json = "1"
 slint-build = { version = "=1.18.1", optional = true }
 
 [dev-dependencies]
@@ -55,3 +67,6 @@ lto = "thin"
 codegen-units = 1
 strip = "symbols"
 panic = "abort"
+
+[patch.crates-io]
+muda = { path = "../../vendor/muda" }

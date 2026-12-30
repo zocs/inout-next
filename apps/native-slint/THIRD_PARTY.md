@@ -98,3 +98,7 @@ Windows preference publication uses windows-sys for directory identity and kerne
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE
 ```
+
+## Desktop status
+
+Native service menus use tray-icon0.25.1 and muda0.20 (MIT/Apache-2.0), png0.18.1 (MIT/Apache-2.0) and the Linux KSNI StatusNotifier backend. Linux needs a session D-Bus and a StatusNotifier host; unsupported shells keep normal window controls. No GTK/WebView runtime is introduced by this backend. Retain the supplied selected notices.

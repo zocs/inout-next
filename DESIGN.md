@@ -36,3 +36,9 @@ Bounded previews use download authorization and retain download recovery. Diagno
 Use the local dot-matrix wordmark and shared icon geometry with accessible text. Display branding comes from product.json; installation identity remains stable.
 
 Compare Slint/egui under the same service contracts, workflow and device conditions. Current trial layouts have explicit feature gaps. Record packages, input, rendering, resources and performance separately. See [branding](docs/branding.md) and [native evaluation](docs/native-gui.md).
+
+## Native comparison branches
+
+Slint and egui share the Home/Settings task structure. Desktop uses compact upper navigation; Android uses bottom navigation and touch-sized controls. Selection precedes access flags and the single primary Start/Stop action; running state adds the preferred QR, folded alternatives, tools and bounded records. Keep technical evaluation copy in documentation, not About. egui Android uses native dialogs for input and a paged folder/file picker; every listed path is checked again at host admission.
+
+Desktop background controls appear only after native status creation succeeds. Open restores the window; Stop reveals the shared interruption confirmation. Android uses bottom navigation and native input dialogs, with Slint Cupertino widgets and shared Apple-oriented semantic colors. Avoid stretching touch controls to fill empty pages.

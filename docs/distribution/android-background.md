@@ -10,6 +10,12 @@ Start follows explicit directory selection and a fresh storage-grant check. The 
 
 The Quick Settings tile can stop an active listener or restart retained confirmed in-process setup after grant checks. A cold process opens setup rather than silently starting with incomplete configuration.
 
+## Native egui candidate
+
+The development branch uses GameActivity with the same Rust host/storage contracts and no WebView. Home/background retains the in-process host. A foreground notification uses actual listener addresses and explicit Open/Stop actions, guarded by service generations. Task removal and platform timeout stop owned sharing; cold process restart does not silently restore a listener. Android native input dialogs edit the key and shared text because direct toolkit IME composition is not accepted.
+
+The ARM64 candidate has been exercised on API36 with emulator ARM64 translation. Physical-device power policies, notification denial, older Android and service timeouts remain acceptance gates. This candidate has no Quick Settings tile yet.
+
 ## Platform limits
 
 Foreground-service declarations do not guarantee battery-policy or manufacturer behavior. Physical-device notification permission, revoked grants, background transitions, timeouts, power and tile interactions require validation. Do not describe a desktop native renderer as supplying Android lifecycle adapters.

@@ -51,8 +51,8 @@ inout 是局域网文件分享工具。在一台设备选择目录并开启服�
 | Windows 原生试验 | 无需 WebView2；精确发布包的 Windows 运行验收未完成。 |
 | 现代 Linux | 当前 Tauri/egui 构建引用 GLIBC 2.39。 |
 | Ubuntu 18.04 | 选择独立 Slint AppImage 或旧系统 CLI；Slint 已在匹配容器中以解压模式验证传输。 |
-| macOS | 未公证；Intel egui 窗口启动/退出通过，分享控制和 ARM64 执行待验证。 |
-| Android | Tauri ARM64 开发签名预览；授权、通知、磁贴和省电行为需真机验证。egui Android 适配未实现。 |
+| macOS | 未公证；Intel egui 窗口启动/退出通过，当前 egui 分支的隔离目录分享和托盘控制通过；旧版 macOS 和 ARM64 执行待验证。 |
+| Android | Tauri ARM64 开发签名预览；授权、通知、磁贴和省电行为需真机验证。egui 开发分支已有原生 ARM64 Android 适配；尚未发布新的四平台版本。 |
 
 HTTP 密钥用于授权，不加密文件和凭据，请在可信网络使用。Office、压缩包、HEIC 暂无内置预览，其他格式取决于浏览器解码器。详见[平台说明](docs/platforms.md)。
 

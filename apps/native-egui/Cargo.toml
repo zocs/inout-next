@@ -7,12 +7,31 @@ license = "MIT"
 
 [workspace]
 
+[lib]
+path = "src/lib.rs"
+crate-type = ["cdylib"]
+
+[[bin]]
+name = "share-native-egui"
+path = "src/main.rs"
+
 [dependencies]
-eframe = { version = "=0.38.1", default-features = false, features = ["glow", "default_fonts", "system_fonts", "accesskit", "clipboard", "links", "x11", "wayland"] }
+eframe = { version = "=0.38.1", default-features = false, features = ["glow", "default_fonts", "system_fonts", "clipboard", "links"] }
 share-host = { path = "../../crates/host" }
 # Temporary evaluation support: bridge/resources/QR only, with no Slint renderer.
-share-native-slint = { path = "../native-slint", default-features = false }
+share-native-slint = { path = "../native-slint", default-features = false, features = ["desktop-status"] }
+serde_json = "1"
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+eframe = { version = "=0.38.1", default-features = false, features = ["accesskit", "x11", "wayland"] }
 rfd = { version = "=0.17.2", default-features = false, features = ["xdg-portal", "wayland"] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+eframe = { version = "=0.38.1", default-features = false, features = ["android-game-activity", "accesskit"] }
+android-activity = { version = "=0.6.2", features = ["game-activity"] }
+jni = "=0.21.1"
+
+[build-dependencies]
 serde_json = "1"
 
 [profile.release]
@@ -21,3 +40,6 @@ lto = "thin"
 codegen-units = 1
 strip = "symbols"
 panic = "abort"
+
+[patch.crates-io]
+muda = { path = "../../vendor/muda" }

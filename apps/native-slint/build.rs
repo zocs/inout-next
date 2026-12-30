@@ -3,7 +3,12 @@ use std::{
     path::{Path, PathBuf},
 };
 
+#[cfg(feature = "gui")]
+mod build_windows;
+
 fn main() {
+    #[cfg(feature = "gui")]
+    build_windows::embed("slint");
     embed_web_export();
     #[cfg(feature = "gui")]
     slint_build::compile_with_config(

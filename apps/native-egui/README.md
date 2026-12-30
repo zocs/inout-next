@@ -1,50 +1,23 @@
-# egui desktop comparison
+# egui native comparison
 
-macOS x64/arm64 ZIPs contain Inout Next.app with the stable native identity,
-product display name, icon and licences. Intel window launch/quit is verified
-on a modern Mac; sharing controls, macOS11 execution and ARM64 execution remain
-open. Bundles are unsigned and not notarized. Keep the trial separate from an
-installed Tauri edition. Android/Windows/Linux/macOS are the minimum adoption
-scope; Android native application/storage/lifecycle/input adaptation is absent.
+This opt-in egui/eframe0.38.1 Glow client uses the independent Rust file service without WebView2. It is developed alongside Slint against the Tauri layout and FileInfra workflow. Historical preview.3 remains a desktop-only release; this branch is not a new published release.
 
-This opt-in egui/eframe 0.38.1 client evaluates Fluent desktop presentation with
-the existing Rust file service. It embeds the static receiving-browser manager,
-uses native widgets and does not need WebView2. It is a prototype, not a renderer
-adoption decision or a replacement for the Tauri/Slint packages.
+## Workflow
 
-Home provides folder entry and a system folder dialog, detected common folders,
-independent upload/manage/rename/delete flags, an optional masked key and explicit
-Start/Stop. Running sharing shows a preferred address, QR, Copy and expandable
-other addresses with separate QR actions. Live Apply uses the server's permission
-revision. Stop/close requires confirmation before interrupting active sharing.
-Current-session transfer receipts are bounded. Published means saved on the
-sharing computer; Served means sent by the server, not saved by the recipient.
+Home provides folder/file selection, system Downloads and detected common directories, independent permissions, an optional masked key and explicit Start/Stop. Selected files form a read-only namespace. Running sharing shows a preferred address/QR, expandable alternatives with per-address QR, a tools link, transfer receipts and private access records. Tools supports revision-checked text, Refresh/Send/Copy and local QR. Disabled tools have no action or routes. Stop clears session text and requires confirmation in the app.
 
-Settings contains appearance, the next-start file port and About. The prototype
-is English-only and does not persist settings or keys. Tools, tray/background,
-selected-file sharing, full access history and mobile adapters are not exposed.
-Keyboard/IME/screen-reader/physical-device and installed-upgrade checks remain
-separate from target compilation and container interaction.
+Settings persists English/Simplified/Traditional Chinese, appearance, folder, permissions and the next-start file port. Keys are never saved. Files prefer7100 and optional tools7200; links use actual bound ports.
 
-The first layout uses Fluent 2 hierarchy, compact Home/Settings tabs, quiet
-surfaces, a blue primary action, system fonts and visible focus. It does not
-claim Fluent component certification. Glow is the selected renderer; OpenGL
-and the desktop's font/clipboard/dialog services are system dependencies.
-There is no Slint software-renderer fallback in this egui composition.
+## Android
 
-Build the complete apps/web export first, then build with
-cargo build --manifest-path apps/native-egui/Cargo.toml --release --locked.
-Use resource-limited Docker builds in the project's queued build workflow.
-Extract the complete trial ZIP and run share-native-egui or share-native-egui.exe.
-No Node/Python/browser engine is required to run the application.
+ARM64 GameActivity supports external-path grants, paged directory/file selection, retained host ownership and foreground Open/Stop notifications. Sharing survives Home/background; task removal and timeout stop it. Text/key editing uses native Android dialogs because direct egui IME composition is not accepted. Android currently selects one file per picker operation; desktop supports multiple files. The ARM64 development candidate has run on API36 with ARM64 emulator translation; physical ARM64 hardware, old Android, accessibility and power behavior remain open. No Quick Settings tile is supplied yet.
 
-The trial temporarily imports only renderer-free bridge/resource/folder/QR
-support from share-native-slint with default features disabled. Slint toolkit
-crates are absent from the resolved egui graph. A future maintained comparison
-should move this support behind a renderer-independent module. The host and
-storage interfaces continue to enforce authorization, containment, transfer
-limits and safe publication; the view does not open user file paths.
+## Desktop and limitations
 
-Default file port is7100; port fallback is bounded. HTTP does not encrypt files
-or access keys. Starting is explicit; deletion requires configured-key
-authentication. Retain [notices](THIRD_PARTY.md) and the supplied licences.
+Desktop uses native widgets/system fonts, compact upper Home/Settings tabs and system pickers. Glow requires working OpenGL; no software renderer fallback is supplied. Native status menus provide Open/Stop/Quit and persisted closing-to-background. Intel macOS isolated-root sharing, ranges, background retention and tray controls pass. Windows/Linux shell support, older macOS and ARM64 execution remain open. Bundles are unsigned/not notarized; preserve existing native identity and signing channels. Retain [notices](THIRD_PARTY.md) and LICENSES.
+
+## Build
+
+Build the apps/web static export first. Desktop: cargo build --manifest-path apps/native-egui/Cargo.toml --release --locked. Android: python3 scripts/build_native_android.py --client egui --sdk <SDK> --target-dir <cache> --output <output>; the builder emits an unsigned ARM64 candidate, verifies the pinned Gradle wrapper and includes licenses. Align/sign with the established channel before distribution. Prefer sequential resource-limited Docker builds; new releases require Android, Windows x86/x64 portable, Linux AppImage and declared macOS architecture in the same release.
+
+The trial imports renderer-free bridge/resource/folder/QR/preferences support from share-native-slint with toolkit features disabled. Its dependency graph contains no Slint renderer. Move shared support into an independent module before maintaining production clients. User-file operations and authorization remain behind host/storage contracts.

@@ -14,7 +14,7 @@ The product name is inout; distribution slug is inout-next. Stable native values
 
 Tauri uses its stable installation identity. Slint and egui use explicit native-slint-trial/native-egui-trial suffixes and internal executables. macOS egui wraps share-native-egui in Inout Next.app with the stable identifier. Keep unsigned trials separate from installed Tauri editions.
 
-Preserve Android preview suffix/certificate continuity. No framework or icon change silently alters application IDs, upgrade values or signing keys.
+Android native comparison candidates retain the existing preview application ID and development certificate; installing another renderer replaces that preview rather than creating a new identity. Preserve Android preview suffix/certificate continuity. No framework or icon change silently alters application IDs, upgrade values or signing keys.
 
 ## Visual assets
 

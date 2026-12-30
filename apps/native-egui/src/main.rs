@@ -4,37 +4,87 @@ use eframe::egui::{self, Color32, RichText};
 use share_host::{
     HostController, SessionCommand, SessionSnapshot, SharingPermissions, StartOptions,
 };
+#[cfg(not(target_os = "android"))]
+use share_native_slint::folders;
+#[cfg(not(target_os = "android"))]
+use share_native_slint::preferences;
 use share_native_slint::{
     bridge::{Bridge, BridgeUpdate},
-    folders,
     qr::Symbol,
     web,
 };
-use std::{path::PathBuf, sync::mpsc, time::Duration};
+use share_native_slint::{
+    preferences::Preferences,
+    presentation::{Access, Locale},
+};
+use std::{
+    path::PathBuf,
+    sync::{mpsc, Arc},
+    time::Duration,
+};
+#[cfg(target_os = "android")]
+mod android;
 
 const ACCENT: Color32 = Color32::from_rgb(0, 103, 192);
+mod i18n;
+use i18n::text as tr;
 
 struct App {
-    bridge: Bridge,
+    #[cfg(not(target_os = "android"))]
+    desktop_status: Option<share_native_slint::desktop_status::DesktopStatus>,
+    #[cfg(not(target_os = "android"))]
+    status_attempted: bool,
+    bridge: Arc<Bridge>,
     updates: mpsc::Receiver<BridgeUpdate>,
     state: Option<SessionSnapshot>,
     pending: Option<u64>,
     folder: String,
     key: String,
     permissions: SharingPermissions,
+    tools: bool,
+    tools_page: bool,
+    shared_draft: String,
+    shared_revision: Option<u64>,
     port: u16,
     settings: bool,
     dark: bool,
+    appearance: i32,
+    close_to_background: bool,
     primary: String,
     qr: Option<String>,
-    picker: Option<mpsc::Receiver<Option<PathBuf>>>,
+    picker: Option<mpsc::Receiver<Option<Vec<PathBuf>>>>,
+    selected_files: Vec<PathBuf>,
+    picking_files: bool,
     error: Option<String>,
     product: serde_json::Value,
-    common_folders: Vec<(folders::CommonFolder, PathBuf)>,
+    common_folders: Vec<(String, PathBuf)>,
+    preference_path: Option<PathBuf>,
+    saved_preferences: Preferences,
 }
 
 impl App {
     fn new(cc: &eframe::CreationContext<'_>) -> Self {
+        let product: serde_json::Value =
+            serde_json::from_str(include_str!("../../../product.json")).expect("product metadata");
+        #[cfg(target_os = "android")]
+        let preference_path = android::settings_path();
+        #[cfg(not(target_os = "android"))]
+        let preference_path = preferences::location(
+            product["application_id"]
+                .as_str()
+                .expect("application identity"),
+        )
+        .map(|path| path.with_file_name("native-egui-preferences.conf"));
+        let saved = preference_path
+            .as_deref()
+            .map(Preferences::load)
+            .unwrap_or_default();
+        i18n::set_language(
+            saved
+                .locale
+                .map(|locale| locale.index() as usize)
+                .unwrap_or(0),
+        );
         cc.egui_ctx.set_visuals(egui::Visuals::light());
         cc.egui_ctx.style_mut_of(egui::Theme::Light, |style| {
             style
@@ -53,39 +103,72 @@ impl App {
             web::bundle().expect("Build the browser export before the native trial"),
         )
         .with_live_permissions();
-        let bridge = Bridge::spawn(host, move |update| {
-            let _ = sender.send(update);
-            context.request_repaint();
-        })
-        .expect("Start the bounded host worker");
-        let common_folders = folders::detect();
+        #[cfg(target_os = "android")]
+        let bridge = android::bridge(host, sender, context);
+        #[cfg(not(target_os = "android"))]
+        let bridge = Arc::new(
+            Bridge::spawn(host, move |update| {
+                let _ = sender.send(update);
+                context.request_repaint();
+            })
+            .expect("Start the bounded host worker"),
+        );
+        #[cfg(not(target_os = "android"))]
+        let common_folders = folders::detect()
+            .into_iter()
+            .map(|(kind, path)| (format!("{kind:?}"), path))
+            .collect::<Vec<_>>();
+        #[cfg(target_os = "android")]
+        let common_folders = android::common_folders();
+        #[cfg(not(target_os = "android"))]
         let folder = common_folders
             .iter()
-            .find(|(kind, _)| *kind == folders::CommonFolder::Downloads)
+            .find(|(kind, _)| kind == "Downloads")
             .map(|(_, path)| path.to_string_lossy().into_owned())
             .unwrap_or_default();
+        #[cfg(target_os = "android")]
+        let folder = android::initial_folder();
+        let folder = if saved.folder.is_empty() {
+            folder
+        } else {
+            saved.folder.clone()
+        };
         Self {
+            #[cfg(not(target_os = "android"))]
+            desktop_status: None,
+            #[cfg(not(target_os = "android"))]
+            status_attempted: false,
             bridge,
             updates,
             state: None,
             pending: None,
             folder,
             key: String::new(),
-            permissions: SharingPermissions::default(),
-            port: 7100,
+            permissions: saved.permissions.unwrap_or_default(),
+            tools: false,
+            tools_page: false,
+            shared_draft: String::new(),
+            shared_revision: None,
+            port: saved.port.parse().unwrap_or(7100),
             settings: false,
-            dark: false,
+            dark: saved.appearance == 2,
+            appearance: saved.appearance,
+            close_to_background: saved.close_to_background,
             primary: String::new(),
             qr: None,
             picker: None,
+            selected_files: Vec::new(),
+            picking_files: false,
             error: None,
-            product: serde_json::from_str(include_str!("../../../product.json"))
-                .expect("product metadata"),
+            product,
             common_folders,
+            preference_path,
+            saved_preferences: saved,
         }
     }
 
     fn send(&mut self, command: SessionCommand) {
+        self.save_preferences();
         match self.bridge.handle().send(command) {
             Ok(id) => {
                 self.pending = Some(id);
@@ -95,7 +178,51 @@ impl App {
         }
     }
 
+    fn save_preferences(&mut self) {
+        let desired = Preferences {
+            locale: Some(match i18n::language() {
+                1 => Locale::Simplified,
+                2 => Locale::Traditional,
+                _ => Locale::English,
+            }),
+            accent: 2,
+            appearance: self.appearance,
+            folder: self.folder.clone(),
+            port: self.port.to_string(),
+            network: true,
+            access: Access::ReadOnly,
+            permissions: Some(self.permissions),
+            close_to_background: self.close_to_background,
+        };
+        if desired != self.saved_preferences {
+            if let Some(path) = &self.preference_path {
+                if desired.save(path).is_err() {
+                    self.error = Some("Settings could not be saved.".into());
+                    return;
+                }
+            }
+            self.saved_preferences = desired;
+        }
+    }
+
     fn poll(&mut self) {
+        #[cfg(target_os = "android")]
+        if let Some(folder) = android::take_folder() {
+            self.folder = folder;
+            self.selected_files.clear();
+        }
+        #[cfg(target_os = "android")]
+        {
+            if let Some(text) = android::take_edit("takeText") {
+                self.shared_draft = text;
+            }
+            if let Some(key) = android::take_edit("takeKey") {
+                self.key = key;
+            }
+            if let Some(files) = android::take_files() {
+                self.selected_files = files;
+            }
+        }
         while let Ok(update) = self.updates.try_recv() {
             if self
                 .pending
@@ -105,11 +232,28 @@ impl App {
             }
             self.state = Some(update.snapshot);
         }
+        if let Some(state) = &self.state {
+            if let Some(text) = &state.shared_text {
+                if self.shared_revision.is_none() {
+                    self.shared_draft = text.text.clone();
+                    self.shared_revision = Some(text.revision);
+                }
+            } else {
+                self.tools_page = false;
+                self.shared_revision = None;
+                self.shared_draft.clear();
+            }
+        }
         if let Some(picker) = &self.picker {
             match picker.try_recv() {
                 Ok(path) => {
                     if let Some(path) = path {
-                        self.folder = path.to_string_lossy().into_owned();
+                        if self.picking_files {
+                            self.selected_files = path;
+                        } else if let Some(path) = path.first() {
+                            self.folder = path.to_string_lossy().into_owned();
+                            self.selected_files.clear();
+                        }
                     }
                     self.picker = None;
                 }
@@ -120,83 +264,115 @@ impl App {
     }
 
     fn choose_folder(&mut self, ctx: &egui::Context) {
-        let (sender, receiver) = mpsc::channel();
-        let ctx = ctx.clone();
-        self.picker = Some(receiver);
-        std::thread::spawn(move || {
-            let path = rfd::FileDialog::new()
-                .set_title("Choose folder")
-                .pick_folder();
-            let _ = sender.send(path);
-            ctx.request_repaint();
-        });
+        #[cfg(target_os = "android")]
+        {
+            if let Err(error) = android::choose_folder() {
+                self.error = Some(error);
+            }
+            let _ = ctx;
+        }
+        #[cfg(not(target_os = "android"))]
+        {
+            self.picking_files = false;
+            let (sender, receiver) = mpsc::channel();
+            let ctx = ctx.clone();
+            self.picker = Some(receiver);
+            std::thread::spawn(move || {
+                let path = rfd::FileDialog::new()
+                    .set_title("Choose folder")
+                    .pick_folder()
+                    .map(|path| vec![path]);
+                let _ = sender.send(path);
+                ctx.request_repaint();
+            });
+        }
+    }
+
+    fn choose_files(&mut self, ctx: &egui::Context) {
+        #[cfg(target_os = "android")]
+        {
+            if let Err(error) = android::choose_files() {
+                self.error = Some(error);
+            }
+            let _ = ctx;
+        }
+        #[cfg(not(target_os = "android"))]
+        {
+            let (sender, receiver) = mpsc::channel();
+            let context = ctx.clone();
+            self.picker = Some(receiver);
+            self.picking_files = true;
+            std::thread::spawn(move || {
+                let _ = sender.send(rfd::FileDialog::new().pick_files());
+                context.request_repaint();
+            });
+        }
     }
 
     fn home(&mut self, ui: &mut egui::Ui) {
         let running = self.state.as_ref().is_some_and(|state| state.host.running);
         let busy = self.pending.is_some() || self.picker.is_some();
-        ui.heading("Share files");
-        ui.add_space(18.0);
-        ui.label("Folder");
-        ui.add_enabled_ui(!running && !busy, |ui| {
-            ui.horizontal(|ui| {
+        ui.heading(tr("Share files"));
+        ui.add_space(16.0);
+        ui.label(tr("Folder"));
+        if running {
+            ui.label(&self.folder);
+        } else {
+            ui.add_enabled_ui(!busy, |ui| {
                 ui.add(
                     egui::TextEdit::singleline(&mut self.folder)
-                        .desired_width((ui.available_width() - 130.0).max(100.0)),
+                        .interactive(!cfg!(target_os = "android"))
+                        .desired_width(f32::INFINITY),
                 );
-                if ui.button("Choose folder").clicked() {
-                    self.choose_folder(ui.ctx());
-                }
-            });
-            ui.horizontal_wrapped(|ui| {
-                for (kind, path) in &self.common_folders {
-                    if ui.small_button(format!("{kind:?}")).clicked() {
-                        self.folder = path.to_string_lossy().into_owned();
+                ui.horizontal_wrapped(|ui| {
+                    if ui.button(tr("Choose folder")).clicked() {
+                        self.choose_folder(ui.ctx());
                     }
-                }
-            });
-        });
-        ui.add_space(18.0);
-        ui.label("Access");
-        ui.add_enabled_ui(!busy, |ui| {
-            ui.horizontal_wrapped(|ui| {
-                ui.checkbox(&mut self.permissions.upload, "Upload");
-                ui.checkbox(&mut self.permissions.manage, "Manage");
-                ui.checkbox(&mut self.permissions.rename, "Rename");
-                ui.checkbox(&mut self.permissions.delete, "Delete");
-            });
-            if self.permissions.delete {
-                ui.label("Deletion requires a configured access key.");
-            }
-            if running {
-                if let Some(policy) = self.state.as_ref().and_then(|s| s.policy.clone()) {
-                    let changed = policy.permissions.upload != self.permissions.upload
-                        || policy.permissions.manage != self.permissions.manage
-                        || policy.permissions.rename != self.permissions.rename
-                        || policy.permissions.delete != self.permissions.delete;
-                    if ui
-                        .add_enabled(changed, egui::Button::new("Apply permissions"))
-                        .clicked()
-                    {
-                        self.send(SessionCommand::UpdatePermissions {
-                            expected_revision: policy.revision,
-                            permissions: self.permissions,
-                        });
+                    if ui.button(tr("Choose files")).clicked() {
+                        self.choose_files(ui.ctx());
                     }
-                }
-            } else {
-                ui.horizontal(|ui| {
-                    ui.label("Access key");
-                    ui.add(
-                        egui::TextEdit::singleline(&mut self.key)
-                            .password(true)
-                            .hint_text("Optional")
-                            .desired_width(220.0),
-                    );
                 });
-            }
-        });
+                ui.horizontal_wrapped(|ui| {
+                    for (kind, path) in &self.common_folders {
+                        let label = match kind.as_str() {
+                            "Downloads" => tr("Downloads"),
+                            "Pictures" => tr("Pictures"),
+                            "Documents" => tr("Documents"),
+                            _ => kind.as_str(),
+                        };
+                        if ui.button(label).clicked() {
+                            self.folder = path.to_string_lossy().into_owned();
+                            self.selected_files.clear();
+                        }
+                    }
+                });
+                if !self.selected_files.is_empty() {
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label(format!(
+                            "{} {}",
+                            self.selected_files.len(),
+                            tr("files selected (read-only)")
+                        ));
+                        if ui.button(tr("Clear")).clicked() {
+                            self.selected_files.clear();
+                        }
+                    });
+                }
+            });
+        }
         ui.add_space(18.0);
+        if running {
+            egui::CollapsingHeader::new(tr("Access"))
+                .show(ui, |ui| self.access_settings(ui, busy, running));
+        } else {
+            ui.heading(tr("Access"));
+            self.access_settings(ui, busy, running);
+        }
+        if !running {
+            ui.add_enabled_ui(!busy, |ui| {
+                ui.checkbox(&mut self.tools, tr("Enable tools"));
+            });
+        }
         let label = if busy {
             "Working…"
         } else if running {
@@ -207,7 +383,7 @@ impl App {
         if ui
             .add_enabled(
                 !busy,
-                egui::Button::new(RichText::new(label).color(Color32::WHITE))
+                egui::Button::new(RichText::new(tr(label)).color(Color32::WHITE))
                     .fill(if running {
                         Color32::from_rgb(164, 38, 44)
                     } else {
@@ -220,16 +396,30 @@ impl App {
             if running {
                 self.send(SessionCommand::RequestStop);
             } else {
-                self.send(SessionCommand::StartWithPermissions {
-                    root: PathBuf::from(&self.folder),
-                    options: StartOptions {
-                        network: true,
-                        port: self.port,
-                        key: (!self.key.is_empty()).then(|| self.key.clone()),
-                        ..Default::default()
-                    },
-                    permissions: self.permissions,
-                });
+                #[cfg(target_os = "android")]
+                if let Err(error) = android::check_start(&self.folder) {
+                    self.error = Some(error);
+                    return;
+                }
+                let options = StartOptions {
+                    network: true,
+                    port: self.port,
+                    key: (!self.key.is_empty()).then(|| self.key.clone()),
+                    tools: self.tools,
+                    ..Default::default()
+                };
+                if !self.selected_files.is_empty() {
+                    self.send(SessionCommand::StartWithFiles {
+                        files: self.selected_files.clone(),
+                        options,
+                    });
+                } else {
+                    self.send(SessionCommand::StartWithPermissions {
+                        root: PathBuf::from(&self.folder),
+                        options,
+                        permissions: self.permissions,
+                    });
+                }
             }
         }
         if let Some(problem) = self.state.as_ref().and_then(|s| s.problem.as_ref()) {
@@ -242,6 +432,70 @@ impl App {
             self.connections(ui);
         }
         self.receipts(ui);
+        if let Some(state) = &self.state {
+            if !state.access.is_empty() {
+                egui::CollapsingHeader::new(tr("Access records")).show(ui, |ui| {
+                    for record in state.access.iter().rev().take(30) {
+                        ui.label(format!(
+                            "{}  {}  {}  {}",
+                            record.peer.as_deref().unwrap_or("—"),
+                            record.method,
+                            record.route,
+                            record.status
+                        ));
+                    }
+                });
+            }
+        }
+    }
+
+    fn access_settings(&mut self, ui: &mut egui::Ui, busy: bool, running: bool) {
+        ui.add_enabled_ui(!busy, |ui| {
+            ui.add_enabled_ui(self.selected_files.is_empty(), |ui| {
+                ui.horizontal_wrapped(|ui| {
+                    ui.checkbox(&mut self.permissions.upload, tr("Upload"));
+                    ui.checkbox(&mut self.permissions.manage, tr("Manage"));
+                    ui.checkbox(&mut self.permissions.rename, tr("Rename"));
+                    ui.checkbox(&mut self.permissions.delete, tr("Delete"));
+                });
+            });
+            if self.permissions.delete {
+                ui.label(tr("Deletion requires a configured access key."));
+            }
+            if running {
+                if let Some(policy) = self.state.as_ref().and_then(|s| s.policy.clone()) {
+                    let changed = policy.permissions.upload != self.permissions.upload
+                        || policy.permissions.manage != self.permissions.manage
+                        || policy.permissions.rename != self.permissions.rename
+                        || policy.permissions.delete != self.permissions.delete;
+                    if ui
+                        .add_enabled(changed, egui::Button::new(tr("Apply permissions")))
+                        .clicked()
+                    {
+                        self.send(SessionCommand::UpdatePermissions {
+                            expected_revision: policy.revision,
+                            permissions: self.permissions,
+                        });
+                    }
+                }
+            } else {
+                ui.horizontal(|ui| {
+                    ui.label(tr("Access key"));
+                    ui.add(
+                        egui::TextEdit::singleline(&mut self.key)
+                            .interactive(!cfg!(target_os = "android"))
+                            .password(true)
+                            .hint_text(tr("Optional"))
+                            .desired_width(220.0),
+                    );
+                    #[cfg(target_os = "android")]
+                    if ui.button(tr("Edit")).clicked() {
+                        android::edit_key(&self.key);
+                    }
+                });
+            }
+        });
+        ui.add_space(18.0);
     }
 
     fn connections(&mut self, ui: &mut egui::Ui) {
@@ -256,19 +510,39 @@ impl App {
         ui.add_space(22.0);
         ui.separator();
         ui.add_space(14.0);
-        ui.heading("Connect a device");
+        ui.heading(tr("Connect a device"));
         let primary = self.primary.clone();
         if let Some(endpoint) = endpoints.iter().find(|e| e.url == primary) {
             ui.horizontal_wrapped(|ui| {
                 ui.hyperlink(&endpoint.url);
-                if ui.button("Copy").clicked() {
+                if ui.button(tr("Copy")).clicked() {
                     ui.ctx().copy_text(endpoint.url.clone());
                 }
-                if ui.button("QR code").clicked() {
+                if ui.button(tr("QR code")).clicked() {
                     self.qr = Some(endpoint.url.clone());
                 }
             });
             draw_qr(ui, &endpoint.url, 160.0);
+            if let Some(port) = self
+                .state
+                .as_ref()
+                .and_then(|s| s.host.active_settings.as_ref())
+                .filter(|s| s.tools)
+                .and_then(|s| s.tools_port)
+            {
+                if let Some((host, _)) = endpoint.url.rsplit_once(':') {
+                    ui.horizontal(|ui| {
+                        if ui.button(tr("Tools")).clicked() {
+                            self.tools_page = true;
+                            self.settings = false;
+                        }
+                        ui.hyperlink_to(
+                            tr("Open in browser"),
+                            format!("{host}:{port}/?view=tools"),
+                        );
+                    });
+                }
+            }
         }
         egui::CollapsingHeader::new(format!(
             "Other addresses ({})",
@@ -277,11 +551,11 @@ impl App {
         .show(ui, |ui| {
             for endpoint in endpoints.iter().filter(|e| e.url != primary) {
                 ui.horizontal_wrapped(|ui| {
-                    if ui.button("Prefer").clicked() {
+                    if ui.button(tr("Prefer")).clicked() {
                         self.primary = endpoint.url.clone();
                     }
                     ui.hyperlink(&endpoint.url);
-                    if ui.button("QR code").clicked() {
+                    if ui.button(tr("QR code")).clicked() {
                         self.qr = Some(endpoint.url.clone());
                     }
                 });
@@ -297,7 +571,7 @@ impl App {
             return;
         }
         ui.add_space(16.0);
-        ui.heading("Transfers");
+        ui.heading(tr("Transfers"));
         for record in state.transfers.records.iter().rev().take(20) {
             ui.horizontal_wrapped(|ui| {
                 ui.label(&record.path);
@@ -332,9 +606,60 @@ fn draw_qr(ui: &mut egui::Ui, url: &str, width: f32) {
 impl eframe::App for App {
     fn logic(&mut self, ctx: &egui::Context, _: &mut eframe::Frame) {
         self.poll();
+        #[cfg(not(target_os = "android"))]
+        {
+            if !self.status_attempted {
+                self.status_attempted = true;
+                let wake_context = ctx.clone();
+                self.desktop_status = share_native_slint::desktop_status::DesktopStatus::new(
+                    self.product["name"].as_str().unwrap_or("inout"),
+                    move || {
+                        wake_context.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+                        wake_context.request_repaint();
+                    },
+                )
+                .ok();
+            }
+            let mut actions = Vec::new();
+            if let Some(status) = &mut self.desktop_status {
+                let address = self
+                    .state
+                    .as_ref()
+                    .filter(|s| s.host.running)
+                    .and_then(|s| s.endpoints.first())
+                    .map(|e| e.url.as_str());
+                status.update(address);
+                actions = status.poll();
+            }
+            for action in actions {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
+                match action {
+                    share_native_slint::desktop_status::Action::Open => {
+                        ctx.send_viewport_cmd(egui::ViewportCommand::Focus)
+                    }
+                    share_native_slint::desktop_status::Action::Stop if self.pending.is_none() => {
+                        self.settings = false;
+                        self.tools_page = false;
+                        self.send(SessionCommand::RequestStop);
+                    }
+                    share_native_slint::desktop_status::Action::Quit if self.pending.is_none() => {
+                        self.send(SessionCommand::RequestClose)
+                    }
+                    _ => {}
+                }
+            }
+        }
         let exiting = self.state.as_ref().is_some_and(|s| s.exit_ready);
         if !exiting && ctx.input(|input| input.viewport().close_requested()) {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            #[cfg(not(target_os = "android"))]
+            if self.close_to_background
+                && self.desktop_status.is_some()
+                && self.state.as_ref().is_none_or(|s| s.confirmation.is_none())
+            {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+                return;
+            }
             if self.pending.is_none() {
                 self.send(SessionCommand::RequestClose);
             }
@@ -345,15 +670,21 @@ impl eframe::App for App {
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _: &mut eframe::Frame) {
+        self.dark = self.appearance == 2
+            || self.appearance == 0 && ui.ctx().system_theme() == Some(egui::Theme::Dark);
         let fill = if self.dark {
             Color32::from_rgb(32, 32, 32)
         } else {
-            Color32::from_rgb(243, 243, 243)
+            Color32::from_rgb(242, 242, 247)
         };
         ui.painter().rect_filled(ui.max_rect(), 0.0, fill);
         egui::Frame::new()
             .fill(fill)
-            .inner_margin(24.0)
+            .inner_margin(if cfg!(target_os = "android") {
+                16.0
+            } else {
+                24.0
+            })
             .show(ui, |ui| self.render(ui));
     }
 }
@@ -367,6 +698,27 @@ impl App {
             egui::Visuals::light()
         };
         visuals.selection.bg_fill = ACCENT;
+        for widget in [
+            &mut visuals.widgets.inactive,
+            &mut visuals.widgets.hovered,
+            &mut visuals.widgets.active,
+        ] {
+            widget.corner_radius =
+                egui::CornerRadius::same(if cfg!(target_os = "android") { 10 } else { 6 });
+        }
+        visuals.widgets.inactive.bg_stroke = egui::Stroke::new(
+            0.5,
+            if self.dark {
+                Color32::from_gray(70)
+            } else {
+                Color32::from_gray(208)
+            },
+        );
+        visuals.widgets.inactive.weak_bg_fill = if self.dark {
+            Color32::from_gray(44)
+        } else {
+            Color32::WHITE
+        };
         visuals.selection.stroke.color = Color32::WHITE;
         visuals.override_text_color = Some(if self.dark {
             Color32::from_rgb(245, 245, 245)
@@ -376,12 +728,15 @@ impl App {
         visuals.panel_fill = if self.dark {
             Color32::from_rgb(32, 32, 32)
         } else {
-            Color32::from_rgb(243, 243, 243)
+            Color32::from_rgb(242, 242, 247)
         };
         ctx.set_visuals(visuals.clone());
         *ui.visuals_mut() = visuals;
         ui.spacing_mut().item_spacing = egui::vec2(10.0, 8.0);
         ui.spacing_mut().button_padding = egui::vec2(12.0, 8.0);
+        if cfg!(target_os = "android") {
+            ui.spacing_mut().interact_size.y = 44.0;
+        }
         ui.horizontal(|ui| {
             ui.label(
                 RichText::new(self.product["name"].as_str().unwrap_or("inout"))
@@ -389,56 +744,140 @@ impl App {
                     .strong(),
             );
             ui.add_space(22.0);
-            ui.selectable_value(&mut self.settings, false, "Home");
-            ui.selectable_value(&mut self.settings, true, "Settings");
+            #[cfg(not(target_os = "android"))]
+            if self.desktop_status.is_some() && ui.button(tr("Background")).clicked() {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+            }
+            if !cfg!(target_os = "android") {
+                if ui
+                    .selectable_value(&mut self.settings, false, tr("Home"))
+                    .clicked()
+                {
+                    self.tools_page = false;
+                }
+                if ui
+                    .selectable_value(&mut self.settings, true, tr("Settings"))
+                    .clicked()
+                {
+                    self.tools_page = false;
+                }
+            }
         });
         ui.add_space(10.0);
         ui.separator();
         ui.add_space(16.0);
-        egui::ScrollArea::vertical().show(ui, |ui| {
-            if self
-                .state
-                .as_ref()
-                .is_some_and(|s| s.confirmation.is_some())
-            {
-                ui.disable();
-            }
-            if self.settings {
-                ui.heading("Settings");
-                ui.add_space(16.0);
-                ui.checkbox(&mut self.dark, "Dark appearance");
-                ui.add_enabled_ui(
-                    !self.state.as_ref().is_some_and(|s| s.host.running) && self.pending.is_none(),
-                    |ui| {
-                        ui.horizontal(|ui| {
-                            ui.label("File port");
-                            ui.add(egui::DragValue::new(&mut self.port).range(1024..=65535));
+        egui::ScrollArea::vertical()
+            .max_height(
+                (ui.available_height()
+                    - if cfg!(target_os = "android") {
+                        64.0
+                    } else {
+                        0.0
+                    })
+                .max(100.0),
+            )
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                if self
+                    .state
+                    .as_ref()
+                    .is_some_and(|s| s.confirmation.is_some())
+                {
+                    ui.disable();
+                }
+                if self.tools_page {
+                    self.tools_ui(ui);
+                } else if self.settings {
+                    ui.heading(tr("Settings"));
+                    ui.add_space(16.0);
+                    egui::ComboBox::from_label(tr("Theme"))
+                        .selected_text(tr(
+                            ["System", "Light", "Dark"][self.appearance.clamp(0, 2) as usize]
+                        ))
+                        .show_ui(ui, |ui| {
+                            for (index, label) in ["System", "Light", "Dark"].iter().enumerate() {
+                                ui.selectable_value(&mut self.appearance, index as i32, tr(label));
+                            }
                         });
+                    #[cfg(not(target_os = "android"))]
+                    ui.add_enabled(
+                        self.desktop_status.is_some(),
+                        egui::Checkbox::new(
+                            &mut self.close_to_background,
+                            tr("Close to background"),
+                        ),
+                    );
+                    let mut language = i18n::language();
+                    egui::ComboBox::from_label(tr("Language"))
+                        .selected_text(["English", "简体中文", "繁體中文"][language])
+                        .show_ui(ui, |ui| {
+                            for (index, label) in
+                                ["English", "简体中文", "繁體中文"].iter().enumerate()
+                            {
+                                ui.selectable_value(&mut language, index, *label);
+                            }
+                        });
+                    i18n::set_language(language);
+                    self.save_preferences();
+                    ui.add_enabled_ui(
+                        !self.state.as_ref().is_some_and(|s| s.host.running)
+                            && self.pending.is_none(),
+                        |ui| {
+                            ui.horizontal(|ui| {
+                                ui.label(tr("File port"));
+                                ui.add(egui::DragValue::new(&mut self.port).range(1024..=65535));
+                            });
+                        },
+                    );
+                    ui.add_space(24.0);
+                    ui.heading(tr("About"));
+                    ui.label(tr("A friendlier file transfer tool you control."));
+                } else {
+                    self.home(ui);
+                }
+            });
+        if cfg!(target_os = "android") {
+            ui.separator();
+            ui.horizontal(|ui| {
+                ui.add_enabled_ui(
+                    self.state.as_ref().is_none_or(|s| s.confirmation.is_none()),
+                    |ui| {
+                        if ui
+                            .selectable_value(&mut self.settings, false, tr("Home"))
+                            .clicked()
+                        {
+                            self.tools_page = false;
+                        }
+                        if ui
+                            .selectable_value(&mut self.settings, true, tr("Settings"))
+                            .clicked()
+                        {
+                            self.tools_page = false;
+                        }
                     },
                 );
-                ui.add_space(24.0);
-                ui.heading("About");
-                ui.label("A friendlier file transfer tool you control.");
-                ui.label(
-                    "egui framework evaluation · English interface · settings are session-only",
-                );
-            } else {
-                self.home(ui);
-            }
-        });
+            });
+        }
         if let Some(confirmation) = self.state.as_ref().and_then(|s| s.confirmation) {
-            egui::Window::new("Stop sharing?")
+            egui::Window::new(tr("Stop sharing?"))
                 .collapsible(false)
                 .resizable(false)
                 .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
                 .show(&ctx, |ui| {
-                    ui.label("Unfinished transfers will be interrupted.");
+                    ui.label(tr("Unfinished transfers will be interrupted."));
                     ui.add_enabled_ui(self.pending.is_none(), |ui| {
                         ui.horizontal(|ui| {
-                            if ui.button("Keep sharing").clicked() {
+                            if ui.button(tr("Keep sharing")).clicked() {
                                 self.send(SessionCommand::CancelInterrupt);
                             }
-                            if ui.button(format!("Confirm {confirmation:?}")).clicked() {
+                            if ui
+                                .button(tr(if confirmation == share_host::Interrupt::Close {
+                                    "Close app"
+                                } else {
+                                    "Stop now"
+                                }))
+                                .clicked()
+                            {
                                 self.send(SessionCommand::ConfirmInterrupt);
                             }
                         });
@@ -447,7 +886,7 @@ impl App {
         }
         if let Some(url) = self.qr.clone() {
             let mut open = true;
-            egui::Window::new("QR code")
+            egui::Window::new(tr("QR code"))
                 .open(&mut open)
                 .collapsible(false)
                 .resizable(false)
@@ -459,12 +898,72 @@ impl App {
                 self.qr = None;
             }
         }
-        if self.picker.is_some() {
-            ctx.request_repaint_after(Duration::from_millis(100));
+        if self.picker.is_some() || cfg!(target_os = "android") {
+            ctx.request_repaint_after(Duration::from_millis(250));
+        }
+    }
+
+    fn tools_ui(&mut self, ui: &mut egui::Ui) {
+        if ui.button(tr("Home")).clicked() {
+            self.tools_page = false;
+        }
+        ui.heading(tr("Tools"));
+        ui.add(
+            egui::TextEdit::multiline(&mut self.shared_draft)
+                .interactive(!cfg!(target_os = "android"))
+                .desired_width(f32::INFINITY)
+                .desired_rows(5)
+                .hint_text(tr("Shared text")),
+        );
+        #[cfg(target_os = "android")]
+        if ui.button(tr("Edit text")).clicked() {
+            android::edit_text(&self.shared_draft);
+        }
+        let current = self.state.as_ref().and_then(|s| s.shared_text.clone());
+        ui.add_enabled_ui(self.pending.is_none(), |ui| {
+            ui.horizontal(|ui| {
+                if ui.button(tr("Refresh")).clicked() {
+                    if let Some(current) = &current {
+                        self.shared_draft = current.text.clone();
+                        self.shared_revision = Some(current.revision);
+                    }
+                }
+                if ui
+                    .add_enabled(
+                        self.shared_draft.len() <= 32 * 1024 && self.shared_revision.is_some(),
+                        egui::Button::new(tr("Send")),
+                    )
+                    .clicked()
+                {
+                    self.send(SessionCommand::PublishSharedText {
+                        text: self.shared_draft.clone(),
+                        expected_revision: self.shared_revision.unwrap(),
+                    });
+                }
+                if ui.button(tr("Copy")).clicked() {
+                    ui.ctx().copy_text(self.shared_draft.clone());
+                }
+            });
+        });
+        if let Some(problem) = self.state.as_ref().and_then(|s| s.tools_problem.as_ref()) {
+            ui.colored_label(Color32::from_rgb(164, 38, 44), problem);
+        }
+        if let Some(current) = current {
+            if current.text == self.shared_draft {
+                self.shared_revision = Some(current.revision);
+            } else if Some(current.revision) != self.shared_revision {
+                ui.label(tr("Shared text changed. Refresh before sending."));
+            }
+        }
+        ui.add_space(16.0);
+        ui.heading(tr("QR code"));
+        if self.shared_draft.len() <= 1024 && !self.shared_draft.is_empty() {
+            draw_qr(ui, &self.shared_draft, 200.0);
         }
     }
 }
 
+#[cfg(not(target_os = "android"))]
 fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
@@ -479,3 +978,19 @@ fn main() -> eframe::Result {
         Box::new(|cc| Ok(Box::new(App::new(cc)))),
     )
 }
+
+#[cfg(target_os = "android")]
+#[no_mangle]
+fn android_main(app: android_activity::AndroidApp) {
+    android::initialize(&app);
+    let options = eframe::NativeOptions {
+        android_app: Some(app),
+        renderer: eframe::Renderer::Glow,
+        ..Default::default()
+    };
+    let _ = eframe::run_native("inout", options, Box::new(|cc| Ok(Box::new(App::new(cc)))));
+}
+
+#[cfg(target_os = "android")]
+#[allow(dead_code)] // Binary stub; Android cdylib enters through android_main.
+fn main() {}

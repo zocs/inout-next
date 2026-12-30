@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add native desktop service status with event wakeups, Open/Stop/Quit menus and persisted closing-to-background. Validate Intel egui isolated-root transfers and tray controls. Isolate native menu classes while preserving dependency licenses.
+
+- Add egui ARM64 Android GameActivity, external-path grants/selection, foreground Open/Stop notifications and native input dialogs. Add native tools text/QR, private access records and persisted English/Chinese preferences. No new release is published until each renderer has the required four-platform package set.
+
 - Develop separate Slint/egui preview branches against the Tauri layout and FileInfra functional baseline. Share read-only selected-file commands, private activity snapshots and revision-checked native tools text; retain four-platform publication gates.
 
 - Remove BUILD-INFO.json release attachments. Keep detailed build metadata local; release notes and SHA256SUMS.txt describe distributed files.

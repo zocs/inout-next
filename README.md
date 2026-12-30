@@ -51,8 +51,8 @@ The default upload ceiling is **1 TiB**, configurable in CLI. Disk space and fil
 | Windows native trials | No WebView2; exact released-package Windows execution is unverified. |
 | Modern Linux | Current Tauri/egui builds reference GLIBC 2.39. |
 | Ubuntu 18.04 | Separate Slint AppImage or legacy CLI; Slint extraction-mode transfers passed in a matching container. |
-| macOS | Not notarized; Intel egui window launch/quit passed, sharing controls and ARM64 execution remain open. |
-| Android | Tauri ARM64 development-signed preview; physical grants/notification/tile/power checks remain open. egui Android integration is absent. |
+| macOS | Not notarized; Intel egui window launch/quit passed, current egui branch isolated-root sharing and tray controls pass; older macOS and ARM64 execution remain open. |
+| Android | Tauri ARM64 development-signed preview; physical grants/notification/tile/power checks remain open. The egui development branch has a native ARM64 Android adapter; no new four-platform release is published. |
 
 HTTP keys control access without encrypting files or credentials. Use a trusted network. Office/archive/HEIC preview is unavailable; other formats depend on browser codecs. See [platforms](docs/platforms.md).
 

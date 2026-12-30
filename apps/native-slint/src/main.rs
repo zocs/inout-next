@@ -104,6 +104,7 @@ fn remember(ui: &AppWindow, state: &ViewState, path: Option<&Path>) {
         network: ui.get_network(),
         access: Access::from_index(ui.get_access_index()),
         permissions: Some(ViewState::draft_permissions(ui)),
+        close_to_background: false,
     }
     .save(path);
 }

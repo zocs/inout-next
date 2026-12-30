@@ -11,7 +11,7 @@
 | CLI | Configuration and explicit service lifecycle |
 | Tauri | Native selection, isolated manager, tray and mobile lifecycle adapters |
 | Slint | Native trial widgets, bounded command bridge, preferences and diagnostics |
-| egui | Glow desktop comparison and session-only presentation |
+| egui | Glow Android/desktop comparison with validated preference persistence |
 | Vite + React | Static browser manager, module registry and accessible interaction |
 
 HTTP and UI never open user paths directly. Providers implement storage contracts; module availability and permissions are independent.
@@ -46,10 +46,12 @@ Files prefer7100; opt-in tools prefer7200. Actual ServiceLinks drive URLs. Tools
 
 Tauri desktop restricts host IPC to the main window and the isolated manager to its exact loopback origin. Tray state follows service transitions. Android fixes validated private resources before external selection, rechecks grants and owns foreground sharing/notification/tile lifecycle. iOS is foreground/private-storage only.
 
-Slint/egui native desktop widgets serve embedded pages to receiving browsers without bundling a browser engine. Fonts, graphics and dialogs remain system dependencies. egui Android application/storage/lifecycle adapters are absent.
+Slint/egui native desktop widgets serve embedded pages to receiving browsers without bundling a browser engine. Fonts, graphics and dialogs remain system dependencies. The egui Android adapter retains the host across Activity recreation, checks external-path grants and owns a foreground service with generation-checked Open/Stop notification actions. Shared-text and key editing use native Android input dialogs; direct egui IME composition is not yet accepted.
 
 ## Packaging and identity
 
 Display branding comes from product.json. Stable application/resource/upgrade values come from config/native-identity.json. macOS trial bundles preserve Inout Next.app and the existing identifier; keep trials separate from installed Tauri editions. No renderer change silently changes installation/signing identity.
 
 All future releases require Android, Windows, Linux and macOS applications in the same release. See [release policy](distribution/release-policy.md), [modules](modules.md), [API](../contracts/api-v1.md) and [platforms](platforms.md).
+
+Native desktop status menus use event wakeups so Open/Stop works while the window is minimized. Closing to background is an explicit persisted preference; Quit remains available. Linux uses session D-Bus/StatusNotifier. The vendored muda0.20 macOS class-name patch isolates tray classes from Slint’s muda0.19 native menus; upstream licenses are retained.
