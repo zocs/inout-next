@@ -18,7 +18,7 @@ Preferences save validated folder/port/language/theme/permission drafts, never k
 
 ## Android adapter
 
-Android uses NativeActivity/Skia with bottom Home/Settings navigation and shared semantic theme tokens. System Downloads is the first default; the paged picker selects folders or one file. External-path grants are checked before Start. Key/text/port editing uses native dialogs and preferences exclude keys. A retained host survives Home/Activity changes; foreground Open/Stop notifications use actual bound addresses and generation checks. Task removal/timeout stops owned sharing. Quick Settings tile, physical-device behavior, old Android and accessibility acceptance remain open.
+Android uses NativeActivity/Skia with bottom Home/Settings navigation and shared semantic theme tokens. System Downloads is the first default; the paged picker selects folders or one file. External-path grants are checked before Start. Key/text/port editing uses native dialogs and preferences exclude keys. A retained host survives Home/Activity changes; foreground Open/Stop notifications use actual bound addresses and generation checks. Task removal/timeout stops owned sharing. A Quick Settings tile stops active sharing; inactive/cold use opens explicit setup. Physical-device behavior, old Android and accessibility acceptance remain open.
 
 Build an unsigned ARM64 candidate with python3 scripts/build_native_android.py --client slint --sdk <SDK> --target-dir <cache> --output <output>. Align/sign using the established channel before distribution. No new release is available until the complete four-platform application set is ready.
 

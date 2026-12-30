@@ -39,3 +39,5 @@ Tauri supplies tools enablement, selected-file mode, tray/mobile lifecycle and h
 Android external-path grants adapt the filesystem provider, not SAF URIs. iOS scoped documents and archives/editor/search remain future modules. No dynamic third-party plugin ABI is promised.
 
 See [API](../contracts/api-v1.md), [architecture](architecture.md), [requirements](requirements.md) and [roadmap](../ROADMAP.md).
+
+Native picker enumeration is a private host/storage contract, with100 rows per page and a100000-entry scan ceiling. It does not expose an ambient HTTP browse route. Android dialogs display provider metadata; host admission revalidates selected paths. Native Quick Settings tiles stop active sharing or open explicit setup when inactive.

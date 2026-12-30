@@ -7,7 +7,7 @@ export component BrandActivation {
     in property <int> columns;
     in property <bool> available;
     out property <length> fallback-width: name-metric.preferred-width + 8px;
-    out property <length> content-height: root.columns > 0 ? 36px : max(36px, wrap-metric.preferred-height);
+    out property <length> content-height: root.columns > 0 ? 36px : min(56px, max(36px, wrap-metric.preferred-height));
     callback activated();
     wrap-metric := Text { visible: false; width: root.width; text: root.name; font-size: 21px; font-weight: 650; wrap: word-wrap; accessible-role: none; }
     name-metric := Text { visible: false; text: root.name; font-size: 21px; font-weight: 650; accessible-role: none; }
@@ -23,7 +23,7 @@ export component BrandActivation {
     VerticalLayout {
         alignment: center;
         if root.columns > 0: Wordmark { name: root.name; dots: root.dots; columns: root.columns; ink: Theme.accent; }
-        if root.columns == 0: Text { text: root.name; color: Theme.accent; font-size: 21px; font-weight: 650; wrap: word-wrap; accessible-role: none; }
+        if root.columns == 0: Text { height: root.content-height; overflow: elide; text: root.name; color: Theme.accent; font-size: 21px; font-weight: 650; wrap: word-wrap; accessible-role: none; }
     }
     TouchArea { enabled: root.available; mouse-cursor: pointer; clicked => { scope.focus(); root.activated(); } }
     scope := FocusScope {

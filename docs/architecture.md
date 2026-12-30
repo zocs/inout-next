@@ -60,3 +60,7 @@ Display branding comes from product.json. Stable application/resource/upgrade va
 All future releases require Android, Windows, Linux and macOS applications in the same release. See [release policy](distribution/release-policy.md), [modules](modules.md), [API](../contracts/api-v1.md) and [platforms](platforms.md).
 
 Native desktop status menus use event wakeups so Open/Stop works while the window is minimized. Closing to background is an explicit persisted preference; Quit remains available. Linux uses session D-Bus/StatusNotifier. The vendored muda0.20 macOS class-name patch isolates tray classes from Slint’s muda0.19 native menus; upstream licenses are retained.
+
+Android directory/file dialogs call a private JNI host operation backed by the storage selection browser. The Activity never enumerates or validates user paths directly. Pages are bounded and exclude symlinks; actual Start revalidates through the storage provider. Quick Settings controls use the retained private host state and generation-checked Stop.
+
+Native views retain only the latest private snapshot while backgrounded. State updates do not form an unbounded queue during long transfers; command completion and confirmation remain serialized by the host.

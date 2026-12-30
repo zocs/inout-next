@@ -1,7 +1,9 @@
 mod capabilities;
+mod native_selection;
 mod network;
 mod permissions;
 mod session;
+pub use native_selection::{native_selection_page, NativeSelectionEntry, NativeSelectionPage};
 pub use network::{LinkKind, ShareEndpoint};
 pub use permissions::SharingPermissions;
 pub use session::{

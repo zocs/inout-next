@@ -53,3 +53,5 @@ The Slint development branch now adds Home/Settings, file selection, individual 
 [iOS](distribution/apple-preview.md) is an additional foreground/unsigned build target, not part of the four-platform minimum. [CLI](../README.md) suits headless/script use and does not replace an application package.
 
 The current egui Intel macOS development build validates isolated-root sharing, upload/download/range, background retention, native tray Open/Stop and confirmed cleanup. Older macOS, ARM64 execution and installation/signing remain separate.
+
+Native Android directory/file selection now delegates to the private storage browser. Quick Settings Stop/setup, storage revocation and the final exact-source APK require target regression before publication.

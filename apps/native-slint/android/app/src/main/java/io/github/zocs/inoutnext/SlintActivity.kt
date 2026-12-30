@@ -9,7 +9,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.Settings
-import java.io.File
 import java.util.concurrent.Executors
 import android.widget.EditText
 import android.text.InputType
@@ -41,6 +40,25 @@ class SlintActivity : NativeActivity() {
         AlertDialog.Builder(this).setTitle("File port").setView(input).setPositiveButton("Done") { _, _ -> editedPort = input.text.toString() }.setNegativeButton("Cancel", null).show()
     }; return "" }
     fun takePort(): String = editedPort?.let { editedPort = null; org.json.JSONObject().put("text", it).toString() } ?: ""
+    @Volatile private var appearance = ""
+    fun systemAppearance(): String = if (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES) "dark" else "light"
+    @Suppress("DEPRECATION")
+    fun setAppearance(value: String): String {
+        if (appearance == value) return ""
+        appearance = value
+        runOnUiThread {
+            val dark = value == "dark"
+            window.statusBarColor = if (dark) android.graphics.Color.rgb(22,22,23) else android.graphics.Color.rgb(242,242,247)
+            window.navigationBarColor = if (dark) android.graphics.Color.rgb(22,22,23) else android.graphics.Color.rgb(242,242,247)
+            if (Build.VERSION.SDK_INT >= 30) {
+                val flags = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+                window.insetsController?.setSystemBarsAppearance(if (dark) 0 else flags, flags)
+            } else {
+                    val flags = android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                    window.decorView.systemUiVisibility = if (dark) window.decorView.systemUiVisibility and flags.inv() else window.decorView.systemUiVisibility or flags
+            }
+        }; return ""
+    }
     private fun granted() = if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager()
         else checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
     private fun requestGrant() { runOnUiThread {
@@ -58,37 +76,38 @@ class SlintActivity : NativeActivity() {
     fun takeStop(): String = ""
     fun chooseFolder(): String {
         if (!granted()) { requestGrant(); return "Allow file access, then choose the folder again." }
-        showFolder(File(initialFolder())); return ""
+        showFolder(initialFolder()); return ""
     }
     fun chooseFiles(): String {
         if (!granted()) { requestGrant(); return "Allow file access, then choose files again." }
-        showFolder(File(initialFolder()), files = true); return ""
+        showFolder(initialFolder(), files = true); return ""
     }
     fun takeFiles(): String { val result = selectedFiles ?: return ""; selectedFiles = null; return result }
-    private fun showFolder(folder: File, files: Boolean = false, page: Int = 0) { worker.execute {
-        val current = try { folder.canonicalFile } catch (_: Exception) { return@execute }
-        val entries = try { current.listFiles()?.filter { !it.name.startsWith(".") && (it.isDirectory || files && it.isFile) }?.sortedWith(compareBy<File> { !it.isDirectory }.thenBy { it.name.lowercase() }) } catch (_: SecurityException) { null }
+    private external fun browseNative(path: String, files: Boolean, page: Int): String
+    private fun showFolder(folder: String, files: Boolean = false, page: Int = 0) { worker.execute {
+        if (!granted()) { requestGrant(); return@execute }
+        val listing = try { org.json.JSONObject(browseNative(folder, files, page)) } catch (_: RuntimeException) { null }
         runOnUiThread {
             if (isFinishing || isDestroyed) return@runOnUiThread
-            if (entries == null || !granted()) { AlertDialog.Builder(this).setMessage("Folder unavailable. Check file access permission.").setPositiveButton("OK", null).show(); return@runOnUiThread }
-            val size = 100
-            val offset = page * size
-            val children = entries.drop(offset).take(size)
-            val labels = children.map { (if (it.isDirectory) "▸ " else "") + it.name }.toMutableList()
+            if (listing == null || listing.has("error") || !granted()) { AlertDialog.Builder(this).setMessage("Folder unavailable. Check file access permission.").setPositiveButton("OK", null).show(); return@runOnUiThread }
+            val current = listing.getString("path")
+            val rows = listing.getJSONArray("entries")
+            val children = (0 until rows.length()).map { rows.getJSONObject(it) }
+            val labels = children.map { (if (it.getBoolean("directory")) "▸ " else "") + it.getString("name") }.toMutableList()
             if (page > 0) labels.add("Previous page")
-            if (offset + size < entries.size) labels.add("Next page")
-            val dialog = AlertDialog.Builder(this).setTitle(current.path)
+            if (listing.getBoolean("next")) labels.add("Next page")
+            val dialog = AlertDialog.Builder(this).setTitle(current)
                 .setItems(labels.toTypedArray()) { _, index ->
                     if (index < children.size) {
                         val child = children[index]
-                        if (child.isDirectory) showFolder(child, files)
-                        else selectedFiles = org.json.JSONArray(listOf(child.path)).toString()
+                        if (child.getBoolean("directory")) showFolder(child.getString("path"), files)
+                        else if (granted()) selectedFiles = org.json.JSONArray(listOf(child.getString("path"))).toString()
                     } else if (page > 0 && index == children.size) showFolder(current, files, page - 1)
                     else showFolder(current, files, page + 1)
                 }
-                .setNeutralButton("Up") { _, _ -> current.parentFile?.let { showFolder(it, files) } }
+                .setNeutralButton("Up") { _, _ -> listing.optString("parent").takeIf { it.isNotEmpty() && it != "null" }?.let { showFolder(it, files) } }
                 .setNegativeButton("Cancel", null)
-            if (!files) dialog.setPositiveButton("Use this folder") { _, _ -> if (granted()) selection = current.path }
+            if (!files) dialog.setPositiveButton("Use this folder") { _, _ -> if (granted()) selection = current }
             dialog.show()
         }
     } }
@@ -98,8 +117,7 @@ class SlintActivity : NativeActivity() {
     }
     fun prepareSharing(path: String): String {
         if (!granted()) { requestGrant(); return "Allow file access in Android settings before starting." }
-        val folder = try { File(path).canonicalFile } catch (_: Exception) { return "Choose an available folder." }
-        if (!folder.isDirectory || !folder.canRead()) return "Choose a readable folder."
+        if (path.isEmpty()) return "Choose a folder."
         sessionGeneration += 1
         runOnUiThread {
             if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)

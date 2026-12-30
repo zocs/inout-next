@@ -6,19 +6,14 @@ use crate::{
     preferences::Preferences,
     presentation::{Access, Locale},
     qr::Symbol,
+    updates::Latest,
     web,
 };
 use share_host::{
     HostController, SessionCommand, SessionSnapshot, SharingPermissions, StartOptions,
 };
 use slint::{ComponentHandle, ModelRc, VecModel};
-use std::{
-    cell::RefCell,
-    path::PathBuf,
-    rc::Rc,
-    sync::{mpsc, Arc},
-    time::Duration,
-};
+use std::{cell::RefCell, path::PathBuf, rc::Rc, sync::Arc, time::Duration};
 slint::include_modules!();
 
 struct Controller {
@@ -58,6 +53,9 @@ fn qr_image(text: &str) -> slint::Image {
 }
 fn labels(ui: &MobileWindow) {
     i18n::set_language(ui.get_locale() as usize);
+    ui.set_appearance_labels(strings(
+        ["System", "Light", "Dark"].map(|label| i18n::text(label).to_owned()),
+    ));
     ui.set_labels(strings(
         [
             "Home",
@@ -170,12 +168,25 @@ impl Controller {
         ui.set_running(state.host.running);
         ui.set_confirming(state.confirmation.is_some());
         ui.set_busy(self.pending.is_some() || state.confirmation.is_some());
-        ui.set_read_only_files(!self.files.is_empty());
+        ui.set_read_only_files(
+            !self.files.is_empty() || state.host.running && !state.host.selected_files.is_empty(),
+        );
+        let names = if state.host.running {
+            state.host.selected_files.clone()
+        } else {
+            self.files
+                .iter()
+                .filter_map(|path| path.file_name())
+                .map(|name| name.to_string_lossy().into_owned())
+                .take(5)
+                .collect()
+        };
         ui.set_selected_label(
             format!(
-                "{} {}",
-                self.files.len(),
-                i18n::text("files selected (read-only)")
+                "{} {}\n{}",
+                names.len(),
+                i18n::text("files selected (read-only)"),
+                names.join("\n")
             )
             .into(),
         );
@@ -251,13 +262,13 @@ fn android_main(app: slint::android::AndroidApp) {
     let Ok(ui) = MobileWindow::new() else {
         return;
     };
-    let (sender, receiver) = mpsc::channel::<BridgeUpdate>();
+    let updates = Arc::new(Latest::<BridgeUpdate>::default());
     let Some(bundle) = web::bundle() else {
         return;
     };
     let bridge = platform::bridge(
         HostController::new_embedded(bundle).with_live_permissions(),
-        sender,
+        updates.clone(),
     );
     let path = platform::settings_path();
     let saved = path.as_deref().map(Preferences::load).unwrap_or_default();
@@ -293,6 +304,12 @@ fn android_main(app: slint::android::AndroidApp) {
         path,
         saved,
     }));
+    ui.set_system_dark(
+        platform::call_text("systemAppearance", None)
+            .ok()
+            .as_deref()
+            == Some("dark"),
+    );
     labels(&ui);
     let weak = ui.as_weak();
     ui.on_select_folder(move || {
@@ -500,6 +517,14 @@ fn android_main(app: slint::android::AndroidApp) {
                 labels(&ui);
                 changed = true;
             }
+            ui.set_system_dark(
+                platform::call_text("systemAppearance", None)
+                    .ok()
+                    .as_deref()
+                    == Some("dark"),
+            );
+            let dark = ui.get_appearance() == 2 || ui.get_appearance() == 0 && ui.get_system_dark();
+            let _ = platform::call_text("setAppearance", Some(if dark { "dark" } else { "light" }));
             ui.global::<Theme>().set_appearance(ui.get_appearance());
             if let Some(folder) = platform::take_folder() {
                 ui.set_folder(folder.into());
@@ -532,7 +557,7 @@ fn android_main(app: slint::android::AndroidApp) {
                 }
                 .into(),
             );
-            while let Ok(update) = receiver.try_recv() {
+            if let Some(update) = updates.take() {
                 if c.pending.is_some_and(|id| update.completed_command >= id) {
                     c.pending = None;
                 }

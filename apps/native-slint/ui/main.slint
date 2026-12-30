@@ -1,5 +1,5 @@
 import { ScrollView } from "std-widgets.slint";
-import { ActionButton, ButtonKind, Select } from "controls.slint";
+import { ActionButton, ButtonKind, Select, Toggle } from "controls.slint";
 import { Theme, Body, Hint, Heading } from "theme.slint";
 import { MatrixDot, Wordmark } from "wordmark.slint";
 import { Labels, Tr } from "text.slint";
@@ -10,7 +10,7 @@ import { TransferRow, Transfers } from "transfers.slint";
 import { BrandActivation } from "brand-activation.slint";
 import { DiagnosticsPanel } from "diagnostics.slint";
 import { AboutCard } from "about.slint";
-import { CheckBox, TextEdit } from "std-widgets.slint";
+import { TextEdit } from "std-widgets.slint";
 export { Theme, Tr, MatrixDot, Labels, TransferRow, EndpointRow, PermissionChip, CodeModule }
 
 export component AppWindow inherits Window {
@@ -96,7 +96,7 @@ export component AppWindow inherits Window {
     in-out property <float> opening-opacity: 1;
     private property <bool> about-visible;
     private property <length> brand-width: root.wordmark-columns > 0 ? root.wordmark-columns * 3.5px + 8px : brand.fallback-width;
-    private property <bool> header-wrap: false;
+    private property <bool> header-wrap: root.brand-width + header-controls.min-width + 64px > root.width;
     private property <bool> motion-reduced: Theme.reduce-motion;
     changed motion-reduced => { if root.motion-reduced { arrival-timer.stop(); root.connection-arrival = 1; } }
     out property <bool> interaction-blocked: root.confirming || root.about-visible || root.qr-visible;
@@ -254,7 +254,7 @@ export component AppWindow inherits Window {
                     enabled: root.choices-enabled;
                     selected(index) => { root.appearance-selected(index); }
                 }
-                if root.status-available : CheckBox { text: root.locale-index == 0 ? "Close to background" : "关闭时转入后台"; checked <=> root.close-to-background; enabled: root.choices-enabled; toggled => { root.background-mode-changed(); } }
+                if root.status-available : Toggle { text: root.locale-index == 0 ? "Close to background" : "关闭时转入后台"; checked <=> root.close-to-background; enabled: root.choices-enabled; toggled(value) => { root.background-mode-changed(); } }
                 }
                 Rectangle { height: 1px; background: Theme.border; }
                 Heading { text: Tr.l.about; }

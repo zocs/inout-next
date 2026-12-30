@@ -590,7 +590,7 @@ fn accepted_start_motion_is_single_and_reduced_motion_never_delays_authority() {
 }
 
 #[test]
-fn long_fallback_name_uses_second_header_row_and_retains_full_accessible_value() {
+fn long_fallback_name_wraps_header_and_keeps_settings_usable() {
     let (ui, mut state) = fixture();
     let name = "共享资料夹 — An intentionally long application name";
     ui.set_product_name(name.into());
@@ -601,10 +601,16 @@ fn long_fallback_name_uses_second_header_row_and_retains_full_accessible_value()
         brand.accessible_string_property(Property::Label).unwrap(),
         name
     );
-    let language = control(&ui, AccessibleRole::Combobox, "Language");
-    let p = language.map_to_native_window(language.geometry().center());
+    let settings = control(&ui, AccessibleRole::Button, "Settings");
+    let p = settings.map_to_native_window(settings.geometry().center());
     assert!(p.y > 60. && p.y < 180.);
+    activate(&ui, "Settings");
+    settle();
+    let language = control(&ui, AccessibleRole::Combobox, "Language");
+    assert!(language.map_to_native_window(language.geometry().center()).y > p.y);
     assert_eq!(language.geometry().size.height, 40.);
+    activate(&ui, "Sharing");
+    settle();
     let start = control(&ui, AccessibleRole::Button, "Start sharing");
     let p = start.map_to_native_window(start.geometry().center());
     let preset = control(&ui, AccessibleRole::RadioButton, "Allow file management");

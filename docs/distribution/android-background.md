@@ -14,7 +14,7 @@ The Quick Settings tile can stop an active listener or restart retained confirme
 
 The Slint development branch adds a native ARM64 Android adapter: bottom navigation, system directory/file selection, text tools and a retained foreground host with Open/Stop notifications. No new four-platform release is published; physical-device, desktop tray and full platform acceptance remain open.
 
-NativeActivity supplies platform dialogs and the Rust host owns storage/permissions. Cold process restart opens setup rather than silently restarting. Quick Settings tile and physical-device battery/timeout acceptance remain open.
+NativeActivity supplies platform dialogs and the Rust host owns storage/permissions. Cold process restart opens setup rather than silently restarting. The native tile stops active sharing; inactive/cold use opens setup. Physical-device battery/timeout acceptance remains open.
 
 ## Platform limits
 

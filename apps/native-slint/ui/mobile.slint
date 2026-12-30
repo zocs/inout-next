@@ -1,4 +1,4 @@
-import { ScrollView, CheckBox, ComboBox, AboutSlint } from "std-widgets.slint";
+import { ScrollView, CheckBox, ComboBox, AboutSlint, Palette } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 export { Theme }
 
@@ -25,15 +25,21 @@ component MobileButton inherits Rectangle {
 component SectionLabel inherits Text { vertical-stretch: 0; min-height: 28px; max-height: 28px; font-size: 20px; font-weight: 600; color: Theme.ink; }
 
 export component MobileWindow inherits Window {
-    title: "inout";
+    title: root.product-name;
     background: Theme.paper;
     default-font-size: 16px;
     default-font-family: "sans-serif";
     in property <string> product-name;
     in property <[string]> labels;
+    in property <[string]> appearance-labels;
     in-out property <int> page;
     in-out property <int> locale;
     in-out property <int> appearance: 1;
+    in property <bool> system-dark;
+    function apply-appearance() { Palette.color-scheme = root.appearance == 2 || (root.appearance == 0 && root.system-dark) ? ColorScheme.dark : ColorScheme.light; }
+    init => { root.apply-appearance(); }
+    changed appearance => { root.apply-appearance(); }
+    changed system-dark => { root.apply-appearance(); }
     in-out property <string> folder;
     in property <string> selected-label;
     in property <[string]> shortcuts;
@@ -88,7 +94,7 @@ export component MobileWindow inherits Window {
             VerticalLayout { alignment: start; spacing: 12px;
                 if root.page == 0 : VerticalLayout { alignment: start; spacing: 12px;
                     SectionLabel { text: root.labels[2]; }
-                    Text { vertical-stretch: 0; text: root.folder; wrap: word-wrap; color: Theme.ink; }
+                    if !root.read-only-files : Text { vertical-stretch: 0; text: root.folder; wrap: word-wrap; color: Theme.ink; }
                     if !root.running : HorizontalLayout { spacing: 8px;
                         MobileButton { text: root.labels[3]; enabled: !root.running && !root.busy; clicked => { root.select-folder(); } }
                         MobileButton { text: root.labels[4]; enabled: !root.running && !root.busy; clicked => { root.select-files(); } }
@@ -102,11 +108,11 @@ export component MobileWindow inherits Window {
                     }
                     if !root.running : SectionLabel { text: root.labels[6]; }
                     if root.running && !root.read-only-files : MobileButton { text: root.labels[6]; clicked => { root.permissions-open = !root.permissions-open; } }
-                    if !root.running || root.permissions-open : HorizontalLayout {
+                    if !root.read-only-files && (!root.running || root.permissions-open) : HorizontalLayout {
                         CheckBox { text: root.labels[7]; checked <=> root.upload; enabled: !root.busy && !root.read-only-files; }
                         CheckBox { text: root.labels[8]; checked <=> root.manage; enabled: !root.busy && !root.read-only-files; }
                     }
-                    if !root.running || root.permissions-open : HorizontalLayout {
+                    if !root.read-only-files && (!root.running || root.permissions-open) : HorizontalLayout {
                         CheckBox { text: root.labels[9]; checked <=> root.rename; enabled: !root.busy && !root.read-only-files; }
                         CheckBox { text: root.labels[10]; checked <=> root.delete; enabled: !root.busy && !root.read-only-files; }
                     }
@@ -151,7 +157,7 @@ export component MobileWindow inherits Window {
                 if root.page == 1 : VerticalLayout { alignment: start; spacing: 14px;
                     SectionLabel { text: root.labels[1]; }
                     ComboBox { model: ["English", "简体中文", "繁體中文"]; current-index <=> root.locale; }
-                    ComboBox { model: ["System", "Light", "Dark"]; current-index <=> root.appearance; }
+                    ComboBox { model: root.appearance-labels; current-index <=> root.appearance; }
                     MobileButton { text: root.labels[24] + " " + root.port; enabled: !root.running && !root.busy; clicked => { root.edit-port(); } }
                     SectionLabel { text: root.labels[25]; }
                     Text { vertical-stretch: 0; text: root.labels[26]; wrap: word-wrap; color: Theme.ink; }

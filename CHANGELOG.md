@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Route Android directory/file enumeration through a private host/storage interface, with bounded pages and symlink exclusion. Add native Quick Settings Stop/setup tiles and the shared notification icon.
+
 - Add native desktop service status with event wakeups, Open/Stop/Quit menus and persisted closing-to-background. Validate Intel egui isolated-root transfers and tray controls. Isolate native menu classes while preserving dependency licenses.
 
 - Add Slint ARM64 Android NativeActivity, bottom Home/Settings navigation, external-path grants, paged file/folder selection, native text/key/port input and foreground notification ownership. Add macOS application packaging and shared modern/legacy AppImage packaging. Publication still requires all four platforms.
