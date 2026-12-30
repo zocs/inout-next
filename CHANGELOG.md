@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Develop separate Slint/egui preview branches against the Tauri layout and FileInfra functional baseline. Share read-only selected-file commands, private activity snapshots and revision-checked native tools text; retain four-platform publication gates.
+
 - Remove BUILD-INFO.json release attachments. Keep detailed build metadata local; release notes and SHA256SUMS.txt describe distributed files.
 
 - Standardize README, public documentation and release notes around usage, packages, validation and limitations.

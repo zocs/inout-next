@@ -125,6 +125,24 @@ async fn selected_files_session_is_read_only_and_private_activity_survives_stop(
 }
 
 #[tokio::test]
+async fn native_shared_text_respects_revision_confirmation_and_stop() {
+    let mut fixture = Fixture::new().await;
+    fixture.session.apply(SessionCommand::Start(StartOptions { tools: true, tools_port: Some(0), ..Default::default() })).await;
+    assert_eq!(fixture.session.snapshot().shared_text.unwrap().revision, 0);
+    fixture.session.apply(SessionCommand::PublishSharedText { text: "first".into(), expected_revision: 0 }).await;
+    assert_eq!(fixture.session.snapshot().shared_text.unwrap().text, "first");
+    fixture.session.apply(SessionCommand::PublishSharedText { text: "stale".into(), expected_revision: 0 }).await;
+    let stale = fixture.session.snapshot();
+    assert!(stale.tools_problem.is_some());
+    assert_eq!(stale.shared_text.unwrap().text, "first");
+    fixture.session.apply(SessionCommand::RequestStop).await;
+    fixture.session.apply(SessionCommand::PublishSharedText { text: "blocked".into(), expected_revision: 1 }).await;
+    assert_eq!(fixture.session.snapshot().shared_text.unwrap().text, "first");
+    fixture.session.apply(SessionCommand::ConfirmInterrupt).await;
+    assert!(fixture.session.snapshot().shared_text.is_none());
+}
+
+#[tokio::test]
 async fn requesting_stop_and_canceling_keep_a_paused_upload_admitted_until_publication() {
     let mut fixture = Fixture::new().await;
     let url = fixture.start().await;

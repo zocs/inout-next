@@ -18,6 +18,8 @@ HTTP and UI never open user paths directly. Providers implement storage contract
 
 ## Service ownership
 
+Native branch sessions expose bounded private access records and optional shared text snapshots. File selection and shared-text publication are serialized host commands. A pending interruption blocks new selection/publication; text updates require the observed revision. The desktop bridge samples private activity once per second without introducing an HTTP history API.
+
 The host serializes selection/start/stop and exposes snapshots without keys. Checked live permission updates use a policy revision. New admissions use accepted policy; admitted work retains its starting policy. Stop owns request cancellation, provider cleanup, diagnostics and listener release.
 
 Transfer receipts and private access observations are bounded process-local records. Stop retains the last snapshot; a new session resets it. No durable resume/history protocol is implemented.

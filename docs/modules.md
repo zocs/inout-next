@@ -2,6 +2,8 @@
 
 ## Contracts
 
+Native preview branches share host-only selected-file Start commands, bounded access snapshots and revision-checked shared text. Selected files remain read-only and exclude siblings. Shared text follows module availability, interruption guards and Stop cleanup; no new guest history route is added.
+
 - Domain manifests declare identifiers, dependencies and capabilities.
 - Storage providers own user-file access, containment, staging and publication.
 - HTTP modules enforce authorization/permissions/limits on every applicable route.

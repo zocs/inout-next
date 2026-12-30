@@ -30,6 +30,7 @@ pub enum SessionCommand {
         permissions: SharingPermissions,
     },
     StartWithFiles { files: Vec<PathBuf>, options: StartOptions },
+    PublishSharedText { text: String, expected_revision: u64 },
     UpdatePermissions {
         expected_revision: u64,
         permissions: SharingPermissions,
@@ -107,6 +108,8 @@ pub struct SessionSnapshot {
     pub transfers: TransferSnapshot,
     /// Bounded host-only HTTP observations; never exposed by a guest API.
     pub access: Vec<share_http::AccessRecord>,
+    pub shared_text: Option<share_http::SharedText>,
+    pub tools_problem: Option<String>,
     pub confirmation: Option<Interrupt>,
     pub exit_ready: bool,
     pub problem: Option<SessionProblem>,
@@ -159,6 +162,8 @@ impl HostSession {
                 endpoints: Vec::new(),
                 transfers: TransferSnapshot::default(),
                 access: Vec::new(),
+                shared_text: None,
+                tools_problem: None,
                 confirmation: None,
                 exit_ready: false,
                 problem: None,
@@ -186,6 +191,8 @@ impl HostSession {
         self.state.policy = self.host.policy_status().await;
         self.state.endpoints = self.host.endpoints().await;
         self.state.access = self.host.activity().await.0;
+        self.state.shared_text = self.host.shared_text().await.ok();
+        if !self.state.host.running { self.state.tools_problem = None; }
         if self.state.host.running && self.transfers.is_none() {
             self.transfers = self.host.transfer_control().await;
         }
@@ -211,7 +218,7 @@ impl HostSession {
         // A queued policy edit cannot change even the view snapshot while an
         // interruption is awaiting confirmation.
         if self.state.confirmation.is_some()
-            && matches!(command, SessionCommand::UpdatePermissions { .. })
+            && matches!(command, SessionCommand::UpdatePermissions { .. } | SessionCommand::PublishSharedText { .. })
         {
             return;
         }
@@ -249,6 +256,10 @@ impl HostSession {
             detail,
         };
         let problem = match command {
+            SessionCommand::PublishSharedText { text, expected_revision } => {
+                self.state.tools_problem = self.host.publish_text(text, expected_revision).await.err();
+                None
+            }
             SessionCommand::SelectRoot(root) => {
                 Some(self.host.select_root(root).await.err().map(folder))
             }
