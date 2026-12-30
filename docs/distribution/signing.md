@@ -1,11 +1,8 @@
 # Signing and application identity
 
-## Current release: 0.1.1
+## Distribution status
 
-[0.1.1](0.1.1.md) is the first regular release of the independent Rust service, static Vite + React manager and Tauri desktop/mobile hosts. It integrates the renderer-free share-host controller, compressed resources, bounded previews and storage cancellation ownership while retaining native directory memory, LAN/QR and Android external-folder/background behavior. Slint remains an opt-in trial. Installation/upgrades, signing, physical devices and stores are separate from compilation and runtime checks.
-
-Preview.6 source fixes Unix large-folder startup, moves initialization off the runtime thread, remembers native folder choices and defaults desktop sharing to LAN/QR. Android adds user-initiated external folder authorization and native selection; build100008. Ubuntu18.04/glibc2.27 service compatibility is verified separately from Tauri/WebKitGTK desktop support. See [preview.6](preview-0.1.1-6.md) for per-platform packages, signing and runtime limits.
-
+The latest stable release is0.1.1;0.1.2 previews retain separate package/runtime scopes. Android preview APKs use development signing; native desktop trials are unsigned/not notarized. Future releases require Android, Windows, Linux and macOS application packages in the same release. Direct distribution is not store acceptance. See [platforms](../platforms.md) and [release policy](release-policy.md).
 
 Checked against the linked official guidance on 2026-11-15. The repository is `inout-next`; the application's display name is **inout**. Display names, installation IDs and signing identities have separate roles.
 

@@ -1,70 +1,53 @@
 # Architecture
 
-macOS egui packaging wraps the native executable in the stable Inout Next.app identity, with product display metadata, icon and licences. The unsigned trial remains separate from installed Tauri editions. Android native activity/storage/lifecycle adaptation is required to complete the four-platform minimum; desktop bridge reuse does not provide those adapters.
+## Components
 
-The egui/eframe comparison uses native Glow widgets and the existing share-host service. It temporarily references renderer-free bridge/resource/folder/QR modules from share-native-slint with toolkit features disabled. Host snapshots drive UI, commands remain bounded and live Apply uses revisions. User paths are handed to host/storage, never opened by the view. A shared support module is a later maintenance step.
-
-## Native trial distribution
-
-Slint trial packages embed only static browser assets, not a browser engine. The sharing desktop uses native widgets; receiving devices render the HTTP manager in their own browsers. Windows x86/x64 ZIPs require no WebView2. The separate legacy AppImage uses an Ubuntu 18.04-built executable, checks the highest GLIBC symbol against 2.27 and uses a checksum-pinned static Type 2 runtime with gzip SquashFS. Desktop fonts, graphics drivers and portal services remain system dependencies. egui/eframe comparison must reuse share-host and storage interfaces; it has not been implemented or adopted.
-
-## Native workflow and optional tools
-
-The 0.1.2 native host keeps Home and Settings separate. Storage resolves system directories and owns selected-file providers. SelectedFilesStore maps exact names to retained parent capabilities, rejects duplicates/symlinks and all mutation methods, and never lists sibling files. The host registers only files for this mode, plus explicitly enabled tools; HTTP cannot select ambient paths. Folder preferences remain durable, while file selections are session-only.
-
-AccessControl retains 200 route/status/IP records without queries, headers or credentials. TransferControl retains existing bounded progress and receipts. Host-owned activity IPC exposes observations to the main window only; no guest history API exists. Starting a new listener resets history, while Stop retains the last access/transfer snapshot.
-
-ToolsModule is opt-in. ToolsControl owns at most 32 KiB of session text, expected revision and update time; its mounted GET/PUT routes use the same authentication and mutation-origin checks as file APIs. Text never enters files or logs and is discarded at Stop. QR generation and SVG serialization run locally in React; generated geometry contains no unescaped input markup.
-
-Desktop tray updates are published directly at Start/Stop and manager close, independently of renderer polling. Only the close-to-tray preference is persisted by storage; language/theme remain UI preferences and keys remain memory-only. Android notification ownership remains native; its tile restarts only retained, confirmed parameters after grant recheck, or opens setup after a cold launch.
-
-[0.1.1](distribution/0.1.1.md) integrates the independent Rust service, static Vite + React browser manager, renderer-free host and transitional Tauri desktop/mobile compositions. Slint remains an optional desktop trial.
-
-## Layers
-
-| Layer | Responsibility |
+| Component | Responsibility |
 | --- | --- |
-| share-domain | Relative paths, products, permissions and module registry |
-| share-storage | Capability filesystem provider, containment, safe publication, owned blocking I/O and resource isolation |
-| share-http | Registered API routes, authorization/admission, streaming, transfer observations and immutable web resources |
-| share-host | Renderer-free controller/session, policies, diagnostic ownership and labelled endpoints |
-| CLI | Configuration and explicit server start/stop |
-| Tauri | Native picker, isolated manager, platform lifecycle and Android bridge |
-| Slint trial | Native rendering and bounded command bridge, independent permission drafts, preferences and diagnostics |
-| Vite + React | Prerendered static manager, hydration, registered UI modules and accessible interaction |
+| share-domain | Relative paths, permissions, products and module registry |
+| share-storage | Capability providers, containment, staging/publication, resource isolation and owned blocking I/O |
+| share-http | Registered API routes, authorization, admission, streaming and observations |
+| share-host | Renderer-independent controller/session, policies, endpoints and diagnostic ownership |
+| CLI | Configuration and explicit service lifecycle |
+| Tauri | Native selection, isolated manager, tray and mobile lifecycle adapters |
+| Slint | Native trial widgets, bounded command bridge, preferences and diagnostics |
+| egui | Glow desktop comparison and session-only presentation |
+| Vite + React | Static browser manager, module registry and accessible interaction |
 
-HTTP modules and UI do not open user host paths. Providers implement the storage interface; availability and permissions remain separate. Disabled features mount no routes. Native IPC is restricted to the main host window, while the manager stays on its exact running loopback origin.
+HTTP and UI never open user paths directly. Providers implement storage contracts; module availability and permissions are independent.
 
-## Lifecycle and policy
+## Service ownership
 
-Host transitions serialize selection/start/stop. Selected roots are validated and remembered without automatic restart. Tauri/CLI use bounded consecutive-port fallback; the structured Slint checked-start API reports a requested-port conflict. Active settings contain actual port and policy without returning keys. Runtime providers/router preparation and selection/save use blocking workers.
+The host serializes selection/start/stop and exposes snapshots without keys. Checked live permission updates use a policy revision. New admissions use accepted policy; admitted work retains its starting policy. Stop owns request cancellation, provider cleanup, diagnostics and listener release.
 
-The controller supplies fixed listener/module availability and revision-checked independent permissions. Live updates affect new admissions; admitted bodies/provider work retain their original policy. Stop owns cancellation and diagnostics cleanup, drains requests within the configured deadline and releases the listener. Transfer observations remain bounded process-local state rather than durable resumable protocols.
+Transfer receipts and private access observations are bounded process-local records. Stop retains the last snapshot; a new session resets it. No durable resume/history protocol is implemented.
 
-## Files and public resources
+The egui trial temporarily imports renderer-free bridge/resource/folder/QR support from share-native-slint with default toolkit features disabled. Its dependency graph contains no Slint renderer. Move shared support into an independent module before maintaining multiple production clients.
 
-Uploads and copies stage before exclusive collision-safe publication. Owned blocking operations and ancestor reservations survive cancellation until underlying work completes. Root containment, protected staging objects, symlink rejection and transfer limits apply server-side.
+## Files and resources
 
-Directory-backed public pages are snapshotted only after isolation. Unix uses singly linked public files rather than scanning unrelated shared entries. Linux/Android additionally compare mount origins from live capability handles; ambiguous topology fails closed. Windows retains bounded identity enumeration. Embedded web bundles bypass ambient resource directories while retaining bounded validation.
+Uploads/copies use unpublished staging followed by exclusive publication. Blocking jobs and ancestor reservations remain owned through cancellation. Containment, protected staging objects, symlink rejection and limits apply server-side.
 
-HTTP caches bounded gzip/deflate variants and validators at bundle construction. Encoding negotiation, conditional requests, HEAD and range/content behavior use explicit contracts. Public pages remain outside the shared namespace. Static export and packaged-resource checks reject stale or altered generated files.
+Directory-backed public pages become isolated immutable snapshots. Unix avoids unrelated shared-tree scans; Linux/Android verify live mount origins. Embedded bundles require bounded validation but no ambient resource directory. Cached compression/validators belong to public resources, not user storage.
 
-## Browser and native boundary
+SelectedFilesStore maps exact names to retained parent capabilities, rejects duplicates and mutations, and does not list sibling files.
 
-Vite builds React into index.html and _next, prerenders startup/metadata and hydrates the same tree. No production Node server runs. Native host code loads only at recognized native/development origins; ordinary HTTP managers do not gain native controls from injected IPC alone. Diagnostics chunks and invalid replies expose recovery without losing sharing controls.
+## HTTP and browser boundary
 
-Listings, operations and upload receipts must match requested destinations and required metadata. Feature registry and server capabilities determine visible actions, while HTTP authorization remains authoritative. Bounded previews use the existing authorized download API. Dialog/return-to-top/transfer recovery retain task-owned focus and preserve outside user focus.
+Vite exports index.html and _next resources; no Node request server runs. The Rust service hosts the static manager and API. Native controls load only at recognized native/development origins; HTTP clients do not obtain host privileges from injected IPC.
 
-Android separates resources, preferences and private shared files. It validates public resources against its private root before external selection and fixes them in an immutable WebBundle. External FUSE storage therefore supplies user files without becoming a public-resource lookup source; generic mount and hard-link checks remain intact. Explicit selection checks version-aware file grants; an owned foreground service survives Activity Home/recreation and exposes Stop. iOS keeps resources in the bundle and user files in private storage, stops on foreground loss and requires manual restart.
+Listings and operation/upload receipts are checked against requested destinations. Preview reads use download authorization. Focus restoration belongs to the initiating task and preserves intentional outside focus.
 
-## Identity and validation
+Files prefer7100; opt-in tools prefer7200. Actual ServiceLinks drive URLs. Tools share the file authority, expose no file routes, bound text to32KiB and clear it at Stop.
 
-Product display values are generated from product.json; native installation/resource/upgrade identities are stable in config/native-identity.json. The Slint trial has independent internal packaging. No branding change silently changes native IDs or signing.
+## Platform adapters
 
-Real filesystem/HTTP tests, browser interaction/accessibility/layout checks, native/emulator tests and package-byte verification are distinct. Compilation does not establish device or installed-upgrade acceptance. See [requirements](requirements.md), [API](../contracts/api-v1.md), [modules](modules.md), [platforms](platforms.md) and [release guidance](distribution/0.1.1.md).
+Tauri desktop restricts host IPC to the main window and the isolated manager to its exact loopback origin. Tray state follows service transitions. Android fixes validated private resources before external selection, rechecks grants and owns foreground sharing/notification/tile lifecycle. iOS is foreground/private-storage only.
 
-Files default to7100 and the opt-in tools listener to7200. A shared ServiceLinks
-snapshot supplies actual bound ports to the UI; tools delegates authentication
-to the file listener's PolicyControl, so login/logout/key revocation share the
-same authority while tools exposes no file routes. Start prepares immutable
-public assets once and Stop cancels both listeners and clears session text.
+Slint/egui native desktop widgets serve embedded pages to receiving browsers without bundling a browser engine. Fonts, graphics and dialogs remain system dependencies. egui Android application/storage/lifecycle adapters are absent.
+
+## Packaging and identity
+
+Display branding comes from product.json. Stable application/resource/upgrade values come from config/native-identity.json. macOS trial bundles preserve Inout Next.app and the existing identifier; keep trials separate from installed Tauri editions. No renderer change silently changes installation/signing identity.
+
+All future releases require Android, Windows, Linux and macOS applications in the same release. See [release policy](distribution/release-policy.md), [modules](modules.md), [API](../contracts/api-v1.md) and [platforms](platforms.md).

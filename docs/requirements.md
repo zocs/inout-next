@@ -1,49 +1,47 @@
 # Requirements
 
-Minimum supported platforms are Android, Windows, Linux and macOS. A candidate renderer must satisfy all four before adoption. The egui macOS trial supplies x64/arm64 application ZIPs; Android remains the separately validated Tauri preview until a candidate mobile adapter exists.
+## Product scope
 
-The [egui comparison](distribution/0.1.2-preview.3.md) is a focused desktop trial. Keep independent permission authority, root containment, safe publication and Stop ownership identical across renderers. English/session-only setup and absent tools/tray/mobile/selected-file features must remain explicit; no production adoption or performance equivalence is claimed.
+Share a selected folder or supported file selection over a local network. Receiving devices use a browser. The service is independent Rust code; Tauri is transitional and Slint/egui are optional renderer evaluations.
 
-## Native compatibility trial scope
+## Release requirements
 
-Preview.2 supplies WebView-free Slint Windows x86/x64 ZIPs and a separate Ubuntu 18.04/glibc 2.27 AppImage. Keep modern Tauri packages available and identify the alternate interface and missing Tauri workflows. Package size and offline dependencies are acceptance criteria; a full fixed WebView2 bundle is excluded. egui/eframe joins active Fluent desktop comparison without changing service/storage authorization contracts or declaring a replacement framework.
+Every new release, including previews and framework trials, must contain Android, Windows, Linux and macOS application packages in the same release. Missing a platform blocks publication. An older-release link, CLI package or compilation record cannot substitute for an application package.
 
-## 0.1.2 preview behavior
+| Platform | Required distribution |
+| --- | --- |
+| Android | arm64-v8a APK, with signing status stated |
+| Windows | Separate x86/x64 portable application packages |
+| Linux | AppImage, with glibc/runtime requirements stated |
+| macOS | Application package, with architecture and signing/notarization status stated |
 
-Native mobile navigation stays at the bottom, while desktop uses compact top tabs. Native Home groups directory/file selection, service controls, addresses/QR and access settings; Settings contains language, theme, background behavior and one-line About. First launch chooses an existing system Downloads directory without starting sharing; saved explicit folders win. System-resolved shortcuts include Downloads, Pictures, Documents/Desktop and Android DCIM when available. Desktop selected-file sharing is flat and read-only, rejects duplicate names and exposes no siblings. Selected-file lists are session-only.
+Keep modern Linux and any old-glibc compatibility package distinct. Preserve stable native identities and signing channels. Build exact source/resources, prefer queued Docker builds, and retain at most two project cache versions. Historical partial trials retain their original scope.
 
-Every address has an independent QR action, with explicit primary selection and folded secondary addresses. Native access/transfer history is bounded and available only to the host. Device counts mean observed visitors, not current TCP presence. Served downloads mean bytes sent by the server, not recipient-side saving.
+## Sharing workflow
 
-Optional tools provide shared text and local QR generation. Disabled tools have no API or UI action. Text is bounded to 32 KiB, guarded by session authentication, same-origin mutation checks and expected revisions, and discarded at Stop. The default streamed upload policy is 1 TiB, configurable in CLI. Filesystem and free-space limits still apply. Windows GUI portable and Linux AppImage packaging retain separate compilation, native runtime, installation and signing scopes.
+- First launch prefers an available system Downloads directory; a remembered explicit choice takes precedence. Starting is always explicit.
+- Offer detected common directories and platform-specific authorization on selection. Selected files form a flat read-only namespace without sibling access.
+- Home groups selection, permissions, Start/Stop and connection. Settings contains appearance, language, supported lifecycle options and About.
+- Every address can display its own QR. Preferred address selection changes presentation without restarting the listener; alternatives fold by default.
+- Files prefer7100 and tools7200. Bounded occupied-port fallback must report actual ports in links and QR.
+- Stop interrupts unfinished work and owns cleanup. Native confirmation and background behavior must match the selected client.
 
-[0.1.1](distribution/0.1.1.md) is the first regular service/browser release. Tauri remains the transitional native host; Slint is an opt-in desktop trial, with egui/eframe as an active comparison. The service is independent Rust code with no dufs dependency or copied server.
+## Permissions and storage
 
-## Product behavior
+All applicable APIs enforce authentication, independent permissions, root containment and transfer limits. UI visibility is not authorization. Disabled modules have no mounted routes or available UI actions. Deletion requires configured-key authentication; HTTP does not encrypt files or credentials.
 
-One device shares an existing selected directory. Another device uses a modern browser to browse, download, upload or manage files according to server policy. Start, Stop, active address, root and errors stay clear; secondary setup guidance belongs in accessible disclosures. Native selection is remembered without auto-start. LAN sharing is the native default, the actual port is reported and consecutive-port fallback is bounded to 20 attempts on address-in-use errors.
+Only storage/provider interfaces open user paths. Uploads/copies stage before collision-safe publication. Cancellation retains provider-work and ancestor-reservation ownership until completion. Public resources stay isolated from shared files; symlinks and unsafe aliases are rejected.
 
-Primary QR/address appears before secondary actions. Addresses fold, explicit primary selection remains stable within a running session, and enlargement restores focus when closed. Address selection changes presentation, not the listener. Reduced-motion startup releases ready controls immediately without artificial delays. English, Simplified Chinese, Traditional Chinese and four themes preserve task state.
+Default upload ceiling is1TiB, configurable in CLI. Filesystem limits and free space apply. A3GiB integrity/range probe is evidence beyond the old2GiB policy, not70+GiB endurance or durable resume.
 
-## Security and storage
+## Browser and tools
 
-All applicable APIs enforce authentication, independent permissions, provider/root containment, safe publication and transfer limits. UI visibility is not authorization. Disabled modules mount no routes and expose no available action. Deletion requires a configured access key. Authentication does not provide transport encryption; HTTP sharing belongs on a trusted network.
+The static React manager supports browsing, streaming, capability-aware management and bounded previews through the authorized content API. Validate listings and mutation receipts against requested destinations. Uncertain outcomes require recovery rather than a false success message.
 
-Only storage/provider contracts open user host paths. Uploads and copies stage before collision-safe publication; cancellation retains underlying operation ownership and ancestor reservations until work completes. Public resources are isolated snapshots. Unix startup avoids unrelated shared-tree scans; Linux/Android compare live capability mount origins and reject unprovable publication. Windows retains bounded identity enumeration. Symlinks and public hard-link aliases are rejected.
+Optional tools provide session text and local QR generation. Shared text is bounded to32KiB, uses revision/origin/auth checks and clears at Stop. PDF preview is bounded to32MiB. Office/archive/HEIC previews are unavailable; image/media depend on browser codecs.
 
-## Browser manager
+## Platform acceptance
 
-Vite prerenders React and hydrates the same tree into static index.html/_next resources. Production uses Rust HTTP, with no Node request server. Listings and mutation/upload receipts are validated against requested paths and required metadata. Uncertain replies expose retry/refresh; receiving bytes does not by itself prove publication. Queues continue after a transfer setup failure and release canceled entries when cleared.
+Compilation, package inspection, actual execution, installation/upgrades, signing and physical-device validation are separate results. Framework adoption requires usable adapters on Android/Windows/Linux/macOS plus input/accessibility, dependency and performance acceptance.
 
-Previews use the authorized content API, declared MIME/size limits and supported bounded text/image/media formats. Management dialogs, long-page return-to-top, errors and recovery preserve deliberately chosen keyboard focus. Preview, diagnostics and other optional modules follow their registration/capability boundaries.
-
-## Native compositions
-
-Desktop chooses a folder and may open an isolated loopback manager. The picker opens at the previous directory; runtime work uses blocking workers when needed. Android validates and fixes its private public-resource snapshot before external selection, requests version-aware file access after user selection, and checks grants before Start. Its foreground service owns sharing across Home, with notification Stop and timeout cleanup. iOS shares private storage only in the foreground; interruption stops and return requires explicit Start.
-
-The renderer-free share-host controller owns settings, sessions, policies, endpoints and diagnostics. Slint offers independent live permissions, native presentation and protected key clipboard behavior. Renderer adoption requires platform, input/accessibility, licensing/distribution and measured performance gates.
-
-## Compatibility and release
-
-Build and test the exact source/export/package set. Keep branding in product.json and stable install/resource/upgrade values in config/native-identity.json. Display changes preserve native IDs and signing channels. Keep credentials, artifacts and detailed evidence out of Git.
-
-Record target compilation separately from execution, installation/upgrades, minimum OS, signing, physical devices and stores. Ubuntu18.04/glibc2.27 applies to the server, not the default WebKitGTK desktop environment. See [platforms](platforms.md), [release guidance](distribution/0.1.1.md), [privacy](distribution/privacy-data-inventory.md) and [roadmap](../ROADMAP.md).
+Android must recheck selected-storage grants and own sharing lifecycle. A toolkit Android target does not provide those adapters. macOS requires explicit architecture and runtime checks; unsigned compilation is not notarized delivery. See [platforms](platforms.md) and [framework evaluation](native-gui.md).

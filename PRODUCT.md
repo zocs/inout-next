@@ -1,11 +1,17 @@
 # Product
 
-inout lets one device share a folder with another device's browser. The [0.1.1 regular release](docs/distribution/0.1.1.md) combines the independent Rust service, static browser manager and transitional Tauri hosts. Slint remains an opt-in desktop trial.
+## Purpose
 
-The default experience shows readiness, Start/Stop and the primary connection address/QR. Secondary addresses and guidance fold. Native folder selection is remembered without automatically starting the service. Other devices browse/download; users explicitly enable upload or management, and deletion requires an access key.
+inout lets a device share files with another device's browser over a local network. Users select a directory, choose permissions, start the service and share an address or QR code.
 
-English, Simplified Chinese, Traditional Chinese and four themes preserve ongoing tasks. Long folders support return-to-top; bounded text/image/media previews use authorized downloads. Errors and uncertain publication receipts expose clear recovery. HTTP access control does not encrypt credentials or transfers, so sharing belongs on a trusted network.
+## Experience
 
-Desktop provides a selected root and isolated loopback manager. Android has private storage, user-initiated external authorization and owned foreground sharing with notification Stop. iOS private sharing ends on foreground loss. Platform, installed-upgrade, signing and device limits remain explicit in [platform readiness](docs/platforms.md).
+Keep selection, Start/Stop, permissions and the primary connection visible. Fold alternative addresses and advanced options. Settings holds language, appearance, supported background behavior and About. Starting remains explicit after application recreation.
 
-The [technology direction](ROADMAP.md#technology-direction) keeps Rust storage/HTTP/host contracts and static Vite + React pages. Evaluate Slint first, egui as fallback, before replacing Tauri. Durable resume/crash recovery, additional providers/scoped documents, physical-device validation and stores remain roadmap work.
+The browser offers downloads, optional uploads/management and bounded previews. Deletion requires a key. Errors and uncertain outcomes offer recovery. HTTP authorization does not encrypt transfers.
+
+## Implementation and coverage
+
+Use independent Rust domain/storage/HTTP/host contracts and a static React manager. Tauri supplies transitional desktop/Android delivery. Slint and egui are evaluations, with no adopted replacement renderer.
+
+Every new release must supply Android, Windows, Linux and macOS application packages in the same release. Partial trials remain historical; platform/runtime/signing limits stay explicit. See [requirements](docs/requirements.md), [platforms](docs/platforms.md) and [roadmap](ROADMAP.md).

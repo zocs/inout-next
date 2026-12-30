@@ -1,18 +1,36 @@
 # Documentation
 
-[0.1.1](distribution/0.1.1.md) is the first regular service/static-manager release. Tauri remains transitional and Slint optional. The release guide identifies packages, signatures and actual validation; historical previews retain their scope.
+## Getting started
 
-- [English usage](../README.md) · [中文说明](../README_zh.md)
-- [Requirements](requirements.md) · [Roadmap](../ROADMAP.md) · [Product](../PRODUCT.md)
-- [Architecture](architecture.md) · [API](../contracts/api-v1.md) · [Modules](modules.md)
-- [Branding](branding.md) · [Design](../DESIGN.md) · [Network selection](network-selection.md)
-- [Platform readiness](platforms.md) · [Size/runtime](distribution/size-and-runtime.md)
-- [Signing](distribution/signing.md) · [Privacy inventory](distribution/privacy-data-inventory.md) · [Store readiness](distribution/store-readiness.md)
-- [Native GUI evaluation](native-gui.md) · [原生 GUI 评估](native-gui_zh.md)
-- [Android preview guidance](distribution/android-preview.md) · [Background lifecycle](distribution/android-background.md) · [Apple preview guidance](distribution/apple-preview.md)
+- [English README](../README.md) · [简体中文](../README_zh.md)
+- [Platforms and packages](platforms.md)
+- [Release policy](distribution/release-policy.md)
 
-## Historical releases
+## Product and engineering
 
-[Preview.6](distribution/preview-0.1.1-6.md), [preview.5](distribution/preview-0.1.1-5.md), [preview.4](distribution/preview-0.1.1-4.md), [preview.3](distribution/preview-0.1.1-3.md), [preview.2](distribution/preview-0.1.1-2.md) and [preview.1](distribution/preview-0.1.1.md) keep their original builds, packages and evidence. Early [desktop](distribution/preview.md) and [Android foreground](distribution/android-preview.md) previews are separate compositions.
+| Document | Purpose |
+| --- | --- |
+| [Requirements](requirements.md) | Behavior and acceptance criteria |
+| [Architecture](architecture.md) | Components, ownership and security boundaries |
+| [API](../contracts/api-v1.md) | HTTP contracts |
+| [Modules](modules.md) | Feature registration and client coverage |
+| [Design](../DESIGN.md) | Layout, interaction and accessibility |
+| [Branding](branding.md) | Display assets and stable native identity |
+| [Roadmap](../ROADMAP.md) | Remaining work |
+| [Framework evaluation](native-gui.md) / [中文](native-gui_zh.md) | Slint/egui comparison and adoption gates |
 
-Compilation, package inspection, native execution, installation/upgrades, device acceptance, signing and stores are independent. Full review, execution/handoff, screenshots and detailed validation remain local ignored records.
+## Distribution
+
+- [Tauri0.1.2 preview.1](distribution/0.1.2-preview.md)
+- [Slint0.1.2 preview.2](distribution/0.1.2-preview.2.md)
+- [egui0.1.2 preview.3](distribution/0.1.2-preview.3.md)
+- [Stable0.1.1](distribution/0.1.1.md) · [Changelog](../CHANGELOG.md)
+- [Size/runtime](distribution/size-and-runtime.md) · [Signing](distribution/signing.md)
+- [Android](distribution/android-preview.md) · [Background lifecycle](distribution/android-background.md) · [Apple](distribution/apple-preview.md)
+- [Privacy](distribution/privacy-data-inventory.md) · [Stores](distribution/store-readiness.md)
+
+## Historical records
+
+Earlier release guides under distribution/ retain their original artifacts and measured scope. They are not current platform promises. Partial framework trials do not satisfy the new four-platform release gate.
+
+Detailed execution/handoff/review, screenshots and raw validation logs remain local and ignored. Public documents describe usage, contracts and concise verified facts.

@@ -1,8 +1,12 @@
 # Working on inout-next
 
-This is an independent Rust file service, Vite + React static HTTP manager and opt-in Slint native desktop trial. Existing Tauri desktop/Android packages are transitional previews. Slint is evaluated first, with egui as the fallback. Use FileInfra and the archived inout-tauri as experience and protocol references. The new implementation has no dufs dependency or copied dufs server.
+This is an independent Rust file service, Vite + React static HTTP manager and opt-in native trials. Existing Tauri desktop/Android packages are transitional previews. Slint is evaluated first, with egui as an active comparison. Use FileInfra and the archived inout-tauri as experience and protocol references. The new implementation has no dufs dependency or copied dufs server.
 
 ## Boundaries
+
+- Every new release, including previews and framework trials, must include Android, Windows, Linux and macOS application packages in the same release. Missing any platform blocks publication. A link to an older release, a CLI archive or compilation-only evidence does not replace a missing application package. Preserve historical releases and label their original scope; this rule applies to future publication.
+- Windows releases require separate x86/x64 portable packages, Linux requires an AppImage, Android requires arm64-v8a, and macOS packages must declare their architecture. Build sequentially in resource-limited Docker where supported; retain at most two project build-cache versions. Record compilation, execution, installation and signing separately.
+- Keep public documentation structured around usage and current contracts. README covers purpose, downloads, quick start, features, compatibility, development and license. Release notes cover changes, packages, usage, verification and known limits; exclude internal chronology and conversational commentary.
 
 - Keep product branding in `product.json` and stable native installation values in `config/native-identity.json`. Internal package/module identifiers stay independent of the displayed name. Display-name changes must preserve native package/resource/install/upgrade identifiers and must not silently change application IDs or signing identity.
 - Keep filesystem operations behind the storage interface; HTTP modules and the UI must not open host paths directly.

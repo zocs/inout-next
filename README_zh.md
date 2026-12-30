@@ -1,67 +1,95 @@
 # inout
 
-最低平台范围为 Android、Windows、Linux 和 macOS。egui 试验已补充 macOS Intel/Apple Silicon 独立应用 ZIP，无需 WebView2。Android 当前仍由 Tauri ARM64 预览提供；egui Android 适配属于正式采用前的待完成门槛，桌面编译不代表移动端支持。
+[English](README.md)
 
-[Preview.3](docs/distribution/0.1.2-preview.3.md) 增加 Windows x86/x64 与现代 Linux x64 的 egui/eframe Fluent 桌面对照包，复用同一 Rust 服务，内嵌网页资源而不带浏览器引擎。当前是英文、仅本轮设置的核心流程原型；Slint 仍是第一评估，两者均未被宣布为正式绘制器。
+inout 是局域网文件分享工具。在一台设备选择目录并开启服务，另一台设备通过浏览器打开链接或扫描二维码，按权限访问文件。
 
-[0.1.2 preview.2](https://github.com/zocs/inout-next/releases/tag/v0.1.2-preview.2) 新增无需 WebView2 的 Slint 原生试验包：Windows x86/x64 ZIP 为 7.47/7.57 MiB，独立的 Ubuntu 18.04/glibc 2.27 AppImage 为 10.33 MiB。它们使用另一套评估界面，尚未覆盖 Tauri 的首页/设置分页、托盘、工具启用和单独文件选择流程。现代 Tauri AppImage 及其他平台包继续保留在 preview.1；Tauri Windows portable 仍依赖已安装的 WebView2，不发布数百 MB 的浏览器运行时包。详见[兼容版和框架范围](docs/distribution/0.1.2-preview.2.md)。
+项目由独立 Rust 服务、React 静态管理界面和原生客户端组成，不依赖 dufs。Tauri 是过渡桌面/Android 客户端；Slint 与 egui 用于原生框架评估。
 
-图形界面请选择 Windows 的 *-portable.zip、Linux 的 .AppImage/.deb 或 macOS 的
-.dmg。*-cli.zip 是无桌面窗口的命令行版，适合无桌面服务器或脚本启动，使用方式
-类似 dufs 命令程序，但服务由 inout 独立实现。桌面应用已内置服务，无需额外
-下载 CLI 包；CLI 内部程序名仍为 share-server。
+## 下载
 
-[0.1.2 预览版](https://github.com/zocs/inout-next/releases/tag/v0.1.2-preview.1)新增首页/设置导航、首次预置系统下载目录、常用目录快捷入口、桌面指定文件共享、每个地址独立二维码和服务记录。所选文件组成只读共享空间，不公开同目录的其他文件。桌面设置提供关闭后进入托盘，托盘显示本地化状态并提供停止和退出。可选工具页通过独立工具端口上的同一鉴权服务共享文本，并在本机生成二维码。默认上传上限改为 1 TiB，可用 --max-upload-bytes 调整。已验证真实 3 GiB 上传、落盘和下载哈希、后缀范围读取；尚不代表 70+ GiB 长时间稳定性。见[预览说明](docs/distribution/0.1.2-preview.md)。
+[GitHub Releases](https://github.com/zocs/inout-next/releases)
 
-inout 通过浏览器在设备间共享文件夹，由独立 Rust 服务、Vite + React 静态管理界面和 Tauri 桌面/移动端宿主组成。首个正式小版本为 [0.1.1](docs/distribution/0.1.1.md)，从 [GitHub Releases](https://github.com/zocs/inout-next/releases/tag/v0.1.1) 获取。下载前请查看包、运行及签名范围。
+| 版本 | 安装包 | 说明 |
+| --- | --- | --- |
+| Tauri 预览 | Android ARM64 APK；Windows x86/x64 portable ZIP；Linux x64 AppImage/DEB；macOS x64/ARM64 DMG | [preview.1](docs/distribution/0.1.2-preview.md) |
+| Slint 评估 | Windows x86/x64 ZIP；兼容 Ubuntu 18.04 的 Linux x64 AppImage | [preview.2](docs/distribution/0.1.2-preview.2.md) |
+| egui 评估 | Windows x86/x64 ZIP；现代 Linux x64 ZIP；macOS x64/ARM64 应用 ZIP | [preview.3](docs/distribution/0.1.2-preview.3.md) |
+| CLI 命令行 | Windows、Linux、macOS；文件名以 -cli.zip 结尾 | [preview.1](docs/distribution/0.1.2-preview.md) |
 
-点击开始后，用同一网络的设备扫描主二维码或打开 URL。多地址默认折叠，支持切换主地址和放大二维码，无需重启。原生宿主记住文件夹，应用重建后仍需手动开始；停止关闭监听并取消未完成工作。
+最新稳定版为 [0.1.1](https://github.com/zocs/inout-next/releases/tag/v0.1.1)。桌面应用已内置服务，无需另下 CLI。CLI 没有应用窗口，内部程序名为 share-server，适合服务器和脚本。
 
-浏览器支持浏览、下载、流式上传、按能力启用的管理与受限文本/图片/媒体预览。上传和管理默认关闭，删除需要密钥。提供英文、简体中文、繁体中文、四套主题与键盘可用的恢复/返回顶部。磨砂界面有不透明和高对比度回退。
+**每次新发布，包括预览版，必须在同一发布中提供 Android、Windows、Linux、macOS 应用包；缺少任一平台不得发布。** 历史桌面框架试验保留原记录，不符合这项新规则。
 
-## 启动
+## 快速使用
 
-使用 Rust 1.99.1、Node 26.13.1、Python 3.14 构建，交付程序和网页不需要 Node/Python。
+1. 安装 Android APK，或解压/打开对应系统的桌面应用。
+2. 选择共享目录。支持的客户端首次优先选择系统 Downloads 目录。
+3. 设置权限和可选密钥，开启服务。
+4. 在同一网络的另一台设备扫描二维码或打开显示的地址。
+5. 使用结束后停止服务；停止会中断未完成传输。
+
+文件默认端口 **7100**，可选工具服务 **7200**。端口占用时可能在限定范围内顺延，请使用实际显示的地址并允许相应端口通过防火墙。
+
+## 功能
+
+- 通过遵循服务端鉴权和权限的浏览器界面浏览、下载和流式上传文件。
+- 上传先写暂存文件，成功后才发布到共享目录。
+- 独立控制上传、管理、重命名和删除；删除需要配置密钥并完成鉴权。
+- 选择首选网络地址，为各个地址显示二维码。
+- 在规定范围内预览常见文本、图片、音视频和 PDF。
+- Tauri 预览提供首页/设置、指定文件共享、服务记录、托盘和可选共享文本/二维码工具。
+- 原生试验使用原生控件，不附带浏览器引擎；功能范围与 Tauri 不同。
+
+默认上传上限 **1 TiB**，可通过 CLI 调整；磁盘空间和文件系统限制仍适用。已通过 3 GiB 完整性与范围读取测试，尚未验证 70+ GiB 持续传输和持久断点续传。
+
+## 兼容性
+
+| 平台或版本 | 当前要求与限制 |
+| --- | --- |
+| Windows Tauri | 需要已安装的 WebView2，不提供自带完整浏览器引擎的离线包。 |
+| Windows 原生试验 | 无需 WebView2；精确发布包的 Windows 运行验收未完成。 |
+| 现代 Linux | 当前 Tauri/egui 构建引用 GLIBC 2.39。 |
+| Ubuntu 18.04 | 选择独立 Slint AppImage 或旧系统 CLI；Slint 已在匹配容器中以解压模式验证传输。 |
+| macOS | 未公证；Intel egui 窗口启动/退出通过，分享控制和 ARM64 执行待验证。 |
+| Android | Tauri ARM64 开发签名预览；授权、通知、磁贴和省电行为需真机验证。egui Android 适配未实现。 |
+
+HTTP 密钥用于授权，不加密文件和凭据，请在可信网络使用。Office、压缩包、HEIC 暂无内置预览，其他格式取决于浏览器解码器。详见[平台说明](docs/platforms.md)。
+
+## 从源码构建
+
+工具链：Rust **1.99.1**、Node **26.13.1**、Python **3.14**。运行发布包不需要 Node/Python。
 
     npm ci --prefix apps/web
     npm run build --prefix apps/web
     cargo run -p share-cli --locked -- --root /path/to/shared-folder --web-dir apps/web/out --listen 127.0.0.1:7100
 
-打开 http://127.0.0.1:7100。目录必须存在，与界面资源分离。默认只读，Ctrl-C 停止。监听 0.0.0.0 可在可信局域网共享。原生/CLI 首选 7100，仅遇到端口占用时尝试最多 20 个连续端口。
+目录必须存在，并与从目录加载的公开网页资源隔离。局域网可监听 0.0.0.0:7100。CLI 默认只读，配置见 share-server --help。
 
-    python3 scripts/create_key.py ./access.key
-    cargo run -p share-cli --locked -- --root /path/to/shared-folder --web-dir apps/web/out --listen 0.0.0.0:7100 --writable --key-file ./access.key
+| 客户端 | 网页导出完成后的构建命令 |
+| --- | --- |
+| Tauri | npm ci --prefix apps/desktop，然后 npm run tauri --prefix apps/desktop -- build |
+| Slint | cargo build --manifest-path apps/native-slint/Cargo.toml --release --locked |
+| egui | cargo build --manifest-path apps/native-egui/Cargo.toml --release --locked |
 
-密钥放在共享目录外，在接收端浏览器输入。HTTP 鉴权限制访问，不加密密钥或文件。仅启用 files 会移除上传/管理路由，限额见 share-server --help。无效列表或操作回执显示恢复入口；结果不确定时先刷新目标再重试。
+构建优先在受限资源的 Docker 容器中顺序执行；缺少交叉工具链时，macOS SDK 构建使用 Mac/Xcode。项目编译缓存最多保留两个版本。
 
-## 原生应用
+## 开发
 
-运行 npm ci --prefix apps/desktop，再执行 npm run tauri --prefix apps/desktop -- dev。桌面默认局域网共享，提供隔离本机管理窗口，选择器从上次目录打开，为下次启动保留实际端口。Unix 启动不再遍历无关共享文件。
-
-Android 首次优先选择可用的系统下载目录，私有目录作为回退；选择外部目录时申请对应版本的授权，开始时重新检查。前台服务在切换应用后保留共享，提供通知停止。声明最低 API 24，旧 WebView、Android 10 外部访问和真机行为仍需独立验证。
-
-iOS 仅在前台共享私有存储，离开即停止，返回后手动开始。未签名 ARM64 编译及模拟器测试不代表真机安装或签名。
-
-[Slint 可选试验](apps/native-slint/README.md)复用独立 share-host 和内嵌网页，提供独立实时权限、原生主题、诊断及密钥剪贴板保护，尚未替代正式 Tauri 宿主。见[原生评估](docs/native-gui_zh.md)和[许可](apps/native-slint/THIRD_PARTY.md)。
-
-## 验证
-
-    npm run typecheck --prefix apps/web
-    npm run test:build --prefix apps/web
-    npm run build --prefix apps/web
     cargo test --workspace --locked
-    cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml --locked
-    cargo test --manifest-path apps/native-slint/Cargo.toml --locked
     python3 -m unittest discover -s tests
+    npm run typecheck --prefix apps/web
     npm run test:e2e --prefix apps/web
 
-浏览器测试使用真实 Rust HTTP，原生宿主浏览器用例明确模拟 Tauri IPC。[平台](docs/platforms.md)和[发行指南](docs/distribution/0.1.1.md)区分编译、运行、安装升级、签名与设备验收。
+浏览器测试使用 Rust HTTP 服务，原生 IPC 夹具明确模拟对应边界。编译、运行、安装和签名是独立检查。
 
-存储层负责根目录限制、安全发布和取消，HTTP 强制授权和限额。公开资源使用受限快照、压缩及条件请求；底层工作完成后才释放上传祖先目录保留。品牌来自 product.json，稳定安装/资源/升级身份来自 config/native-identity.json；改名必须保留身份和签名渠道。
+## 文档
 
-- [English](README.md) · [文档](docs/README.md)
-- [需求](docs/requirements.md) · [路线图](ROADMAP.md) · [架构](docs/architecture.md)
-- [API](contracts/api-v1.md) · [模块](docs/modules.md) · [品牌](docs/branding.md) · [设计](DESIGN.md)
-- [地址](docs/network-selection.md) · [签名](docs/distribution/signing.md) · [隐私](docs/distribution/privacy-data-inventory.md) · [商店](docs/distribution/store-readiness.md)
+- [索引](docs/README.md) · [需求](docs/requirements.md) · [路线图](ROADMAP.md)
+- [架构](docs/architecture.md) · [API](contracts/api-v1.md) · [模块](docs/modules.md)
+- [设计](DESIGN.md) · [框架评估](docs/native-gui_zh.md) · [更新日志](CHANGELOG.md)
+- [签名](docs/distribution/signing.md) · [隐私](docs/distribution/privacy-data-inventory.md)
 
-历史预览保留原包。正式发行不代表商店验收、真机许可或所有历史系统的兼容承诺。
+## 许可
+
+应用源码采用 [MIT](LICENSE)。依赖保留各自许可，分发时保留[第三方声明](THIRD_PARTY.md)及各版本附带的许可证。

@@ -1,10 +1,9 @@
 # 应用商店前期准备：Google Play、Apple App Store、F-Droid
 
-## Current release: 0.1.1
+## Distribution status
 
-[0.1.1](0.1.1.md) is the first regular release of the independent Rust service, static Vite + React manager and Tauri desktop/mobile hosts. It integrates the renderer-free share-host controller, compressed resources, bounded previews and storage cancellation ownership while retaining native directory memory, LAN/QR and Android external-folder/background behavior. Slint remains an opt-in trial. Installation/upgrades, signing, physical devices and stores are separate from compilation and runtime checks.
+The latest stable release is0.1.1;0.1.2 previews retain separate package/runtime scopes. Android preview APKs use development signing; native desktop trials are unsigned/not notarized. Future releases require Android, Windows, Linux and macOS application packages in the same release. Direct distribution is not store acceptance. See [platforms](../platforms.md) and [release policy](release-policy.md).
 
-政策核查日期：**2026-11-14**；实现状态更新：**2026-12-19**。对应实验性 **0.1.1 preview.4**。已有 Android 私有 dataSync 服务、签名 direct APK 和模拟器验证，尚无移动商店候选包或审核结果。本报告记录官方政策、早期设计要求和当前平台差距。官方来源清单见 [store-sources.json](store-sources.json)，政策变动及正式候选版前须重新核查。
 政策核查日期：**2026-11-14**；实现状态更新：**2026-12-28**。正式服务版本为 **0.1.1**，原生宿主与商店候选验收分别记录；以下政策核查日期仍属于历史核查，提交前需要重新确认。已有 Android 应用私有存储前台 APK 和模拟器验证，尚无移动商店候选包或审核结果。本报告记录官方政策、早期设计要求和当前平台差距。官方来源清单见 [store-sources.json](store-sources.json)，政策变动及正式候选版前须重新核查。
 
 ## 结论与渠道划分
@@ -60,7 +59,7 @@
 
 [2.5.5](https://developer.apple.com/app-store/review/guidelines/#software-requirements) 要求 IPv6-only 可用：现有 native/CLI 的 IPv4 假设须在 Apple 候选版验证 IPv6 地址显示、绑定、URL、连接和下载。静态 React 页面继续用于 HTTP 浏览器文件管理器，最终应用计划采用 Rust 原生 GUI，现有 WebKit/Tauri 宿主属于过渡预览；[4.2](https://developer.apple.com/app-store/review/guidelines/#minimum-functionality) 要求超过网站包装的实际用途。真实原生目录选择、共享服务控制、停止/权限和平台文件交互是应交付的产品能力，单纯加载网页不构成通过。
 
-Rust GUI 选型另见[原生评估](../native-gui.md)，当前按用户选择先试 Slint，不满足要求时再切换 egui。Slint 桌面试验已控制真实 Rust 服务，不嵌入 WebView；项目源码继续使用 MIT，另附 Slint 无版税桌面条款和关于窗口署名，不代表 F-Droid/Apple 渠道已获许可验收。锁定的 AT-SPI 适配缺少 EditableText 且错误报告禁用按钮状态，完整辅助输入/读屏仍有独立关卡。Slint 的 Android API26 下限、强制 Skia、Android 无障碍桥接及 GPL/royalty-free/commercial 分发选择都需要提前解决，不能沿用 Tauri 的设备和签名检查作为新渲染器的验收，也不静默提高现有 Android API24 下限。egui 的回退路线同样需要 Android GameActivity/AccessKit 与单独的 iOS Metal 宿主验收。F-Droid 要验证实际自由软件依赖和源码构建，免版税费用为零不等于已满足收录许可；Apple 分发同样需要对应渠道条款和产物验证。
+Rust GUI 选型另见[原生评估](../native-gui.md)，当前按用户选择先评估 Slint，同时主动对照 egui。Slint 桌面试验已控制真实 Rust 服务，不嵌入 WebView；项目源码继续使用 MIT，另附 Slint 无版税桌面条款和关于窗口署名，不代表 F-Droid/Apple 渠道已获许可验收。锁定的 AT-SPI 适配缺少 EditableText 且错误报告禁用按钮状态，完整辅助输入/读屏仍有独立关卡。Slint 的 Android API26 下限、强制 Skia、Android 无障碍桥接及 GPL/royalty-free/commercial 分发选择都需要提前解决，不能沿用 Tauri 的设备和签名检查作为新渲染器的验收，也不静默提高现有 Android API24 下限。egui 的对照路线同样需要 Android GameActivity/AccessKit 与单独的 iOS Metal 宿主验收。F-Droid 要验证实际自由软件依赖和源码构建，免版税费用为零不等于已满足收录许可；Apple 分发同样需要对应渠道条款和产物验证。
 
 ### Mac App Store 沙盒与打包
 
