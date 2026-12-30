@@ -61,6 +61,6 @@ cases (including14 host cases) on macOS,12 applicable host cases on Windows,
 154 browser cases plus the new Android-folder/LAN-QR case,70 Python tooling
 cases and Linux mount-table tests with real file/directory bind-mount rejection.
 
-Attachments include SHA-256 checksums and build information. Existing previews
+Attachments include SHA-256 checksums. Detailed build metadata remains local. Existing previews
 retain their own packages/signing channels. No native application ID, upgrade UUID
 or production signing identity changes.

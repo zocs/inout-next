@@ -36,7 +36,7 @@ HTTP is unencrypted. Machine execution/firewall policies still apply. No package
 - Slint preview.2: Windows MSVC cross-compilation/PE/ZIP checks; exact Ubuntu18 AppImage Start/upload/download/confirmed Stop in Xvfb/Mesa extraction mode. Physical desktop/FUSE/Wayland/input remain open.
 - egui preview.3: Windows MSVC/PE checks; modern Linux Xvfb/Mesa Start/transfers/live permissions/Stop/close; Intel macOS window launch/quit. macOS sharing attempt stayed pending; ARM64 execution is unverified.
 
-Exact Windows runtime, restricted accounts, physical input/accessibility, installation/upgrade and signing are not established by cross-compilation. Release BUILD-INFO.json records artifact scope.
+Exact Windows runtime, restricted accounts, physical input/accessibility, installation/upgrade and signing are not established by cross-compilation. Release notes record concise verification scope; detailed build metadata remains local.
 
 ## Platform work remaining
 

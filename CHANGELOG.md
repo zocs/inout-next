@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Remove BUILD-INFO.json release attachments. Keep detailed build metadata local; release notes and SHA256SUMS.txt describe distributed files.
+
 - Standardize README, public documentation and release notes around usage, packages, validation and limitations.
 - Require Android, Windows, Linux and macOS application packages in every new release, including previews. Missing platforms block publication.
 

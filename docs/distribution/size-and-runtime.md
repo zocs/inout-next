@@ -10,7 +10,7 @@
 | egui modern Linux x64 | 6.33 MiB | GLIBC2.39; Xvfb/Mesa interaction |
 | egui macOS x64/ARM64 | 4.68/4.25 MiB | System frameworks; Intel window launch/quit, ARM64 build-only |
 
-BUILD-INFO.json and SHA256SUMS.txt record exact bytes. Different feature/font/renderer coverage prevents using sizes as a matched toolkit performance benchmark. A full fixed WebView2 bundle would add hundreds of MiB and is excluded.
+Release package tables record sizes; SHA256SUMS.txt records distributed file digests. Detailed build metadata remains local. Different feature/font/renderer coverage prevents using sizes as a matched toolkit performance benchmark. A full fixed WebView2 bundle would add hundreds of MiB and is excluded.
 
 ## Service bounds
 

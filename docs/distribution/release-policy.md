@@ -18,7 +18,7 @@ Historical partial releases remain available with their original scope and must 
 1. Freeze the source/version, resource export and stable native identity.
 2. Build the full platform set sequentially, using resource-limited Docker where supported. Use Mac/Xcode for SDK builds when no Docker cross-toolchain exists; do not start a VM for routine builds.
 3. Inspect architectures, resources, notices, runtime requirements and signatures. Run applicable interaction/transfer tests and state their scope.
-4. Write release notes, BUILD-INFO and SHA256SUMS for the exact package bytes.
+4. Write release notes and SHA256SUMS for the exact distributed bytes. Keep detailed build metadata local; do not attach BUILD-INFO.json or include it in application archives.
 5. Check every required platform artifact is present before publishing.
 6. Verify remote sizes/digests and update public documents. Keep at most two project build-cache versions.
 
