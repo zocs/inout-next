@@ -57,3 +57,7 @@ preview APK, macOS Intel/Apple Silicon DMGs, unsigned iOS ARM64 app ZIP and port
 servers. Exact resources, identities and architecture are checked. Android's
 preview signer is unchanged from0.1.1. No cross-compilation result is treated as
 Windows/Apple Silicon/physical Android execution or installed-upgrade clearance.
+
+Linux's final3GiB integrity/range/clean-stop probe passes with about2.4MiB RSS
+increase. Windows PE imports confirm static CRT for both architectures. Package
+resources match exactly; physical/mobile/desktop installation gates above remain.
