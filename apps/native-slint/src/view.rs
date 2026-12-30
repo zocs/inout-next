@@ -520,9 +520,20 @@ impl ViewState {
             return;
         };
         ui.set_shared_folder(snapshot.host.root.clone().unwrap_or_default().into());
-        ui.set_shared_current(snapshot.shared_text.as_ref().map(|text| text.text.clone()).unwrap_or_default().into());
+        ui.set_shared_current(
+            snapshot
+                .shared_text
+                .as_ref()
+                .map(|text| text.text.clone())
+                .unwrap_or_default()
+                .into(),
+        );
         ui.set_tools_problem(snapshot.tools_problem.clone().unwrap_or_default().into());
-        if snapshot.shared_text.is_none() { ui.set_tools_page(false); ui.set_shared_draft("".into()); self.shared_revision = None; }
+        if snapshot.shared_text.is_none() {
+            ui.set_tools_page(false);
+            ui.set_shared_draft("".into());
+            self.shared_revision = None;
+        }
         let settings = snapshot.host.active_settings.as_ref();
         let policy = snapshot.policy.as_ref();
         let uploads = policy.is_some_and(|policy| policy.permissions.upload);

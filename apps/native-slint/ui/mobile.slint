@@ -1,0 +1,187 @@
+import { ScrollView, CheckBox, ComboBox, AboutSlint } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+export { Theme }
+
+component MobileButton inherits Rectangle {
+    in property <string> text;
+    in property <bool> primary;
+    in property <bool> enabled: true;
+    callback clicked;
+    min-height: 44px;
+    max-height: 44px;
+    vertical-stretch: 0;
+    border-radius: 10px;
+    background: primary ? Theme.accent : Theme.surface;
+    border-color: Theme.border;
+    border-width: primary ? 0px : 0.5px;
+    opacity: enabled ? 1 : 0.45;
+    accessible-role: button;
+    accessible-label: text;
+    accessible-enabled: enabled;
+    accessible-action-default => { if enabled { root.clicked(); } }
+    Text { vertical-stretch: 0; text: root.text; color: root.primary ? Theme.on-accent : Theme.ink; font-size: 15px; horizontal-alignment: center; vertical-alignment: center; }
+    TouchArea { enabled: root.enabled; clicked => { root.clicked(); } }
+}
+component SectionLabel inherits Text { vertical-stretch: 0; min-height: 28px; max-height: 28px; font-size: 20px; font-weight: 600; color: Theme.ink; }
+
+export component MobileWindow inherits Window {
+    title: "inout";
+    background: Theme.paper;
+    default-font-size: 16px;
+    default-font-family: "sans-serif";
+    in property <string> product-name;
+    in property <[string]> labels;
+    in-out property <int> page;
+    in-out property <int> locale;
+    in-out property <int> appearance: 1;
+    in-out property <string> folder;
+    in property <string> selected-label;
+    in property <[string]> shortcuts;
+    in property <bool> running;
+    in property <bool> busy;
+    in property <bool> read-only-files;
+    in property <bool> confirming;
+    in property <string> problem;
+    in-out property <bool> upload;
+    in-out property <bool> manage;
+    in-out property <bool> rename;
+    in-out property <bool> delete;
+    in-out property <bool> tools;
+    in property <bool> tools-available;
+    in-out property <int> port: 7100;
+    in property <string> key-label;
+    in property <string> primary-address;
+    in property <[string]> alternatives;
+    in property <[string]> access-records;
+    in property <[string]> transfers;
+    in property <image> qr-image;
+    in-out property <bool> alternatives-open;
+    in-out property <bool> permissions-open;
+    in-out property <bool> records-open;
+    in property <string> shared-text;
+    in property <bool> text-conflict;
+    in property <bool> has-text-qr;
+    in property <image> text-qr;
+    callback select-folder;
+    callback select-files;
+    callback shortcut(int);
+    callback clear-files;
+    callback edit-key;
+    callback edit-port;
+    callback toggle-sharing;
+    callback apply-permissions;
+    callback show-qr(int);
+    callback prefer(int);
+    callback copy-address;
+    callback open-address;
+    callback open-tools;
+    callback edit-text;
+    callback refresh-text;
+    callback publish-text;
+    callback copy-text;
+    callback cancel-stop;
+    callback confirm-stop;
+    VerticalLayout { alignment: start;
+        padding-left: 16px; padding-right: 16px; padding-top: 16px; padding-bottom: 20px; spacing: 12px;
+        SectionLabel { text: root.product-name; font-size: 24px; }
+        ScrollView { vertical-stretch: 1;
+            VerticalLayout { alignment: start; spacing: 12px;
+                if root.page == 0 : VerticalLayout { alignment: start; spacing: 12px;
+                    SectionLabel { text: root.labels[2]; }
+                    Text { vertical-stretch: 0; text: root.folder; wrap: word-wrap; color: Theme.ink; }
+                    if !root.running : HorizontalLayout { spacing: 8px;
+                        MobileButton { text: root.labels[3]; enabled: !root.running && !root.busy; clicked => { root.select-folder(); } }
+                        MobileButton { text: root.labels[4]; enabled: !root.running && !root.busy; clicked => { root.select-files(); } }
+                    }
+                    if !root.running : HorizontalLayout { spacing: 6px;
+                        for label[index] in root.shortcuts : MobileButton { text: label; enabled: !root.running && !root.busy; clicked => { root.shortcut(index); } }
+                    }
+                    if root.read-only-files : HorizontalLayout {
+                        Text { vertical-stretch: 0; text: root.selected-label; color: Theme.ink; wrap: word-wrap; }
+                        MobileButton { text: root.labels[5]; enabled: !root.running && !root.busy; clicked => { root.clear-files(); } }
+                    }
+                    if !root.running : SectionLabel { text: root.labels[6]; }
+                    if root.running && !root.read-only-files : MobileButton { text: root.labels[6]; clicked => { root.permissions-open = !root.permissions-open; } }
+                    if !root.running || root.permissions-open : HorizontalLayout {
+                        CheckBox { text: root.labels[7]; checked <=> root.upload; enabled: !root.busy && !root.read-only-files; }
+                        CheckBox { text: root.labels[8]; checked <=> root.manage; enabled: !root.busy && !root.read-only-files; }
+                    }
+                    if !root.running || root.permissions-open : HorizontalLayout {
+                        CheckBox { text: root.labels[9]; checked <=> root.rename; enabled: !root.busy && !root.read-only-files; }
+                        CheckBox { text: root.labels[10]; checked <=> root.delete; enabled: !root.busy && !root.read-only-files; }
+                    }
+                    if root.running && !root.read-only-files && root.permissions-open : MobileButton { text: root.labels[11]; enabled: !root.busy; clicked => { root.apply-permissions(); } }
+                    if !root.running : VerticalLayout { alignment: start; spacing: 8px;
+                        MobileButton { text: root.key-label; enabled: !root.busy; clicked => { root.edit-key(); } }
+                        CheckBox { text: root.labels[12]; checked <=> root.tools; enabled: !root.busy; }
+                    }
+                    MobileButton { primary: true; text: root.running ? root.labels[14] : root.labels[13]; enabled: !root.busy && !root.confirming; clicked => { root.toggle-sharing(); } }
+                    if root.running : VerticalLayout { alignment: start; spacing: 10px;
+                        SectionLabel { text: root.labels[15]; }
+                        Text { vertical-stretch: 0; text: root.primary-address; color: Theme.accent; wrap: word-wrap; }
+                        HorizontalLayout { spacing: 8px;
+                            MobileButton { text: root.labels[16]; clicked => { root.copy-address(); } }
+                            MobileButton { text: root.labels[17]; clicked => { root.open-address(); } }
+                            MobileButton { text: root.labels[18]; clicked => { root.show-qr(-1); } }
+                        }
+                        Image { source: root.qr-image; width: 180px; height: 180px; image-fit: contain; }
+                        MobileButton { text: root.labels[19]; clicked => { root.alternatives-open = !root.alternatives-open; } }
+                        if root.alternatives-open : VerticalLayout { alignment: start; spacing: 8px;
+                            for address[index] in root.alternatives : VerticalLayout { alignment: start; spacing: 4px;
+                                Text { vertical-stretch: 0; text: address; color: Theme.ink; wrap: word-wrap; }
+                                HorizontalLayout { spacing: 8px;
+                                    MobileButton { text: root.labels[20]; clicked => { root.prefer(index); } }
+                                    MobileButton { text: root.labels[18]; clicked => { root.show-qr(index); } }
+                                }
+                            }
+                        }
+                        if root.tools-available : MobileButton { text: root.labels[21]; clicked => { root.page = 2; } }
+                    }
+                    if root.transfers.length > 0 : VerticalLayout { alignment: start; spacing: 6px;
+                        SectionLabel { text: root.labels[22]; }
+                        for record in root.transfers : Text { vertical-stretch: 0; text: record; color: Theme.ink; wrap: word-wrap; }
+                    }
+                    if root.access-records.length > 0 : VerticalLayout { alignment: start; spacing: 6px;
+                        MobileButton { text: root.labels[23]; clicked => { root.records-open = !root.records-open; } }
+                        if root.records-open : VerticalLayout { alignment: start;
+                            for record in root.access-records : Text { vertical-stretch: 0; text: record; color: Theme.ink; wrap: word-wrap; }
+                        }
+                    }
+                }
+                if root.page == 1 : VerticalLayout { alignment: start; spacing: 14px;
+                    SectionLabel { text: root.labels[1]; }
+                    ComboBox { model: ["English", "简体中文", "繁體中文"]; current-index <=> root.locale; }
+                    ComboBox { model: ["System", "Light", "Dark"]; current-index <=> root.appearance; }
+                    MobileButton { text: root.labels[24] + " " + root.port; enabled: !root.running && !root.busy; clicked => { root.edit-port(); } }
+                    SectionLabel { text: root.labels[25]; }
+                    Text { vertical-stretch: 0; text: root.labels[26]; wrap: word-wrap; color: Theme.ink; }
+                    AboutSlint {}
+                }
+                if root.page == 2 : VerticalLayout { alignment: start; spacing: 12px;
+                    SectionLabel { text: root.labels[21]; }
+                    Text { vertical-stretch: 0; text: root.shared-text; color: Theme.ink; wrap: word-wrap; }
+                    MobileButton { text: root.labels[27]; clicked => { root.edit-text(); } }
+                    HorizontalLayout { spacing: 8px;
+                        MobileButton { text: root.labels[28]; enabled: !root.busy; clicked => { root.refresh-text(); } }
+                        MobileButton { text: root.labels[29]; primary: true; enabled: !root.busy && !root.confirming; clicked => { root.publish-text(); } }
+                        MobileButton { text: root.labels[16]; clicked => { root.copy-text(); } }
+                    }
+                    if root.text-conflict : Text { vertical-stretch: 0; text: root.labels[30]; color: Theme.error; wrap: word-wrap; }
+                    MobileButton { text: root.labels[17]; clicked => { root.open-tools(); } }
+                    if root.has-text-qr : Image { source: root.text-qr; width: 180px; height: 180px; image-fit: contain; }
+                }
+                if root.problem != "" : Text { vertical-stretch: 0; text: root.problem; color: Theme.error; wrap: word-wrap; }
+                if root.confirming : VerticalLayout { alignment: start; spacing: 8px;
+                    SectionLabel { text: root.labels[31]; }
+                    Text { vertical-stretch: 0; text: root.labels[32]; color: Theme.ink; wrap: word-wrap; }
+                    MobileButton { text: root.labels[33]; clicked => { root.cancel-stop(); } }
+                    MobileButton { text: root.labels[34]; primary: true; clicked => { root.confirm-stop(); } }
+                }
+            }
+        }
+        HorizontalLayout { height: 56px; spacing: 8px;
+            MobileButton { text: root.labels[0]; primary: root.page != 1; clicked => { root.page = 0; } }
+            MobileButton { text: root.labels[1]; primary: root.page == 1; clicked => { root.page = 1; } }
+        }
+    }
+}

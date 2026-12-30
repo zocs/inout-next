@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add native desktop service status with event wakeups, Open/Stop/Quit menus and persisted closing-to-background. Validate Intel egui isolated-root transfers and tray controls. Isolate native menu classes while preserving dependency licenses.
+
+- Add Slint ARM64 Android NativeActivity, bottom Home/Settings navigation, external-path grants, paged file/folder selection, native text/key/port input and foreground notification ownership. Add macOS application packaging and shared modern/legacy AppImage packaging. Publication still requires all four platforms.
+
 - Slint branch adds Home/Settings, selected-file sharing, per-address QR dialogs with focus return, detected shortcuts, native shared-text tools and private access records. Fix Home-key horizontal scrolling for ordinary clipboard selection. Existing release packages remain unchanged; four-platform/background gates remain open.
 
 - Develop separate Slint/egui preview branches against the Tauri layout and FileInfra functional baseline. Share read-only selected-file commands, private activity snapshots and revision-checked native tools text; retain four-platform publication gates.

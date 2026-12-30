@@ -1194,7 +1194,10 @@ fn font_size(item: &ItemRc) -> f32 {
 fn desktop_balance_real_text_and_field_metrics_have_comfortable_sizes() {
     let (ui, _state) = fixture();
     assert_eq!(font_size(&actual_text(&ui, "Share a folder")), 20.);
-    assert!(!ui.global::<Tr>().get_l().key_hint.is_empty(), "key consequences remain available to accessibility");
+    assert!(
+        !ui.global::<Tr>().get_l().key_hint.is_empty(),
+        "key consequences remain available to accessibility"
+    );
     let field = control(&ui, AccessibleRole::TextInput, "Folder");
     assert!(field.geometry().size.height >= 40.);
     let input = field
@@ -1399,7 +1402,12 @@ fn desktop_balance_all_presets_and_key_states_fit_initial_view() {
                         _ => &l.manageable_detail,
                     };
                     let choice = control(&ui, AccessibleRole::RadioButton, label);
-                    assert!(choice.accessible_string_property(Property::Description).is_some_and(|description| description.contains(expected.as_str())), "preset consequences stay accessible");
+                    assert!(
+                        choice
+                            .accessible_string_property(Property::Description)
+                            .is_some_and(|description| description.contains(expected.as_str())),
+                        "preset consequences stay accessible"
+                    );
                 }
             }
         }
@@ -1425,7 +1433,9 @@ fn common_folders_stays_with_folder_selection_before_password_and_permissions() 
     let folders = common.map_to_native_window(common.geometry().center());
     let password = key.map_to_native_window(key.geometry().center());
     assert!(
-        folders.y < field_position.y && field_position.y - folders.y <= 50. && choose.y > field_position.y,
+        folders.y < field_position.y
+            && field_position.y - folders.y <= 50.
+            && choose.y > field_position.y,
         "common folders and chooser must remain grouped around the folder field"
     );
     assert!(

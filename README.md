@@ -8,6 +8,8 @@ The project combines an independent Rust service, a static React manager and nat
 
 Development proceeds on separate Slint and egui preview branches against the same FileInfra functional baseline and Tauri layout. Slint is the selected primary direction; branch changes are not additional released packages until the four-platform gate passes.
 
+The Slint development branch adds a native ARM64 Android adapter: bottom navigation, system directory/file selection, text tools and a retained foreground host with Open/Stop notifications. No new four-platform release is published; physical-device, desktop tray and full platform acceptance remain open.
+
 ## Download
 
 [GitHub Releases](https://github.com/zocs/inout-next/releases)
@@ -53,7 +55,7 @@ The default upload ceiling is **1 TiB**, configurable in CLI. Disk space and fil
 | Windows native trials | No WebView2; exact released-package Windows execution is unverified. |
 | Modern Linux | Current Tauri/egui builds reference GLIBC 2.39. |
 | Ubuntu 18.04 | Separate Slint AppImage or legacy CLI; Slint extraction-mode transfers passed in a matching container. |
-| macOS | Not notarized; Intel egui window launch/quit passed, sharing controls and ARM64 execution remain open. |
+| macOS | Not notarized; Intel egui window launch/quit passed, current egui branch isolated-root sharing and tray controls pass; older macOS and ARM64 execution remain open. |
 | Android | Tauri ARM64 development-signed preview; physical grants/notification/tile/power checks remain open. egui Android integration is absent. |
 
 HTTP keys control access without encrypting files or credentials. Use a trusted network. Office/archive/HEIC preview is unavailable; other formats depend on browser codecs. See [platforms](docs/platforms.md).

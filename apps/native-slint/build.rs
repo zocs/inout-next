@@ -3,12 +3,27 @@ use std::{
     path::{Path, PathBuf},
 };
 
+#[cfg(feature = "gui")]
+mod build_windows;
+
 fn main() {
+    #[cfg(feature = "gui")]
+    build_windows::embed("slint");
     embed_web_export();
     #[cfg(feature = "gui")]
     slint_build::compile_with_config(
-        "ui/main.slint",
-        slint_build::CompilerConfiguration::new().with_style("fluent".into()),
+        if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("android") {
+            "ui/mobile.slint"
+        } else {
+            "ui/main.slint"
+        },
+        slint_build::CompilerConfiguration::new().with_style(
+            if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("android") {
+                "cupertino".into()
+            } else {
+                "fluent".into()
+            },
+        ),
     )
     .expect("compile the native sharing interface");
 }

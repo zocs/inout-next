@@ -1,5 +1,7 @@
 # Requirements
 
+The Slint development branch adds a native ARM64 Android adapter: bottom navigation, system directory/file selection, text tools and a retained foreground host with Open/Stop notifications. No new four-platform release is published; physical-device, desktop tray and full platform acceptance remain open.
+
 ## Product scope
 
 Share a selected folder or supported file selection over a local network. Receiving devices use a browser. The service is independent Rust code; Tauri is transitional and Slint/egui are optional renderer evaluations.

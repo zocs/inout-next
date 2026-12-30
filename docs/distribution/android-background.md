@@ -10,6 +10,12 @@ Start follows explicit directory selection and a fresh storage-grant check. The 
 
 The Quick Settings tile can stop an active listener or restart retained confirmed in-process setup after grant checks. A cold process opens setup rather than silently starting with incomplete configuration.
 
+## Native Slint candidate
+
+The Slint development branch adds a native ARM64 Android adapter: bottom navigation, system directory/file selection, text tools and a retained foreground host with Open/Stop notifications. No new four-platform release is published; physical-device, desktop tray and full platform acceptance remain open.
+
+NativeActivity supplies platform dialogs and the Rust host owns storage/permissions. Cold process restart opens setup rather than silently restarting. Quick Settings tile and physical-device battery/timeout acceptance remain open.
+
 ## Platform limits
 
 Foreground-service declarations do not guarantee battery-policy or manufacturer behavior. Physical-device notification permission, revoked grants, background transitions, timeouts, power and tile interactions require validation. Do not describe a desktop native renderer as supplying Android lifecycle adapters.

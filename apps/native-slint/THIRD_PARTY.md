@@ -4,7 +4,7 @@ Application source is licensed under the repository's MIT licence. This does not
 
 Newly produced native ZIPs also include `LICENSES/public-assets.md`, with the complete selected notices for the public-resource gzip dependencies and the applicable locked zlib-rs desktop notice. The source document is in the repository's root `LICENSES/` directory.
 
-The Slint 1.18.1 desktop trial uses the **Slint Royalty-free Desktop, Mobile, and Web Applications License, version 2.0** for Slint as part of the application. The unmodified licence is included in [LICENSES/Slint-Royalty-free-2.0.md](LICENSES/Slint-Royalty-free-2.0.md). The header About button displays the standard `AboutSlint` widget as attribution. This choice applies to the desktop trial; it is not a F-Droid free-software or Apple store clearance claim.
+The Slint 1.18.1 desktop trial uses the **Slint Royalty-free Desktop, Mobile, and Web Applications License, version 2.0** for Slint as part of the application. The unmodified licence is included in [LICENSES/Slint-Royalty-free-2.0.md](LICENSES/Slint-Royalty-free-2.0.md). The header About button displays the standard `AboutSlint` widget as attribution. The native mobile Settings includes AboutSlint attribution and the same unmodified license. This choice applies to the desktop and mobile trial; it is not a F-Droid free-software or Apple store clearance claim.
 
 Slint offers [GPL, royalty-free and commercial alternatives](https://github.com/slint-ui/slint/blob/v1.18.1/LICENSE.md). The included royalty-free2.0 terms also permit general-purpose mobile applications with the required attribution; mobile use alone does not require changing the app's MIT source licence. A future F-Droid/store composition must still choose compatible distribution terms and satisfy actual dependency/source-build and channel requirements. The project's MIT source and stable app/signing identities are preserved.
 
@@ -98,3 +98,11 @@ Windows preference publication uses windows-sys for directory identity and kerne
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE
 ```
+
+## Android composition
+
+NativeActivity uses android-activity0.6.2 (MIT/Apache-2.0), JNI0.21.1 (MIT/Apache-2.0) and the Slint Android/Skia renderer. Preserve Skia third-party notices with candidates; this is not store/source-build clearance. System Android fonts are used.
+
+## Desktop status
+
+Native service menus use tray-icon0.25.1 and muda0.20 (MIT/Apache-2.0), png0.18.1 (MIT/Apache-2.0) and the Linux KSNI StatusNotifier backend. Linux needs a session D-Bus and a StatusNotifier host; unsupported shells keep normal window controls. No GTK/WebView runtime is introduced by this backend. Retain the supplied selected notices.

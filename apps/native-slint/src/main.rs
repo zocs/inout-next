@@ -1,3 +1,4 @@
+#![cfg(not(target_os = "android"))]
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
 mod view;
@@ -105,6 +106,7 @@ fn remember(ui: &AppWindow, state: &ViewState, path: Option<&Path>) {
         network: ui.get_network(),
         access: Access::from_index(ui.get_access_index()),
         permissions: Some(ViewState::draft_permissions(ui)),
+        close_to_background: ui.get_close_to_background(),
     }
     .save(path);
 }
@@ -145,6 +147,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let backend = i_slint_backend_selector::create_backend()?;
     slint::platform::set_platform(Box::new(InputClipboardPlatform::new(backend)))?;
     let ui = AppWindow::new()?;
+    ui.set_close_to_background(saved.close_to_background);
     // Read before the first frame. Detecting the OS motion policy is a
     // separate native adapter.
     let reduce_motion =
@@ -434,6 +437,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let handle = handle.clone();
         ui.window().on_close_requested(move || {
             if let Some(ui) = weak.upgrade() {
+                if ui.get_close_to_background() && ui.get_status_available() && !ui.get_confirming()
+                {
+                    ui.window().set_minimized(true);
+                    return slint::CloseRequestResponse::KeepWindowShown;
+                }
                 ui.invoke_hide_about();
                 let mut state = state.borrow_mut();
                 state.picker_ticket = state.picker_ticket.wrapping_add(1);
@@ -528,11 +536,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let state = state.clone();
         let handle = handle.clone();
         ui.on_send_shared_text(move || {
-            let Some(ui) = weak.upgrade() else { return; };
+            let Some(ui) = weak.upgrade() else {
+                return;
+            };
             let mut state = state.borrow_mut();
-            if ui.get_busy() || ui.get_interaction_blocked() || !ui.get_running() { return; }
-            let Some(revision) = state.shared_revision else { return; };
-            let command = SessionCommand::PublishSharedText { text: ui.get_shared_draft().to_string(), expected_revision: revision };
+            if ui.get_busy() || ui.get_interaction_blocked() || !ui.get_running() {
+                return;
+            }
+            let Some(revision) = state.shared_revision else {
+                return;
+            };
+            let command = SessionCommand::PublishSharedText {
+                text: ui.get_shared_draft().to_string(),
+                expected_revision: revision,
+            };
             send(&handle, &ui, &mut state, command, Pending::PublishText);
         });
     }
@@ -540,10 +557,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let weak = ui.as_weak();
         let state = state.clone();
         ui.on_refresh_shared_text(move || {
-            let Some(ui) = weak.upgrade() else { return; };
+            let Some(ui) = weak.upgrade() else {
+                return;
+            };
             let mut state = state.borrow_mut();
             if let Some(text) = state.snapshot.as_ref().and_then(|s| s.shared_text.clone()) {
-                ui.set_shared_draft(text.text.into()); state.shared_revision = Some(text.revision);
+                ui.set_shared_draft(text.text.into());
+                state.shared_revision = Some(text.revision);
             }
         });
     }
@@ -770,6 +790,94 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         });
     }
+    let weak = ui.as_weak();
+    let preferences = preferences_path.clone();
+    let background_state = state.clone();
+    ui.on_background_mode_changed(move || {
+        if let Some(ui) = weak.upgrade() {
+            remember(&ui, &background_state.borrow(), preferences.as_deref());
+        }
+    });
+    let weak = ui.as_weak();
+    ui.on_background_request(move || {
+        if let Some(ui) = weak.upgrade() {
+            ui.window().set_minimized(true);
+        }
+    });
+    let status = Rc::new(RefCell::new(
+        None::<share_native_slint::desktop_status::DesktopStatus>,
+    ));
+    let status_timer = slint::Timer::default();
+    let weak = ui.as_weak();
+    let state_for_status = state.clone();
+    let status_handle = handle.clone();
+    let mut attempted = false;
+    status_timer.start(
+        slint::TimerMode::Repeated,
+        Duration::from_millis(200),
+        move || {
+            let Some(ui) = weak.upgrade() else {
+                return;
+            };
+            if !attempted {
+                attempted = true;
+                let wake = ui.as_weak();
+                *status.borrow_mut() = share_native_slint::desktop_status::DesktopStatus::new(
+                    ui.get_product_name().as_str(),
+                    move || {
+                        let _ = wake.upgrade_in_event_loop(|ui| ui.window().set_minimized(false));
+                    },
+                )
+                .ok();
+                ui.set_status_available(status.borrow().is_some());
+            }
+            let mut status = status.borrow_mut();
+            let Some(status) = status.as_mut() else {
+                return;
+            };
+            let state = state_for_status.borrow();
+            let address = state
+                .snapshot
+                .as_ref()
+                .filter(|s| s.host.running)
+                .and_then(|s| s.endpoints.first())
+                .map(|e| e.url.as_str());
+            status.update(address);
+            drop(state);
+            for action in status.poll() {
+                ui.window().set_minimized(false);
+                match action {
+                    share_native_slint::desktop_status::Action::Open => {}
+                    share_native_slint::desktop_status::Action::Stop => {
+                        ui.set_settings_page(false);
+                        ui.set_tools_page(false);
+                        let mut state = state_for_status.borrow_mut();
+                        if !state.pending.is_pending() {
+                            send(
+                                &status_handle,
+                                &ui,
+                                &mut state,
+                                SessionCommand::RequestStop,
+                                Pending::RequestStop,
+                            );
+                        }
+                    }
+                    share_native_slint::desktop_status::Action::Quit => {
+                        let mut state = state_for_status.borrow_mut();
+                        if !state.pending.is_pending() {
+                            send(
+                                &status_handle,
+                                &ui,
+                                &mut state,
+                                SessionCommand::RequestClose,
+                                Pending::RequestClose,
+                            );
+                        }
+                    }
+                }
+            }
+        },
+    );
     let result = ui.run();
     // Ordinary close also saves drafts that have not been used to start a run.
     remember(&ui, &state.borrow(), preferences_path.as_deref());

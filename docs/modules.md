@@ -31,6 +31,9 @@ PDF preview loads at most32MiB in a local worker. HTML/SVG stay attachments; Off
 
 ## Client coverage
 
+The Slint development branch adds a native ARM64 Android adapter: bottom navigation, system directory/file selection, text tools and a retained foreground host with Open/Stop notifications. No new four-platform release is published; physical-device, desktop tray and full platform acceptance remain open.
+
+
 Tauri supplies tools enablement, selected-file mode, tray/mobile lifecycle and host activity. Selected-file mode is read-only and mounts no upload/manage routes. Slint supplies folder/permissions/diagnostics; egui supplies the focused folder/permission/QR comparison. Trial clients do not advertise missing tools, selected-file or background actions.
 
 Android external-path grants adapt the filesystem provider, not SAF URIs. iOS scoped documents and archives/editor/search remain future modules. No dynamic third-party plugin ABI is promised.

@@ -16,11 +16,17 @@ Access records and transfer receipts are bounded and remain after Stop; the next
 
 Preferences save validated folder/port/language/theme/permission drafts, never keys. The key field protects Copy/Cut/PRIMARY exports. System fonts, graphics, clipboard and folder dialogs remain dependencies.
 
+## Android adapter
+
+Android uses NativeActivity/Skia with bottom Home/Settings navigation and shared semantic theme tokens. System Downloads is the first default; the paged picker selects folders or one file. External-path grants are checked before Start. Key/text/port editing uses native dialogs and preferences exclude keys. A retained host survives Home/Activity changes; foreground Open/Stop notifications use actual bound addresses and generation checks. Task removal/timeout stops owned sharing. Quick Settings tile, physical-device behavior, old Android and accessibility acceptance remain open.
+
+Build an unsigned ARM64 candidate with python3 scripts/build_native_android.py --client slint --sdk <SDK> --target-dir <cache> --output <output>. Align/sign using the established channel before distribution. No new release is available until the complete four-platform application set is ready.
+
 ## Downloaded packages
 
 [Preview.2](../../docs/distribution/0.1.2-preview.2.md) contains older Windows x86/x64 ZIPs and an Ubuntu18 AppImage. Those packages do not include these newer branch changes and lack Android/macOS. They remain historical partial trials.
 
-All new releases must contain Android, Windows, Linux and macOS applications. Current source still needs Android, tray/background controls and full target validation before publication.
+All new releases must contain Android, Windows, Linux and macOS applications. Current source has an ARM64 Android adapter; native status menus and persisted closing-to-background are implemented; full target validation and four-platform packages remain required before publication.
 
 ## Build and verify
 

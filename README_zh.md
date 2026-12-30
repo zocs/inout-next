@@ -8,6 +8,8 @@ inout 是局域网文件分享工具。在一台设备选择目录并开启服�
 
 开发分为 Slint 与 egui 两条预览分支，均以 FileInfra 功能和 Tauri 布局为基准。Slint 是主要方向；分支改动需通过四平台门槛后才成为新的发布包。
 
+Slint 开发分支已加入原生 ARM64 Android 适配：底部导航、系统目录/文件选择、文本工具和前台通知服务。尚未发布新的四平台版本；真机、桌面托盘和完整平台验收仍待完成。
+
 ## 下载
 
 [GitHub Releases](https://github.com/zocs/inout-next/releases)

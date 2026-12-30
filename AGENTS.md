@@ -1,6 +1,6 @@
 # Working on inout-next
 
-This is an independent Rust file service, Vite + React static HTTP manager and Slint native client under development. Slint is the selected primary direction; use the more complete Tauri preview as the UI and feature reference without adding a WebView2 dependency to Slint. Existing Tauri desktop/Android packages remain transitional previews; egui is a historical comparison. Use FileInfra and the archived inout-tauri as experience and protocol references. The new implementation has no dufs dependency or copied dufs server.
+This is an independent Rust file service, Vite + React static HTTP manager and Slint native client under development. Slint is the selected primary direction; use the more complete Tauri preview as the UI and feature reference without adding a WebView2 dependency to Slint. Existing Tauri desktop/Android packages remain transitional previews; egui is an active Android/desktop comparison. Use FileInfra and the archived inout-tauri as experience and protocol references. The new implementation has no dufs dependency or copied dufs server.
 
 ## Boundaries
 

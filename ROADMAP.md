@@ -1,5 +1,7 @@
 # Roadmap
 
+The Slint development branch adds a native ARM64 Android adapter: bottom navigation, system directory/file selection, text tools and a retained foreground host with Open/Stop notifications. No new four-platform release is published; physical-device, desktop tray and full platform acceptance remain open.
+
 ## Release gate
 
 Every future release must provide Android, Windows, Linux and macOS application packages in the same release. Windows requires x86/x64 portable, Linux AppImage, Android arm64-v8a, and macOS declared architectures. Missing platforms block publication; historical partial framework trials are not templates for future releases.

@@ -28,6 +28,7 @@ fn candidate(index: usize) -> Preferences {
         } else {
             Access::ReadOnly
         },
+        close_to_background: true,
         permissions: Some(share_host::SharingPermissions {
             upload: index.is_multiple_of(2),
             manage: index.is_multiple_of(3),

@@ -9,6 +9,10 @@
 !/apps/desktop/src-tauri/gen/android/
 **/.gradle/
 **/.kotlin/
+**/native-*/android/**/build/
+**/native-*/android/gradle/wrapper/*.jar
+**/native-*/android/app/src/main/jniLibs/
+**/native-*/android/app/src/main/assets/
 /tests/android-assets/build/
 **/gen/android/**/build/
 **/gen/android/gradle/wrapper/*.jar

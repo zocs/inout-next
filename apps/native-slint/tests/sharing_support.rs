@@ -126,6 +126,7 @@ fn preferences_round_trip_without_a_key_and_ignore_invalid_values() {
         port: "0".into(),
         network: false,
         access: Access::Manage,
+        close_to_background: true,
         permissions: None,
     };
     saved.save(&path).unwrap();

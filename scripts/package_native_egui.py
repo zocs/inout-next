@@ -8,11 +8,12 @@ import sys
 from package_portable import TARGETS, public_asset_notices, write_archive
 from sync_product import load_product
 
-def macos_app_inputs(root, inputs, product):
+def macos_app_inputs(root, inputs, product, client="egui"):
+    executable_name = "share-native-" + client
     identity = json.loads((root / 'config/native-identity.json').read_text())
     prefix = identity['product_name'] + '.app/Contents/'
-    executable = inputs.pop('share-native-egui')
-    bundled = {prefix + 'MacOS/share-native-egui': executable}
+    executable = inputs.pop(executable_name)
+    bundled = {prefix + 'MacOS/' + executable_name: executable}
     for name, contents in inputs.items():
         bundled[prefix + 'Resources/' + name] = contents
     icon = root / 'apps/desktop/src-tauri/icons/icon.icns'
@@ -23,7 +24,7 @@ def macos_app_inputs(root, inputs, product):
         'CFBundleName': identity['product_name'],
         'CFBundleDisplayName': product['name'],
         'CFBundleIdentifier': identity['application_id'],
-        'CFBundleExecutable': 'share-native-egui',
+        'CFBundleExecutable': executable_name,
         'CFBundlePackageType': 'APPL',
         'CFBundleShortVersionString': product['version'],
         'CFBundleVersion': product['version'],
@@ -34,7 +35,7 @@ def macos_app_inputs(root, inputs, product):
     bundled[prefix + 'Info.plist'] = (plistlib.dumps(plist, sort_keys=True), 0o644)
     bundled['QUICKSTART.txt'] = (
         ('Extract the complete ZIP and open ' + identity['product_name'] + '.app.\n'
-         'This is an unsigned egui evaluation; no notarization or Gatekeeper clearance is claimed.\n'
+         'This is an unsigned ' + client + ' evaluation; no notarization or Gatekeeper clearance is claimed.\n'
          'Keep this trial separate from an installed Tauri edition with the same stable identity.\n'
          'Read Contents/Resources/README.md for feature/runtime scope. No WebView engine is required.\n').encode(), 0o644)
     return bundled
@@ -73,8 +74,8 @@ def egui_inputs(root, binary, target):
          'Static browser resources are embedded; no WebView2, Edge, Node or Python is required.\n'
          'Select a folder, choose permissions and Start. Open the shown address on another device.\n'
          'The firewall must allow the actual LAN port. HTTP does not encrypt files or keys.\n'
-         'Settings/key drafts are session-only. This trial is English-only, uses OpenGL and\n'
-         'does not implement tray/background, tools setup, selected-file sharing or mobile adapters.\n'
+         'Settings persist language/theme/folder/port/permissions; keys are never saved.\n'
+         'Tools, selected-file sharing and access records are available. Desktop tray is pending.\n'
          'Stop/close requires confirmation when sharing. A configured key is required for deletion.\n'
          'System graphics, fonts, clipboard and file-dialog services are required.\n'
          'This is an evaluation interface, not an adopted replacement. Read README.md for scope.\n'

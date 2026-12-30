@@ -25,6 +25,7 @@ pub struct Preferences {
     pub access: Access,
     /// Independent next-start flags; absent documents retain preset defaults.
     pub permissions: Option<SharingPermissions>,
+    pub close_to_background: bool,
 }
 
 impl Default for Preferences {
@@ -40,6 +41,7 @@ impl Default for Preferences {
             network: true,
             access: Access::ReadOnly,
             permissions: None,
+            close_to_background: false,
         }
     }
 }
@@ -58,6 +60,7 @@ impl Preferences {
                 continue;
             };
             match key.trim() {
+                "close_to_background" => preferences.close_to_background = value == "true",
                 "locale" => {
                     preferences.locale = match value {
                         "en" => Some(Locale::English),
@@ -143,7 +146,10 @@ impl Preferences {
         if crate::presentation::parse_port(&self.port).is_ok() {
             text.push_str(&format!("port={}\n", self.port.trim()));
         }
-        text.push_str(&format!("network={}\n", self.network));
+        text.push_str(&format!(
+            "network={}\nclose_to_background={}\n",
+            self.network, self.close_to_background
+        ));
         text.push_str(match self.access {
             Access::ReadOnly => "access=readonly\n",
             Access::Upload => "access=upload\n",

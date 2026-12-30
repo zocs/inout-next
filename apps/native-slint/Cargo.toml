@@ -7,9 +7,13 @@ license = "MIT"
 
 [workspace]
 
+[lib]
+crate-type = ["rlib", "cdylib"]
+
 [features]
 default = ["gui"]
-gui = ["dep:slint", "dep:slint-build", "dep:rfd", "dep:arboard", "dep:sys-locale", "dep:i-slint-core", "dep:i-slint-backend-selector"]
+desktop-status = ["dep:tray-icon", "dep:png"]
+gui = ["desktop-status","dep:slint", "dep:slint-build", "dep:rfd", "dep:arboard", "dep:sys-locale", "dep:i-slint-core", "dep:i-slint-backend-selector", "dep:android-activity", "dep:jni", "dep:serde_json"]
 
 [[bin]]
 name = "share-native-slint"
@@ -27,14 +31,33 @@ share-host = { path = "../../crates/host" }
 share-http = { path = "../../crates/http" }
 tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "net", "io-util", "macros"] }
 tokio-util = { version = "0.7", features = ["rt"] }
-slint = { version = "=1.18.1", default-features = false, features = ["std", "compat-1-18", "accessibility", "backend-winit", "renderer-femtovg"], optional = true }
+slint = { version = "=1.18.1", default-features = false, features = ["std", "compat-1-18", "accessibility"], optional = true }
 i-slint-core = { version = "=1.18.1", default-features = false, features = ["std"], optional = true }
 i-slint-backend-selector = { version = "=1.18.1", default-features = false, optional = true }
-rfd = { version = "=0.17.2", default-features = false, features = ["xdg-portal", "wayland"], optional = true }
-arboard = { version = "=3.7.0", default-features = false, optional = true }
 sys-locale = { version = "=0.3.2", optional = true }
 qrcodegen = "=1.8.0"
 tempfile = "3"
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+slint = { version = "=1.18.1", default-features = false, features = ["backend-winit", "renderer-femtovg"], optional = true }
+rfd = { version = "=0.17.2", default-features = false, features = ["xdg-portal", "wayland"], optional = true }
+arboard = { version = "=3.7.0", default-features = false, optional = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+slint = { version = "=1.18.1", default-features = false, features = ["backend-android-activity-06", "renderer-skia"], optional = true }
+android-activity = { version = "=0.6.2", features = ["native-activity"], optional = true }
+jni = { version = "=0.21.1", optional = true }
+serde_json = { version = "1", optional = true }
+
+[target.'cfg(not(target_os = "android"))'.dependencies.tray-icon]
+version = "=0.25.1"
+default-features = false
+features = ["ksni", "muda-common-controls-v6"]
+optional = true
+
+[target.'cfg(not(target_os = "android"))'.dependencies.png]
+version = "=0.18.1"
+optional = true
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Threading"] }
@@ -43,6 +66,7 @@ windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Secu
 slint = { version = "=1.18.1", default-features = false, features = ["renderer-software"], optional = true }
 
 [build-dependencies]
+serde_json = "1"
 slint-build = { version = "=1.18.1", optional = true }
 
 [dev-dependencies]
@@ -55,3 +79,6 @@ lto = "thin"
 codegen-units = 1
 strip = "symbols"
 panic = "abort"
+
+[patch.crates-io]
+muda = { path = "../../vendor/muda" }

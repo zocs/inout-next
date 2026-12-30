@@ -10,10 +10,14 @@ import { TransferRow, Transfers } from "transfers.slint";
 import { BrandActivation } from "brand-activation.slint";
 import { DiagnosticsPanel } from "diagnostics.slint";
 import { AboutCard } from "about.slint";
-import { TextEdit } from "std-widgets.slint";
+import { CheckBox, TextEdit } from "std-widgets.slint";
 export { Theme, Tr, MatrixDot, Labels, TransferRow, EndpointRow, PermissionChip, CodeModule }
 
 export component AppWindow inherits Window {
+    in property <bool> status-available;
+    in-out property <bool> close-to-background;
+    callback background-request;
+    callback background-mode-changed;
     in-out property <bool> settings-page;
     in-out property <bool> tools-enabled;
     in-out property <bool> tools-page;
@@ -206,6 +210,7 @@ export component AppWindow inherits Window {
                     available: root.choices-enabled;
                     activated => { root.settings-page = true; root.tools-page = false; }
                 }
+                if root.status-available : ActionButton { width: 100px; text: "Background"; available: root.choices-enabled; activated => { root.background-request(); } }
                 about-button := ActionButton {
                     width: 80px;
                     control-height: 40px;
@@ -249,6 +254,7 @@ export component AppWindow inherits Window {
                     enabled: root.choices-enabled;
                     selected(index) => { root.appearance-selected(index); }
                 }
+                if root.status-available : CheckBox { text: root.locale-index == 0 ? "Close to background" : "关闭时转入后台"; checked <=> root.close-to-background; enabled: root.choices-enabled; toggled => { root.background-mode-changed(); } }
                 }
                 Rectangle { height: 1px; background: Theme.border; }
                 Heading { text: Tr.l.about; }
