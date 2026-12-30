@@ -37,7 +37,7 @@ def main():
         "CC_aarch64_linux_android": str(ndk / "aarch64-linux-android26-clang"),
         "CXX_aarch64_linux_android": str(ndk / "aarch64-linux-android26-clang++"),
         "AR_aarch64_linux_android": str(ndk / "llvm-ar")})
-    subprocess.run(["cargo", "build", "--manifest-path", str(app / "Cargo.toml"), "--target", "aarch64-linux-android", "--lib", "--release", "--locked"], env=env, check=True)
+    subprocess.run(["cargo", "rustc", "--manifest-path", str(app / "Cargo.toml"), "--target", "aarch64-linux-android", "--lib", "--crate-type", "cdylib", "--release", "--locked"], env=env, check=True)
     library = "libshare_native_" + args.client + ".so"
     jni = project / "app/src/main/jniLibs/arm64-v8a"
     jni.mkdir(parents=True, exist_ok=True)
