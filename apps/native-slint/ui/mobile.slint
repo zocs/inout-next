@@ -22,6 +22,18 @@ component MobileButton inherits Rectangle {
     Text { vertical-stretch: 0; text: root.text; color: root.primary ? Theme.on-accent : Theme.ink; font-size: 15px; horizontal-alignment: center; vertical-alignment: center; }
     TouchArea { enabled: root.enabled; clicked => { root.clicked(); } }
 }
+component MobileTab inherits Rectangle {
+    in property <string> text; in property <bool> selected; in property <bool> settings-icon; in property <bool> enabled:true;
+    callback clicked; height:56px; background:Theme.surface;
+    accessible-role:button;accessible-label:text;accessible-enabled:enabled;accessible-checkable:true;accessible-checked:selected;
+    accessible-action-default => {if root.enabled {root.clicked();}}
+    Rectangle {height:0.5px;background:Theme.border;}
+    Image {x:parent.width/2-12px;y:6px;width:24px;height:24px;source:root.settings-icon?@image-url("../assets/nav-settings.svg"):@image-url("../assets/nav-home.svg");colorize:root.selected?Theme.accent:Theme.muted;}
+    Text {y:35px;height:16px;text:root.text;font-size:11px;horizontal-alignment:center;color:root.selected?Theme.accent:Theme.muted;}
+    Rectangle {visible:scope.has-focus;border-width:1px;border-color:Theme.accent;background:transparent;border-radius:8px;}
+    TouchArea {enabled:root.enabled;clicked => {scope.focus();root.clicked();}}
+    scope := FocusScope {enabled:root.enabled;key-pressed(event) => {if root.enabled && (event.text==" " || event.text==Key.Return) {root.clicked();return accept;}return reject;}}
+}
 component SectionLabel inherits Text { vertical-stretch: 0; min-height: 28px; max-height: 28px; font-size: 20px; font-weight: 600; color: Theme.ink; }
 
 export component MobileWindow inherits Window {
@@ -185,9 +197,9 @@ export component MobileWindow inherits Window {
                 }
             }
         }
-        HorizontalLayout { height: 56px; spacing: 8px;
-            MobileButton { text: root.labels[0]; primary: root.page != 1; clicked => { root.page = 0; } }
-            MobileButton { text: root.labels[1]; primary: root.page == 1; clicked => { root.page = 1; } }
+        HorizontalLayout { height: 56px; spacing: 0px;
+            MobileTab { text: root.labels[0]; selected: root.page != 1; enabled:!root.confirming; clicked => { root.page = 0; } }
+            MobileTab { text: root.labels[1]; selected: root.page == 1; settings-icon:true; enabled:!root.confirming; clicked => { root.page = 1; } }
         }
     }
 }
