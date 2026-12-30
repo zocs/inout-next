@@ -44,3 +44,5 @@ Slint and egui share the Home/Settings task structure. Desktop uses compact uppe
 Desktop background controls appear only after native status creation succeeds. Open restores the window; Stop reveals the shared interruption confirmation. Android uses bottom navigation and native input dialogs, with Slint Cupertino widgets and shared Apple-oriented semantic colors. Avoid stretching touch controls to fill empty pages.
 
 Native comparison controls use system UI typography, legible selected-navigation contrast and separate error colors for light/dark surfaces. Mobile controls follow the system bars and use44px targets; Slint standard mobile widgets use Cupertino styling. Long desktop branding wraps navigation and truncates visible text while retaining the full accessible name.
+
+Mobile Home/Settings use centered icon tabs with a56px navigation area and explicit light/dark contrast. The sharing and settings pages keep their own scroll area above the navigation and system gesture region.

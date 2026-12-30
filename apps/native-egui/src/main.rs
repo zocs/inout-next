@@ -644,6 +644,85 @@ impl App {
     }
 }
 
+#[cfg(target_os = "android")]
+fn mobile_tab(
+    ui: &mut egui::Ui,
+    label: &str,
+    selected: bool,
+    settings: bool,
+    width: f32,
+) -> egui::Response {
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(width, 56.0), egui::Sense::click());
+    response.widget_info(|| {
+        egui::WidgetInfo::labeled(egui::WidgetType::Button, ui.is_enabled(), label)
+    });
+    let color = if selected {
+        if ui.visuals().dark_mode {
+            Color32::from_rgb(100, 180, 255)
+        } else {
+            ACCENT
+        }
+    } else if ui.visuals().dark_mode {
+        Color32::from_rgb(171, 171, 176)
+    } else {
+        Color32::from_rgb(99, 99, 102)
+    };
+    let center = egui::pos2(rect.center().x, rect.top() + 18.0);
+    let stroke = egui::Stroke::new(1.7, color);
+    if settings {
+        ui.painter().circle_stroke(center, 7.0, stroke);
+        ui.painter().circle_stroke(center, 2.5, stroke);
+        for index in 0..8 {
+            let angle = index as f32 * std::f32::consts::TAU / 8.0;
+            let direction = egui::vec2(angle.cos(), angle.sin());
+            ui.painter().line_segment(
+                [center + direction * 7.0, center + direction * 10.0],
+                stroke,
+            );
+        }
+    } else {
+        let points = [
+            (-10.0, 0.0),
+            (0.0, -9.0),
+            (10.0, 0.0),
+            (8.0, 0.0),
+            (8.0, 10.0),
+            (3.0, 10.0),
+            (3.0, 4.0),
+            (-3.0, 4.0),
+            (-3.0, 10.0),
+            (-8.0, 10.0),
+            (-8.0, 0.0),
+            (-10.0, 0.0),
+        ];
+        for pair in points.array_windows::<2>() {
+            ui.painter().line_segment(
+                [
+                    center + egui::vec2(pair[0].0, pair[0].1),
+                    center + egui::vec2(pair[1].0, pair[1].1),
+                ],
+                stroke,
+            );
+        }
+    }
+    ui.painter().text(
+        egui::pos2(rect.center().x, rect.top() + 43.0),
+        egui::Align2::CENTER_CENTER,
+        label,
+        egui::FontId::proportional(11.0),
+        color,
+    );
+    if response.has_focus() {
+        ui.painter().rect_stroke(
+            rect.shrink(1.0),
+            8.0,
+            egui::Stroke::new(1.0, ACCENT),
+            egui::StrokeKind::Inside,
+        );
+    }
+    response
+}
+
 fn navigation_label(label: &str, selected: bool, dark: bool) -> RichText {
     RichText::new(label).color(if selected || dark {
         Color32::WHITE
@@ -861,7 +940,7 @@ impl App {
             .max_height(
                 (ui.available_height()
                     - if cfg!(target_os = "android") {
-                        64.0
+                        96.0
                     } else {
                         0.0
                     })
@@ -936,27 +1015,38 @@ impl App {
                     self.home(ui);
                 }
             });
-        if cfg!(target_os = "android") {
+        #[cfg(target_os = "android")]
+        {
             ui.separator();
-            ui.horizontal(|ui| {
-                ui.add_enabled_ui(
-                    self.state.as_ref().is_none_or(|s| s.confirmation.is_none()),
-                    |ui| {
-                        if ui
-                            .selectable_value(&mut self.settings, false, home_label.clone())
-                            .clicked()
-                        {
+            ui.add_enabled_ui(
+                self.state.as_ref().is_none_or(|s| s.confirmation.is_none()),
+                |ui| {
+                    let bar = egui::Rect::from_min_size(
+                        egui::pos2(ui.max_rect().left() - 16.0, ui.cursor().top()),
+                        egui::vec2(ui.available_width() + 32.0, 56.0),
+                    );
+                    ui.painter().rect_filled(
+                        bar,
+                        0.0,
+                        if self.dark {
+                            Color32::from_rgb(33, 33, 36)
+                        } else {
+                            Color32::WHITE
+                        },
+                    );
+                    let width = (ui.available_width() - ui.spacing().item_spacing.x) * 0.5;
+                    ui.horizontal(|ui| {
+                        if mobile_tab(ui, tr("Home"), !self.settings, false, width).clicked() {
+                            self.settings = false;
                             self.tools_page = false;
                         }
-                        if ui
-                            .selectable_value(&mut self.settings, true, settings_label.clone())
-                            .clicked()
-                        {
+                        if mobile_tab(ui, tr("Settings"), self.settings, true, width).clicked() {
+                            self.settings = true;
                             self.tools_page = false;
                         }
-                    },
-                );
-            });
+                    });
+                },
+            );
         }
         if let Some(confirmation) = self.state.as_ref().and_then(|s| s.confirmation) {
             egui::Window::new(tr("Stop sharing?"))
