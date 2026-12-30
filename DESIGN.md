@@ -1,5 +1,7 @@
 # Design guidance
 
+The egui desktop trial implements compact top tabs, explicit directory/service hierarchy, quiet neutral surfaces, blue primary action and folded network alternatives. It follows Fluent2 layout/type guidance while preserving host confirmation/permissions. Actual interaction and contrast checks remain necessary; neither toolkit defaults nor visual similarity establish platform accessibility.
+
 ## Framework comparison
 
 Evaluate Fluent desktop hierarchy, typography, compact navigation, focus and pointer targets in both Slint and egui/eframe. A framework’s default theme does not determine the finished application’s style. Keep Apple-oriented mobile/web guidance and shared service behavior; compare actual interaction and accessibility rather than screenshots alone. The current native compatibility packages retain the existing Slint trial layout and do not claim the Tauri redesign’s feature parity.

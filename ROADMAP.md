@@ -1,5 +1,7 @@
 # Roadmap
 
+The egui/eframe core desktop comparison is now implemented as an opt-in trial. Next compare actual Windows input/graphics/accessibility, coherent platform typography, persisted settings and feature coverage against Slint under matched conditions. Do not infer a winner from package size, screenshots or cross-compilation alone.
+
 ## Native framework comparison
 
 Slint remains the first evaluation, now with lightweight Windows x86/x64 and Ubuntu 18.04 AppImage trials. egui/eframe is an active comparison candidate for Fluent desktop presentation, rather than waiting for Slint to fail. Compare the same directory selection, Start/Stop, address/QR and permission workflow using the same host/storage contracts; measure package size, offline dependencies, input/accessibility, renderer compatibility and feature coverage before adoption. Mobile Slint feedback is encouraging but does not replace grant/lifecycle/input/device acceptance. Do not ship a full browser engine as the default portable solution.

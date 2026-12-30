@@ -1,5 +1,7 @@
 # 原生 GUI 评估
 
+[egui/eframe 对照](distribution/0.1.2-preview.3.md) 已实现复用同一宿主服务的 Fluent 桌面核心原型，包含目录、权限、二维码和中断确认。当前使用 Glow、英文和本轮设置，与更广泛的 Slint 试验范围不同；两者尚未正式采用，也没有同条件性能胜出结论。
+
 [0.1.1 正式版](distribution/0.1.1.md)保留 Tauri 作为过渡桌面/移动端宿主，Vite + React 提供静态 HTTP 管理页面。Slint 是第一评估，egui/eframe 纳入 Fluent 桌面主动对照；正式包尚未采用替代绘制器。[Preview.2](distribution/0.1.2-preview.2.md) 提供无需 WebView2 的轻量 Windows x86/x64 和 Ubuntu 18.04 AppImage 原生试验包。
 
 ## Slint 桌面试验

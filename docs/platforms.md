@@ -1,5 +1,7 @@
 # Platform readiness
 
+[Preview.3](distribution/0.1.2-preview.3.md) provides egui Windows x86/x64 and modern Linux x64 trials. Linux Xvfb/Mesa interaction and Windows MSVC compilation/PE inspection are separate scopes; Windows execution remains open. Glow requires OpenGL and has no Slint software fallback. The egui Linux build is not an Ubuntu18 compatibility claim.
+
 ## Lightweight native compatibility preview
 
 [Preview.2](distribution/0.1.2-preview.2.md) adds Slint Windows x86/x64 ZIPs without WebView2 (7.47/7.57 MiB) and a separate Ubuntu 18.04/glibc 2.27 AppImage (10.33 MiB). The packaged legacy AppImage passes actual Start, upload/download and confirmed Stop with Xvfb/Mesa in Ubuntu 18.04 using extraction mode; this is container execution, not physical-desktop/FUSE validation. Windows cross-compilation and PE inspection pass; Windows startup, restricted-account, graphics/input and signing validation remain open. The modern Tauri AppImage requires GLIBC_2.39 and stays available in preview.1. Its Windows portable still needs installed WebView2. No full fixed-runtime browser bundle is shipped.

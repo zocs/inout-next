@@ -1,5 +1,7 @@
 # inout
 
+[Preview.3](docs/distribution/0.1.2-preview.3.md) 增加 Windows x86/x64 与现代 Linux x64 的 egui/eframe Fluent 桌面对照包，复用同一 Rust 服务，内嵌网页资源而不带浏览器引擎。当前是英文、仅本轮设置的核心流程原型；Slint 仍是第一评估，两者均未被宣布为正式绘制器。
+
 [0.1.2 preview.2](https://github.com/zocs/inout-next/releases/tag/v0.1.2-preview.2) 新增无需 WebView2 的 Slint 原生试验包：Windows x86/x64 ZIP 为 7.47/7.57 MiB，独立的 Ubuntu 18.04/glibc 2.27 AppImage 为 10.33 MiB。它们使用另一套评估界面，尚未覆盖 Tauri 的首页/设置分页、托盘、工具启用和单独文件选择流程。现代 Tauri AppImage 及其他平台包继续保留在 preview.1；Tauri Windows portable 仍依赖已安装的 WebView2，不发布数百 MB 的浏览器运行时包。详见[兼容版和框架范围](docs/distribution/0.1.2-preview.2.md)。
 
 图形界面请选择 Windows 的 *-portable.zip、Linux 的 .AppImage/.deb 或 macOS 的

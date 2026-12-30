@@ -1,5 +1,7 @@
 # Branding and native identity
 
+egui trial ZIPs use the explicit native-egui-trial suffix and internal share-native-egui executable. Display metadata remains in product.json. These unsigned comparison archives do not change stable native IDs, upgrade identity or signing keys.
+
 Native trial archives use the product slug/version and the explicit native-slint-trial suffix; the legacy AppImage also includes ubuntu18. The internal executable remains share-native-slint. This distribution change creates no new native application ID, signing key or Tauri installation identity. Trial suffixes identify evaluation scope, not a new product brand.
 
 ## 0.1.2 native presentation

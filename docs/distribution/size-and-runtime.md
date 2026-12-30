@@ -1,5 +1,7 @@
 # Package size and runtime
 
+The egui/eframe preview.3 trial embeds the same static manager without a browser engine. Windows x86/x64 ZIPs are 4,582,679/4,603,859 bytes (4.37/4.39 MiB); modern Linux x64 is 6,640,957 bytes (6.33 MiB). Its Linux build references GLIBC_2.39 and is separate from the Slint Ubuntu18 AppImage. Different UI features, fonts and renderers prevent using these sizes alone as a matched toolkit performance result.
+
 ## Preview.2 native compatibility packages
 
 Windows Slint x86/x64 ZIPs are 7,837,516/7,939,869 bytes (7.47/7.57 MiB), without WebView2. The separate Ubuntu 18.04-built native AppImage is about 10.33 MiB; final bytes are in BUILD-INFO.json. Static HTTP resources are embedded in the native executable, while browsers on receiving devices render them. A full fixed WebView2 bundle would add hundreds of MiB and is excluded. These Slint packages use a different interface and do not establish a matched Tauri/egui performance comparison. See [scope and dependencies](0.1.2-preview.2.md).

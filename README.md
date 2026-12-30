@@ -1,5 +1,7 @@
 # inout
 
+[Preview.3](docs/distribution/0.1.2-preview.3.md) adds an opt-in egui/eframe Fluent desktop comparison for Windows x86/x64 and modern Linux x64. It reuses the same Rust service, embeds pages without a browser engine and keeps a focused English/session-only workflow. Slint remains the first evaluation; neither trial is adopted as the production renderer.
+
 [0.1.2 preview.2](https://github.com/zocs/inout-next/releases/tag/v0.1.2-preview.2) adds small Slint native trial packages: Windows x86/x64 ZIPs (7.47/7.57 MiB), without WebView2, and a separate Ubuntu 18.04/glibc 2.27 AppImage (10.33 MiB). These use an alternate evaluation interface; they do not yet have the Tauri Home/Settings, tray, tools setup or selected-file workflow. The modern Tauri AppImage and other platform packages remain in preview.1. Tauri Windows portable still requires installed WebView2; no hundreds-of-megabytes browser runtime bundle is published. See [compatibility and framework scope](docs/distribution/0.1.2-preview.2.md).
 
 Choose desktop packages for a graphical app: Windows *-portable.zip, Linux

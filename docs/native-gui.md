@@ -1,5 +1,7 @@
 # Native GUI evaluation
 
+The [egui/eframe comparison](distribution/0.1.2-preview.3.md) now implements a focused Fluent desktop prototype using the same host service. Glow, English/session-only setup, core directory/permissions/QR/confirmation workflow and target validation remain distinct from the broader Slint trial. Neither toolkit is adopted; no matched performance winner is claimed.
+
 The [0.1.1 regular release](distribution/0.1.1.md) keeps Tauri as the transitional desktop/mobile host and Vite + React as the static HTTP manager. Slint is the first opt-in evaluation; egui/eframe is an active Fluent desktop comparison candidate. No replacement renderer has been adopted. [Preview.2](distribution/0.1.2-preview.2.md) supplies lightweight Slint Windows x86/x64 and Ubuntu 18.04 AppImage trials without WebView2.
 
 ## Functional Slint desktop trial

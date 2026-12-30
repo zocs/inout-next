@@ -1,5 +1,7 @@
 # Requirements
 
+The [egui comparison](distribution/0.1.2-preview.3.md) is a focused desktop trial. Keep independent permission authority, root containment, safe publication and Stop ownership identical across renderers. English/session-only setup and absent tools/tray/mobile/selected-file features must remain explicit; no production adoption or performance equivalence is claimed.
+
 ## Native compatibility trial scope
 
 Preview.2 supplies WebView-free Slint Windows x86/x64 ZIPs and a separate Ubuntu 18.04/glibc 2.27 AppImage. Keep modern Tauri packages available and identify the alternate interface and missing Tauri workflows. Package size and offline dependencies are acceptance criteria; a full fixed WebView2 bundle is excluded. egui/eframe joins active Fluent desktop comparison without changing service/storage authorization contracts or declaring a replacement framework.

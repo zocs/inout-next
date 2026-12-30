@@ -1,5 +1,7 @@
 # Architecture
 
+The egui/eframe comparison uses native Glow widgets and the existing share-host service. It temporarily references renderer-free bridge/resource/folder/QR modules from share-native-slint with toolkit features disabled. Host snapshots drive UI, commands remain bounded and live Apply uses revisions. User paths are handed to host/storage, never opened by the view. A shared support module is a later maintenance step.
+
 ## Native trial distribution
 
 Slint trial packages embed only static browser assets, not a browser engine. The sharing desktop uses native widgets; receiving devices render the HTTP manager in their own browsers. Windows x86/x64 ZIPs require no WebView2. The separate legacy AppImage uses an Ubuntu 18.04-built executable, checks the highest GLIBC symbol against 2.27 and uses a checksum-pinned static Type 2 runtime with gzip SquashFS. Desktop fonts, graphics drivers and portal services remain system dependencies. egui/eframe comparison must reuse share-host and storage interfaces; it has not been implemented or adopted.
