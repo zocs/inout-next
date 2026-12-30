@@ -1,5 +1,7 @@
 # Changelog
 
+Preview.3 additionally supplies egui macOS Intel/Apple Silicon application ZIPs. Preserve stable native identity and retained notices; verify architecture/linkage and Intel window launch, with ARM64 execution and signing/notarization still open. Android/Windows/Linux/macOS are the minimum adoption scope; egui Android remains unfinished.
+
 ## 0.1.2 preview.3 — egui desktop comparison
 
 Add an opt-in egui/eframe0.38.1 Glow client with Fluent-oriented Home/Settings, folder shortcuts/dialog, Start/Stop, revision-checked permissions, independent address QR, current-run receipts and interruption confirmation. Reuse renderer-free host/support and embedded pages; Slint toolkit features stay disabled. English/session-only settings, missing Tauri workflows and target/runtime validation are explicit. See [scope](docs/distribution/0.1.2-preview.3.md).

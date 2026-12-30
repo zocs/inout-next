@@ -2,10 +2,42 @@
 """Package the opt-in egui desktop comparison without a WebView engine."""
 import argparse
 import json
+import plistlib
 from pathlib import Path
 import sys
 from package_portable import TARGETS, public_asset_notices, write_archive
 from sync_product import load_product
+
+def macos_app_inputs(root, inputs, product):
+    identity = json.loads((root / 'config/native-identity.json').read_text())
+    prefix = identity['product_name'] + '.app/Contents/'
+    executable = inputs.pop('share-native-egui')
+    bundled = {prefix + 'MacOS/share-native-egui': executable}
+    for name, contents in inputs.items():
+        bundled[prefix + 'Resources/' + name] = contents
+    icon = root / 'apps/desktop/src-tauri/icons/icon.icns'
+    if icon.is_symlink() or not icon.is_file():
+        raise ValueError('The native application icon is required')
+    bundled[prefix + 'Resources/icon.icns'] = (icon.read_bytes(), 0o644)
+    plist = {
+        'CFBundleName': identity['product_name'],
+        'CFBundleDisplayName': product['name'],
+        'CFBundleIdentifier': identity['application_id'],
+        'CFBundleExecutable': 'share-native-egui',
+        'CFBundlePackageType': 'APPL',
+        'CFBundleShortVersionString': product['version'],
+        'CFBundleVersion': product['version'],
+        'CFBundleIconFile': 'icon.icns',
+        'LSMinimumSystemVersion': '11.0',
+        'NSHighResolutionCapable': True,
+    }
+    bundled[prefix + 'Info.plist'] = (plistlib.dumps(plist, sort_keys=True), 0o644)
+    bundled['QUICKSTART.txt'] = (
+        ('Extract the complete ZIP and open ' + identity['product_name'] + '.app.\n'
+         'This is an unsigned egui evaluation; no notarization or Gatekeeper clearance is claimed.\n'
+         'Keep this trial separate from an installed Tauri edition with the same stable identity.\n'
+         'Read Contents/Resources/README.md for feature/runtime scope. No WebView engine is required.\n').encode(), 0o644)
+    return bundled
 
 def egui_inputs(root, binary, target):
     if binary.is_symlink() or not binary.is_file():
@@ -60,6 +92,8 @@ def main():
         product = load_product(args.root)
         inputs = egui_inputs(args.root, args.binary, args.target)
         inputs['product.json'] = ((json.dumps(product, indent=2) + '\n').encode(), 0o644)
+        if args.target.startswith('macos-'):
+            inputs = macos_app_inputs(args.root, inputs, product)
         name = '{}-{}-{}-native-egui-trial.zip'.format(product['slug'], product['version'], args.target)
         digest = write_archive(args.output / name, inputs)
         print('Packaged {} (SHA256 {}).'.format(name, digest))

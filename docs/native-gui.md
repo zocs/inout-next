@@ -1,5 +1,7 @@
 # Native GUI evaluation
 
+Android, Windows, Linux and macOS are mandatory minimum targets. The egui macOS x64/arm64 packages complete desktop compilation coverage, not four-platform adoption: egui Android storage/lifecycle/input/application integration remains open. Intel macOS window launch is verified; ARM64 execution and physical input/accessibility remain separate.
+
 The [egui/eframe comparison](distribution/0.1.2-preview.3.md) now implements a focused Fluent desktop prototype using the same host service. Glow, English/session-only setup, core directory/permissions/QR/confirmation workflow and target validation remain distinct from the broader Slint trial. Neither toolkit is adopted; no matched performance winner is claimed.
 
 The [0.1.1 regular release](distribution/0.1.1.md) keeps Tauri as the transitional desktop/mobile host and Vite + React as the static HTTP manager. Slint is the first opt-in evaluation; egui/eframe is an active Fluent desktop comparison candidate. No replacement renderer has been adopted. [Preview.2](distribution/0.1.2-preview.2.md) supplies lightweight Slint Windows x86/x64 and Ubuntu 18.04 AppImage trials without WebView2.
@@ -24,7 +26,7 @@ The integration's Linux locked tests and strict Clippy cover real TCP/provider b
 | Distribution | SDK/dependency licensing, retained notices, channel identities/signing and reproducible packaging |
 | Performance | Matched presented frames, input latency, idle/RSS, resource/relocated-package and energy measurements on target devices |
 
-Switch to egui only when a required Slint target, accessibility/distribution or matched-performance gate cannot be met. An untested platform is an open gate, not proof of failure. Iced remains a comparison option. The existing API24 Tauri goal does not establish a native Slint Android minimum-runtime pass.
+Actively compare egui with Slint under the same platform, accessibility/distribution and performance gates. An untested platform is an open gate, not proof of failure. Iced remains a comparison option. The existing API24 Tauri goal does not establish a native Slint or egui Android minimum-runtime pass.
 
 ## Windows default renderer and input
 

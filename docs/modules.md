@@ -1,5 +1,7 @@
 # Modules and interfaces
 
+The macOS egui packages expose the same core trial actions as the Windows/Linux egui client. No Android native egui adapter is available yet; toolkit target support does not activate storage grants, background ownership or mobile UI actions.
+
 The egui trial exposes folder sharing and independent permissions through the existing session interface. Tools enablement, selected-file sharing and full access history are absent from this trial UI. Feature availability and server authorization stay independent; renderer choice does not mount new routes.
 
 The preview.2 Slint compatibility trial uses the existing host modules and authorization. Its setup exposes folder sharing, independent permissions and diagnostics; it does not expose Tauri selected-file sharing or tools enablement. A module available elsewhere must not be advertised as a usable trial action. Framework comparison must preserve the same manifest/storage/service contracts.

@@ -1,5 +1,7 @@
 # Design guidance
 
+The minimum platform scope includes Android, Windows, Linux and macOS. The egui macOS package retains the current desktop comparison layout; Apple-specific interaction, typography and mobile bottom navigation remain further evaluation work rather than automatic benefits of packaging.
+
 The egui desktop trial implements compact top tabs, explicit directory/service hierarchy, quiet neutral surfaces, blue primary action and folded network alternatives. It follows Fluent2 layout/type guidance while preserving host confirmation/permissions. Actual interaction and contrast checks remain necessary; neither toolkit defaults nor visual similarity establish platform accessibility.
 
 ## Framework comparison

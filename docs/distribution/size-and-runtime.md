@@ -1,5 +1,7 @@
 # Package size and runtime
 
+macOS egui x64/arm64 application ZIPs are 4,903,586/4,453,178 bytes (4.68/4.25 MiB). They link system frameworks and embed no browser engine. Intel window launch/quit and ARM64 compilation remain different verification scopes; signing/notarization and full macOS controls are open.
+
 The egui/eframe preview.3 trial embeds the same static manager without a browser engine. Windows x86/x64 ZIPs are 4,582,679/4,603,859 bytes (4.37/4.39 MiB); modern Linux x64 is 6,640,957 bytes (6.33 MiB). Its Linux build references GLIBC_2.39 and is separate from the Slint Ubuntu18 AppImage. Different UI features, fonts and renderers prevent using these sizes alone as a matched toolkit performance result.
 
 ## Preview.2 native compatibility packages

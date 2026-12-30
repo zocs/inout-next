@@ -1,5 +1,7 @@
 # Platform readiness
 
+The minimum platform scope is Android/Windows/Linux/macOS. egui macOS Intel and Apple Silicon builds are supplied separately in preview.3, with system-framework linkage and unsigned application bundles. Intel window launch is verified on a modern Mac; ARM64 is compilation-only. No macOS11 installation, signing/notarization or egui Android acceptance is claimed. Android remains the Tauri ARM64 preview.
+
 [Preview.3](distribution/0.1.2-preview.3.md) provides egui Windows x86/x64 and modern Linux x64 trials. Linux Xvfb/Mesa interaction and Windows MSVC compilation/PE inspection are separate scopes; Windows execution remains open. Glow requires OpenGL and has no Slint software fallback. The egui Linux build is not an Ubuntu18 compatibility claim.
 
 ## Lightweight native compatibility preview

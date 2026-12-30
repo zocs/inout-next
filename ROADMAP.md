@@ -1,5 +1,7 @@
 # Roadmap
 
+Android, Windows, Linux and macOS are the minimum support scope. Framework adoption requires a usable application and platform adapters on all four, not merely toolkit target support. egui desktop trials now include macOS x64/arm64; Android native activity, storage grants, input, lifecycle and ARM64 packaging remain required work.
+
 The egui/eframe core desktop comparison is now implemented as an opt-in trial. Next compare actual Windows input/graphics/accessibility, coherent platform typography, persisted settings and feature coverage against Slint under matched conditions. Do not infer a winner from package size, screenshots or cross-compilation alone.
 
 ## Native framework comparison

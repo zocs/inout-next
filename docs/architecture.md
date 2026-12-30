@@ -1,5 +1,7 @@
 # Architecture
 
+macOS egui packaging wraps the native executable in the stable Inout Next.app identity, with product display metadata, icon and licences. The unsigned trial remains separate from installed Tauri editions. Android native activity/storage/lifecycle adaptation is required to complete the four-platform minimum; desktop bridge reuse does not provide those adapters.
+
 The egui/eframe comparison uses native Glow widgets and the existing share-host service. It temporarily references renderer-free bridge/resource/folder/QR modules from share-native-slint with toolkit features disabled. Host snapshots drive UI, commands remain bounded and live Apply uses revisions. User paths are handed to host/storage, never opened by the view. A shared support module is a later maintenance step.
 
 ## Native trial distribution

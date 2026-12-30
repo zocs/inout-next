@@ -1,5 +1,7 @@
 # Requirements
 
+Minimum supported platforms are Android, Windows, Linux and macOS. A candidate renderer must satisfy all four before adoption. The egui macOS trial supplies x64/arm64 application ZIPs; Android remains the separately validated Tauri preview until a candidate mobile adapter exists.
+
 The [egui comparison](distribution/0.1.2-preview.3.md) is a focused desktop trial. Keep independent permission authority, root containment, safe publication and Stop ownership identical across renderers. English/session-only setup and absent tools/tray/mobile/selected-file features must remain explicit; no production adoption or performance equivalence is claimed.
 
 ## Native compatibility trial scope

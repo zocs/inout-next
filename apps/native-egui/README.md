@@ -1,5 +1,12 @@
 # egui desktop comparison
 
+macOS x64/arm64 ZIPs contain Inout Next.app with the stable native identity,
+product display name, icon and licences. Intel window launch/quit is verified
+on a modern Mac; sharing controls, macOS11 execution and ARM64 execution remain
+open. Bundles are unsigned and not notarized. Keep the trial separate from an
+installed Tauri edition. Android/Windows/Linux/macOS are the minimum adoption
+scope; Android native application/storage/lifecycle/input adaptation is absent.
+
 This opt-in egui/eframe 0.38.1 client evaluates Fluent desktop presentation with
 the existing Rust file service. It embeds the static receiving-browser manager,
 uses native widgets and does not need WebView2. It is a prototype, not a renderer
