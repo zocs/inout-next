@@ -10,6 +10,7 @@ async-trait.workspace = true
 cap-std.workspace = true
 cap-fs-ext = "=4.0.3"
 rand.workspace = true
+dirs = "6"
 tokio.workspace = true
 [dev-dependencies]
 tempfile.workspace = true

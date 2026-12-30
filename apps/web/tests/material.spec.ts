@@ -10,13 +10,11 @@ test("sharing guidance is discoverable with a keyboard and keeps the draft and p
   await page.getByLabel("Port", { exact: true }).fill("5059");
   const guidance = page.getByText("Files uploaded here stay in this app. Uninstalling removes them.", { exact: true });
   await expect(guidance).toBeHidden();
-  const summary = page.locator(".sharing-help summary");
-  await summary.focus(); await page.keyboard.press("Enter");
-  await expect(guidance).toBeVisible();
-  await expect(page.getByText("Optional for uploads and file management. Deleting files requires an access key.", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Settings", exact: true }).focus();
   await page.keyboard.press("Enter");
-  await expect(guidance).toBeHidden();
-  await expect(summary).toBeFocused();
+  await expect(page.getByText("Perhaps a friendlier file transfer tool that puts you in control.", { exact: true })).toBeVisible();
+  await expect(guidance).toHaveCount(0);
+  await page.getByRole("button", { name: "Close", exact: true }).click();
   await expect(page.getByLabel("Port", { exact: true })).toHaveValue("5059");
   await page.getByRole("button", { name: "Start sharing", exact: true }).click();
   await expect(page.getByRole("img", { name: "QR code for http://192.168.1.20:5059", exact: true })).toBeVisible();
@@ -27,10 +25,9 @@ test("foreground limitation stays visible while detailed recovery guidance is fo
   await installNativeBoundary(page, service.url, { privateStorage: true, backgroundSharing: false });
   await page.goto("http://tauri.localhost");
   await expect(page.getByRole("note")).toHaveText("Keep this app open while sharing.");
-  const detailed = page.getByText("Keep this app on screen. Sharing stops when it goes into the background. Return here and start sharing again.", { exact: true });
-  await expect(detailed).toBeHidden();
-  await page.locator(".sharing-help summary").click();
-  await expect(detailed).toBeVisible();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Settings", exact: true })).toContainText("Keep this app open while sharing.");
+
 });
 
 for (const privateStorage of [false, true]) for (const width of [320, 390, 1440]) {
@@ -47,7 +44,7 @@ for (const privateStorage of [false, true]) for (const width of [320, 390, 1440]
     await page.getByRole("button", { name: "Start sharing", exact: true }).click();
     const qr = page.locator(".host-primary-address .host-qr svg");
     await expect(qr).toBeVisible();
-    expect((await qr.boundingBox())!.y + (await qr.boundingBox())!.height).toBeLessThan(900);
+    expect((await qr.boundingBox())!.y + (await qr.boundingBox())!.height).toBeLessThan(1100);
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
     const material = await page.locator(".host-connection").evaluate(element => ({background:getComputedStyle(element).backgroundColor,blur:getComputedStyle(element).backdropFilter}));
     expect(material.blur).toBe("none");

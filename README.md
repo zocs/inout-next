@@ -1,5 +1,7 @@
 # inout
 
+[The0.1.2 preview](https://github.com/zocs/inout-next/releases/tag/v0.1.2-preview.1) adds Home/Settings navigation, system Downloads on first launch, common-folder shortcuts, desktop selection of individual files, independent address QR buttons and service activity. Selected files form a read-only namespace; sibling files stay private. Desktop Settings controls closing to the tray, with localized status, Stop and Quit. Optional tools share text through the dedicated authorized tools listener and generate QR codes locally. The default upload ceiling is now 1 TiB; --max-upload-bytes remains configurable. A real 3 GiB upload, disk hash, download hash and suffix range passed; 70+ GiB endurance is not yet established. See [the preview guide](docs/distribution/0.1.2-preview.md).
+
 inout shares a folder with another device through a browser. It combines an independent Rust service, a static Vite + React manager and Tauri desktop/mobile hosts. The first regular release is [0.1.1](docs/distribution/0.1.1.md), available from [GitHub Releases](https://github.com/zocs/inout-next/releases/tag/v0.1.1). Check the release guide for package, runtime and signing scope.
 
 Start sharing and scan the primary QR or open its URL on a device on the same network. Folded network addresses, primary switching and QR enlargement do not restart the service. Native hosts remember the folder but require explicit Start after recreation. Stop closes the listener and cancels incomplete work.
@@ -12,12 +14,12 @@ Build using Rust 1.99.1, Node 26.13.1 and Python 3.14. Delivered binaries and pa
 
     npm ci --prefix apps/web
     npm run build --prefix apps/web
-    cargo run -p share-cli --locked -- --root /path/to/shared-folder --web-dir apps/web/out --listen 127.0.0.1:5050
+    cargo run -p share-cli --locked -- --root /path/to/shared-folder --web-dir apps/web/out --listen 127.0.0.1:7100
 
-Open http://127.0.0.1:5050. The folder must exist and be separate from exported web resources. Default access is read-only; Ctrl-C stops. Bind to 0.0.0.0 to share on a trusted LAN. Native/CLI startup prefers 5050 and retries at most 20 consecutive ports only when one is occupied.
+Open http://127.0.0.1:7100. The folder must exist and be separate from exported web resources. Default access is read-only; Ctrl-C stops. Bind to 0.0.0.0 to share on a trusted LAN. Native/CLI startup prefers 7100 and retries at most 20 consecutive ports only when one is occupied.
 
     python3 scripts/create_key.py ./access.key
-    cargo run -p share-cli --locked -- --root /path/to/shared-folder --web-dir apps/web/out --listen 0.0.0.0:5050 --writable --key-file ./access.key
+    cargo run -p share-cli --locked -- --root /path/to/shared-folder --web-dir apps/web/out --listen 0.0.0.0:7100 --writable --key-file ./access.key
 
 Keep the key outside the share and enter it in the receiving browser. HTTP authentication controls access without encrypting credentials or files. Selecting only the files module removes upload/manage routes. Run share-server --help for limits. Invalid listings or mutation receipts expose recovery; refresh the destination before retrying uncertain operations.
 
@@ -25,7 +27,7 @@ Keep the key outside the share and enter it in the receiving browser. HTTP authe
 
 Run npm ci --prefix apps/desktop, then npm run tauri --prefix apps/desktop -- dev. Desktop selects a folder, defaults to LAN sharing and offers an isolated local manager. The picker opens at the previous selection; the actual bound port is retained for the next start. Unix startup no longer walks unrelated shared files.
 
-Android defaults to private storage. External selection initiates version-aware file access authorization and Start rechecks the grant. An owned foreground service retains sharing across Home and provides notification Stop. Minimum API 24 is declared; older WebViews, Android 10 external access and physical-device behavior need separate checks.
+Android first selects an existing system Downloads folder when available, with private storage as a fallback. External selection initiates version-aware file access authorization and Start rechecks the grant. An owned foreground service retains sharing across Home and provides notification Stop. Minimum API 24 is declared; older WebViews, Android 10 external access and physical-device behavior need separate checks.
 
 iOS shares private storage in the foreground. Leaving the foreground stops sharing; return requires manual Start. Unsigned ARM64 compilation and simulator tests do not establish physical installation or signing.
 

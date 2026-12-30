@@ -39,3 +39,16 @@ export function Preferences({ compact = false }: { compact?: boolean }) {
     <label>{t("Theme")}<select aria-label={t("Theme")} value={theme} onChange={event => setTheme(event.target.value as Theme)}>{themes.map(value => <option key={value} value={value}>{t(themeNames[value])}</option>)}</select></label>
   </div>;
 }
+
+export function SettingsPreferences() {
+  const { preference, setPreference, t } = useI18n();
+  const { theme, setTheme } = useTheme();
+  const languages: { value: LocalePreference; label: string }[] = [
+    { value: "system", label: t("System") }, { value: "en", label: "English" },
+    { value: "zh-Hans", label: "简体中文" }, { value: "zh-Hant", label: "繁體中文" },
+  ];
+  return <div className="settings-preferences">
+    <fieldset className="preferences-group"><legend>{t("Language")}</legend><div className="preferences-choices">{languages.map(option => <button key={option.value} data-preference={option.value} type="button" className="preference-choice" aria-pressed={preference === option.value} onClick={() => setPreference(option.value)}>{option.label}{preference === option.value && <Check size={17} aria-hidden="true" />}</button>)}</div></fieldset>
+    <fieldset className="preferences-group"><legend>{t("Theme")}</legend><div className="preferences-choices">{themes.map(value => <button key={value} data-preference={value} type="button" className="preference-choice" aria-pressed={theme === value} onClick={() => setTheme(value)}>{t(themeNames[value])}{theme === value && <Check size={17} aria-hidden="true" />}</button>)}</div></fieldset>
+  </div>;
+}

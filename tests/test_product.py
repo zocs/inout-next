@@ -54,6 +54,7 @@ class ProductSyncTests(unittest.TestCase):
         self.assertEqual(native["bundle"]["resources"], {
             "../../web/out/": "web/",
             "../../../LICENSES/public-assets.md": "LICENSES/public-assets.md",
+            "../../../LICENSES/pdfjs-Apache-2.0.txt": "LICENSES/pdfjs-Apache-2.0.txt",
         })
         self.assertEqual(distribution["archive_prefix"], "inout-next")
         self.assertEqual(distribution["server_binary"], "share-server")

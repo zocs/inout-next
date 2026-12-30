@@ -18,6 +18,7 @@ export interface Entry {
 export interface ServerStatus { product: Product; auth_required: boolean }
 
 export interface ServerContext {
+  ports?: {files: number | null; tools: number | null};
   product: Product;
   root_label: string;
   modules: string[];
@@ -29,3 +30,4 @@ export interface ServerContext {
 export type Operation = "rename" | "move" | "copy";
 
 export interface EntryList { path: string; entries: Entry[] }
+export interface SharedText { text: string; revision: number; updated_ms: number }

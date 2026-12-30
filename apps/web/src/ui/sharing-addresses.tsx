@@ -34,7 +34,6 @@ export const AddressQr = memo(function AddressQr({ address }: { address: string 
       <rect width={matrix.count} height={matrix.count} fill="white" />
       <path d={matrix.path} fill="black" />
     </svg>
-    <figcaption>{t("Scan with another device on the same network.")}</figcaption>
   </figure>;
 });
 
@@ -51,13 +50,13 @@ function EnlargedQr({ address, close }: { address: string; close: () => void }) 
   </dialog>;
 }
 
-export const SharingAddresses = memo(function SharingAddresses({ localAddress, addresses, nativeClipboard, allowOpen }: {
-  localAddress: string | null; addresses: string[]; nativeClipboard: boolean; allowOpen: boolean;
+export const SharingAddresses = memo(function SharingAddresses({ localAddress, addresses, nativeClipboard, allowOpen, toolsEnabled, toolsPort }: {
+  localAddress: string | null; addresses: string[]; nativeClipboard: boolean; allowOpen: boolean; toolsEnabled?: boolean; toolsPort?: number;
 }) {
   const { t, renderMessage } = useI18n();
   const [message, setMessage] = useState<PresentationMessage>("");
   const [chosen, setChosen] = useState<string | null>(null);
-  const [enlarged, setEnlarged] = useState(false);
+  const [enlarged, setEnlarged] = useState<string | null>(null);
   const enlargeControl = useRef<HTMLButtonElement>(null);
   const candidates = [...new Set(addresses.filter(networkAddress))];
   // Lock the first displayed address too: enumeration changes must not silently
@@ -65,7 +64,11 @@ export const SharingAddresses = memo(function SharingAddresses({ localAddress, a
   const qrAddress = chosen && candidates.includes(chosen) ? chosen : candidates[0] ?? null;
   useEffect(() => { if (chosen !== qrAddress) setChosen(qrAddress); }, [chosen, qrAddress]);
 
-  function closeQr() { setEnlarged(false); enlargeControl.current?.focus(); }
+  const qrOrigin = useRef<HTMLButtonElement | null>(null);
+  function toolsUrl(address: string) { const url = new URL(address); if (toolsPort !== undefined) url.port = String(toolsPort); url.pathname = "/"; url.search = "view=tools"; return url.href; }
+  function showQr(address: string, origin: HTMLButtonElement) { qrOrigin.current = origin; setEnlarged(address); }
+  function closeQr() { setEnlarged(null); qrOrigin.current?.focus(); }
+  useEffect(() => { if (enlarged && !addresses.includes(enlarged) && enlarged !== localAddress) setEnlarged(null); }, [enlarged, addresses, localAddress]);
 
   async function copy(address: string) {
     try {
@@ -90,6 +93,7 @@ export const SharingAddresses = memo(function SharingAddresses({ localAddress, a
         event.preventDefault();
         void invoke("open_address", { address }).catch(() => setMessage(describe("Could not open the browser. Copy the address instead.")));
       }}>{label}<ExternalLink size={15} aria-hidden="true" /></a> : <span className="host-address-text" title={address} translate="no">{label}</span>}
+      <button className="icon-button" type="button" aria-label={t("Show QR code for {0}", address)} aria-haspopup="dialog" onClick={event => showQr(address, event.currentTarget)}><QrCode size={18} aria-hidden="true" /></button>
       <button className="icon-button" type="button" aria-label={t("Copy address {0}", address)} onClick={() => void copy(address)}><Copy size={18} aria-hidden="true" /></button>
     </div>;
   }
@@ -97,17 +101,19 @@ export const SharingAddresses = memo(function SharingAddresses({ localAddress, a
   return <div className="host-sharing-addresses">
     {qrAddress ? <section className="host-primary-address" aria-label={t("Scan to connect")}>
       <div className="host-scan-heading"><h4><QrCode size={20} aria-hidden="true" />{t("Scan to connect")}</h4>
-        <button ref={enlargeControl} type="button" className="icon-button" aria-label={t("Enlarge QR code")} aria-haspopup="dialog" onClick={() => setEnlarged(true)}><Maximize2 size={18} aria-hidden="true" /></button></div>
+        <button ref={enlargeControl} type="button" className="icon-button" aria-label={t("Enlarge QR code")} aria-haspopup="dialog" onClick={event => showQr(qrAddress, event.currentTarget)}><Maximize2 size={18} aria-hidden="true" /></button></div>
       <AddressQr address={qrAddress} />
       <div className="host-primary-label"><Check size={16} aria-hidden="true" />{t("Primary address")}</div>
       {row(qrAddress, true)}
+      {toolsEnabled && <div className="host-tools-address"><span>{t("Tools page")}</span><a href={toolsUrl(qrAddress)} translate="no" onClick={event => { event.preventDefault(); void invoke("open_address", { address: toolsUrl(qrAddress) }).catch(() => setMessage(describe("Could not open the browser. Copy the address instead."))); }}>{toolsUrl(qrAddress)}</a><button type="button" className="icon-button" aria-label={t("Copy tools address")} onClick={() => void copy(toolsUrl(qrAddress))}><Copy size={18} aria-hidden="true" /></button></div>}
     </section> : <p className="host-no-network muted">{t("No local network address is available. To connect another device, start sharing on your local network.")}</p>}
     {(candidates.length > 1 || localAddress) && <details className="host-network-details">
       <summary><span>{t("Network addresses ({0})", candidates.length)}</span><ChevronDown size={18} aria-hidden="true" /></summary>
       <div className="host-network-content">
-        {candidates.length > 1 && <><p className="muted">{t("Choose the address on the receiving device’s network.")}</p>
+        {candidates.length > 1 && <>
           <ul className="host-network-list">{candidates.map(address => <li key={address}>
             <span className="host-address-text" translate="no">{address}</span>
+            <button type="button" className="icon-button" aria-label={t("Show QR code for {0}", address)} aria-haspopup="dialog" onClick={event => showQr(address, event.currentTarget)}><QrCode size={18} aria-hidden="true" /></button>
             <button type="button" className="button button-secondary host-select-address" aria-label={t("Set {0} as primary address", address)}
               aria-pressed={qrAddress === address} onClick={() => { setChosen(address); setMessage(describe("Primary address changed to {0}", address)); }}>
               {qrAddress === address && <Check size={16} aria-hidden="true" />}{t(qrAddress === address ? "Primary address" : "Use as primary")}
@@ -116,6 +122,6 @@ export const SharingAddresses = memo(function SharingAddresses({ localAddress, a
       </div>
     </details>}
     <p className="host-copy-feedback" role="status" aria-live="polite">{renderMessage(message)}</p>
-    {enlarged && qrAddress && <EnlargedQr address={qrAddress} close={closeQr} />}
+    {enlarged && <EnlargedQr address={enlarged} close={closeQr} />}
   </div>;
 });

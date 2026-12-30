@@ -34,7 +34,7 @@ impl Default for Preferences {
             accent: 0,
             appearance: 0,
             folder: String::new(),
-            port: "5000".into(),
+            port: share_domain::ServiceDefaults::default().file_port.to_string(),
             network: true,
             access: Access::ReadOnly,
             permissions: None,

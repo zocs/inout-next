@@ -1,3 +1,4 @@
+import { nativeSettings } from "./native-settings";
 import { expect, type Page } from "@playwright/test";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -178,11 +179,11 @@ test("known errors rerender in the chosen locale and unknown details stay usable
 test("native settings and lazy diagnostics retain inputs and service across preferences", async ({ page, service }) => {
   const boundary = await installNativeBoundary(page, service.url); await page.goto("http://tauri.localhost"); await page.getByRole("button", { name: "Choose folder", exact: true }).click();
   await page.getByLabel("Port", { exact: true }).fill("0"); await page.getByLabel("Allow uploads", { exact: true }).check(); await page.getByRole("textbox", { name: "Access key", exact: true }).fill("retained-key");
-  await page.getByLabel("Language", { exact: true }).selectOption("zh-Hans"); await expect(page.getByLabel("端口", { exact: true })).toHaveValue("0"); await expect(page.getByRole("textbox", { name: "访问密码", exact: true })).toHaveValue("retained-key");
-  await page.getByRole("button", { name: "开始共享", exact: true }).click(); await page.getByLabel("语言", { exact: true }).selectOption("zh-Hant"); await page.getByLabel("主題", { exact: true }).selectOption("berry");
+  await nativeSettings(page, "zh-Hans"); await expect(page.getByLabel("端口", { exact: true })).toHaveValue("0"); await expect(page.getByRole("textbox", { name: "访问密码", exact: true })).toHaveValue("retained-key");
+  await page.getByRole("button", { name: "开始共享", exact: true }).click(); await nativeSettings(page, "zh-Hant", "berry");
   await expect(page.getByRole("button", { name: "停止共享", exact: true })).toBeVisible(); expect(boundary.calls.filter(call => call.command === "start_service")).toHaveLength(1); expect(boundary.calls.filter(call => call.command === "stop_service")).toHaveLength(0);
   await page.getByRole("heading", { level: 1 }).getByRole("button").click({ clickCount: 5 }); await page.getByLabel("共享資料夾內的檔案路徑", { exact: true }).fill("资料/test.bin");
-  await page.getByLabel("語言", { exact: true }).selectOption("en"); await expect(page.getByLabel("Relative shared-file path", { exact: true })).toHaveValue("资料/test.bin");
+  await nativeSettings(page, "en"); await expect(page.getByLabel("Relative shared-file path", { exact: true })).toHaveValue("资料/test.bin");
   expect(boundary.calls.filter(call => call.command === "set_diagnostic_mode" && (call.args as { enabled: boolean }).enabled)).toHaveLength(1);
 });
 

@@ -8,8 +8,11 @@ use std::{net::SocketAddr, path::PathBuf, process::ExitCode};
 struct Arguments {
     #[arg(long)]
     root: PathBuf,
-    #[arg(long, default_value = "127.0.0.1:5050")]
-    listen: SocketAddr,
+    #[arg(
+        long,
+        help = "Listen address (defaults to 127.0.0.1:7100, or 7200 for tools-only)"
+    )]
+    listen: Option<SocketAddr>,
     #[arg(long)]
     web_dir: Option<PathBuf>,
     #[arg(long)]
@@ -18,7 +21,7 @@ struct Arguments {
     writable: bool,
     #[arg(long, value_delimiter = ',', default_value = "files,uploads,manage")]
     modules: Vec<String>,
-    #[arg(long, default_value_t = 2147483648_u64)]
+    #[arg(long, default_value_t = share_http::DEFAULT_MAX_UPLOAD_BYTES)]
     max_upload_bytes: u64,
     #[arg(long)]
     product_file: Option<PathBuf>,
@@ -35,7 +38,16 @@ async fn main() -> ExitCode {
     }
 }
 async fn run(arguments: Arguments) -> Result<(), String> {
-    let mut config = ServerConfig::new(arguments.root, arguments.listen);
+    let defaults = share_domain::ServiceDefaults::default();
+    let port = if arguments.modules.iter().any(|module| module == "files") {
+        defaults.file_port
+    } else {
+        defaults.tools_port
+    };
+    let listen = arguments
+        .listen
+        .unwrap_or_else(|| SocketAddr::from(([127, 0, 0, 1], port)));
+    let mut config = ServerConfig::new(arguments.root, listen);
     config.web_dir = arguments.web_dir;
     config.writable = arguments.writable;
     config.modules = arguments.modules;

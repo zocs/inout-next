@@ -31,3 +31,10 @@ GUI 发布构建要求内嵌同一份静态网页导出。偏好不保存密钥�
 先构建网页导出，再使用 apps/native-slint/Cargo.toml 执行 cargo test/build。无绘制器构建使用 --no-default-features，GUI 使用默认 gui 特性。内嵌资源及最终包必须匹配同一导出。
 
 [试验 README](../apps/native-slint/README.md)、[第三方声明](../apps/native-slint/THIRD_PARTY.md)及保留的 Slint 许可约束其打包，不更改稳定 Tauri 安装身份。参见[平台](platforms.md)、[技术方向](../ROADMAP.md#technology-direction)、[架构](architecture.md)和[设计](../DESIGN.md)。完整比较、审阅和验证记录保留在本地。
+
+## 其他 Rust 候选
+
+保持 Slint 优先、egui 回退。可比较 iced（桌面状态/消息架构）、GPUI（GPU 桌面
+工具包）、Floem（响应式桌面视图）、Freya（Skia 与组件模型）、Relm4（GTK4，
+更适合 Linux）。这些框架尚未在本项目完成平台、输入、可访问性和发行验证，
+不能仅因界面观感问题直接宣布替换。详见[候选与边界](native-gui.md#additional-rust-candidates)。

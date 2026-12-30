@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 preview — app workflow and portable delivery
+
+Add native Home/Settings navigation, system Downloads/shortcuts, read-only selected-file sharing, per-address QR dialogs, bounded private host activity and localized tray lifecycle controls. Raise the configurable default upload ceiling from 2 GiB to 1 TiB; a real 3 GiB integrity/range/clean-stop probe passes. Add opt-in shared clipboard and local QR tools with sharing-page URLs, existing-key authentication, text/revision limits and Stop cleanup. Android updates actual-address notification state and adds a Quick Settings tile with in-process restart or cold-open behavior. Windows adds GUI portable packaging; Linux retains AppImage. Follow Fluent 2/Apple HIG hierarchy, targets and focus guidance. See [preview scope](docs/distribution/0.1.2-preview.md); compilation, native execution and signing remain separate.
+
 ## 0.1.1 — 2026-12-28
 
 First regular release. Integrates the renderer-free host and optional Slint trial with current Tauri hosts. Moves the static manager to Vite while preserving resource paths, frosted controls and LAN/QR. Adds previews, permission summaries, return-to-top, compressed delivery, validated mutation receipts and cancellation-owned storage work. Retains folder memory, Unix large-folder startup, Android external grants/background ownership and native/CLI port fallback. Android fixes provider-validated private resources in an immutable bundle before external selection, preserving FUSE sharing without relaxing generic isolation checks.

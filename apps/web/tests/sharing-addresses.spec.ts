@@ -5,8 +5,8 @@ import jsQR from "jsqr";
 import { test } from "./service";
 import { installNativeBoundary } from "./native-boundary";
 
-const first = "http://192.168.1.20:5050";
-const second = "http://10.0.0.8:5050";
+const first = "http://192.168.1.20:7100";
+const second = "http://10.0.0.8:7100";
 
 async function decode(page: import("@playwright/test").Page, address: string) {
   const matrix = await page.locator(".host-primary-address").getByRole("img", { name: "QR code for " + address, exact: true }).evaluate(svg => ({
@@ -27,7 +27,7 @@ test("collapsed networks switch the primary QR, retain keyboard focus and forget
   const boundary = await installNativeBoundary(page, service.url, { privateStorage: true });
   await page.goto("http://tauri.localhost");
   await page.getByRole("button", { name: "Start sharing", exact: true }).click();
-  boundary.state.addresses = [first, second, first, "http://127.0.0.2:5050", "http://0.0.0.0:5050"];
+  boundary.state.addresses = [first, second, first, "http://127.0.0.2:7100", "http://0.0.0.0:7100"];
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   const summary = page.locator(".host-network-details summary");
   await expect(summary).toHaveText("Network addresses (2)");
@@ -84,7 +84,7 @@ for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("http://tauri.localhost");
     await page.getByRole("button", { name: "Start sharing", exact: true }).click();
-    boundary.state.addresses = [first, ...Array.from({ length: 15 }, (_, n) => `http://10.0.${n}.123:5050`)];
+    boundary.state.addresses = [first, ...Array.from({ length: 15 }, (_, n) => `http://10.0.${n}.123:7100`)];
     await page.evaluate(() => window.dispatchEvent(new Event("focus")));
     await expect(page.locator(".host-network-details summary")).toHaveText("Network addresses (16)");
     const qr = page.locator(".host-primary-address .host-qr svg");

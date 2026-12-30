@@ -23,7 +23,7 @@ use std::{
 };
 use tokio::sync::{Mutex, Semaphore};
 
-#[derive(Default, Deserialize)]
+#[derive(Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StartOptions {
     pub network: bool,
@@ -31,6 +31,10 @@ pub struct StartOptions {
     pub uploads: bool,
     pub manage: bool,
     pub key: Option<String>,
+    #[serde(default)]
+    pub tools: bool,
+    #[serde(default)]
+    pub tools_port: Option<u16>,
 }
 
 #[derive(Clone, PartialEq, Eq, Serialize)]
@@ -41,6 +45,13 @@ pub struct ActiveSettings {
     pub uploads: bool,
     pub manage: bool,
     pub auth_required: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub tools: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub tools_port: Option<u16>,
+}
+fn is_false(value: &bool) -> bool {
+    !value
 }
 
 #[derive(Clone, PartialEq, Eq, Serialize)]
@@ -52,6 +63,8 @@ pub struct HostStatus {
     pub addresses: Vec<String>,
     pub active_settings: Option<ActiveSettings>,
     pub capabilities: HostCapabilities,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub selected_files: Vec<String>,
 }
 
 /// Which setting a failed start points at, for hosts that localize messages.
@@ -109,6 +122,11 @@ struct HostState {
     addresses: Vec<String>,
     active_settings: Option<ActiveSettings>,
     diagnostics: Option<Arc<Diagnostics>>,
+    access: share_http::AccessControl,
+    transfers: share_http::TransferControl,
+    selected_files: Option<Arc<share_storage::SelectedFilesStore>>,
+    tools: Option<share_http::ToolsControl>,
+    tools_running: Option<RunningServer>,
 }
 
 impl HostState {
@@ -126,6 +144,11 @@ impl HostState {
             addresses: self.addresses.clone(),
             active_settings: self.active_settings.clone(),
             capabilities,
+            selected_files: self
+                .selected_files
+                .as_ref()
+                .map(|store| store.names())
+                .unwrap_or_default(),
         }
     }
 }
@@ -218,12 +241,78 @@ impl HostController {
         self
     }
 
+    /// First launch selects the system Downloads directory without starting a listener.
+    /// An explicit remembered selection always wins, including one now unavailable.
+    pub fn with_initial_download(mut self) -> Self {
+        if self.capabilities.choose_folder
+            && self
+                .preference
+                .as_ref()
+                .and_then(|preference| preference.load())
+                .is_none()
+        {
+            if let Some(folder) = share_storage::common_folders()
+                .into_iter()
+                .find(|folder| folder.id == "downloads")
+            {
+                self.state.get_mut().root = Some(folder.path);
+            }
+        }
+        self
+    }
+
+    pub async fn activity(&self) -> (Vec<share_http::AccessRecord>, share_http::TransferSnapshot) {
+        let state = self.state.lock().await;
+        (state.access.snapshot(), state.transfers.snapshot())
+    }
+
     /// Make upload and management modules available for this host's listeners.
     /// Availability does not grant permission: each start and subsequent update
     /// still supplies the independent admission flags.
     pub fn with_live_permissions(mut self) -> Self {
         self.live_permissions = true;
         self
+    }
+
+    pub async fn use_initial_download(&self, root: PathBuf) -> Result<HostStatus, String> {
+        let preference = self.preference.clone();
+        let remembered = tokio::task::spawn_blocking(move || preference.and_then(|p| p.load()))
+            .await
+            .map_err(|_| "The folder preference could not be read")?;
+        if remembered.is_some() {
+            return Ok(self.status().await);
+        }
+        self.select_root(root).await
+    }
+
+    pub async fn shared_text(&self) -> Result<share_http::SharedText, String> {
+        self.state
+            .lock()
+            .await
+            .tools
+            .as_ref()
+            .map(|tools| tools.snapshot())
+            .ok_or("Enable tools before starting sharing".into())
+    }
+    pub async fn publish_text(
+        &self,
+        text: String,
+        expected_revision: u64,
+    ) -> Result<share_http::SharedText, String> {
+        self.state
+            .lock()
+            .await
+            .tools
+            .as_ref()
+            .ok_or("Enable tools before starting sharing")?
+            .publish(text, expected_revision)
+            .map_err(|error| {
+                match error {
+                    share_domain::Error::TooLarge => "Shared text exceeds 32 KiB",
+                    _ => "Shared text changed; refresh and try again",
+                }
+                .into()
+            })
     }
 
     pub async fn select_root(&self, root: PathBuf) -> Result<HostStatus, String> {
@@ -245,6 +334,30 @@ impl HostController {
                 .map_err(|_| "The folder preference could not be saved")?;
         }
         state.root = Some(root);
+        state.selected_files = None;
+        Ok(state.status(self.capabilities))
+    }
+
+    pub async fn select_files(&self, files: Vec<PathBuf>) -> Result<HostStatus, String> {
+        if !self.capabilities.open_manager || !self.capabilities.choose_folder {
+            return Err("Selecting files is unavailable".into());
+        }
+        let mut state = self.state.lock().await;
+        if state.running.is_some() {
+            return Err("Stop the service before choosing another folder".into());
+        }
+        let root = files
+            .first()
+            .and_then(|file| file.parent())
+            .map(Path::to_path_buf)
+            .ok_or("Choose files to share")?;
+        let store =
+            tokio::task::spawn_blocking(move || share_storage::SelectedFilesStore::new(&files))
+                .await
+                .map_err(|_| "The selected files are unavailable")?
+                .map_err(|_| "Choose readable files with distinct names")?;
+        state.root = Some(root);
+        state.selected_files = Some(Arc::new(store));
         Ok(state.status(self.capabilities))
     }
 
@@ -286,7 +399,7 @@ impl HostController {
     async fn start_with_permissions_mode(
         &self,
         options: StartOptions,
-        permissions: SharingPermissions,
+        mut permissions: SharingPermissions,
         port_fallback: bool,
     ) -> Result<HostStatus, StartFailure> {
         let mut state = self.state.lock().await;
@@ -297,6 +410,10 @@ impl HostController {
             .root
             .clone()
             .ok_or(StartFailure::new(StartReason::NoFolder))?;
+        let selected_files = state.selected_files.clone();
+        if selected_files.is_some() {
+            permissions = SharingPermissions::default();
+        }
         if permissions.delete && options.key.is_none() {
             return Err(StartFailure {
                 reason: StartReason::Key,
@@ -311,7 +428,7 @@ impl HostController {
             },
             options.port,
         ));
-        let mut config = ServerConfig::new(root, listen);
+        let mut config = ServerConfig::new(root.clone(), listen);
         match &self.web {
             WebSource::Directory(path) => config.web_dir = Some(path.clone()),
             WebSource::Bundle(bundle) => config.web_bundle = Some(bundle.clone()),
@@ -322,16 +439,48 @@ impl HostController {
         config.writable = options.uploads || options.manage;
         config.permissions = Some(permissions.into());
         config.modules = vec!["files".into()];
-        if self.live_permissions || options.uploads {
+        if options.tools {
+            config.modules.push("tools".into());
+        }
+        let tools = options.tools.then(|| config.tools_control.clone());
+        // A fresh listener owns fresh history; retained handles keep the last session
+        // visible after Stop, without maintaining log files or per-chunk messages.
+        let access = config.access_control.clone();
+        let transfers = config.transfer_control.clone();
+        if selected_files.is_none() && (self.live_permissions || options.uploads) {
             config.modules.push("uploads".into());
         }
-        if self.live_permissions || options.manage {
+        if selected_files.is_none() && (self.live_permissions || options.manage) {
             config.modules.push("manage".into());
         }
+        if config.key.as_ref().is_some_and(|key| key.trim().is_empty()) {
+            return Err(StartFailure::new(StartReason::Key));
+        }
+        let store: Arc<dyn share_storage::FileStore> = match selected_files {
+            Some(store) => store,
+            None => Arc::new(
+                tokio::task::spawn_blocking(move || share_storage::FsStore::new(root))
+                    .await
+                    .map_err(|_| StartFailure::new(StartReason::Folder))?
+                    .map_err(|_| StartFailure::new(StartReason::Folder))?,
+            ),
+        };
+        if let Some(web) = config.web_dir.take() {
+            let provider = store.clone();
+            config.web_bundle = Some(
+                tokio::task::spawn_blocking(move || {
+                    share_http::WebBundle::from_snapshot(provider.web_assets(&web)?)
+                })
+                .await
+                .map_err(|_| StartFailure::new(StartReason::Resources))?
+                .map_err(|_| StartFailure::new(StartReason::Resources))?,
+            );
+        }
+        let mut tools_config = config.clone();
         let result = if port_fallback {
-            share_http::start_with_port_fallback(config).await
+            share_http::start_with_store_with_port_fallback(config, store.clone()).await
         } else {
-            share_http::start(config).await
+            share_http::start_with_store(config, store.clone()).await
         };
         let running = result.map_err(|error| {
             StartFailure::new(match error {
@@ -348,6 +497,31 @@ impl HostController {
                 _ => StartReason::Other,
             })
         })?;
+        let tools_running = if options.tools {
+            tools_config.listen.set_port(
+                options
+                    .tools_port
+                    .unwrap_or_else(|| share_domain::ServiceDefaults::default().tools_port),
+            );
+            tools_config.modules = vec!["tools".into()];
+            tools_config.permissions = Some(share_domain::Permissions::default());
+            tools_config.writable = false;
+            tools_config.authentication = Some(running.policy_control());
+            match share_http::start_with_store_with_port_fallback(tools_config, store).await {
+                Ok(server) => Some(server),
+                Err(_) => {
+                    let _ = running.stop().await;
+                    return Err(StartFailure {
+                        reason: StartReason::Port,
+                        message:
+                            "The tools port is unavailable; choose another tools port or use 0",
+                    });
+                }
+            }
+        } else {
+            None
+        };
+        let tools_port = tools_running.as_ref().map(|server| server.address().port());
         let port = running.address().port();
         state.endpoints = network::endpoints(port, options.network);
         state.addresses = state
@@ -362,6 +536,8 @@ impl HostController {
             uploads: permissions.upload,
             manage: permissions.manage,
             auth_required,
+            tools: options.tools,
+            tools_port,
         });
         state.diagnostics = Some(Diagnostics::new(
             port,
@@ -370,6 +546,10 @@ impl HostController {
             self.probe_permit.clone(),
         ));
         state.running = Some(running);
+        state.access = access;
+        state.transfers = transfers;
+        state.tools = tools;
+        state.tools_running = tools_running;
         Ok(state.status(self.capabilities))
     }
 
@@ -425,12 +605,27 @@ impl HostController {
         state.addresses.clear();
         state.endpoints.clear();
         state.active_settings = None;
-        if let Some(running) = state.running.take() {
-            running.request_stop();
-            running
-                .stop()
-                .await
-                .map_err(|_| "The service could not shut down cleanly")?;
+        state.tools = None;
+        let tools = state.tools_running.take();
+        let running = state.running.take();
+        if let Some(server) = &tools {
+            server.request_stop();
+        }
+        if let Some(server) = &running {
+            server.request_stop();
+        }
+        let tools_result = if let Some(server) = tools {
+            server.stop().await
+        } else {
+            Ok(())
+        };
+        let files_result = if let Some(server) = running {
+            server.stop().await
+        } else {
+            Ok(())
+        };
+        if tools_result.is_err() || files_result.is_err() {
+            return Err("The service could not shut down cleanly".into());
         }
         Ok(state.status(self.capabilities))
     }

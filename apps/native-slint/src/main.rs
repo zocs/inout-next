@@ -154,7 +154,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         theme.set_accent_index(saved.accent);
         theme.set_appearance(saved.appearance);
     }
-    ui.set_folder(saved.folder.clone().into());
+    let initial_folder = if saved.folder.is_empty() {
+        folders::detect()
+            .into_iter()
+            .find(|(kind, _)| *kind == folders::CommonFolder::Downloads)
+            .map(|(_, path)| path.to_string_lossy().into_owned())
+            .unwrap_or_default()
+    } else {
+        saved.folder.clone()
+    };
+    ui.set_folder(initial_folder.into());
     ui.set_port(saved.port.clone().into());
     ui.set_network(saved.network);
     ui.set_access_index(saved.access.index());
@@ -346,6 +355,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let key = ui.get_key();
             let permissions = ViewState::draft_permissions(&ui);
             let options = StartOptions {
+            tools_port: None,
+            tools: false,
                 network: ui.get_network(),
                 port,
                 uploads: permissions.upload,

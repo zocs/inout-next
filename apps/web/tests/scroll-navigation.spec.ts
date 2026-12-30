@@ -27,28 +27,13 @@ test("long file pages expose return to top without changing selection or a renam
   expect(new URL(page.url()).searchParams.get("path")).toBe("many");
 });
 
-test("left rail keeps device context and permission advice in distinct readable paragraphs", async ({ page, service }) => {
+test("left rail remains focused on navigation without explanatory paragraphs", async ({ page, service }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(service.url);
   await page.getByLabel("Access key", { exact: true }).fill(service.key);
   await page.getByRole("button", { name: "Unlock files", exact: true }).click();
-  const note = page.locator(".rail-note");
-  await note.locator("summary").click();
-  await expect(note.locator("p")).toHaveCount(3);
-  for (const [locale, language] of [["en", "Language"], ["zh-Hans", "Language"], ["zh-Hant", "语言"]]) {
-    await page.getByLabel(language, { exact: true }).selectOption(locale);
-    const paragraphs = await note.locator("p").evaluateAll(elements => elements.map(element => {
-      const rect = element.getBoundingClientRect();
-      const css = getComputedStyle(element);
-      return { top: rect.top, bottom: rect.bottom, width: rect.width, fontSize: parseFloat(css.fontSize), lineHeight: parseFloat(css.lineHeight), scrollWidth: element.scrollWidth };
-    }));
-    for (let i = 0; i < paragraphs.length; i++) {
-      expect(paragraphs[i].fontSize).toBeGreaterThanOrEqual(13);
-      expect(paragraphs[i].lineHeight).toBeGreaterThanOrEqual(paragraphs[i].fontSize * 1.5);
-      expect(paragraphs[i].scrollWidth).toBeLessThanOrEqual(Math.ceil(paragraphs[i].width));
-      if (i) expect(paragraphs[i].top - paragraphs[i - 1].bottom).toBeGreaterThanOrEqual(10);
-    }
-  }
+  await expect(page.locator(".rail-note")).toHaveCount(0);
+  await expect(page.locator(".side-rail nav")).toBeVisible();
 });
 
 test("return to top follows locale, reduced motion and viewport while short pages keep it hidden", async ({ page, service }) => {

@@ -1,4 +1,4 @@
-import type { Entry, EntryList, Operation, ServerContext, ServerStatus } from "./contracts";
+import type { Entry, EntryList, Operation, ServerContext, ServerStatus, SharedText } from "./contracts";
 import { entry as validEntry, entryList, entryResult, serverContext, serverStatus } from "./response-shapes";
 
 export class ApiError extends Error {
@@ -52,6 +52,8 @@ export class FileApi {
     return body as T;
   }
 
+  sharedText(): Promise<SharedText> { return this.request("/tools/text", {}, sharedTextShape); }
+  publishText(text: string, expected_revision: number): Promise<SharedText> { return this.json("/tools/text", "PUT", { text, expected_revision }, sharedTextShape); }
   status(): Promise<ServerStatus> { return this.request("/status", {}, serverStatus); }
   context(): Promise<ServerContext> { return this.request("/context", {}, serverContext); }
   login(key: string): Promise<void> { return this.json("/session", "POST", { key }); }
@@ -70,6 +72,25 @@ export class FileApi {
     return this.request("/entries?path=" + encodeURIComponent(path) + "&recursive=" + recursive, { method: "DELETE" });
   }
   downloadUrl(path: string): string { return "/api/v1/content?path=" + encodeURIComponent(path); }
+  /** Bounded authenticated bytes for an isolated local PDF renderer. */
+  async previewData(path: string, limit: number, signal: AbortSignal, revision: number): Promise<Uint8Array> {
+    const response = await fetch(this.downloadUrl(path) + "&rev=" + revision, { headers: { range: "bytes=0-" + (limit - 1) }, credentials: "same-origin", signal });
+    if (!response.ok) throw errorFromBody(await response.json().catch(() => null), response.status);
+    const total = Number(response.headers.get("content-range")?.split("/")[1] ?? response.headers.get("content-length"));
+    if (total > limit || !response.body) { await response.body?.cancel(); throw new ApiError("too_large", "PDF preview is too large"); }
+    const reader = response.body.getReader(); const chunks: Uint8Array[] = []; let size = 0;
+    try {
+      for (;;) {
+        const {done, value} = await reader.read(); if (done) break;
+        size += value.length;
+        if (size > limit) { await reader.cancel(); throw new ApiError("too_large", "PDF preview is too large"); }
+        chunks.push(value);
+      }
+    } catch (error) { await reader.cancel().catch(() => {}); throw error; }
+    const bytes = new Uint8Array(size); let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
+    return bytes;
+  }
   /** The same authorized download, presented inline for the server's allow-listed inert types. */
   previewUrl(path: string, revision?: number): string {
     // Browsers retain decoded media by URL even after its DOM node is replaced.
@@ -137,4 +158,10 @@ export function sendFile(file: File, path: string, onProgress: (progress: Upload
     xhr.send(file);
   });
   return { promise, cancel: () => xhr.abort() };
+}
+
+function sharedTextShape(value: unknown): value is SharedText {
+  if (!value || typeof value !== "object") return false;
+  const row = value as SharedText;
+  return typeof row.text === "string" && new TextEncoder().encode(row.text).length <= 32768 && Number.isSafeInteger(row.revision) && row.revision >= 0 && Number.isSafeInteger(row.updated_ms) && row.updated_ms >= 0;
 }

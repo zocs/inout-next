@@ -198,7 +198,7 @@ test("audio and video previews load metadata and play with the real content rout
     await expect(preview).toHaveAttribute("data-phase", "ready");
     const media = preview.locator(tag);
     await expect(media).toHaveAttribute("controls", "");
-    await media.evaluate(async (element: HTMLMediaElement) => { element.muted = true; await element.play(); });
+    await media.evaluate(async (element: HTMLMediaElement) => { element.muted = true; element.loop = true; await element.play(); });
     await expect.poll(() => media.evaluate((element: HTMLMediaElement) => element.currentTime)).toBeGreaterThan(0);
     await media.evaluate((element: HTMLMediaElement) => element.pause());
     if (tag === "video") expect(await media.evaluate((element: HTMLVideoElement) => [element.videoWidth, element.videoHeight])).toEqual([320, 180]);

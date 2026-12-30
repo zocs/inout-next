@@ -1,5 +1,13 @@
 # Requirements
 
+## 0.1.2 preview behavior
+
+Native mobile navigation stays at the bottom, while desktop uses compact top tabs. Native Home groups directory/file selection, service controls, addresses/QR and access settings; Settings contains language, theme, background behavior and one-line About. First launch chooses an existing system Downloads directory without starting sharing; saved explicit folders win. System-resolved shortcuts include Downloads, Pictures, Documents/Desktop and Android DCIM when available. Desktop selected-file sharing is flat and read-only, rejects duplicate names and exposes no siblings. Selected-file lists are session-only.
+
+Every address has an independent QR action, with explicit primary selection and folded secondary addresses. Native access/transfer history is bounded and available only to the host. Device counts mean observed visitors, not current TCP presence. Served downloads mean bytes sent by the server, not recipient-side saving.
+
+Optional tools provide shared text and local QR generation. Disabled tools have no API or UI action. Text is bounded to 32 KiB, guarded by session authentication, same-origin mutation checks and expected revisions, and discarded at Stop. The default streamed upload policy is 1 TiB, configurable in CLI. Filesystem and free-space limits still apply. Windows GUI portable and Linux AppImage packaging retain separate compilation, native runtime, installation and signing scopes.
+
 [0.1.1](distribution/0.1.1.md) is the first regular service/browser release. Tauri remains the transitional native host; Slint is an opt-in desktop trial, with egui as the fallback. The service is independent Rust code with no dufs dependency or copied server.
 
 ## Product behavior

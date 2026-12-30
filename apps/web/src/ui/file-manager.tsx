@@ -2,8 +2,9 @@
 
 import { useI18n } from "@/i18n/provider";
 
+import appIcon from "@/generated/app-icon.svg";
 import diagnosticStyles from "@/features/diagnostics/activation.module.css";
-import { ArrowUpDown, Ban, Check, ChevronRight, Download, Folder, LockKeyhole, LogOut, RefreshCw, X } from "lucide-react";
+import { Ban, Check, ChevronRight, Download, Folder, LockKeyhole, LogOut, RefreshCw, X } from "lucide-react";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import productDefaults from "@/generated/product.json";
 import { featureRegistry } from "@/features/registry";
@@ -14,6 +15,7 @@ import { activeModules, ModuleProviders, ModuleSlot, type ModuleRuntime } from "
 import { captureTaskFocus } from "./focus";
 import { Wordmark } from "./branding";
 import { Preferences } from "./preferences";
+import { ToolsPanel } from "@/features/tools";
 import { BackToTop } from "./back-to-top";
 import { presentError, type PresentationMessage } from "@/i18n/catalog";
 
@@ -22,6 +24,10 @@ type Message = { text: PresentationMessage; kind: "success" | "error" } | null;
 export default function FileManager({ onReady }: { onReady?: (product: Product) => void }) {
   const { t, locale, renderMessage } = useI18n();
   const [api] = useState(() => new FileApi());
+  const [toolsView, setToolsView] = useState(false);
+  useEffect(() => { setToolsView(new URLSearchParams(window.location.search).get("view") === "tools"); }, []);
+  const loadText = useCallback(() => api.sharedText(), [api]);
+  const publishText = useCallback((text: string, revision: number) => api.publishText(text, revision), [api]);
   const [status, setStatus] = useState<ServerStatus | null>(null);
   const [context, setContext] = useState<ServerContext | null>(null);
   const [phase, setPhase] = useState<"loading" | "unlock" | "ready" | "error">("loading");
@@ -126,16 +132,18 @@ export default function FileManager({ onReady }: { onReady?: (product: Product) 
   const runtime: ModuleRuntime | null = context ? { context, api, path, entries, contentRevision, selected, select,
     loading: loading || (!folderReady && !folderError && context.permissions.list && context.modules.includes("files")),
     navigate, refresh, notify, focusCurrentFolder } : null;
-  return <>
-    <Header product={product} context={context} canLock={phase === "ready" && !!status?.auth_required} lock={() => void logout()} />
+  const showTools = !!context?.modules.includes("tools") && (toolsView || !context.modules.includes("files"));
+  const filesUrl = context?.ports?.files ? new URL("/", window.location.href) : null;
+  if (filesUrl && context?.ports?.files) filesUrl.port = String(context.ports.files);
+  return <div className="web-app">
+    <Header product={product} context={!showTools && context?.modules.includes("files") ? context : null} lockLabel={showTools ? t("Lock sharing") : undefined} canLock={phase === "ready" && !!status?.auth_required} lock={() => void logout()} />
     {phase === "unlock" ? <Unlock api={api} product={product} unlocked={(next) => { setContext(next); setPhase("ready"); setMessage(null); }} />
       : phase !== "ready" || !runtime ? <main className="connection-state"><h2>{phase === "error" ? t("Cannot connect") : t("Opening shared files")}</h2>
         {message && <p role="alert" className="error-text">{renderMessage(message.text)}</p>}
         {phase === "error" ? <button className="button button-primary" onClick={() => void connect()}>{t("Try again")}</button> : <div className="loading-rows" aria-hidden="true"><div /><div /><div /></div>}
-      </main> : <ModuleProviders modules={modules} runtime={runtime}>
+      </main> : showTools ? <main className="host-main"><h2>{t("Tools")}</h2><ToolsPanel load={loadText} publish={publishText} />{filesUrl || context?.modules.includes("files") ? <a href={filesUrl?.href ?? "/"} className="button button-secondary">{t("Shared files")}</a> : null}</main> : <ModuleProviders modules={modules} runtime={runtime}>
         <div className="workspace">
           <aside className="side-rail"><nav aria-label={t("Places")}><button className="rail-link current" aria-label={t("Go to shared folder")} onClick={() => navigate("")}><Folder size={19} aria-hidden="true" />{t("Shared folder")}</button></nav>
-            <details className="rail-note"><summary>{t("About sharing")}</summary><p>{t("On the sharing device")}</p><p>{t("Files stay in the selected folder.")}</p><p>{t("Available actions follow its access settings.")}</p></details>
           </aside>
           <main className="manager-main">
             <nav className="breadcrumbs" aria-label={t("Folder path")}><button ref={path ? undefined : currentFolderControl} aria-label={t("Shared folder")} onClick={() => navigate("")}><Folder size={16} aria-hidden="true" /><span>{t("Shared folder")}</span></button>
@@ -163,12 +171,12 @@ export default function FileManager({ onReady }: { onReady?: (product: Product) 
       </ModuleProviders>}
     <footer className="app-footer"><span><Wordmark name={product.name} /> {product.version}</span><span>{t("Local file sharing")}</span></footer>
     {phase === "ready" && <BackToTop destination={folderHeading} />}
-  </>;
+  </div>;
 }
 
-export function Header({ product, context, canLock, lock, onBrandActivate, touchFriendly }: { product: Product; context?: ServerContext | null; canLock?: boolean; lock?: () => void; onBrandActivate?: (origin: HTMLButtonElement) => void; touchFriendly?: boolean }) {
+export function Header({ product, context, canLock, lock, onBrandActivate, touchFriendly, hidePreferences, statusLabel, lockLabel }: { product: Product; context?: ServerContext | null; canLock?: boolean; lock?: () => void; onBrandActivate?: (origin: HTMLButtonElement) => void; touchFriendly?: boolean; hidePreferences?: boolean; statusLabel?: string; lockLabel?: string }) {
   const { t } = useI18n();
-  return <header className={`app-header${touchFriendly ? " touch-controls" : ""}`}><div className="brand"><ArrowUpDown size={23} aria-hidden="true" /><h1>{onBrandActivate ? <button type="button" className={diagnosticStyles.brandButton} onClick={(event) => onBrandActivate(event.currentTarget)}><Wordmark name={product.name} /></button> : <Wordmark name={product.name} />}</h1><span className="brand-description">{product.description}</span></div><div className="header-actions"><Preferences compact={touchFriendly} />{context && <AccessSummary permissions={context.permissions} />}{canLock && <button className="header-button" onClick={lock}><LogOut size={16} aria-hidden="true" />{t("Lock files")}</button>}</div></header>;
+  return <header className={`app-header${touchFriendly ? " touch-controls" : ""}`}><div className="brand"><img className="product-icon" src={appIcon} alt="" aria-hidden="true" /><h1>{onBrandActivate ? <button type="button" className={diagnosticStyles.brandButton} onClick={(event) => onBrandActivate(event.currentTarget)}><Wordmark name={product.name} /></button> : <Wordmark name={product.name} />}</h1><span className="brand-description">{product.description}</span></div><div className="header-actions">{statusLabel && <span className="header-service-status">{statusLabel}</span>}{!hidePreferences && <Preferences compact={touchFriendly} />}{context && <AccessSummary permissions={context.permissions} />}{canLock && <button className="header-button" onClick={lock}><LogOut size={16} aria-hidden="true" />{lockLabel ?? t("Lock files")}</button>}</div></header>;
 }
 
 // States what this visitor may do. Each entry pairs an icon with words, so the

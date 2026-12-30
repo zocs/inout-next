@@ -150,6 +150,7 @@ impl HostSession {
                     addresses: Vec::new(),
                     active_settings: None,
                     capabilities,
+                    selected_files: Vec::new(),
                 },
                 policy: None,
                 endpoints: Vec::new(),

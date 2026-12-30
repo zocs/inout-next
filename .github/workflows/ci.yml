@@ -77,6 +77,7 @@ jobs:
         run: |
           npm ci --prefix apps/web
           npm ci --prefix apps/desktop
+          python3 scripts/sync_service_defaults.py --check
           npm --prefix apps/web run typecheck
           npm --prefix apps/web run test:build
           npm --prefix apps/web run build
@@ -379,6 +380,7 @@ jobs:
           python3 scripts/package_portable.py --binary target/${{ matrix.target }}/release/share-server.exe --target ${{ matrix.portable }} --output .local/packages
           npm --prefix apps/desktop run tauri -- build --target ${{ matrix.target }} --bundles nsis --config '{"build":{"beforeBuildCommand":""}}' -- --locked
           cargo build --manifest-path apps/native-slint/Cargo.toml --release --locked --target ${{ matrix.target }}
+          python3 scripts/package_desktop_portable.py --binary target/${{ matrix.target }}/release/share-desktop.exe --target ${{ matrix.portable }} --output .local/packages
           python3 scripts/package_native_slint.py --binary target/${{ matrix.target }}/release/share-native-slint.exe --target ${{ matrix.portable }} --output .local/packages
       - name: Verify rendered NSIS identity across display rename
         run: python3 scripts/verify_native_identity.py --binary target/${{ matrix.target }}/release/share-desktop.exe --target ${{ matrix.target }} --bundle nsis --report .local/verification/native-identity-${{ matrix.portable }}.json

@@ -1,5 +1,11 @@
 # Roadmap
 
+## 0.1.2 preview
+
+The current source completes the native Home/Settings hierarchy, system Downloads/shortcuts, read-only selected-file sharing, per-address QR, bounded host activity, optional shared-text/QR tools and desktop tray controls. Android adds actual-address notification updates and a Quick Settings tile for Stop or restart using the last confirmed in-process configuration. Cold tile activation opens setup; access keys are not saved.
+
+Prioritize real two-device 70+ GiB endurance, locked-down Windows portable execution, Linux AppImage GUI on representative distributions, and physical Android notification/tile/grant/background behavior. The 3 GiB integrity probe establishes transfer behavior beyond the old default limit, not those target gates. Renderer adoption remains a separate decision; retain Slint-first evaluation and egui as the declared fallback; iced is an additional comparison candidate.
+
 [0.1.1](docs/distribution/0.1.1.md) is the first regular Rust service/static manager/Tauri release. Historical previews retain their scope. Slint stays opt-in.
 
 ## Implemented
@@ -21,7 +27,7 @@
 
 ## Next capabilities
 
-Network events, confirmed hotspots and successful-use feedback; real two-device scanning and target frame/energy measurement; durable resume/retry/crash recovery; native history/safe-open; SAF/scoped/alternate providers; archives, editor and search as registered modules.
+Network events, confirmed hotspots and successful-use feedback; real two-device scanning and target frame/energy measurement; durable resume/retry/crash recovery; durable native history/safe-open; SAF/scoped/alternate providers; archives, editor and search as registered modules.
 
 ## Technology direction
 

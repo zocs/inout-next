@@ -1,5 +1,13 @@
 # Design guidance
 
+## 0.1.2 app workflow
+
+Follow [Fluent 2 layout](https://fluent2.microsoft.design/layout), [Apple HIG layout](https://developer.apple.com/design/human-interface-guidelines/layout) and the [official Fluent UI repository](https://github.com/microsoft/fluentui). Use a 4 px spacing ramp, proximity for grouping, left-aligned labels and predictable Home/Settings navigation: compact top tabs on desktop and bottom navigation on mobile, with an optional Tools destination only while its service module is enabled. Use 48 px targets for native touch actions. Reserve primary emphasis for starting a prepared share and scanning its address; quiet controls expose alternatives.
+
+Home has no marketing introduction or App storage block. Idle setup shows folder/files, system shortcuts, Start and access controls. Running setup hides disabled picker/shortcut actions, keeps Stop visible, folds access details and emphasizes QR/address. Each secondary address opens its own QR without changing the selected primary. QR dialog dismissal restores its own trigger focus. Settings holds language/theme, actual supported background behavior and one-line About; errors remain visible on the current page. Optional Tools is a workspace reached from the sharing connection, rather than a competing default home panel.
+
+Host records label historical device sightings accurately; sent bytes do not imply receiver-side saving. Shared-text fields have stable accessible labels even with nonempty multiline content. QR styling keeps finder patterns square and uses UTF-8 byte encoding. Validate phone/desktop sizing, Chinese labels, reduced motion/contrast, keyboard interaction and actual browser transfers; native/device checks stay separate from DOM and screenshots.
+
 [0.1.1](docs/distribution/0.1.1.md) keeps the browser/Tauri presentation concise and accessible. Slint remains an independent optional trial; device typography, input and energy validation are separate.
 
 ## Hierarchy and materials
@@ -10,7 +18,7 @@ Use restrained frosted header/dialog surfaces with opaque working panels. QR and
 
 ## Responsive and accessible behavior
 
-Keep 320/390px mobile and wide desktop layouts within the viewport. Start/Stop remains in normal flow and never covers settings. Mobile native hosts use compact preferences. Directory names and URLs retain full accessible labels and actual destination values even when visual labels are compact.
+Keep 320/390px mobile and wide desktop layouts within the viewport. Start/Stop remains in normal flow and never covers settings. Native language/theme preferences live on Settings; browser manager preferences retain their compact layout. Directory names and URLs retain full accessible labels and actual destination values even when visual labels are compact.
 
 Dialogs, disclosure controls, presets and recovery actions support keyboard interaction. Return-to-top appears only on long pages, keeps transfer/selection/drafts intact and respects reduced motion. Task completion restores only owned focus, preserving deliberately selected outside focus. Modal dialogs retain focus and block background navigation.
 

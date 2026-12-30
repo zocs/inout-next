@@ -6,8 +6,14 @@ use share_domain::{Entry, EntryKind, Error, RelativePath};
 use std::{io::Write, path::Path, pin::Pin, sync::Arc};
 use tokio::io::{AsyncRead, AsyncReadExt, AsyncSeekExt};
 mod assets;
+mod background_preference;
 mod blocking;
 mod folder_preference;
+pub use background_preference::BackgroundPreference;
+mod common_folders;
+mod selected_files;
+pub use common_folders::{common_folders, CommonFolder};
+pub use selected_files::SelectedFilesStore;
 mod identity;
 pub use folder_preference::FolderPreference;
 #[cfg(test)]

@@ -1,5 +1,11 @@
 # Modules and interfaces
 
+## Optional tools and host observations
+
+ToolsModule (tools, no file-module dependency) registers GET/PUT /api/v1/tools/text only when enabled. The React tools manifest supplies an available toolbar action; /?view=tools opens the tools workspace only when the authenticated context lists tools. Native service setup explicitly enables shared clipboard/tools and shows the tools URL beside the primary connection. The module shares session authentication, validates mutation origins, limits UTF-8 text to 32 KiB and rejects stale revisions. QR text is generated locally, bounded to 1 KiB per code and eight rows, with square/rounded/dot styles, colors and SVG export. Shared text is cleared at Stop.
+
+Common-folder/file-selection, host activity, tray preference and native text commands are restricted to the main window. Host activity has no HTTP route. Selected-file mode mounts no upload/manage module. File-management visibility and server permissions retain independent enforcement.
+
 The [0.1.1 release](distribution/0.1.1.md) keeps feature availability independent of access policy. Register features through manifests and interfaces; disabled modules have no mounted API and no available UI action.
 
 ## Contracts
@@ -27,3 +33,9 @@ Mounted-module availability stays fixed for a listener. Slint live Apply changes
 Blocking provider jobs retain ownership and active upload ancestors through cancellation. Compressed public-resource variants are immutable bundle data, not a new user-file provider. Transfer observations are bounded process-local records; durable resume, crash recovery and public history require separate protocols.
 
 Android external-path grants adapt the filesystem provider; they are not SAF URI support. Android's provider-validated private resource snapshot becomes an immutable WebBundle before any external root choice, so user-file mounts never become the public UI source. iOS scoped documents, alternate providers, archives, editor and search remain roadmap modules. No dynamic third-party plugin ABI is promised. See [API](../contracts/api-v1.md), [architecture](architecture.md), [privacy](distribution/privacy-data-inventory.md) and [roadmap](../ROADMAP.md).
+
+PDF preview loads at most32MiB through the authenticated content API and renders
+pages in a local PDF.js worker/canvas. Script evaluation/XFA/external resource
+loading is not used. Large/corrupt/password-protected files retain download
+recovery. HTML/SVG remain attachments; office/archive/HEIC preview is unavailable.
+Image and media decoding depends on the receiving browser's installed codecs.

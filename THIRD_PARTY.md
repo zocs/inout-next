@@ -7,3 +7,9 @@ Public resource gzip uses flate2 1.1.11 and its Rust backend. The complete selec
 The native Slint trial's distribution terms, attribution and the complete MIT notices for qrcodegen 1.8.0, tempfile 3.27.0 and windows-sys 0.61.2 are in [apps/native-slint/THIRD_PARTY.md](apps/native-slint/THIRD_PARTY.md). Native ZIPs include that document and the unmodified Slint Royalty-free Desktop, Mobile, and Web Applications License 2.0. The About button exposes Slint attribution. System fonts are used without redistributing font assets.
 
 The CLI, native Slint trial and transitional Tauri desktop/Android previews have separate build/runtime compositions. Node and Python are build/verification tools, rather than delivered Rust-service runtimes. A store or F-Droid candidate still needs the complete dependency, source-build and channel review described in [store readiness](docs/distribution/store-readiness.md); these notices do not establish store acceptance.
+
+## PDF preview
+
+PDF.js (pdfjs-dist6.5.438), Mozilla Foundation, Apache License2.0.
+The local worker and canvas renderer are bundled with the web manager.
+See LICENSES/pdfjs-Apache-2.0.txt for the complete license.

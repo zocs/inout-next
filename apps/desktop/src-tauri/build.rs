@@ -1,7 +1,17 @@
 fn main() {
     let manifest = tauri_build::AppManifest::new().commands(&[
         "host_status",
+        "sharing_problem",
+        "common_folders",
+        "select_common_folder",
+        "host_activity",
+        "background_mode",
+        "set_native_locale",
+        "tools_status",
+        "publish_shared_text",
+        "set_background_mode",
         "choose_folder",
+        "choose_files",
         "start_service",
         "stop_service",
         "open_manager",

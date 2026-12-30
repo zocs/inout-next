@@ -1,3 +1,4 @@
+import { nativeSettings } from "./native-settings";
 import { expect } from "@playwright/test";
 import { test } from "./service";
 import { installNativeBoundary } from "./native-boundary";
@@ -7,9 +8,9 @@ for (const native of [false, true]) {
     if (native) { await installNativeBoundary(page, service.url); await page.goto("http://tauri.localhost"); }
     else { await page.goto(service.url); await page.getByLabel("Access key", { exact: true }).fill(service.key); await page.getByRole("button", { name: "Unlock files", exact: true }).click(); }
     for (const [locale, language, themeLabel] of [["en", "Language", "Theme"], ["zh-Hans", "Language", "主题"], ["zh-Hant", "语言", "主題"]]) {
-      await page.getByLabel(language, { exact: true }).selectOption(locale);
+      if (native) await nativeSettings(page, locale); else await page.getByLabel(language, { exact: true }).selectOption(locale);
       for (const theme of ["evergreen", "tangerine", "ocean", "berry"]) {
-        await page.getByLabel(themeLabel, { exact: true }).selectOption(theme); await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+        if (native) await nativeSettings(page, undefined, theme); else await page.getByLabel(themeLabel, { exact: true }).selectOption(theme); await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         for (const width of [320, 390, 1440]) {
           await page.setViewportSize({ width, height: 900 });
           const result = await page.evaluate(() => {

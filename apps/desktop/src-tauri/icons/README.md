@@ -1,5 +1,10 @@
 # Native icon origin
 
-The PNG and its ICO/ICNS containers are generated locally by [create_icons.py](../../../../scripts/create_icons.py). The source draws a neutral bidirectional transfer mark using the application's warm paper and evergreen colors. No external artwork or image model is used.
-
-Run `python3 scripts/create_icons.py` from the repository root to reproduce all three files. The generated PNG includes an `impeccable:prompt` text chunk containing its code origin; ICO/ICNS contain that same PNG. Metadata/provenance was checked without displaying or inspecting images, as `AGENTS.md` requires.
+The light document outline and opposing arrows take FileInfra’s recognizable
+paper/transfer form as the primary reference, with precise geometry and a blue
+inbound arrow. The source is [create_icons.py](../../../../scripts/create_icons.py)
+and its generated [vector](../../../../config/app-icon.svg). Desktop containers
+include optical small-size variants; the source PNG is opaque for mobile icon
+catalogues. Android uses a safe-area foreground, neutral background and a
+monochrome notification/tile mark. Native resource and installation names stay
+unchanged. Run python3 scripts/create_icons.py to regenerate the assets.

@@ -1,5 +1,15 @@
 # Architecture
 
+## Native workflow and optional tools
+
+The 0.1.2 native host keeps Home and Settings separate. Storage resolves system directories and owns selected-file providers. SelectedFilesStore maps exact names to retained parent capabilities, rejects duplicates/symlinks and all mutation methods, and never lists sibling files. The host registers only files for this mode, plus explicitly enabled tools; HTTP cannot select ambient paths. Folder preferences remain durable, while file selections are session-only.
+
+AccessControl retains 200 route/status/IP records without queries, headers or credentials. TransferControl retains existing bounded progress and receipts. Host-owned activity IPC exposes observations to the main window only; no guest history API exists. Starting a new listener resets history, while Stop retains the last access/transfer snapshot.
+
+ToolsModule is opt-in. ToolsControl owns at most 32 KiB of session text, expected revision and update time; its mounted GET/PUT routes use the same authentication and mutation-origin checks as file APIs. Text never enters files or logs and is discarded at Stop. QR generation and SVG serialization run locally in React; generated geometry contains no unescaped input markup.
+
+Desktop tray updates are published directly at Start/Stop and manager close, independently of renderer polling. Only the close-to-tray preference is persisted by storage; language/theme remain UI preferences and keys remain memory-only. Android notification ownership remains native; its tile restarts only retained, confirmed parameters after grant recheck, or opens setup after a cold launch.
+
 [0.1.1](distribution/0.1.1.md) integrates the independent Rust service, static Vite + React browser manager, renderer-free host and transitional Tauri desktop/mobile compositions. Slint remains an optional desktop trial.
 
 ## Layers

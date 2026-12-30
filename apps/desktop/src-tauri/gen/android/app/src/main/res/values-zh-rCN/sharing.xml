@@ -3,4 +3,9 @@
     <string name="sharing_channel">文件共享</string>
     <string name="sharing_active">正在共享，点按返回应用。</string>
     <string name="sharing_stop">停止共享</string>
+    <string name="sharing_starting">正在开启共享…</string>
+    <string name="sharing_active_short">共享中</string>
+    <string name="sharing_stopped">已停止</string>
+    <string name="sharing_open">打开应用</string>
+    <string name="sharing_restart_failed">无法重新开启共享，请打开应用检查设置。</string>
 </resources>

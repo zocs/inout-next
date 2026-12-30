@@ -1,8 +1,9 @@
 // Mirrors the server's inline allow-list. The server decides what is actually
 // presented inline; this only picks the element used to show it.
-export type PreviewKind = "image" | "audio" | "video" | "text";
+export type PreviewKind = "image" | "audio" | "video" | "text" | "pdf";
 
 const kinds: Readonly<Record<PreviewKind, readonly string[]>> = {
+  pdf: ["pdf"],
   image: ["png", "jpg", "jpeg", "gif", "webp", "avif", "bmp", "ico"],
   audio: ["mp3", "m4a", "aac", "ogg", "opus", "wav", "flac"],
   video: ["mp4", "m4v", "webm", "ogv", "mov"],

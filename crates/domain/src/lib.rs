@@ -1,5 +1,18 @@
 use serde::{Deserialize, Serialize};
 
+#[derive(Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ServiceDefaults {
+    pub file_port: u16,
+    pub tools_port: u16,
+}
+impl Default for ServiceDefaults {
+    fn default() -> Self {
+        serde_json::from_str(include_str!("../../../config/service-defaults.json"))
+            .expect("valid service defaults")
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Product {
     pub name: String,
@@ -160,6 +173,15 @@ pub trait FeatureModule: Send + Sync {
 pub struct FilesModule;
 pub struct UploadsModule;
 pub struct ManageModule;
+pub struct ToolsModule;
+impl FeatureModule for ToolsModule {
+    fn manifest(&self) -> ModuleManifest {
+        ModuleManifest {
+            id: "tools",
+            dependencies: &[],
+        }
+    }
+}
 
 impl FeatureModule for FilesModule {
     fn manifest(&self) -> ModuleManifest {
@@ -197,6 +219,7 @@ impl ModuleRegistry {
             Box::new(FilesModule),
             Box::new(UploadsModule),
             Box::new(ManageModule),
+            Box::new(ToolsModule),
         ];
         if requested
             .iter()

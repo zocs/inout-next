@@ -2,6 +2,35 @@ export const locales = ["en", "zh-Hans", "zh-Hant"] as const;
 export type Locale = typeof locales[number];
 // Complete phrases keep copy and word order explicit; data stays in arguments.
 const messages = [
+ ["PDF pages", "PDF 页面", "PDF 頁面"], ["Previous page", "上一页", "上一頁"], ["Next page", "下一页", "下一頁"], ["Page {0} of {1}", "第 {0} 页，共 {1} 页", "第 {0} 頁，共 {1} 頁"],
+ ["Lock sharing", "锁定共享", "鎖定共享"],
+ ["Tools port", "工具端口", "工具連接埠"], ["The tools port is unavailable; choose another tools port or use 0", "工具端口不可用，请选择其他端口或使用 0", "工具連接埠無法使用，請選擇其他連接埠或使用 0"],
+ ["QR code {0}", "二维码 {0}", "QR 碼 {0}"], ["Remove QR code {0}", "移除二维码 {0}", "移除 QR 碼 {0}"], ["Remove", "移除", "移除"],
+ ["Android background sharing stopped during startup", "共享启动时 Android 后台服务已停止", "共享啟動時 Android 背景服務已停止"], ["Open the app to check sharing settings", "请打开应用检查共享设置", "請開啟應用程式檢查共享設定"],
+ ["Shared text sent", "共享文本已发送", "共享文字已傳送"], ["Use a darker foreground and a lighter background.", "请使用较深的前景色和较浅的背景色。", "請使用較深的前景色及較淺的背景色。"],
+ ["Refresh", "刷新", "重新整理"], ["Copied", "已复制", "已複製"],
+ ["Tools", "工具", "工具"], ["Open tools", "打开工具页", "開啟工具頁"], ["Tools page", "工具页", "工具頁"], ["Copy tools address", "复制工具页地址", "複製工具頁位址"],
+ ["Enable shared clipboard and tools", "启用共享剪贴板和工具", "啟用共享剪貼簿和工具"], ["Shared clipboard", "共享剪贴板", "共享剪貼簿"], ["Shared text", "共享文本", "共享文字"], ["Text to share", "发送文本", "傳送文字"],
+ ["Copy to this device", "复制到本机", "複製到本機"], ["Send shared text", "发送到共享剪贴板", "傳送至共享剪貼簿"], ["Could not update shared text. Refresh and try again.", "无法更新共享文本，请刷新后重试。", "無法更新共享文字，請重新整理後重試。"], ["Shared text exceeds 32 KiB", "共享文本超过 32 KiB", "共享文字超過 32 KiB"],
+ ["QR generator", "二维码生成", "QR 碼產生"], ["QR appearance", "二维码外观", "QR 碼外觀"], ["Text or URL", "文本或网址", "文字或網址"], ["QR text exceeds 1 KiB", "二维码文本超过 1 KiB", "QR 碼文字超過 1 KiB"], ["Generate QR code", "生成二维码", "產生 QR 碼"], ["Save SVG", "保存 SVG", "儲存 SVG"], ["Add QR code", "添加二维码", "新增 QR 碼"],
+ ["Style", "样式", "樣式"], ["Square", "方块", "方塊"], ["Rounded", "圆角", "圓角"], ["Dots", "圆点", "圓點"], ["Foreground", "前景色", "前景色"], ["Background", "背景色", "背景色"],
+
+ ["Devices seen", "访问设备", "存取裝置"], ["Android uses a sharing notification while the service runs.", "Android 在服务运行时显示共享通知。", "Android 在服務執行時顯示共享通知。"],
+
+ ["Choose files", "选择文件", "選擇檔案"], ["Selected files", "所选文件", "所選檔案"],
+ ["Choose readable files with distinct names", "请选择可读且名称不同的文件", "請選擇可讀取且名稱不同的檔案"],
+
+ ["Open settings", "打开设置", "開啟設定"],
+ ["Home", "首页", "首頁"], ["About", "关于", "關於"],
+ ["Perhaps a friendlier file transfer tool that puts you in control.", "也许是更友好的可控文件传输工具", "也許是更友善的可控檔案傳輸工具"],
+ ["Downloads", "下载", "下載"], ["Pictures", "图片", "圖片"], ["Camera", "相册 / DCIM", "相簿 / DCIM"], ["Documents", "文档", "文件"], ["Desktop", "桌面", "桌面"],
+ ["Common folders", "常用目录", "常用資料夾"], ["Activity", "服务记录", "服務記錄"], ["Access", "访问", "存取"], ["Transfers", "传输", "傳輸"],
+ ["No activity yet", "暂无记录", "暫無記錄"], ["Connecting devices", "连接设备", "連接裝置"], ["Time", "时间", "時間"], ["Device", "设备", "裝置"], ["Result", "结果", "結果"],
+ ["Transferring", "传输中", "傳輸中"], ["Saved", "已保存", "已儲存"], ["Served", "已发送", "已傳送"], ["Interrupted", "已中断", "已中斷"], ["Failed", "失败", "失敗"],
+ ["Background mode", "后台方式", "背景模式"], ["Keep sharing when the window closes", "关闭窗口后继续共享", "關閉視窗後繼續共享"],
+ ["Stop sharing when the window closes", "关闭窗口时停止共享", "關閉視窗時停止共享"],
+ ["Background mode could not be saved", "无法保存后台方式", "無法儲存背景模式"], ["Activity is unavailable", "无法读取服务记录", "無法讀取服務記錄"],
+
  ["The selected folder is no longer available; choose another folder", "所选文件夹已不可用，请选择其他文件夹。", "所選資料夾已無法使用，請選擇其他資料夾。"],
  ["The service is already running", "共享服务已在运行。", "共享服務已在執行。"],
  ["Choose a folder before starting the service", "请先选择文件夹，再开始共享。", "請先選擇資料夾，再開始共享。"],

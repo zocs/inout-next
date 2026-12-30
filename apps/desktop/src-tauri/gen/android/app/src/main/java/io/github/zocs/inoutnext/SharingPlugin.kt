@@ -25,12 +25,34 @@ class FolderArgs { var previous: String? = null }
 @InvokeArg
 class FolderAccessArgs { lateinit var root: String }
 
+@InvokeArg
+class CommonFolderArgs { lateinit var id: String }
+@InvokeArg
+class SharingUpdateArgs { lateinit var address: String; var tools: Boolean = false; var generation: Long = 0 }
+@InvokeArg
+class SharingStartArgs { var generation: Long = 0 }
+@InvokeArg
+class SharingLocaleArgs { lateinit var locale: String }
+
 @TauriPlugin
 class SharingPlugin(private val activity: Activity) : Plugin(activity) {
   private val folders = FolderAccess(activity)
 
   @Command
+  fun commonFolders(invoke: Invoke) { folders.common(invoke) }
+
+  @Command
   fun chooseFolder(invoke: Invoke) { folders.choose(invoke, invoke.parseArgs(FolderArgs::class.java).previous) }
+
+  @Command
+  fun chooseCommonFolder(invoke: Invoke) { folders.shortcut(invoke, invoke.parseArgs(CommonFolderArgs::class.java).id) }
+
+  @Command
+  fun updateSharing(invoke: Invoke) {
+    val args = invoke.parseArgs(SharingUpdateArgs::class.java)
+    activity.startService(Intent(activity, SharingService::class.java).setAction(SharingService.UPDATE).putExtra("address", args.address).putExtra("tools", args.tools).putExtra("generation", args.generation))
+    invoke.resolve()
+  }
 
   @Command
   fun checkFolderAccess(invoke: Invoke) { folders.check(invoke, invoke.parseArgs(FolderAccessArgs::class.java).root) }
@@ -38,13 +60,14 @@ class SharingPlugin(private val activity: Activity) : Plugin(activity) {
   fun startSharing(invoke: Invoke) {
     try {
       SharingService.startFailure = null
-      val intent = Intent(activity, SharingService::class.java)
+      val generation = invoke.parseArgs(SharingStartArgs::class.java).generation
+      val intent = Intent(activity, SharingService::class.java).putExtra("generation", generation)
       if (Build.VERSION.SDK_INT >= 26) activity.startForegroundService(intent) else activity.startService(intent)
       val handler = Handler(Looper.getMainLooper())
       val deadline = android.os.SystemClock.uptimeMillis() + 5000
       val wait = object : Runnable {
         override fun run() {
-          if (SharingService.running.get()) {
+          if (SharingService.running.get() && SharingService.generation == generation) {
             invoke.resolve()
             handler.postDelayed({ requestNotificationPermission() }, 1000)
           } else if (SharingService.startFailure != null || android.os.SystemClock.uptimeMillis() >= deadline) {
@@ -65,6 +88,24 @@ class SharingPlugin(private val activity: Activity) : Plugin(activity) {
       preferences.edit().putBoolean("requested", true).apply()
       activity.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 5050)
     }
+  }
+
+  @Command
+  fun sharingFailed(invoke: Invoke) {
+    activity.runOnUiThread {
+      val text = SharingService.strings(activity).getString(R.string.sharing_restart_failed)
+      android.widget.Toast.makeText(activity, text, android.widget.Toast.LENGTH_LONG).show()
+      SharingService.failure(activity)
+      try { activity.startActivity(Intent(activity, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)) } catch (_: RuntimeException) { }
+      invoke.resolve()
+    }
+  }
+  @Command
+  fun setLocale(invoke: Invoke) {
+    val locale = invoke.parseArgs(SharingLocaleArgs::class.java).locale
+    activity.getSharedPreferences("sharing-presentation", Context.MODE_PRIVATE).edit().putString("locale", locale).apply()
+    if (SharingService.running.get() && SharingService.active.get()) activity.startService(Intent(activity, SharingService::class.java).setAction(SharingService.UPDATE).putExtra("generation", SharingService.generation).putExtra("address", SharingService.address).putExtra("tools", SharingService.tools))
+    SharingTile.requestUpdate(activity); invoke.resolve()
   }
 
   @Command

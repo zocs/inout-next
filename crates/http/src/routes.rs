@@ -64,6 +64,23 @@ trait HttpModule: FeatureModule {
 struct FilesApi;
 struct UploadsApi;
 struct ManageApi;
+struct ToolsApi;
+impl FeatureModule for ToolsApi {
+    fn manifest(&self) -> ModuleManifest {
+        share_domain::ToolsModule.manifest()
+    }
+}
+impl HttpModule for ToolsApi {
+    fn mount(&self, router: Router<AppState>) -> Router<AppState> {
+        router.route(
+            "/tools/text",
+            get(crate::tools::read)
+                .put(crate::tools::publish)
+                .fallback(method_not_allowed)
+                .layer(axum::extract::DefaultBodyLimit::max(256 * 1024)),
+        )
+    }
+}
 impl FeatureModule for FilesApi {
     fn manifest(&self) -> ModuleManifest {
         FilesModule.manifest()
@@ -115,6 +132,7 @@ pub(crate) fn mount(state: &AppState) -> Router<AppState> {
         Box::new(FilesApi),
         Box::new(UploadsApi),
         Box::new(ManageApi),
+        Box::new(ToolsApi),
     ];
     for module in modules {
         if state.registry.has(module.manifest().id) {
@@ -134,7 +152,7 @@ async fn method_not_allowed() -> Response {
 async fn status(State(state): State<AppState>) -> Json<serde_json::Value> {
     let policy = state.policy.snapshot();
     Json(
-        json!({"product":state.product,"auth_required":policy.auth.required(),"policy_revision":policy.revision}),
+        json!({"product":state.product,"auth_required":state.authorization(&policy.auth).required(),"policy_revision":policy.revision}),
     )
 }
 async fn context(
@@ -142,13 +160,15 @@ async fn context(
     headers: HeaderMap,
 ) -> Result<Json<serde_json::Value>, ApiError> {
     let policy = state.policy.snapshot();
-    policy.auth.authorize(&headers, false)?;
+    state
+        .authorization(&policy.auth)
+        .authorize(&headers, false)?;
     let permissions = &policy.permissions;
     Ok(Json(
         json!({"product":state.product,"root_label":"Shared files","modules":state.registry.enabled(),
         "capabilities":{"file_move":(permissions.manage || permissions.rename) && state.store.file_move_supported(), "directory_move":(permissions.manage || permissions.rename) && state.store.directory_move_supported(), "directory_copy":false,
         "inline_preview":state.registry.has("files") && permissions.download},
-        "permissions":permissions,"policy_revision":policy.revision,"auth_required":policy.auth.required(),"limits":{"max_upload_bytes":state.max_upload_bytes}}),
+        "permissions":permissions,"policy_revision":policy.revision,"auth_required":state.authorization(&policy.auth).required(),"limits":{"max_upload_bytes":state.max_upload_bytes},"ports":state.service_links.snapshot()}),
     ))
 }
 #[derive(Deserialize)]
@@ -161,11 +181,15 @@ async fn login(
     request: Result<Json<Login>, JsonRejection>,
 ) -> Result<Response, ApiError> {
     let Json(request) = request.map_err(|_| Error::Conflict)?;
-    let cookie = state.policy.snapshot().auth.login(&headers, &request.key)?;
+    let cookie = state
+        .authorization(&state.policy.snapshot().auth)
+        .login(&headers, &request.key)?;
     Ok((StatusCode::NO_CONTENT, [(http::header::SET_COOKIE, cookie)]).into_response())
 }
 async fn logout(State(state): State<AppState>, headers: HeaderMap) -> Result<Response, ApiError> {
-    let cookie = state.policy.snapshot().auth.logout(&headers)?;
+    let cookie = state
+        .authorization(&state.policy.snapshot().auth)
+        .logout(&headers)?;
     Ok((StatusCode::NO_CONTENT, [(http::header::SET_COOKIE, cookie)]).into_response())
 }
 #[derive(Deserialize)]
@@ -228,7 +252,9 @@ async fn entries(
     query: Result<Query<PathQuery>, QueryRejection>,
 ) -> Result<Json<serde_json::Value>, ApiError> {
     let policy = state.policy.snapshot();
-    policy.auth.authorize(&headers, false)?;
+    state
+        .authorization(&policy.auth)
+        .authorize(&headers, false)?;
     if !policy.permissions.list {
         return Err(Error::Forbidden.into());
     }
@@ -243,7 +269,9 @@ async fn content(
     query: Result<Query<ContentQuery>, QueryRejection>,
 ) -> Result<Response, ApiError> {
     let policy = state.policy.snapshot();
-    policy.auth.authorize(&headers, false)?;
+    state
+        .authorization(&policy.auth)
+        .authorize(&headers, false)?;
     if !policy.permissions.download {
         return Err(Error::Forbidden.into());
     }
@@ -436,7 +464,9 @@ async fn upload(
     body: Body,
 ) -> Result<Response, ApiError> {
     let policy = state.policy.snapshot();
-    policy.auth.authorize(&headers, true)?;
+    state
+        .authorization(&policy.auth)
+        .authorize(&headers, true)?;
     if !policy.permissions.upload {
         return Err(Error::Forbidden.into());
     }
@@ -488,7 +518,9 @@ async fn mkdir(
     request: Result<Json<PathBody>, JsonRejection>,
 ) -> Result<Response, ApiError> {
     let policy = state.policy.snapshot();
-    policy.auth.authorize(&headers, true)?;
+    state
+        .authorization(&policy.auth)
+        .authorize(&headers, true)?;
     if !policy.permissions.manage {
         return Err(Error::Forbidden.into());
     }
@@ -509,7 +541,9 @@ async fn operation(
     request: Result<Json<Operation>, JsonRejection>,
 ) -> Result<Json<serde_json::Value>, ApiError> {
     let policy = state.policy.snapshot();
-    policy.auth.authorize(&headers, true)?;
+    state
+        .authorization(&policy.auth)
+        .authorize(&headers, true)?;
     let Json(request) = request.map_err(|_| Error::Conflict)?;
     let source = RelativePath::parse(&request.source, false)?;
     let destination = RelativePath::parse(&request.destination, false)?;
@@ -570,10 +604,12 @@ async fn remove(
     query: Result<Query<Remove>, QueryRejection>,
 ) -> Result<StatusCode, ApiError> {
     let policy = state.policy.snapshot();
-    if !policy.permissions.delete || !policy.auth.required() {
+    if !policy.permissions.delete || !state.authorization(&policy.auth).required() {
         return Err(Error::Forbidden.into());
     }
-    policy.auth.authorize(&headers, true)?;
+    state
+        .authorization(&policy.auth)
+        .authorize(&headers, true)?;
     let Query(query) = query.map_err(|_| Error::InvalidPath)?;
     let path = RelativePath::parse(&query.path, false)?;
     state.store.remove(&path, query.recursive).await?;

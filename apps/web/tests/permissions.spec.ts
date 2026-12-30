@@ -102,7 +102,7 @@ test.describe("optional native access key", () => {
     await expect(page.getByText("/folder-from-native-dialog", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Start sharing", exact: true }).click();
     await expect(page.getByRole("button", { name: "Stop sharing", exact: true })).toBeVisible();
-    await expect(page.getByRole("img", { name: "QR code for http://192.168.1.20:5050", exact: true })).toBeVisible();
+    await expect(page.getByRole("img", { name: "QR code for http://192.168.1.20:7100", exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Open file manager", exact: true })).toHaveCount(0);
     expect(boundary.calls.find((call) => call.command === "start_service")?.args).toMatchObject({ options: { network: true } });
     await page.reload();
@@ -119,13 +119,10 @@ test.describe("optional native access key", () => {
     await page.getByLabel("Allow file management", { exact: true }).check();
     await expect(page.getByRole("button", { name: "Start sharing", exact: true })).toBeEnabled();
     await expect(page.getByText("Optional · required to delete files", { exact: true })).toBeVisible();
-    await page.locator(".sharing-help summary").click();
-    await expect(page.getByText(/Deleting files requires an access key/)).toBeVisible();
-    await page.locator(".sharing-help summary").click();
     await page.getByRole("button", { name: "Start sharing", exact: true }).click();
     await expect(page.getByRole("button", { name: "Stop sharing", exact: true })).toBeVisible();
     expect(boundary.calls.find((call) => call.command === "start_service")?.args).toEqual({ options: {
-      network: true, port: 5050, uploads: true, manage: true, key: null,
+      network: true, port: 7100, uploads: true, manage: true, key: null,
     } });
   });
 });

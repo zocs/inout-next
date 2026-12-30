@@ -6,10 +6,13 @@ interface StartOptions {
   uploads: boolean;
   manage: boolean;
   key: string | null;
+  tools?: boolean;
+  toolsPort?: number;
 }
 
 interface Status {
   root: string | null;
+  selectedFiles?: string[];
   running: boolean;
   managerUrl: string | null;
   addresses: string[];
@@ -19,6 +22,8 @@ interface Status {
     uploads: boolean;
     manage: boolean;
     authRequired: boolean;
+    tools?: boolean;
+  toolsPort?: number;
   } | null;
   capabilities: {
     storageKind: "folder" | "app-private";
@@ -40,9 +45,10 @@ export async function installNativeBoundary(page: Page, managerUrl: string, opti
   privateStorage?: boolean;
   backgroundSharing?: boolean;
   androidFolders?: boolean;
+  initialDownloads?: boolean;
 } = {}) {
   const state: Status = {
-    root: options.privateStorage || options.androidFolders ? "/app-private/files/shared" : null,
+    root: options.initialDownloads ? "/users/example/Downloads" : options.privateStorage || options.androidFolders ? "/app-private/files/shared" : null,
     running: false, managerUrl: null, addresses: [], activeSettings: null,
     capabilities: options.androidFolders
       ? { storageKind: "folder", chooseFolder: true, openManager: false, foregroundOnly: false, backgroundSharing: true }
@@ -50,6 +56,9 @@ export async function installNativeBoundary(page: Page, managerUrl: string, opti
       ? { storageKind: "app-private", chooseFolder: false, openManager: false, foregroundOnly: options.backgroundSharing === false, backgroundSharing: options.backgroundSharing !== false }
       : { storageKind: "folder", chooseFolder: true, openManager: true, foregroundOnly: false },
   };
+  const activity = { access: [] as { id: number; time_ms: number; peer: string; method: string; route: string; status: number }[], transfers: { active: 0, records: [] as { id: number; kind: string; path: string; bytes: number; total: number; state: string; started_ms: number }[] } };
+  let background = false;
+  let shared = { text: "", revision: 0, updated_ms: 0 };
   const calls: { command: string; args: unknown }[] = [];
   const diagnostic = { enabled: false, running: false, bufferKib: 128, defaultBufferKib: 128, probeState: "idle", result: null as null | {bytes:number;durationMs:number;mibPerSecond:number;bufferKib:number;connections:number} };
   let applyReply: (() => void) | undefined;
@@ -60,7 +69,7 @@ export async function installNativeBoundary(page: Page, managerUrl: string, opti
   const initialStatus = options.holdInitialStatus ? new Promise<void>((resolve) => { releaseInitialStatus = resolve; }) : undefined;
   let firstStatus = true;
   const boundary = {
-    state, calls,
+    state, calls, activity,
     commandErrors: new Map<string, string>(),
     holdCompletedReplies: new Set<string>(),
     completedReplyCount: (command: string) => completedReplies.get(command)?.length ?? 0,
@@ -75,10 +84,27 @@ export async function installNativeBoundary(page: Page, managerUrl: string, opti
     probeOutcome: "success" as "success" | "error" | "pending",
   };
   let rejectProbe: ((error: Error) => void) | undefined;
-  async function nativeInvoke(command: string, args?: { options?: StartOptions; enabled?: boolean; kib?: number; path?: string; connections?: number; address?: string }) {
+  async function nativeInvoke(command: string, args?: { options?: StartOptions; enabled?: boolean; kib?: number; path?: string; connections?: number; address?: string; id?: string; text?: string; expectedRevision?: number }) {
     const commandError = boundary.commandErrors.get(command);
     if (commandError) throw new Error(commandError);
     switch (command) {
+      case "sharing_problem": return null;
+      case "common_folders": return state.capabilities.chooseFolder ? [{ id: "downloads", path: "/users/example/Downloads" }, { id: "pictures", path: "/users/example/Pictures" }, { id: "documents", path: "/users/example/Documents" }] : [];
+      case "host_activity": return structuredClone(activity);
+      case "tools_status":
+        if (!state.running || !state.activeSettings?.tools) throw new Error("Tools unavailable");
+        return structuredClone(shared);
+      case "publish_shared_text":
+        if (!state.running || !state.activeSettings?.tools || args?.expectedRevision !== shared.revision) throw new Error("Tools unavailable");
+        shared = { text: args.text ?? "", revision: shared.revision + 1, updated_ms: Date.now() }; return structuredClone(shared);
+      case "set_native_locale": return null;
+      case "background_mode": return state.capabilities.openManager ? background : null;
+      case "set_background_mode": background = !!args?.enabled; return null;
+      case "select_common_folder":
+        if (state.running || !state.capabilities.chooseFolder || !["downloads", "pictures", "documents"].includes(args?.id ?? "")) throw new Error("Invalid shortcut");
+        state.selectedFiles = [];
+        state.root = "/users/example/" + ({ downloads: "Downloads", pictures: "Pictures", documents: "Documents" }[args!.id!]);
+        break;
       case "diagnostic_status": {
         const snapshot = structuredClone(diagnostic);
         if (boundary.holdDiagnosticStatus) await new Promise<void>((resolve) => statusReplies.push(resolve));
@@ -119,7 +145,9 @@ export async function installNativeBoundary(page: Page, managerUrl: string, opti
         }
         if (boundary.holdHostStatus) await new Promise<void>((resolve) => hostStatusReplies.push(resolve));
         break;
+      case "choose_files": state.root = "/users/example"; state.selectedFiles = ["selected.txt"]; break;
       case "choose_folder":
+        state.selectedFiles = [];
         if (args && Object.keys(args).length) throw new Error("Folder selection accepts no path from JavaScript");
         state.root = "/folder-from-native-dialog";
         break;
@@ -133,7 +161,7 @@ export async function installNativeBoundary(page: Page, managerUrl: string, opti
         state.managerUrl = managerUrl;
         state.addresses = options.network ? [`http://192.168.1.20:${port}`] : [];
         state.activeSettings = { network: options.network, port, uploads: options.uploads,
-          manage: options.manage, authRequired: options.key !== null };
+          manage: options.manage, authRequired: options.key !== null, ...(options.tools ? {tools: true, toolsPort: options.toolsPort ?? 7200} : {}) };
         break;
       }
       case "stop_service":
@@ -146,7 +174,7 @@ export async function installNativeBoundary(page: Page, managerUrl: string, opti
       case "open_manager": return null;
       case "open_address":
       case "copy_address":
-        if (!state.running || !(state.managerUrl === args?.address || state.addresses.includes(args?.address ?? ""))) throw new Error("Address does not belong to the active session");
+        if (!state.running || !(state.managerUrl === args?.address || state.addresses.includes(args?.address ?? "") || state.activeSettings?.tools && state.addresses.some(base => (() => { const url = new URL(base); url.port = String(state.activeSettings?.toolsPort ?? 7200); return url.origin + "/?view=tools" === args?.address; })()))) throw new Error("Address does not belong to the active session");
         return null;
       default: throw new Error("Unexpected native command: " + command);
     }

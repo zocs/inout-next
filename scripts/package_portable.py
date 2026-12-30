@@ -25,7 +25,10 @@ def public_asset_notices(root: Path) -> dict[str, tuple[bytes, int]]:
     path = directory / "public-assets.md"
     if directory.is_symlink() or path.is_symlink() or not path.is_file():
         raise ValueError("The current LICENSES/public-assets.md is required and must not contain a symlink")
-    return {"LICENSES/public-assets.md": (path.read_bytes(), 0o644)}
+    notices = {"LICENSES/public-assets.md": (path.read_bytes(), 0o644)}
+    pdf = directory / "pdfjs-Apache-2.0.txt"
+    if pdf.is_file() and not pdf.is_symlink(): notices["LICENSES/pdfjs-Apache-2.0.txt"] = (pdf.read_bytes(), 0o644)
+    return notices
 
 
 def runtime_inputs(root: Path, binary: Path, target: str) -> dict[str, tuple[bytes, int]]:
@@ -62,14 +65,14 @@ def runtime_inputs(root: Path, binary: Path, target: str) -> dict[str, tuple[byt
 
 Extract the entire archive. Run the command from the extracted directory:
 
-{command} --root /path/to/your/shared-directory --web-dir ./web --product-file ./product.json --listen 127.0.0.1:5050
+{command} --root /path/to/your/shared-directory --web-dir ./web --product-file ./product.json --listen 127.0.0.1:7100
 
 Replace the shared-directory path with an existing folder. Keep it separate from
 the extracted web/ folder: public UI assets cannot overlap shared storage.
-Open the printed listening address in a browser (normally http://127.0.0.1:5050).
+Open the printed listening address in a browser (normally http://127.0.0.1:7100).
 An occupied port advances to the next port, with at most 20 consecutive attempts.
 Ctrl-C stops the service. This default is read-only.
-For access from other devices, bind to 0.0.0.0:5050
+For access from other devices, bind to 0.0.0.0:7100
 and use this computer's LAN address; the firewall must allow the selected port.
 For write operations use --writable --key-file /path/to/a/private-key-file.
 Keep the key file outside shared storage and use at least 32 random characters.

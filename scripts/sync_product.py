@@ -94,6 +94,7 @@ def generated_files(product: dict, identity: dict) -> dict[str, dict]:
             "resources": {
                 "../../web/out/": "web/",
                 "../../../LICENSES/public-assets.md": "LICENSES/public-assets.md",
+                "../../../LICENSES/pdfjs-Apache-2.0.txt": "LICENSES/pdfjs-Apache-2.0.txt",
             },
             "icon": ["icons/icon.png", "icons/icon.ico", "icons/icon.icns"],
             "windows": {

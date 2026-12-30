@@ -14,11 +14,25 @@ use tauri::{WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 use tokio::sync::Mutex;
+#[cfg(any(target_os = "android", test))]
+mod service_epoch;
+#[cfg(desktop)]
+mod tray;
 
 #[cfg(target_os = "android")]
 static ANDROID_STATE: std::sync::OnceLock<Arc<NativeState>> = std::sync::OnceLock::new();
+#[cfg(target_os = "android")]
+static ANDROID_APP: std::sync::OnceLock<AppHandle> = std::sync::OnceLock::new();
 
 struct NativeState {
+    #[cfg(target_os = "android")]
+    last_start: std::sync::Mutex<Option<StartOptions>>,
+    #[cfg(target_os = "android")]
+    initial_status: AtomicBool,
+    #[cfg(target_os = "android")]
+    startup_problem: std::sync::Mutex<Option<String>>,
+    #[cfg(target_os = "android")]
+    service_epoch: std::sync::Mutex<service_epoch::ServiceEpoch>,
     host: HostController,
     transition: Mutex<()>,
     platform_transition: Mutex<()>,
@@ -32,6 +46,14 @@ struct NativeState {
 impl NativeState {
     fn new(host: HostController) -> Self {
         Self {
+            #[cfg(target_os = "android")]
+            last_start: std::sync::Mutex::new(None),
+            #[cfg(target_os = "android")]
+            initial_status: AtomicBool::new(true),
+            #[cfg(target_os = "android")]
+            startup_problem: std::sync::Mutex::new(None),
+            #[cfg(target_os = "android")]
+            service_epoch: std::sync::Mutex::new(service_epoch::ServiceEpoch::default()),
             host,
             transition: Mutex::new(()),
             platform_transition: Mutex::new(()),
@@ -43,9 +65,47 @@ impl NativeState {
         }
     }
 
+    fn background_is_active(&self) -> bool {
+        #[cfg(target_os = "android")]
+        {
+            self.service_epoch
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .active()
+        }
+        #[cfg(not(target_os = "android"))]
+        {
+            self.background_service.load(Ordering::Acquire)
+        }
+    }
+    fn deactivate_background(&self) {
+        self.background_service.store(false, Ordering::Release);
+        #[cfg(target_os = "android")]
+        self.service_epoch
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .deactivate();
+    }
+    #[cfg(target_os = "android")]
+    fn begin_service(&self) -> Result<u64, String> {
+        self.service_epoch
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .begin()
+    }
+    #[cfg(target_os = "android")]
+    fn confirm_service(&self, generation: u64) -> Result<(), String> {
+        self.service_epoch
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .confirm(generation)?;
+        self.background_service.store(true, Ordering::Release);
+        Ok(())
+    }
+
     fn keeps_background_runtime(&self) -> bool {
         self.host.capabilities().background_sharing
-            && self.background_service.load(Ordering::Acquire)
+            && self.background_is_active()
             && !self.exiting.load(Ordering::Acquire)
     }
 
@@ -60,8 +120,7 @@ impl NativeState {
     fn require_can_share(&self) -> Result<(), String> {
         self.require_active()?;
         if (self.host.capabilities().foreground_only
-            || (self.host.capabilities().background_sharing
-                && !self.background_service.load(Ordering::Acquire)))
+            || (self.host.capabilities().background_sharing && !self.background_is_active()))
             && (!self.foreground.load(Ordering::Acquire)
                 || self.pending_suspensions.load(Ordering::Acquire) != 0)
         {
@@ -72,13 +131,13 @@ impl NativeState {
     }
 
     async fn start(&self, options: StartOptions) -> Result<HostStatus, String> {
+        #[cfg(target_os = "android")]
+        let retained = options.clone();
         self.require_can_share()?;
         let _transition = self.transition.lock().await;
         self.require_can_share()?;
         let status = self.host.start(options).await?;
-        if self.host.capabilities().background_sharing
-            && !self.background_service.load(Ordering::Acquire)
-        {
+        if self.host.capabilities().background_sharing && !self.background_is_active() {
             self.host.stop().await?;
             return Err("Android background sharing stopped during startup".into());
         }
@@ -87,6 +146,10 @@ impl NativeState {
         if let Err(error) = self.require_can_share() {
             self.host.stop().await?;
             return Err(error);
+        }
+        #[cfg(target_os = "android")]
+        {
+            *self.last_start.lock().unwrap_or_else(|e| e.into_inner()) = Some(retained);
         }
         Ok(status)
     }
@@ -99,9 +162,7 @@ impl NativeState {
 
     #[cfg(any(target_os = "android", target_os = "ios", test))]
     fn suspend_host(&self) -> bool {
-        if self.host.capabilities().background_sharing
-            && self.background_service.load(Ordering::Acquire)
-        {
+        if self.host.capabilities().background_sharing && self.background_is_active() {
             self.foreground.store(false, Ordering::Release);
             false
         } else {
@@ -157,7 +218,7 @@ impl NativeState {
 
     #[cfg(any(target_os = "android", test))]
     async fn stop_for_service_end(&self) -> Result<HostStatus, String> {
-        self.background_service.store(false, Ordering::Release);
+        self.deactivate_background();
         let _transition = self.transition.lock().await;
         self.host.stop().await
     }
@@ -189,10 +250,280 @@ fn access_key() -> Result<String, String> {
 #[tauri::command]
 async fn host_status(
     window: WebviewWindow,
+    app: AppHandle,
     state: State<'_, Arc<NativeState>>,
 ) -> Result<HostStatus, String> {
     require_host_label(window.label())?;
-    Ok(state.host.status().await)
+    #[cfg(target_os = "android")]
+    if state.initial_status.swap(false, Ordering::AcqRel) {
+        if let Ok(folders) = app
+            .state::<crate::android::AndroidSharing>()
+            .common_folders()
+            .await
+        {
+            if let Some((_, root)) = folders.into_iter().find(|(id, _)| id == "downloads") {
+                let _ = state.host.use_initial_download(root).await;
+            }
+        }
+    }
+    #[cfg(not(target_os = "android"))]
+    let _ = app;
+    let status = state.host.status().await;
+    #[cfg(desktop)]
+    tray::update(&window.app_handle().clone(), &status);
+    Ok(status)
+}
+
+#[derive(serde::Serialize)]
+struct FolderShortcut {
+    id: String,
+    path: String,
+}
+
+#[tauri::command]
+fn sharing_problem(
+    window: WebviewWindow,
+    state: State<'_, Arc<NativeState>>,
+) -> Result<Option<String>, String> {
+    require_host_label(window.label())?;
+    #[cfg(target_os = "android")]
+    {
+        Ok(state
+            .startup_problem
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .take())
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = state;
+        Ok(None)
+    }
+}
+
+#[tauri::command]
+async fn common_folders(
+    window: WebviewWindow,
+    app: AppHandle,
+    state: State<'_, Arc<NativeState>>,
+) -> Result<Vec<FolderShortcut>, String> {
+    require_host_label(window.label())?;
+    state.require_active()?;
+    if !state.host.capabilities().choose_folder {
+        return Ok(Vec::new());
+    }
+    #[cfg(target_os = "android")]
+    {
+        return app
+            .state::<crate::android::AndroidSharing>()
+            .common_folders()
+            .await
+            .map(|folders| {
+                folders
+                    .into_iter()
+                    .map(|(id, path)| FolderShortcut {
+                        id,
+                        path: path.to_string_lossy().into_owned(),
+                    })
+                    .collect()
+            });
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let _ = app;
+        tokio::task::spawn_blocking(|| {
+            share_storage::common_folders()
+                .into_iter()
+                .map(|folder| FolderShortcut {
+                    id: folder.id.to_owned(),
+                    path: folder.path.to_string_lossy().into_owned(),
+                })
+                .collect()
+        })
+        .await
+        .map_err(|_| "Common folders are unavailable".to_owned())
+    }
+}
+
+#[tauri::command]
+async fn select_common_folder(
+    window: WebviewWindow,
+    app: AppHandle,
+    state: State<'_, Arc<NativeState>>,
+    id: String,
+) -> Result<HostStatus, String> {
+    require_host_label(window.label())?;
+    state.require_active()?;
+    #[cfg(target_os = "android")]
+    let selected = app
+        .state::<crate::android::AndroidSharing>()
+        .choose_common_folder(id)
+        .await?;
+    #[cfg(not(target_os = "android"))]
+    let selected = {
+        let _ = app;
+        tokio::task::spawn_blocking(move || {
+            share_storage::common_folders()
+                .into_iter()
+                .find(|folder| folder.id == id)
+                .map(|folder| folder.path)
+        })
+        .await
+        .map_err(|_| "Common folders are unavailable")?
+        .ok_or("The selected folder is unavailable")?
+    };
+    let _transition = state.transition.lock().await;
+    state.require_active()?;
+    state.host.select_root(selected).await
+}
+
+#[derive(serde::Serialize)]
+struct HostActivity {
+    access: Vec<share_http::AccessRecord>,
+    transfers: share_http::TransferSnapshot,
+}
+
+#[tauri::command]
+async fn host_activity(
+    window: WebviewWindow,
+    state: State<'_, Arc<NativeState>>,
+) -> Result<HostActivity, String> {
+    require_host_label(window.label())?;
+    let (access, transfers) = state.host.activity().await;
+    Ok(HostActivity { access, transfers })
+}
+
+#[tauri::command]
+async fn tools_status(
+    window: WebviewWindow,
+    state: State<'_, Arc<NativeState>>,
+) -> Result<share_http::SharedText, String> {
+    require_host_label(window.label())?;
+    state.require_active()?;
+    state.host.shared_text().await
+}
+#[tauri::command]
+async fn publish_shared_text(
+    window: WebviewWindow,
+    state: State<'_, Arc<NativeState>>,
+    text: String,
+    expected_revision: u64,
+) -> Result<share_http::SharedText, String> {
+    require_host_label(window.label())?;
+    state.require_active()?;
+    state.host.publish_text(text, expected_revision).await
+}
+
+#[tauri::command]
+async fn set_native_locale(
+    window: WebviewWindow,
+    app: AppHandle,
+    locale: String,
+) -> Result<(), String> {
+    require_host_label(window.label())?;
+    if !["en", "zh-Hans", "zh-Hant"].contains(&locale.as_str()) {
+        return Err("Unsupported language".into());
+    }
+    #[cfg(desktop)]
+    tray::set_locale(&app, &locale);
+    #[cfg(target_os = "android")]
+    app.state::<crate::android::AndroidSharing>()
+        .set_locale(locale)
+        .await?;
+    #[cfg(target_os = "ios")]
+    let _ = app;
+    Ok(())
+}
+
+#[tauri::command]
+fn background_mode(window: WebviewWindow, app: AppHandle) -> Result<Option<bool>, String> {
+    require_host_label(window.label())?;
+    #[cfg(desktop)]
+    {
+        Ok(app
+            .try_state::<tray::TrayState>()
+            .map(|state| state.enabled.load(Ordering::Acquire)))
+    }
+    #[cfg(not(desktop))]
+    {
+        let _ = app;
+        Ok(None)
+    }
+}
+
+#[tauri::command]
+async fn set_background_mode(
+    window: WebviewWindow,
+    app: AppHandle,
+    enabled: bool,
+) -> Result<(), String> {
+    require_host_label(window.label())?;
+    #[cfg(desktop)]
+    {
+        let state = app
+            .try_state::<tray::TrayState>()
+            .ok_or("Background mode is unavailable")?;
+        let directory = app
+            .path()
+            .app_config_dir()
+            .map_err(|_| "Background mode could not be saved")?;
+        tokio::task::spawn_blocking(move || {
+            share_storage::BackgroundPreference::new(directory).save(enabled)
+        })
+        .await
+        .map_err(|_| "Background mode could not be saved")?
+        .map_err(|_| "Background mode could not be saved")?;
+        state.enabled.store(enabled, Ordering::Release);
+        Ok(())
+    }
+    #[cfg(not(desktop))]
+    {
+        let _ = (app, enabled);
+        Err("Background mode is unavailable".into())
+    }
+}
+
+#[tauri::command]
+async fn choose_files(
+    window: WebviewWindow,
+    app: AppHandle,
+    state: State<'_, Arc<NativeState>>,
+) -> Result<HostStatus, String> {
+    require_host_label(window.label())?;
+    state.require_active()?;
+    if state.host.status().await.running {
+        return Err("Stop the service before choosing another folder".into());
+    }
+    #[cfg(desktop)]
+    {
+        let (sender, receiver) = tokio::sync::oneshot::channel();
+        app.dialog().file().pick_files(move |files| {
+            let _ = sender.send(files);
+        });
+        let files = receiver
+            .await
+            .map_err(|_| "The folder dialog could not complete")?;
+        let _transition = state.transition.lock().await;
+        state.require_active()?;
+        match files {
+            Some(files) => {
+                let paths = files
+                    .into_iter()
+                    .map(|file| {
+                        file.into_path()
+                            .map_err(|_| "The selected files are unavailable")
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+                state.host.select_files(paths).await
+            }
+            None => Ok(state.host.status().await),
+        }
+    }
+    #[cfg(not(desktop))]
+    {
+        let _ = app;
+        Err("Selecting files is unavailable".into())
+    }
 }
 
 #[tauri::command]
@@ -255,6 +586,14 @@ async fn start_service(
 ) -> Result<HostStatus, String> {
     require_host_label(window.label())?;
     let _platform = state.platform_transition.lock().await;
+    #[cfg(target_os = "android")]
+    {
+        state
+            .startup_problem
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .take();
+    }
     state.require_can_share()?;
     if state.host.status().await.running {
         return Err("Sharing is already running".into());
@@ -265,25 +604,63 @@ async fn start_service(
         if let Some(root) = state.host.status().await.root {
             bridge.check_folder(root).await?;
         }
-        bridge.start().await?;
-        state.background_service.store(true, Ordering::Release);
-        let result = state.start(options).await;
+        let generation = state.begin_service()?;
+        bridge.start(generation).await?;
+        state.confirm_service(generation)?;
+        let result = match state.start(options).await {
+            Ok(status) => bridge.update(&status, generation).await.map(|()| status),
+            Err(error) => Err(error),
+        };
         if result.is_err() {
-            state.background_service.store(false, Ordering::Release);
+            state.deactivate_background();
+            let _ = state.host.stop().await;
             let _ = bridge.stop().await;
         }
         result
     }
     #[cfg(not(target_os = "android"))]
     {
-        let _ = app;
-        state.start(options).await
+        let result = state.start(options).await;
+        #[cfg(desktop)]
+        if let Ok(status) = &result {
+            tray::update(&app, status);
+        }
+        result
     }
+}
+
+fn tools_address(base: &str, port: Option<u16>) -> Option<String> {
+    let mut url = base.parse::<tauri::Url>().ok()?;
+    if let Some(port) = port {
+        url.set_port(Some(port)).ok()?;
+    }
+    url.set_path("/");
+    url.set_query(Some("view=tools"));
+    Some(url.into())
 }
 
 fn public_address(status: &HostStatus, address: &str) -> Result<String, String> {
     if !status.running
-        || !(status.manager_url.as_deref() == Some(address)
+        || !(status
+            .active_settings
+            .as_ref()
+            .is_some_and(|settings| settings.tools)
+            && status
+                .addresses
+                .iter()
+                .chain(status.manager_url.iter())
+                .any(|base| {
+                    tools_address(
+                        base,
+                        status
+                            .active_settings
+                            .as_ref()
+                            .and_then(|settings| settings.tools_port),
+                    )
+                    .as_deref()
+                        == Some(address)
+                })
+            || status.manager_url.as_deref() == Some(address)
             || status.addresses.iter().any(|value| value == address))
     {
         return Err("This address does not belong to the active sharing session".into());
@@ -319,6 +696,7 @@ async fn copy_address(
     require_host_label(window.label())?;
     state.require_active()?;
     let address = public_address(&state.host.status().await, &address)?;
+
     #[cfg(target_os = "android")]
     {
         app.state::<crate::android::AndroidSharing>()
@@ -334,14 +712,97 @@ async fn copy_address(
 
 #[cfg(target_os = "android")]
 #[no_mangle]
+pub extern "system" fn Java_io_github_zocs_inoutnext_SharingService_startNative(
+    _: jni::JNIEnv,
+    _: jni::objects::JClass,
+) -> jni::sys::jboolean {
+    let Some(state) = ANDROID_STATE.get().cloned() else {
+        return 0;
+    };
+    let Some(app) = ANDROID_APP.get().cloned() else {
+        return 0;
+    };
+    if state.exiting.load(Ordering::Acquire) {
+        return 0;
+    }
+    let Some(options) = state
+        .last_start
+        .lock()
+        .unwrap_or_else(|e| e.into_inner())
+        .clone()
+    else {
+        return 0;
+    };
+    tauri::async_runtime::spawn(async move {
+        let _platform = state.platform_transition.lock().await;
+        let result: Result<(), String> = async {
+            state.require_active()?;
+            if state.host.status().await.running {
+                if state.background_is_active() {
+                    return Ok(());
+                }
+                state.host.stop().await?;
+            }
+            let bridge = app.state::<crate::android::AndroidSharing>();
+            if let Some(root) = state.host.status().await.root {
+                bridge.check_folder(root).await?;
+            }
+            let generation = state.begin_service()?;
+            bridge.start(generation).await?;
+            state.confirm_service(generation)?;
+            let status = state.start(options).await?;
+            bridge.update(&status, generation).await?;
+            Ok(())
+        }
+        .await;
+        if result.is_err() {
+            state.deactivate_background();
+            let _ = state.host.stop().await;
+            let bridge = app.state::<crate::android::AndroidSharing>();
+            let _ = bridge.stop().await;
+            if let Err(error) = result {
+                *state
+                    .startup_problem
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner()) = Some(error.clone());
+                let _ = tauri::Emitter::emit_to(&app, "main", "sharing-start-error", &error);
+                let _ = bridge.failed().await;
+            }
+        }
+    });
+    1
+}
+
+#[cfg(target_os = "android")]
+#[no_mangle]
 pub extern "system" fn Java_io_github_zocs_inoutnext_SharingService_stopNative(
     _env: jni::JNIEnv<'_>,
     _class: jni::objects::JClass<'_>,
+    generation: jni::sys::jlong,
 ) {
     if let Some(state) = ANDROID_STATE.get() {
-        state.background_service.store(false, Ordering::Release);
+        let Ok(generation) = u64::try_from(generation) else {
+            return;
+        };
+        if !state
+            .service_epoch
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .end(generation)
+        {
+            return;
+        }
         let state = Arc::clone(state);
         tauri::async_runtime::spawn(async move {
+            let _platform = state.platform_transition.lock().await;
+            if !state
+                .service_epoch
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .matches(generation)
+            {
+                return;
+            }
             let _ = state.stop_for_service_end().await;
         });
     }
@@ -366,13 +827,17 @@ async fn stop_service(
     let _platform = state.platform_transition.lock().await;
     let _transition = state.transition.lock().await;
     state.require_active()?;
-    state.background_service.store(false, Ordering::Release);
+    state.deactivate_background();
     let result = state.host.stop().await;
     #[cfg(target_os = "android")]
     {
         app.state::<crate::android::AndroidSharing>().stop().await?;
     }
     close_manager(&app)?;
+    #[cfg(desktop)]
+    if let Ok(status) = &result {
+        tray::update(&app, status);
+    }
     result
 }
 
@@ -583,7 +1048,9 @@ pub(crate) fn run() {
                 let fallback: Option<std::path::PathBuf> = None;
                 let web_dir = resolve_web_dir(&resources, fallback.as_deref())
                     .map_err(std::io::Error::other)?;
-                HostController::new(web_dir).with_folder_preference(app.path().app_config_dir()?)
+                HostController::new(web_dir)
+                    .with_folder_preference(app.path().app_config_dir()?)
+                    .with_initial_download()
             };
             #[cfg(target_os = "android")]
             let state = Arc::clone(ANDROID_STATE.get_or_init(|| Arc::new(NativeState::new(host))));
@@ -592,11 +1059,27 @@ pub(crate) fn run() {
             #[cfg(not(target_os = "android"))]
             let state = Arc::new(NativeState::new(host));
             app.manage(state);
+            #[cfg(target_os = "android")]
+            {
+                let _ = ANDROID_APP.set(app.handle().clone());
+            }
+            #[cfg(desktop)]
+            tray::install(app.handle())?;
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             host_status,
+            sharing_problem,
+            common_folders,
+            select_common_folder,
+            host_activity,
+            background_mode,
+            set_native_locale,
+            tools_status,
+            publish_shared_text,
+            set_background_mode,
             choose_folder,
+            choose_files,
             start_service,
             stop_service,
             open_manager,
@@ -646,6 +1129,10 @@ pub(crate) fn run() {
             ..
         } if label == "main" => {
             api.prevent_close();
+            #[cfg(desktop)]
+            if tray::hide_on_close(app) {
+                return;
+            }
             begin_shutdown(app);
         }
         tauri::RunEvent::WindowEvent {
@@ -672,6 +1159,8 @@ pub(crate) fn run() {
                 let _transition = state.transition.lock().await;
                 let _ = state.host.stop().await;
                 let _ = close_manager(&app);
+                #[cfg(desktop)]
+                tray::update(&app, &state.host.status().await);
             });
         }
         tauri::RunEvent::ExitRequested { api, .. }

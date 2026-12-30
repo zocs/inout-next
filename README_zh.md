@@ -1,5 +1,7 @@
 # inout
 
+[0.1.2 预览版](https://github.com/zocs/inout-next/releases/tag/v0.1.2-preview.1)新增首页/设置导航、首次预置系统下载目录、常用目录快捷入口、桌面指定文件共享、每个地址独立二维码和服务记录。所选文件组成只读共享空间，不公开同目录的其他文件。桌面设置提供关闭后进入托盘，托盘显示本地化状态并提供停止和退出。可选工具页通过独立工具端口上的同一鉴权服务共享文本，并在本机生成二维码。默认上传上限改为 1 TiB，可用 --max-upload-bytes 调整。已验证真实 3 GiB 上传、落盘和下载哈希、后缀范围读取；尚不代表 70+ GiB 长时间稳定性。见[预览说明](docs/distribution/0.1.2-preview.md)。
+
 inout 通过浏览器在设备间共享文件夹，由独立 Rust 服务、Vite + React 静态管理界面和 Tauri 桌面/移动端宿主组成。首个正式小版本为 [0.1.1](docs/distribution/0.1.1.md)，从 [GitHub Releases](https://github.com/zocs/inout-next/releases/tag/v0.1.1) 获取。下载前请查看包、运行及签名范围。
 
 点击开始后，用同一网络的设备扫描主二维码或打开 URL。多地址默认折叠，支持切换主地址和放大二维码，无需重启。原生宿主记住文件夹，应用重建后仍需手动开始；停止关闭监听并取消未完成工作。
@@ -12,12 +14,12 @@ inout 通过浏览器在设备间共享文件夹，由独立 Rust 服务、Vite 
 
     npm ci --prefix apps/web
     npm run build --prefix apps/web
-    cargo run -p share-cli --locked -- --root /path/to/shared-folder --web-dir apps/web/out --listen 127.0.0.1:5050
+    cargo run -p share-cli --locked -- --root /path/to/shared-folder --web-dir apps/web/out --listen 127.0.0.1:7100
 
-打开 http://127.0.0.1:5050。目录必须存在，与界面资源分离。默认只读，Ctrl-C 停止。监听 0.0.0.0 可在可信局域网共享。原生/CLI 首选 5050，仅遇到端口占用时尝试最多 20 个连续端口。
+打开 http://127.0.0.1:7100。目录必须存在，与界面资源分离。默认只读，Ctrl-C 停止。监听 0.0.0.0 可在可信局域网共享。原生/CLI 首选 7100，仅遇到端口占用时尝试最多 20 个连续端口。
 
     python3 scripts/create_key.py ./access.key
-    cargo run -p share-cli --locked -- --root /path/to/shared-folder --web-dir apps/web/out --listen 0.0.0.0:5050 --writable --key-file ./access.key
+    cargo run -p share-cli --locked -- --root /path/to/shared-folder --web-dir apps/web/out --listen 0.0.0.0:7100 --writable --key-file ./access.key
 
 密钥放在共享目录外，在接收端浏览器输入。HTTP 鉴权限制访问，不加密密钥或文件。仅启用 files 会移除上传/管理路由，限额见 share-server --help。无效列表或操作回执显示恢复入口；结果不确定时先刷新目标再重试。
 
@@ -25,7 +27,7 @@ inout 通过浏览器在设备间共享文件夹，由独立 Rust 服务、Vite 
 
 运行 npm ci --prefix apps/desktop，再执行 npm run tauri --prefix apps/desktop -- dev。桌面默认局域网共享，提供隔离本机管理窗口，选择器从上次目录打开，为下次启动保留实际端口。Unix 启动不再遍历无关共享文件。
 
-Android 默认私有存储，选择外部目录时申请对应版本的授权，开始时重新检查。前台服务在切换应用后保留共享，提供通知停止。声明最低 API 24，旧 WebView、Android 10 外部访问和真机行为仍需独立验证。
+Android 首次优先选择可用的系统下载目录，私有目录作为回退；选择外部目录时申请对应版本的授权，开始时重新检查。前台服务在切换应用后保留共享，提供通知停止。声明最低 API 24，旧 WebView、Android 10 外部访问和真机行为仍需独立验证。
 
 iOS 仅在前台共享私有存储，离开即停止，返回后手动开始。未签名 ARM64 编译及模拟器测试不代表真机安装或签名。
 

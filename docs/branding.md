@@ -1,5 +1,9 @@
 # Branding and native identity
 
+## 0.1.2 native presentation
+
+Home, Settings, About, tools and tray labels use product/i18n data. The About sentence is “也许是更友好的可控文件传输工具” in Simplified Chinese. This update changes neither native application IDs nor resource/install/upgrade/signing identities. Portable ZIP names use the product slug/version; the internal executable remains share-desktop.exe. Android notification/tile names use the existing generated product string.
+
 The [0.1.1 release](distribution/0.1.1.md) displays **inout** while the repository/distribution slug remains inout-next. Brand values come from product.json; internal package/module names remain independent.
 
 ## Stable installation values
@@ -15,3 +19,8 @@ The reusable dot-matrix wordmark preserves accessible text and a no-script start
 Frosted browser/Tauri surfaces follow the design system with opaque contrast/transparency fallbacks. Primary address/QR precede secondary actions, and help is disclosed when requested. Slint's localized native themes and authored controls remain under renderer evaluation; compilation does not prove target-device typography, accessibility or frame timing.
 
 Verify generated metadata, emitted resource/install identities, package contents and channel signatures independently. See [design](../DESIGN.md), [signing](distribution/signing.md), [native evaluation](native-gui.md) and [platforms](platforms.md).
+
+The0.1.2 icon follows FileInfra's light paper outline/two arrows, with precise
+geometry and an indigo inbound arrow. Generated SVG/PNG/ICO/ICNS and Android
+adaptive/monochrome resources share the same mark; small desktop sizes use
+optical stroke adjustment. No installation/signing identifier changes occur.

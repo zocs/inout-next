@@ -135,7 +135,23 @@ async fn native_controller_uses_the_real_service_and_stops_it() {
         .await
         .unwrap();
     let mut response = String::new();
-    stream.read_to_string(&mut response).await.unwrap();
+    if let Err(error) = stream.read_to_string(&mut response).await {
+        // An early rejected body is intentionally left unread. Some TCP stacks
+        // reset the closed connection after the complete HTTP error response.
+        let (headers, body) = response
+            .split_once("\r\n\r\n")
+            .expect("complete HTTP headers");
+        let length = headers
+            .lines()
+            .find_map(|line| {
+                line.to_ascii_lowercase()
+                    .strip_prefix("content-length: ")
+                    .and_then(|value| value.parse::<usize>().ok())
+            })
+            .expect("bounded response length");
+        assert_eq!(error.kind(), std::io::ErrorKind::ConnectionReset);
+        assert_eq!(body.len(), length, "a truncated HTTP response must fail");
+    }
     assert!(response.starts_with("HTTP/1.1 200"));
     assert!(response.contains("\"auth_required\":false"));
     assert!(host.start(StartOptions::default()).await.is_err());
@@ -467,6 +483,8 @@ async fn active_settings_report_the_real_bound_service_without_returning_a_key()
     let key = "active-settings-native-secret";
     let status = host
         .start(StartOptions {
+            tools_port: None,
+            tools: false,
             network: true,
             port: 0,
             uploads: true,

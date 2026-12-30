@@ -1,5 +1,5 @@
 import { FileQuestion, Maximize2, X } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Component, lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useI18n } from "@/i18n/provider";
 import type { FileApi, TextPreview } from "@/lib/api";
 import type { Entry } from "@/lib/contracts";
@@ -11,6 +11,13 @@ import { previewKind } from "./kinds";
 const TEXT_LIMIT = 256 * 1024;
 // A photo this large is fetched only on request: showing it costs a whole download.
 const AUTOMATIC_IMAGE_LIMIT = 32 * 1024 * 1024;
+const PdfPreview = lazy(() => import("./pdf"));
+class PreviewBoundary extends Component<{failed: () => void; children: ReactNode}, {failed: boolean}> {
+  state = {failed: false};
+  static getDerivedStateFromError() { return {failed: true}; }
+  componentDidCatch() { this.props.failed(); }
+  render() { return this.state.failed ? null : this.props.children; }
+}
 
 type Phase = "waiting" | "loading" | "ready" | "error" | "unsupported";
 
@@ -26,7 +33,7 @@ function FilePreview({ entry, api, revision }: { entry: Entry; api: FileApi; rev
   const kind = previewKind(entry.name);
   const url = api.previewUrl(entry.path, revision);
   const label = t("Preview of {0}", entry.name);
-  const [phase, setPhase] = useState<Phase>(!kind ? "unsupported"
+  const [phase, setPhase] = useState<Phase>(!kind || kind === "pdf" && (entry.size ?? 0) > 32 * 1024 * 1024 ? "unsupported"
     : kind === "image" && (entry.size ?? 0) > AUTOMATIC_IMAGE_LIMIT ? "waiting" : "loading");
   const [text, setText] = useState<TextPreview | null>(null);
   const [enlarged, setEnlarged] = useState(false);
@@ -44,7 +51,9 @@ function FilePreview({ entry, api, revision }: { entry: Entry; api: FileApi; rev
     return () => controller.abort();
   }, [api, entry.path, kind, empty, revision]);
 
-  const media = (large: boolean): ReactNode => kind === "image"
+  const media = (large: boolean): ReactNode => kind === "pdf"
+    ? <PreviewBoundary failed={() => setPhase("error")}><Suspense fallback={<p>{t("Loading preview…")}</p>}><PdfPreview api={api} path={entry.path} revision={revision} label={label} loaded={() => setPhase("ready")} failed={() => setPhase("error")} /></Suspense></PreviewBoundary>
+    : kind === "image"
     ? <img src={url} alt={label} decoding="async" draggable={false} onLoad={large ? undefined : () => setPhase("ready")} onError={large ? undefined : () => setPhase("error")}
         // A response that completed before this handler was attached is already decoded.
         ref={large ? undefined : (image) => { if (image?.complete && image.naturalWidth > 0) setPhase("ready"); }} />

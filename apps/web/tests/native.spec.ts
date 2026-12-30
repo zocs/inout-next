@@ -1,3 +1,4 @@
+import { nativeSettings } from "./native-settings";
 import { expect } from "@playwright/test";
 import { test } from "./service";
 import { installNativeBoundary } from "./native-boundary";
@@ -25,7 +26,7 @@ test.describe("native host entry", () => {
               case "create_access_key": return "fixture-native-key-64-characters-for-browser-interface-verification";
               case "start_service": {
                 const options = args?.options as { network: boolean; port: number; uploads: boolean; manage: boolean; key: string | null };
-                state.running = true; state.managerUrl = managerUrl; state.addresses = ["http://192.168.1.20:5050"];
+                state.running = true; state.managerUrl = managerUrl; state.addresses = ["http://192.168.1.20:7100"];
                 state.activeSettings = { network: options.network, port: options.port, uploads: options.uploads,
                   manage: options.manage, authRequired: options.key !== null };
                 return { ...state };
@@ -55,14 +56,14 @@ test.describe("native host entry", () => {
     await page.getByRole("button", { name: "Generate access key", exact: true }).click();
     await page.getByRole("button", { name: "Start sharing", exact: true }).click();
     await expect(page.getByRole("button", { name: "Stop sharing", exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Choose folder", exact: true })).toBeDisabled();
-    const address = page.getByRole("link", { name: "Open http://192.168.1.20:5050", exact: true });
+    await expect(page.locator("button").filter({hasText:"Choose folder"})).toBeDisabled();
+    const address = page.getByRole("link", { name: "Open http://192.168.1.20:7100", exact: true });
     await expect(address).toBeVisible();
-    await expect(address).toHaveAttribute("href", "http://192.168.1.20:5050");
+    await expect(address).toHaveAttribute("href", "http://192.168.1.20:7100");
     await page.getByRole("button", { name: "Open file manager", exact: true }).click();
     const calls = await page.evaluate(() => (window as unknown as { nativeCalls: { command: string; args: unknown }[] }).nativeCalls);
     expect(calls.find((call) => call.command === "start_service")?.args).toEqual({ options: {
-      network: true, port: 5050, uploads: true, manage: true,
+      network: true, port: 7100, uploads: true, manage: true,
       key: "fixture-native-key-64-characters-for-browser-interface-verification",
     } });
     expect(calls.filter((call) => call.command === "open_manager")).toHaveLength(1);
@@ -150,7 +151,7 @@ test.describe("native host entry", () => {
     boundary.commandErrors.set("start_service", "The selected folder is no longer available; choose another folder");
     await page.getByRole("button", { name: "Start sharing", exact: true }).click();
     await expect(page.getByRole("alert")).toContainText("The selected folder is no longer available");
-    await page.getByLabel("Language", { exact: true }).selectOption("zh-Hans");
+    await nativeSettings(page, "zh-Hans");
     await expect(page.getByRole("alert")).toContainText("所选文件夹已不可用");
     await expect(page.getByRole("button", { name: "开始共享", exact: true })).toBeEnabled();
   });

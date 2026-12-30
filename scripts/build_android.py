@@ -209,6 +209,10 @@ def prepare_icons(project, npm, output):
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(generated, destination)
             resources.append({"path": str(destination), "sha256": hashlib.sha256(destination.read_bytes()).hexdigest()})
+    adaptive = project / "apps/desktop/src-tauri/gen/android/app/src/main/res/mipmap-anydpi-v26"
+    adaptive.mkdir(parents=True, exist_ok=True)
+    xml = '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@drawable/ic_launcher_background"/><foreground android:drawable="@drawable/ic_launcher_foreground"/><monochrome android:drawable="@drawable/ic_sharing"/></adaptive-icon>'
+    for name in ("ic_launcher", "ic_launcher_round"): (adaptive / (name + ".xml")).write_text(xml)
     return {"command": command, "stdout": result.stdout, "stderr": result.stderr, "resources": resources,
             "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest()}
 

@@ -44,8 +44,39 @@ class FolderAccess(private val activity: Activity) {
         val privateFiles = activity.filesDir.canonicalFile
         val privateRoot = File(privateFiles, "shared")
         val internal = folder == privateRoot
-        if (!internal && !granted()) { invoke.reject("File access is unavailable"); return@execute }
+        if (!internal && !granted()) { requestAccess(invoke); return@execute }
         if (!folder.isDirectory || !folder.canRead()) invoke.reject("The selected folder is unavailable") else invoke.resolve()
+      } catch (_: Exception) { invoke.reject("The selected folder is unavailable") }
+    }
+  }
+
+  fun common(invoke: Invoke) {
+    worker.execute {
+      val entries = org.json.JSONArray()
+      for ((id, kind) in listOf("downloads" to Environment.DIRECTORY_DOWNLOADS, "pictures" to Environment.DIRECTORY_PICTURES, "camera" to Environment.DIRECTORY_DCIM, "documents" to Environment.DIRECTORY_DOCUMENTS)) {
+        try {
+          val folder = Environment.getExternalStoragePublicDirectory(kind).canonicalFile
+          if (folder.isDirectory) { val item = JSObject(); item.put("id", id); item.put("path", folder.path); entries.put(item) }
+        } catch (_: Exception) { }
+      }
+      val reply = JSObject(); reply.put("folders", entries); invoke.resolve(reply)
+    }
+  }
+
+  fun shortcut(invoke: Invoke, id: String) {
+    if (!granted()) { requestAccess(invoke); return }
+    val kind = when (id) {
+      "downloads" -> Environment.DIRECTORY_DOWNLOADS
+      "pictures" -> Environment.DIRECTORY_PICTURES
+      "camera" -> Environment.DIRECTORY_DCIM
+      "documents" -> Environment.DIRECTORY_DOCUMENTS
+      else -> { invoke.reject("The selected folder is unavailable"); return }
+    }
+    worker.execute {
+      try {
+        val folder = Environment.getExternalStoragePublicDirectory(kind).canonicalFile
+        if (!folder.isDirectory || !folder.canRead()) { invoke.reject("The selected folder is unavailable"); return@execute }
+        val reply = JSObject(); reply.put("path", folder.path); invoke.resolve(reply)
       } catch (_: Exception) { invoke.reject("The selected folder is unavailable") }
     }
   }

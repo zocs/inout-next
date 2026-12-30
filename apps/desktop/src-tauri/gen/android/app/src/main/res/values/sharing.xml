@@ -3,4 +3,9 @@
     <string name="sharing_channel">File sharing</string>
     <string name="sharing_active">Sharing is active. Tap to return to the app.</string>
     <string name="sharing_stop">Stop sharing</string>
+    <string name="sharing_starting">Starting sharing…</string>
+    <string name="sharing_active_short">Sharing</string>
+    <string name="sharing_stopped">Stopped</string>
+    <string name="sharing_open">Open app</string>
+    <string name="sharing_restart_failed">Sharing could not restart. Open the app to check settings.</string>
 </resources>

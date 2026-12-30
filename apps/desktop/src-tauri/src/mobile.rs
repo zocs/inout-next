@@ -8,8 +8,9 @@ pub(crate) fn initialize_private_host(data_dir: &Path) -> Result<HostController,
     let web = resolve_web_dir(&resources, None)?;
     let shared = data_dir.join("files/shared");
     std::fs::create_dir_all(&shared).map_err(|_| "App storage could not be prepared")?;
-    Ok(HostController::new_android_private(web, shared)?
-        .with_folder_preference(data_dir.join("files/settings")))
+    let host = HostController::new_android_private(web, shared)?
+        .with_folder_preference(data_dir.join("files/settings"));
+    Ok(host)
 }
 
 /// iOS serves immutable resources from its bundle and keeps user files in the

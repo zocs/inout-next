@@ -1,5 +1,11 @@
 # Platform readiness
 
+## 0.1.2 preview scope
+
+Windows adds a desktop portable ZIP containing share-desktop.exe, exact web resources and notices, with no installer. It requires an existing WebView2 Runtime; static CRT does not remove that dependency or bypass machine policy. Linux AppImage continues to use the Tauri/WebKitGTK host. Build-host work uses resource-limited Docker containers; Windows MSVC cross-compilation is not Windows execution.
+
+Android system Downloads/DCIM shortcuts, updated notifications and Quick Settings tile require target validation. The tile can stop active sharing and restart last confirmed in-process settings; a cold process opens the app. iOS remains foreground/private-storage-only and exposes no unsupported folder or background controls. Slint remains optional, with a first-launch Downloads fallback; it is not adopted as the release interface.
+
 [0.1.1](distribution/0.1.1.md) is the first regular Rust service/static manager release. Tauri remains the transitional host and Slint an opt-in trial. Compilation, actual execution, installation/upgrades, signing and stores are distinct.
 
 | Platform | Release direction | Separate gates |
@@ -14,7 +20,16 @@
 | iOS/iPadOS | Unsigned ARM64 composition and simulator tests | Signed physical installation, minimum runtime, scoped documents/IPv6/VoiceOver/TestFlight |
 | Slint desktop | Optional Linux/Windows/macOS evaluation target | Renderer adoption, physical input/accessibility/font/frame/energy and distribution gates |
 
-## Current validation
+## 0.1.2 source verification
+
+157 Rust workspace cases,21 Tauri cases and strict core/Tauri Clippy pass.
+33 renderer-free Slint cases,86 Python tooling cases and215 browser cases pass.
+The final preview/palette follow-up15 cases also pass. Mac Intel launch/resource/
+quit, Apple Silicon target compilation and unsigned iOS ARM64 compilation have
+independent scope; Windows x86/x64 cross-compilation is not Windows execution.
+See[0.1.2 preview](distribution/0.1.2-preview.md) for final package/target scope.
+
+## 0.1.1 validation
 
 The merged source passes 149 macOS Rust workspace tests, 19 Tauri tests, strict core/Tauri Clippy, Web typecheck/prerender/build, 85 Python tests and 205 browser cases. Linux workspace/Slint tests and strict Clippy pass. Latest Windows applicable host/Tauri cases pass 13/19. Browser cases use the real Rust service with explicitly simulated native IPC fixtures. All ten delivered packages contain the exact seven-file/403,602-byte export. Android API 36 x86 emulator external-folder sharing and three iOS 26.5 simulator controls pass. The release guide records runtime and package scope; earlier preview/CI results retain their historical scope.
 

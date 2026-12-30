@@ -33,3 +33,16 @@ Retain the software fallback, native locale/theme value actions and secret-input
 Build the web export first, then run cargo test/build with the apps/native-slint/Cargo.toml manifest. A renderer-free build uses --no-default-features; GUI builds use the default gui feature. Resource embedding and final package checks must use the same export.
 
 The trial's [README](../apps/native-slint/README.md), [third-party notices](../apps/native-slint/THIRD_PARTY.md) and retained Slint license govern its packaging. It does not alter stable Tauri installation identity. See [platform readiness](platforms.md), [technology direction](../ROADMAP.md#technology-direction), [architecture](architecture.md) and [design](../DESIGN.md). Full comparison/review/validation records remain local.
+
+## Additional Rust candidates
+
+Keep Slint-first evaluation and egui as the declared fallback. Other candidates
+for a focused prototype are [iced](https://github.com/iced-rs/iced) (retained
+state/update architecture and custom desktop controls), [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui)
+(GPU-oriented desktop application toolkit, requiring platform/accessibility
+assessment), [Floem](https://github.com/lapce/floem) (reactive desktop views),
+[Freya](https://github.com/marc2332/freya) (Skia-backed Rust UI with Dioxus-style
+components), and [Relm4](https://github.com/Relm4/Relm4) (GTK4, strongest fit for a
+Linux-oriented app). Each needs real target, input, accessibility and distribution
+checks before adoption; none is validated as a replacement here. A framework
+change alone does not supply platform navigation, trays, grants or mature UX.

@@ -286,11 +286,13 @@ test.describe("native finish behavior at the mocked command boundary", () => {
     await page.getByLabel("Port", { exact: true }).fill("0");
     await page.getByRole("button", { name: "Generate access key", exact: true }).click();
     await page.getByRole("button", { name: "Start sharing", exact: true }).click();
+    await page.locator(".host-access-details summary").click();
     await expect(page.getByRole("button", { name: "Stop sharing", exact: true })).toBeVisible();
     await expect(page.getByLabel("Port", { exact: true })).toHaveValue("49321");
     expect(await page.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } }))).not.toContain(generatedKey);
     await page.reload();
     await expect(page.getByRole("button", { name: "Stop sharing", exact: true })).toBeVisible();
+    await page.locator(".host-access-details summary").click();
     await expect(page.getByLabel("Share on the local network", { exact: true })).toBeChecked();
     await expect(page.getByLabel("Allow uploads", { exact: true })).toBeChecked();
     await expect(page.getByLabel("Allow file management", { exact: true })).toBeChecked();

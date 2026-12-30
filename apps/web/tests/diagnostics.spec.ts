@@ -1,3 +1,4 @@
+import { nativeSettings } from "./native-settings";
 import { expect } from "@playwright/test";
 import { test } from "./service";
 import { installNativeBoundary } from "./native-boundary";
@@ -47,7 +48,7 @@ test.describe("native local diagnostics", () => {
       ["zh-Hant", "语言", "無法載入本機診斷。", "關閉診斷"],
       ["en", "語言", "Could not load local diagnostics.", "Close diagnostics"],
     ]) {
-      await page.getByLabel(language, { exact: true }).selectOption(locale);
+      await nativeSettings(page, locale);
       await expect(page.getByRole("alert")).toHaveText(error);
       await expect(page.getByRole("button", { name: close, exact: true })).toBeEnabled();
     }
