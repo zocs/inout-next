@@ -11,8 +11,12 @@ mod blocking;
 mod folder_preference;
 pub use background_preference::BackgroundPreference;
 mod common_folders;
+mod native_selection;
 mod selected_files;
 pub use common_folders::{common_folders, CommonFolder};
+pub use native_selection::{
+    FsSelectionBrowser, NativeSelectionBrowser, SelectionEntry, SelectionPage, SELECTION_PAGE_SIZE,
+};
 pub use selected_files::SelectedFilesStore;
 mod identity;
 pub use folder_preference::FolderPreference;

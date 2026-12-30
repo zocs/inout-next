@@ -21,3 +21,5 @@ Android native comparison candidates retain the existing preview application ID 
 The dot-matrix wordmark retains accessible text/no-script fallback. Names may vary; long/custom names must fit layouts. The0.1.2 icon uses a paper/two-arrow mark inspired by FileInfra, with shared SVG/PNG/ICO/ICNS and Android adaptive/monochrome geometry.
 
 Use restrained Fluent desktop and Apple mobile/web hierarchy, with opaque contrast/transparency fallbacks. Verify small icons, typography and accessibility on target devices. See [design](../DESIGN.md) and [signing](distribution/signing.md).
+
+Native Windows executable resources embed the shared icon, displayed name and stable product/resource identity. Android notifications and Quick Settings use the shared monochrome sharing mark.

@@ -28,7 +28,7 @@ class EguiSharingService : Service() {
         val open = PendingIntent.getActivity(this, 0, Intent(this, EguiActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val stopIntent = Intent(this, EguiSharingService::class.java).setAction("STOP").setData(android.net.Uri.parse("inout:stop:$generation")).putExtra("generation", generation)
         val stop = PendingIntent.getService(this, 1, stopIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val notice = Notification.Builder(this, "sharing").setSmallIcon(android.R.drawable.stat_sys_upload)
+        val notice = Notification.Builder(this, "sharing").setSmallIcon(R.drawable.ic_sharing)
             .setContentTitle(getString(R.string.inout_display_name)).setContentText(address).setOngoing(true).setVisibility(Notification.VISIBILITY_PRIVATE)
             .setContentIntent(open)
             .addAction(Notification.Action.Builder(android.R.drawable.ic_menu_view, "Open", open).build())

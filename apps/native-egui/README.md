@@ -10,7 +10,7 @@ Settings persists English/Simplified/Traditional Chinese, appearance, folder, pe
 
 ## Android
 
-ARM64 GameActivity supports external-path grants, paged directory/file selection, retained host ownership and foreground Open/Stop notifications. Sharing survives Home/background; task removal and timeout stop it. Text/key editing uses native Android dialogs because direct egui IME composition is not accepted. Android currently selects one file per picker operation; desktop supports multiple files. The ARM64 development candidate has run on API36 with ARM64 emulator translation; physical ARM64 hardware, old Android, accessibility and power behavior remain open. No Quick Settings tile is supplied yet.
+ARM64 GameActivity supports external-path grants, paged directory/file selection, retained host ownership and foreground Open/Stop notifications. Sharing survives Home/background; task removal and timeout stop it. Text/key editing uses native Android dialogs because direct egui IME composition is not accepted. Android currently selects one file per picker operation; desktop supports multiple files. The ARM64 development candidate has run on API36 with ARM64 emulator translation; physical ARM64 hardware, old Android, accessibility and power behavior remain open. A Quick Settings tile stops active sharing; inactive/cold use opens explicit setup.
 
 ## Desktop and limitations
 

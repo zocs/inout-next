@@ -18,6 +18,7 @@ pub fn text(key: &'static str) -> &'static str {
         "System" => ("跟随系统", "跟隨系統"),
         "Light" => ("浅色", "淺色"),
         "Dark" => ("深色", "深色"),
+        "Read-only" => ("只读", "唯讀"),
         "Home" => ("首页", "首頁"),
         "Settings" => ("设置", "設定"),
         "Share files" => ("分享文件", "分享檔案"),

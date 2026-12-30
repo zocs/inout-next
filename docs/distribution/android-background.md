@@ -14,7 +14,7 @@ The Quick Settings tile can stop an active listener or restart retained confirme
 
 The development branch uses GameActivity with the same Rust host/storage contracts and no WebView. Home/background retains the in-process host. A foreground notification uses actual listener addresses and explicit Open/Stop actions, guarded by service generations. Task removal and platform timeout stop owned sharing; cold process restart does not silently restore a listener. Android native input dialogs edit the key and shared text because direct toolkit IME composition is not accepted.
 
-The ARM64 candidate has been exercised on API36 with emulator ARM64 translation. Physical-device power policies, notification denial, older Android and service timeouts remain acceptance gates. This candidate has no Quick Settings tile yet.
+The ARM64 candidate has been exercised on API36 with emulator ARM64 translation. Physical-device power policies, notification denial, older Android and service timeouts remain acceptance gates. The native tile stops active sharing; inactive/cold use opens setup.
 
 ## Platform limits
 

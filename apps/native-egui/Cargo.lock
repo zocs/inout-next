@@ -3361,6 +3361,7 @@ version = "0.1.2"
 dependencies = [
  "android-activity",
  "eframe",
+ "fontique",
  "jni 0.21.1",
  "rfd",
  "serde_json",

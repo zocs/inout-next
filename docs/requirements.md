@@ -32,7 +32,7 @@ FileInfra is the minimum functional reference for native clients: real notificat
 
 All applicable APIs enforce authentication, independent permissions, root containment and transfer limits. UI visibility is not authorization. Disabled modules have no mounted routes or available UI actions. Deletion requires configured-key authentication; HTTP does not encrypt files or credentials.
 
-Only storage/provider interfaces open user paths. Uploads/copies stage before collision-safe publication. Cancellation retains provider-work and ancestor-reservation ownership until completion. Public resources stay isolated from shared files; symlinks and unsafe aliases are rejected.
+Only storage/provider interfaces open user paths, including native picker enumeration. Android Quick Settings can stop an active service; inactive/cold use opens explicit setup. Uploads/copies stage before collision-safe publication. Cancellation retains provider-work and ancestor-reservation ownership until completion. Public resources stay isolated from shared files; symlinks and unsafe aliases are rejected.
 
 Default upload ceiling is1TiB, configurable in CLI. Filesystem limits and free space apply. A3GiB integrity/range probe is evidence beyond the old2GiB policy, not70+GiB endurance or durable resume.
 

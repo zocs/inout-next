@@ -35,7 +35,7 @@ struct App {
     #[cfg(not(target_os = "android"))]
     status_attempted: bool,
     bridge: Arc<Bridge>,
-    updates: mpsc::Receiver<BridgeUpdate>,
+    updates: Arc<share_native_slint::updates::Latest<BridgeUpdate>>,
     state: Option<SessionSnapshot>,
     pending: Option<u64>,
     folder: String,
@@ -86,29 +86,63 @@ impl App {
                 .unwrap_or(0),
         );
         cc.egui_ctx.set_visuals(egui::Visuals::light());
-        cc.egui_ctx.style_mut_of(egui::Theme::Light, |style| {
-            style
-                .text_styles
-                .insert(egui::TextStyle::Body, egui::FontId::proportional(14.0));
-            style
-                .text_styles
-                .insert(egui::TextStyle::Button, egui::FontId::proportional(14.0));
-            style
-                .text_styles
-                .insert(egui::TextStyle::Heading, egui::FontId::proportional(20.0));
+        let mut fonts = fontique::Collection::new(fontique::CollectionOptions {
+            shared: false,
+            system_fonts: true,
         });
-        let (sender, updates) = mpsc::channel();
+        let mut cache = fontique::SourceCache::new(fontique::SourceCacheOptions::default());
+        let mut query = fonts.query(&mut cache);
+        query.set_families([
+            fontique::QueryFamily::Generic(fontique::GenericFamily::SystemUi),
+            fontique::QueryFamily::Generic(fontique::GenericFamily::SansSerif),
+        ]);
+        let mut face = None;
+        query.matches_with(|font| {
+            face = Some(font.clone());
+            fontique::QueryStatus::Stop
+        });
+        if let Some(face) = face {
+            let (blob, _) = face.blob.into_raw_parts();
+            cc.egui_ctx.add_font(egui::FontInsert {
+                name: "native-system-ui".into(),
+                data: egui::FontData::from_blob(blob, face.index),
+                families: vec![egui::InsertFontFamily {
+                    family: egui::FontFamily::Proportional,
+                    priority: egui::FontPriority::Highest,
+                }],
+            });
+        }
+        for theme in [egui::Theme::Light, egui::Theme::Dark] {
+            cc.egui_ctx.style_mut_of(theme, |style| {
+                let body = if cfg!(target_os = "android") {
+                    17.0
+                } else {
+                    14.0
+                };
+                style
+                    .text_styles
+                    .insert(egui::TextStyle::Body, egui::FontId::proportional(body));
+                style
+                    .text_styles
+                    .insert(egui::TextStyle::Button, egui::FontId::proportional(body));
+                style
+                    .text_styles
+                    .insert(egui::TextStyle::Heading, egui::FontId::proportional(20.0));
+            });
+        }
+        let updates = Arc::new(share_native_slint::updates::Latest::default());
+        let sink_updates = updates.clone();
         let context = cc.egui_ctx.clone();
         let host = HostController::new_embedded(
             web::bundle().expect("Build the browser export before the native trial"),
         )
         .with_live_permissions();
         #[cfg(target_os = "android")]
-        let bridge = android::bridge(host, sender, context);
+        let bridge = android::bridge(host, sink_updates, context);
         #[cfg(not(target_os = "android"))]
         let bridge = Arc::new(
             Bridge::spawn(host, move |update| {
-                let _ = sender.send(update);
+                sink_updates.push(update);
                 context.request_repaint();
             })
             .expect("Start the bounded host worker"),
@@ -216,6 +250,12 @@ impl App {
             if let Some(text) = android::take_edit("takeText") {
                 self.shared_draft = text;
             }
+            if let Some(port) = android::take_edit("takePort") {
+                match port.parse::<u16>() {
+                    Ok(port) if port >= 1024 => self.port = port,
+                    _ => self.error = Some("Choose a port from 1024 to 65535.".into()),
+                }
+            }
             if let Some(key) = android::take_edit("takeKey") {
                 self.key = key;
             }
@@ -223,7 +263,7 @@ impl App {
                 self.selected_files = files;
             }
         }
-        while let Ok(update) = self.updates.try_recv() {
+        if let Some(update) = self.updates.take() {
             if self
                 .pending
                 .is_some_and(|id| update.completed_command >= id)
@@ -309,6 +349,14 @@ impl App {
         }
     }
 
+    fn files_mode(&self) -> bool {
+        !self.selected_files.is_empty()
+            || self
+                .state
+                .as_ref()
+                .is_some_and(|state| state.host.running && !state.host.selected_files.is_empty())
+    }
+
     fn home(&mut self, ui: &mut egui::Ui) {
         let running = self.state.as_ref().is_some_and(|state| state.host.running);
         let busy = self.pending.is_some() || self.picker.is_some();
@@ -316,14 +364,27 @@ impl App {
         ui.add_space(16.0);
         ui.label(tr("Folder"));
         if running {
-            ui.label(&self.folder);
+            if let Some(state) = &self.state {
+                if state.host.selected_files.is_empty() {
+                    ui.label(&self.folder);
+                } else {
+                    for name in &state.host.selected_files {
+                        ui.label(name);
+                    }
+                }
+            }
         } else {
             ui.add_enabled_ui(!busy, |ui| {
-                ui.add(
-                    egui::TextEdit::singleline(&mut self.folder)
-                        .interactive(!cfg!(target_os = "android"))
-                        .desired_width(f32::INFINITY),
-                );
+                if ui
+                    .add(
+                        egui::TextEdit::singleline(&mut self.folder)
+                            .interactive(!cfg!(target_os = "android"))
+                            .desired_width(f32::INFINITY),
+                    )
+                    .changed()
+                {
+                    self.selected_files.clear();
+                }
                 ui.horizontal_wrapped(|ui| {
                     if ui.button(tr("Choose folder")).clicked() {
                         self.choose_folder(ui.ctx());
@@ -361,7 +422,9 @@ impl App {
             });
         }
         ui.add_space(18.0);
-        if running {
+        if running && self.files_mode() {
+            ui.label(tr("Read-only"));
+        } else if running {
             egui::CollapsingHeader::new(tr("Access"))
                 .show(ui, |ui| self.access_settings(ui, busy, running));
         } else {
@@ -423,10 +486,10 @@ impl App {
             }
         }
         if let Some(problem) = self.state.as_ref().and_then(|s| s.problem.as_ref()) {
-            ui.colored_label(Color32::from_rgb(164, 38, 44), &problem.detail);
+            ui.colored_label(error_color(self.dark), &problem.detail);
         }
         if let Some(error) = &self.error {
-            ui.colored_label(Color32::from_rgb(164, 38, 44), error);
+            ui.colored_label(error_color(self.dark), error);
         }
         if running {
             self.connections(ui);
@@ -451,18 +514,18 @@ impl App {
 
     fn access_settings(&mut self, ui: &mut egui::Ui, busy: bool, running: bool) {
         ui.add_enabled_ui(!busy, |ui| {
-            ui.add_enabled_ui(self.selected_files.is_empty(), |ui| {
+            if !self.files_mode() {
                 ui.horizontal_wrapped(|ui| {
                     ui.checkbox(&mut self.permissions.upload, tr("Upload"));
                     ui.checkbox(&mut self.permissions.manage, tr("Manage"));
                     ui.checkbox(&mut self.permissions.rename, tr("Rename"));
                     ui.checkbox(&mut self.permissions.delete, tr("Delete"));
                 });
-            });
-            if self.permissions.delete {
+            }
+            if self.permissions.delete && !self.files_mode() {
                 ui.label(tr("Deletion requires a configured access key."));
             }
-            if running {
+            if running && !self.files_mode() {
                 if let Some(policy) = self.state.as_ref().and_then(|s| s.policy.clone()) {
                     let changed = policy.permissions.upload != self.permissions.upload
                         || policy.permissions.manage != self.permissions.manage
@@ -478,7 +541,7 @@ impl App {
                         });
                     }
                 }
-            } else {
+            } else if !running {
                 ui.horizontal(|ui| {
                     ui.label(tr("Access key"));
                     ui.add(
@@ -581,6 +644,21 @@ impl App {
     }
 }
 
+fn navigation_label(label: &str, selected: bool, dark: bool) -> RichText {
+    RichText::new(label).color(if selected || dark {
+        Color32::WHITE
+    } else {
+        Color32::from_rgb(36, 36, 36)
+    })
+}
+fn error_color(dark: bool) -> Color32 {
+    if dark {
+        Color32::from_rgb(255, 180, 171)
+    } else {
+        Color32::from_rgb(164, 38, 44)
+    }
+}
+
 fn draw_qr(ui: &mut egui::Ui, url: &str, width: f32) {
     let Some(symbol) = Symbol::encode(url) else {
         ui.label("QR unavailable. Copy the address.");
@@ -672,6 +750,17 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _: &mut eframe::Frame) {
         self.dark = self.appearance == 2
             || self.appearance == 0 && ui.ctx().system_theme() == Some(egui::Theme::Dark);
+        #[cfg(target_os = "android")]
+        {
+            if self.appearance == 0 {
+                self.dark =
+                    android::call_text("systemAppearance", None).ok().as_deref() == Some("dark");
+            }
+            let _ = android::call_text(
+                "setAppearance",
+                Some(if self.dark { "dark" } else { "light" }),
+            );
+        }
         let fill = if self.dark {
             Color32::from_rgb(32, 32, 32)
         } else {
@@ -737,6 +826,8 @@ impl App {
         if cfg!(target_os = "android") {
             ui.spacing_mut().interact_size.y = 44.0;
         }
+        let home_label = navigation_label(tr("Home"), !self.settings, self.dark);
+        let settings_label = navigation_label(tr("Settings"), self.settings, self.dark);
         ui.horizontal(|ui| {
             ui.label(
                 RichText::new(self.product["name"].as_str().unwrap_or("inout"))
@@ -750,13 +841,13 @@ impl App {
             }
             if !cfg!(target_os = "android") {
                 if ui
-                    .selectable_value(&mut self.settings, false, tr("Home"))
+                    .selectable_value(&mut self.settings, false, home_label.clone())
                     .clicked()
                 {
                     self.tools_page = false;
                 }
                 if ui
-                    .selectable_value(&mut self.settings, true, tr("Settings"))
+                    .selectable_value(&mut self.settings, true, settings_label.clone())
                     .clicked()
                 {
                     self.tools_page = false;
@@ -825,7 +916,16 @@ impl App {
                         |ui| {
                             ui.horizontal(|ui| {
                                 ui.label(tr("File port"));
+                                #[cfg(not(target_os = "android"))]
                                 ui.add(egui::DragValue::new(&mut self.port).range(1024..=65535));
+                                #[cfg(target_os = "android")]
+                                if ui.button(self.port.to_string()).clicked() {
+                                    if let Err(error) =
+                                        android::call_text("editPort", Some(&self.port.to_string()))
+                                    {
+                                        self.error = Some(error);
+                                    }
+                                }
                             });
                         },
                     );
@@ -843,13 +943,13 @@ impl App {
                     self.state.as_ref().is_none_or(|s| s.confirmation.is_none()),
                     |ui| {
                         if ui
-                            .selectable_value(&mut self.settings, false, tr("Home"))
+                            .selectable_value(&mut self.settings, false, home_label.clone())
                             .clicked()
                         {
                             self.tools_page = false;
                         }
                         if ui
-                            .selectable_value(&mut self.settings, true, tr("Settings"))
+                            .selectable_value(&mut self.settings, true, settings_label.clone())
                             .clicked()
                         {
                             self.tools_page = false;
@@ -946,7 +1046,7 @@ impl App {
             });
         });
         if let Some(problem) = self.state.as_ref().and_then(|s| s.tools_problem.as_ref()) {
-            ui.colored_label(Color32::from_rgb(164, 38, 44), problem);
+            ui.colored_label(error_color(self.dark), problem);
         }
         if let Some(current) = current {
             if current.text == self.shared_draft {
@@ -972,11 +1072,13 @@ fn main() -> eframe::Result {
         renderer: eframe::Renderer::Glow,
         ..Default::default()
     };
-    eframe::run_native(
-        "inout — egui trial",
-        options,
-        Box::new(|cc| Ok(Box::new(App::new(cc)))),
-    )
+    let metadata: serde_json::Value =
+        serde_json::from_str(include_str!("../../../product.json")).expect("product metadata");
+    let title = format!(
+        "{} — egui trial",
+        metadata["name"].as_str().expect("product name")
+    );
+    eframe::run_native(&title, options, Box::new(|cc| Ok(Box::new(App::new(cc)))))
 }
 
 #[cfg(target_os = "android")]

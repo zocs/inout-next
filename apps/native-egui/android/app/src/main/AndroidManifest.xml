@@ -8,6 +8,9 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29"/>
     <application android:label="@string/inout_display_name" android:icon="@mipmap/ic_launcher" android:allowBackup="false" android:requestLegacyExternalStorage="true" android:theme="@style/EguiTheme" android:hasCode="true">
         <service android:name=".EguiSharingService" android:exported="false" android:foregroundServiceType="dataSync"/>
+        <service android:name=".EguiSharingTile" android:exported="true" android:label="@string/inout_display_name" android:icon="@drawable/ic_sharing" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+        </service>
         <activity android:name=".EguiActivity" android:exported="true" android:configChanges="orientation|keyboardHidden|screenSize|keyboard|uiMode" android:launchMode="singleTask">
             <meta-data android:name="android.app.lib_name" android:value="share_native_egui"/>
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
