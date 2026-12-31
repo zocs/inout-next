@@ -1,6 +1,6 @@
 # Architecture
 
-Native client coverage below refers to preview/slint-app and preview/egui-app. See the release guides for their source and validation scope.
+Native client implementation below refers to preview/egui-app and the retained preview/slint-app. Release guides identify source and validation scope.
 
 ## Components
 
@@ -13,7 +13,7 @@ Native client coverage below refers to preview/slint-app and preview/egui-app. S
 | CLI | Configuration and explicit service lifecycle |
 | Tauri | Native selection, isolated manager, tray and mobile lifecycle adapters |
 | Slint | Native trial widgets, bounded command bridge, preferences and diagnostics |
-| egui | Glow Android/desktop comparison with validated preference persistence |
+| egui | Glow Android/desktop client with Apple-oriented presentation and validated preference persistence |
 | Vite + React | Static browser manager, module registry and accessible interaction |
 
 HTTP and UI never open user paths directly. Providers implement storage contracts; module availability and permissions are independent.
@@ -61,3 +61,5 @@ Native desktop status menus use event wakeups so Open/Stop works while the windo
 Android directory/file dialogs call a private JNI host operation backed by the storage selection browser. The Activity never enumerates or validates user paths directly. Pages are bounded and exclude symlinks; actual Start revalidates through the storage provider. Quick Settings controls use the retained private host state and generation-checked Stop.
 
 Native views retain only the latest private snapshot while backgrounded. State updates do not form an unbounded queue during long transfers; command completion and confirmation remain serialized by the host.
+
+The egui presentation separates design tokens/widgets, views and closing preferences. Desktop uses a width-adaptive sidebar and toolbar; mobile retains bottom navigation. Share actions are pinned outside the content scroll area. Activity owns record presentation, tools is session-only and dialogs block the base interface. Closing choice remains local presentation state; exit and transfer interruption are serialized host commands.

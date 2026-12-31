@@ -4,7 +4,7 @@
 
 inout shares files between devices on a local network. Select a folder, start sharing, then open its address or scan its QR code on another device. Receiving devices use a browser.
 
-The project combines an independent Rust service, a static React manager and native clients. It has no dufs dependency. Tauri is the transitional desktop/Android client; Slint and egui are framework evaluations.
+The project combines an independent Rust service, a static React manager and native clients. It has no dufs dependency. Tauri is the transitional desktop/Android client. Current native UI work prioritizes egui with Apple Human Interface Guidelines; Slint preview.4 remains a comparison.
 
 ## Download
 
@@ -14,7 +14,7 @@ The project combines an independent Rust service, a static React manager and nat
 | --- | --- | --- |
 | Tauri preview | Android ARM64 APK; Windows x86/x64 portable ZIP; Linux x64 AppImage/DEB; macOS x64/ARM64 DMG | [preview.1](docs/distribution/0.1.2-preview.md) |
 | Slint preview.4 | Android ARM64; Windows x86/x64 portable; modern/Ubuntu 18.04 Linux AppImage; macOS x64/ARM64 | [preview.4](docs/distribution/0.1.2-preview.4.md) |
-| egui preview.5 | Android ARM64; Windows x86/x64 portable; modern/Ubuntu 18.04 Linux AppImage; macOS x64/ARM64 | [preview.5](docs/distribution/0.1.2-preview.5.md) |
+| egui preview.6 | Android ARM64; Windows x86/x64 portable; modern/Ubuntu 18.04 Linux AppImage; macOS x64/ARM64 | [preview.6](docs/distribution/0.1.2-preview.6.md) |
 | CLI | Windows, Linux and macOS archives ending in -cli.zip | [preview.1](docs/distribution/0.1.2-preview.md) |
 
 The latest stable version is [0.1.1](https://github.com/zocs/inout-next/releases/tag/v0.1.1). Desktop applications include the service and need no extra CLI package. CLI archives have no desktop window; their executable is share-server.
@@ -38,6 +38,7 @@ Files prefer port **7100**; optional tools prefer **7200**. Occupied ports may t
 - Independently enable upload, management, rename and delete; deletion requires configured-key authentication.
 - Choose a preferred network address and open address-specific QR codes.
 - Preview common text, image, audio/video and PDF files within supported limits.
+- egui: desktop sidebar, mobile Share/Activity/Settings tabs, fixed Start/Stop, icon actions, native status controls and optional shared-text/QR tools. Closing offers background or stop-and-quit and can remember the choice.
 - Tauri preview: Home/Settings, selected-file sharing, host activity, tray and optional shared-text/QR tools.
 - Native trials: widgets without a bundled browser engine; feature coverage differs from Tauri.
 

@@ -4,7 +4,7 @@
 
 inout 是局域网文件分享工具。在一台设备选择目录并开启服务，另一台设备通过浏览器打开链接或扫描二维码，按权限访问文件。
 
-项目由独立 Rust 服务、React 静态管理界面和原生客户端组成，不依赖 dufs。Tauri 是过渡桌面/Android 客户端；Slint 与 egui 用于原生框架评估。
+项目由独立 Rust 服务、React 静态管理界面和原生客户端组成，不依赖 dufs。Tauri 是过渡桌面/Android 客户端；当前优先完善遵循 Apple 设计规范的 egui 界面，Slint preview.4 保留作对比。
 
 ## 下载
 
@@ -14,7 +14,7 @@ inout 是局域网文件分享工具。在一台设备选择目录并开启服�
 | --- | --- | --- |
 | Tauri 预览 | Android ARM64 APK；Windows x86/x64 portable ZIP；Linux x64 AppImage/DEB；macOS x64/ARM64 DMG | [preview.1](docs/distribution/0.1.2-preview.md) |
 | Slint 预览.4 | Android ARM64；Windows x86/x64 portable；现代/Ubuntu 18.04 Linux AppImage；macOS x64/ARM64 | [preview.4](docs/distribution/0.1.2-preview.4.md) |
-| egui 预览.5 | Android ARM64；Windows x86/x64 portable；现代/Ubuntu 18.04 Linux AppImage；macOS x64/ARM64 | [preview.5](docs/distribution/0.1.2-preview.5.md) |
+| egui 预览.6 | Android ARM64；Windows x86/x64 portable；现代/Ubuntu 18.04 Linux AppImage；macOS x64/ARM64 | [preview.6](docs/distribution/0.1.2-preview.6.md) |
 | CLI 命令行 | Windows、Linux、macOS；文件名以 -cli.zip 结尾 | [preview.1](docs/distribution/0.1.2-preview.md) |
 
 最新稳定版为 [0.1.1](https://github.com/zocs/inout-next/releases/tag/v0.1.1)。桌面应用已内置服务，无需另下 CLI。CLI 没有应用窗口，内部程序名为 share-server，适合服务器和脚本。
@@ -38,6 +38,7 @@ inout 是局域网文件分享工具。在一台设备选择目录并开启服�
 - 独立控制上传、管理、重命名和删除；删除需要配置密钥并完成鉴权。
 - 选择首选网络地址，为各个地址显示二维码。
 - 在规定范围内预览常见文本、图片、音视频和 PDF。
+- egui 提供桌面侧栏、移动端分享/活动/设置标签栏、固定启停操作、图标按钮和原生状态控制；关闭时可选择后台运行或停止并退出，并记住选择。
 - Tauri 预览提供首页/设置、指定文件共享、服务记录、托盘和可选共享文本/二维码工具。
 - 原生试验使用原生控件，不附带浏览器引擎；功能范围与 Tauri 不同。
 

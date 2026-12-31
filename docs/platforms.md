@@ -11,7 +11,7 @@ Windows requires separate x86/x64 portable applications, Linux an AppImage, Andr
 | Edition | Android | Windows | Linux | macOS |
 | --- | --- | --- | --- | --- |
 | [Slint preview.4](distribution/0.1.2-preview.4.md) | ARM64 development-signed APK | x86/x64 portable ZIP | Modern/Ubuntu18 x64 AppImage | x64/ARM64 application ZIP |
-| [egui preview.5](distribution/0.1.2-preview.5.md) | ARM64 development-signed APK | x86/x64 portable ZIP | Modern/Ubuntu18 x64 AppImage | x64/ARM64 application ZIP |
+| [egui preview.6](distribution/0.1.2-preview.6.md) | ARM64 development-signed APK | x86/x64 portable ZIP | Modern/Ubuntu18 x64 AppImage | x64/ARM64 application ZIP |
 | [Tauri preview.1](distribution/0.1.2-preview.md) | ARM64 development-signed APK | x86/x64 portable ZIP | x64 AppImage/DEB | x64/ARM64 DMG |
 | [Slint preview.2](distribution/0.1.2-preview.2.md) | Absent | x86/x64 native ZIP | Ubuntu18 x64 trial AppImage | Absent |
 | [egui preview.3](distribution/0.1.2-preview.3.md) | Absent | x86/x64 native ZIP | Modern x64 ZIP; no AppImage | x64/ARM64 application ZIP |
@@ -55,3 +55,5 @@ The current egui Intel macOS development build validates isolated-root sharing, 
 Native Android directory/file selection now delegates to the private storage browser. Quick Settings Stop/setup and storage revocation have emulator evidence; physical-device acceptance remains separate.
 
 The native preview AppImages passed Start/upload/full download/suffix Range/collision checks in Xvfb/Mesa extraction containers. Legacy packages require GLIBC 2.27; modern packages require GLIBC 2.39. Both Intel native clients passed isolated-root transfers and native status controls. Windows execution, macOS ARM64/older systems, signing and physical devices remain open.
+
+Egui preview.6 applies Apple-oriented layout across desktop and Android. The final UI has geometry/input tests and emulator/Intel macOS/Linux extraction evidence. Android Back/reopen uses retained native state and repeated cycles pass; a prior black-window/ANR regression was corrected. Windows target execution, physical Android, macOS ARM64/old systems and signing acceptance remain open.
