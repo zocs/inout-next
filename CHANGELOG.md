@@ -2,10 +2,20 @@
 
 ## Unreleased
 
-- Remove BUILD-INFO.json release attachments. Keep detailed build metadata local; release notes and SHA256SUMS.txt describe distributed files.
+## 0.1.2 preview.5 — egui native application
 
-- Standardize README, public documentation and release notes around usage, packages, validation and limitations.
-- Require Android, Windows, Linux and macOS application packages in every new release, including previews. Missing platforms block publication.
+- Add ARM64 Android GameActivity, native input/storage dialogs, foreground notifications and Quick Settings Stop/setup.
+- Add desktop status controls, persisted preferences/system fonts, preferred and per-address QR, tools text and private records.
+- Provide Windows x86/x64 portable, modern/Ubuntu18 Linux AppImage, macOS x64/ARM64 application ZIP and Android APK without WebView2.
+- Keep device, Windows execution, older macOS and signing limits explicit. [Details](docs/distribution/0.1.2-preview.5.md).
+
+## 0.1.2 preview.4 — Slint native application
+
+- Add ARM64 NativeActivity/Skia with Cupertino controls, bottom navigation, checked storage selection and native input dialogs.
+- Add foreground Open/Stop notifications, Quick Settings Stop/setup, desktop status controls, tools text and private records.
+- Fix the mobile scroll viewport to fill available height; verify bottom navigation and usable actions at three phone sizes.
+- Provide Windows x86/x64 portable, modern/Ubuntu18 Linux AppImage, macOS x64/ARM64 application ZIP and Android APK without WebView2.
+- Preserve native identities, existing preview signing and dependency licenses. [Details](docs/distribution/0.1.2-preview.4.md).
 
 ## 0.1.2 preview.3 — egui desktop evaluation
 

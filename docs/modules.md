@@ -2,6 +2,8 @@
 
 ## Contracts
 
+Native preview branches share host-only selected-file Start commands, bounded access snapshots and revision-checked shared text. Selected files remain read-only and exclude siblings. Shared text follows module availability, interruption guards and Stop cleanup; no new guest history route is added.
+
 - Domain manifests declare identifiers, dependencies and capabilities.
 - Storage providers own user-file access, containment, staging and publication.
 - HTTP modules enforce authorization/permissions/limits on every applicable route.
@@ -29,8 +31,10 @@ PDF preview loads at most32MiB in a local worker. HTML/SVG stay attachments; Off
 
 ## Client coverage
 
-Tauri supplies tools enablement, selected-file mode, tray/mobile lifecycle and host activity. Selected-file mode is read-only and mounts no upload/manage routes. Slint supplies folder/permissions/diagnostics; egui supplies the focused folder/permission/QR comparison. Trial clients do not advertise missing tools, selected-file or background actions.
+Tauri supplies tools enablement, selected-file mode, tray/mobile lifecycle and host activity. Selected-file mode is read-only and mounts no upload/manage routes. Both native preview branches add file selection, tools text, access records, Android directory/file selection, foreground notification ownership and persisted language/theme/folder/port preferences. Trial clients do not advertise missing tools, selected-file or background actions.
 
 Android external-path grants adapt the filesystem provider, not SAF URIs. iOS scoped documents and archives/editor/search remain future modules. No dynamic third-party plugin ABI is promised.
 
 See [API](../contracts/api-v1.md), [architecture](architecture.md), [requirements](requirements.md) and [roadmap](../ROADMAP.md).
+
+Native picker enumeration is a private host/storage contract, with100 rows per page and a100000-entry scan ceiling. It does not expose an ambient HTTP browse route. Android dialogs display provider metadata; host admission revalidates selected paths. Native Quick Settings tiles stop active sharing or open explicit setup when inactive.

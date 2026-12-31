@@ -13,8 +13,8 @@ inout 是局域网文件分享工具。在一台设备选择目录并开启服�
 | 版本 | 安装包 | 说明 |
 | --- | --- | --- |
 | Tauri 预览 | Android ARM64 APK；Windows x86/x64 portable ZIP；Linux x64 AppImage/DEB；macOS x64/ARM64 DMG | [preview.1](docs/distribution/0.1.2-preview.md) |
-| Slint 评估 | Windows x86/x64 ZIP；兼容 Ubuntu 18.04 的 Linux x64 AppImage | [preview.2](docs/distribution/0.1.2-preview.2.md) |
-| egui 评估 | Windows x86/x64 ZIP；现代 Linux x64 ZIP；macOS x64/ARM64 应用 ZIP | [preview.3](docs/distribution/0.1.2-preview.3.md) |
+| Slint 预览.4 | Android ARM64；Windows x86/x64 portable；现代/Ubuntu 18.04 Linux AppImage；macOS x64/ARM64 | [preview.4](docs/distribution/0.1.2-preview.4.md) |
+| egui 预览.5 | Android ARM64；Windows x86/x64 portable；现代/Ubuntu 18.04 Linux AppImage；macOS x64/ARM64 | [preview.5](docs/distribution/0.1.2-preview.5.md) |
 | CLI 命令行 | Windows、Linux、macOS；文件名以 -cli.zip 结尾 | [preview.1](docs/distribution/0.1.2-preview.md) |
 
 最新稳定版为 [0.1.1](https://github.com/zocs/inout-next/releases/tag/v0.1.1)。桌面应用已内置服务，无需另下 CLI。CLI 没有应用窗口，内部程序名为 share-server，适合服务器和脚本。
@@ -50,9 +50,9 @@ inout 是局域网文件分享工具。在一台设备选择目录并开启服�
 | Windows Tauri | 需要已安装的 WebView2，不提供自带完整浏览器引擎的离线包。 |
 | Windows 原生试验 | 无需 WebView2；精确发布包的 Windows 运行验收未完成。 |
 | 现代 Linux | 当前 Tauri/egui 构建引用 GLIBC 2.39。 |
-| Ubuntu 18.04 | 选择独立 Slint AppImage 或旧系统 CLI；Slint 已在匹配容器中以解压模式验证传输。 |
-| macOS | 未公证；Intel egui 窗口启动/退出通过，分享控制和 ARM64 执行待验证。 |
-| Android | Tauri ARM64 开发签名预览；授权、通知、磁贴和省电行为需真机验证。egui Android 适配未实现。 |
+| Ubuntu 18.04 | 两个原生预览均提供独立 GLIBC 2.27 AppImage；已在匹配容器中以解压模式验证传输。 |
+| macOS | 两个原生客户端的 Intel 分享、后台保活和托盘控制通过；未公证，旧版 macOS 和 ARM64 执行待验证。 |
+| Android | Slint/egui 提供 ARM64 开发签名 APK；已在 API 36 的 ARM64 转译模拟器中验证，真机、旧版系统和省电行为另行验收。 |
 
 HTTP 密钥用于授权，不加密文件和凭据，请在可信网络使用。Office、压缩包、HEIC 暂无内置预览，其他格式取决于浏览器解码器。详见[平台说明](docs/platforms.md)。
 
@@ -65,6 +65,8 @@ HTTP 密钥用于授权，不加密文件和凭据，请在可信网络使用。
     cargo run -p share-cli --locked -- --root /path/to/shared-folder --web-dir apps/web/out --listen 127.0.0.1:7100
 
 目录必须存在，并与从目录加载的公开网页资源隔离。局域网可监听 0.0.0.0:7100。CLI 默认只读，配置见 share-server --help。
+
+Slint 使用 preview/slint-app 分支，egui 使用 preview/egui-app 分支；每个分支设置独立 CARGO_TARGET_DIR。
 
 | 客户端 | 网页导出完成后的构建命令 |
 | --- | --- |

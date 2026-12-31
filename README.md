@@ -13,8 +13,8 @@ The project combines an independent Rust service, a static React manager and nat
 | Edition | Packages | Guide |
 | --- | --- | --- |
 | Tauri preview | Android ARM64 APK; Windows x86/x64 portable ZIP; Linux x64 AppImage/DEB; macOS x64/ARM64 DMG | [preview.1](docs/distribution/0.1.2-preview.md) |
-| Slint evaluation | Windows x86/x64 ZIP; Ubuntu 18.04-compatible Linux x64 AppImage | [preview.2](docs/distribution/0.1.2-preview.2.md) |
-| egui evaluation | Windows x86/x64 ZIP; modern Linux x64 ZIP; macOS x64/ARM64 application ZIP | [preview.3](docs/distribution/0.1.2-preview.3.md) |
+| Slint preview.4 | Android ARM64; Windows x86/x64 portable; modern/Ubuntu 18.04 Linux AppImage; macOS x64/ARM64 | [preview.4](docs/distribution/0.1.2-preview.4.md) |
+| egui preview.5 | Android ARM64; Windows x86/x64 portable; modern/Ubuntu 18.04 Linux AppImage; macOS x64/ARM64 | [preview.5](docs/distribution/0.1.2-preview.5.md) |
 | CLI | Windows, Linux and macOS archives ending in -cli.zip | [preview.1](docs/distribution/0.1.2-preview.md) |
 
 The latest stable version is [0.1.1](https://github.com/zocs/inout-next/releases/tag/v0.1.1). Desktop applications include the service and need no extra CLI package. CLI archives have no desktop window; their executable is share-server.
@@ -50,9 +50,9 @@ The default upload ceiling is **1 TiB**, configurable in CLI. Disk space and fil
 | Windows Tauri | Requires installed WebView2; no full offline browser-engine bundle. |
 | Windows native trials | No WebView2; exact released-package Windows execution is unverified. |
 | Modern Linux | Current Tauri/egui builds reference GLIBC 2.39. |
-| Ubuntu 18.04 | Separate Slint AppImage or legacy CLI; Slint extraction-mode transfers passed in a matching container. |
-| macOS | Not notarized; Intel egui window launch/quit passed, sharing controls and ARM64 execution remain open. |
-| Android | Tauri ARM64 development-signed preview; physical grants/notification/tile/power checks remain open. egui Android integration is absent. |
+| Ubuntu 18.04 | Both native previews provide a GLIBC 2.27 AppImage; extraction-mode transfers passed in matching containers. |
+| macOS | Both Intel native clients passed sharing, background retention and tray controls; unsigned/not notarized, older macOS and ARM64 execution remain unverified. |
+| Android | Slint/egui ARM64 development-signed APKs ran in an API 36 emulator with ARM64 translation; physical devices, older Android and power behavior remain separate. |
 
 HTTP keys control access without encrypting files or credentials. Use a trusted network. Office/archive/HEIC preview is unavailable; other formats depend on browser codecs. See [platforms](docs/platforms.md).
 
@@ -65,6 +65,8 @@ Use Rust **1.99.1**, Node **26.13.1**, Python **3.14**. Released programs need n
     cargo run -p share-cli --locked -- --root /path/to/shared-folder --web-dir apps/web/out --listen 127.0.0.1:7100
 
 The folder must exist and stay separate from directory-backed public resources. Bind to 0.0.0.0:7100 for LAN access. CLI defaults to read-only; share-server --help lists configuration.
+
+Check out preview/slint-app for Slint or preview/egui-app for egui. Use a separate CARGO_TARGET_DIR for each branch.
 
 | Client | Build after exporting the web manager |
 | --- | --- |

@@ -10,6 +10,8 @@ Windows requires separate x86/x64 portable applications, Linux an AppImage, Andr
 
 | Edition | Android | Windows | Linux | macOS |
 | --- | --- | --- | --- | --- |
+| [Slint preview.4](distribution/0.1.2-preview.4.md) | ARM64 development-signed APK | x86/x64 portable ZIP | Modern/Ubuntu18 x64 AppImage | x64/ARM64 application ZIP |
+| [egui preview.5](distribution/0.1.2-preview.5.md) | ARM64 development-signed APK | x86/x64 portable ZIP | Modern/Ubuntu18 x64 AppImage | x64/ARM64 application ZIP |
 | [Tauri preview.1](distribution/0.1.2-preview.md) | ARM64 development-signed APK | x86/x64 portable ZIP | x64 AppImage/DEB | x64/ARM64 DMG |
 | [Slint preview.2](distribution/0.1.2-preview.2.md) | Absent | x86/x64 native ZIP | Ubuntu18 x64 trial AppImage | Absent |
 | [egui preview.3](distribution/0.1.2-preview.3.md) | Absent | x86/x64 native ZIP | Modern x64 ZIP; no AppImage | x64/ARM64 application ZIP |
@@ -40,10 +42,16 @@ Exact Windows runtime, restricted accounts, physical input/accessibility, instal
 
 ## Platform work remaining
 
-1. Complete egui/Slint Android application adapters: storage grants, lifecycle, input/accessibility and ARM64 APK validation.
-2. Diagnose macOS egui pending Start and validate isolated-root sharing; execute ARM64 packages.
+1. Complete physical-device/storage/input/accessibility acceptance for both native Android clients. Both ARM64 APKs run in API 36 with ARM64 translation; this does not establish physical ARM64 or old Android acceptance.
+2. Validate macOS ARM64 and older macOS. Current Intel egui isolated-root Start/upload/download/range, background sharing, tray Open/Stop and confirmed Stop pass; this does not validate old preview.3 artifacts.
 3. Validate exact Windows portable packages, software/basic graphics, IME and restricted accounts.
-4. Add Linux AppImage to egui and validate representative physical desktops.
+4. Validate FUSE/Wayland and representative physical Linux desktops; both native clients now have modern and Ubuntu 18.04 AppImages.
 5. Complete signing/upgrade/device gates before framework adoption.
 
 [iOS](distribution/apple-preview.md) is an additional foreground/unsigned build target, not part of the four-platform minimum. [CLI](../README.md) suits headless/script use and does not replace an application package.
+
+The current egui Intel macOS development build validates isolated-root sharing, upload/download/range, background retention, native tray Open/Stop and confirmed cleanup. Older macOS, ARM64 execution and installation/signing remain separate.
+
+Native Android directory/file selection now delegates to the private storage browser. Quick Settings Stop/setup and storage revocation have emulator evidence; physical-device acceptance remains separate.
+
+The native preview AppImages passed Start/upload/full download/suffix Range/collision checks in Xvfb/Mesa extraction containers. Legacy packages require GLIBC 2.27; modern packages require GLIBC 2.39. Both Intel native clients passed isolated-root transfers and native status controls. Windows execution, macOS ARM64/older systems, signing and physical devices remain open.

@@ -15,9 +15,11 @@ Every new release, including previews and framework trials, must contain Android
 | Linux | AppImage, with glibc/runtime requirements stated |
 | macOS | Application package, with architecture and signing/notarization status stated |
 
-Keep modern Linux and any old-glibc compatibility package distinct. Preserve stable native identities and signing channels. Build exact source/resources, prefer queued Docker builds, and retain at most two project cache versions. Historical partial trials retain their original scope.
+Keep modern Linux and old-glibc compatibility packages distinct for both native previews. Preserve stable native identities and signing channels. Build exact source/resources, prefer queued Docker builds, and retain at most two project cache versions. Historical partial trials retain their original scope.
 
 ## Sharing workflow
+
+FileInfra is the minimum functional reference for native clients: real notification/tray service status with Open/Stop, a tools workspace reachable from sharing, first-launch Downloads, detected Downloads/Pictures/DCIM/Documents shortcuts, directory grant checks, and access/transfer records. Do not count a visual placeholder or target compilation as completion of these behaviors.
 
 - First launch prefers an available system Downloads directory; a remembered explicit choice takes precedence. Starting is always explicit.
 - Offer detected common directories and platform-specific authorization on selection. Selected files form a flat read-only namespace without sibling access.
@@ -30,7 +32,7 @@ Keep modern Linux and any old-glibc compatibility package distinct. Preserve sta
 
 All applicable APIs enforce authentication, independent permissions, root containment and transfer limits. UI visibility is not authorization. Disabled modules have no mounted routes or available UI actions. Deletion requires configured-key authentication; HTTP does not encrypt files or credentials.
 
-Only storage/provider interfaces open user paths. Uploads/copies stage before collision-safe publication. Cancellation retains provider-work and ancestor-reservation ownership until completion. Public resources stay isolated from shared files; symlinks and unsafe aliases are rejected.
+Only storage/provider interfaces open user paths, including native picker enumeration. Android Quick Settings can stop an active service; inactive/cold use opens explicit setup. Uploads/copies stage before collision-safe publication. Cancellation retains provider-work and ancestor-reservation ownership until completion. Public resources stay isolated from shared files; symlinks and unsafe aliases are rejected.
 
 Default upload ceiling is1TiB, configurable in CLI. Filesystem limits and free space apply. A3GiB integrity/range probe is evidence beyond the old2GiB policy, not70+GiB endurance or durable resume.
 
@@ -44,4 +46,4 @@ Optional tools provide session text and local QR generation. Shared text is boun
 
 Compilation, package inspection, actual execution, installation/upgrades, signing and physical-device validation are separate results. Framework adoption requires usable adapters on Android/Windows/Linux/macOS plus input/accessibility, dependency and performance acceptance.
 
-Android must recheck selected-storage grants and own sharing lifecycle. A toolkit Android target does not provide those adapters. macOS requires explicit architecture and runtime checks; unsigned compilation is not notarized delivery. See [platforms](platforms.md) and [framework evaluation](native-gui.md).
+Android must recheck selected-storage grants and own sharing lifecycle. Native key/text dialogs are an acceptable input adapter when toolkit IME composition fails; cancellation must preserve drafts and empty confirmation must remain distinct from cancellation. A toolkit Android target does not provide those adapters. Mobile scroll content must fill the space between the header and bottom navigation; verify actual action geometry across phone sizes. macOS requires explicit architecture and runtime checks; unsigned compilation is not notarized delivery. See [platforms](platforms.md) and [framework evaluation](native-gui.md).
