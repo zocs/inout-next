@@ -654,7 +654,7 @@ fn mobile_tab(
 ) -> egui::Response {
     let (rect, response) = ui.allocate_exact_size(egui::vec2(width, 56.0), egui::Sense::click());
     response.widget_info(|| {
-        egui::WidgetInfo::labeled(egui::WidgetType::Button, ui.is_enabled(), label)
+        egui::WidgetInfo::selected(egui::Role::Button, ui.is_enabled(), selected, label)
     });
     let color = if selected {
         if ui.visuals().dark_mode {

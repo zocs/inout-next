@@ -31,7 +31,7 @@ PDF preview loads at most32MiB in a local worker. HTML/SVG stay attachments; Off
 
 ## Client coverage
 
-Tauri supplies tools enablement, selected-file mode, tray/mobile lifecycle and host activity. Selected-file mode is read-only and mounts no upload/manage routes. The Slint branch adds file selection, tools text and access records. The egui branch adds these workflows plus Android directory/file selection, foreground notification ownership and persisted language/theme/folder/port preferences. Trial clients do not advertise missing tools, selected-file or background actions.
+Tauri supplies tools enablement, selected-file mode, tray/mobile lifecycle and host activity. Selected-file mode is read-only and mounts no upload/manage routes. Both native preview branches add file selection, tools text, access records, Android directory/file selection, foreground notification ownership and persisted language/theme/folder/port preferences. Trial clients do not advertise missing tools, selected-file or background actions.
 
 Android external-path grants adapt the filesystem provider, not SAF URIs. iOS scoped documents and archives/editor/search remain future modules. No dynamic third-party plugin ABI is promised.
 

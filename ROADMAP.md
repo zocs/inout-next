@@ -12,7 +12,7 @@ The independent Rust service and static React manager support permissions, strea
 
 Native functionality must meet the FileInfra baseline: notification/tray status and controls, tools workspace, first-launch Downloads, system shortcuts, checked directory grants, and access/transfer records. Tauri remains the layout/feature reference while Slint is the selected direction and egui Android is developed as a comparison.
 
-1. **Four-platform native coverage:** Complete Slint Android adaptation and egui native-dialog input/device validation, egui Linux AppImage, exact Windows runtime and macOS sharing/ARM64 execution.
+1. **Native platform acceptance:** physical Android storage/input/accessibility/power checks, exact Windows runtime, Linux FUSE/Wayland and macOS ARM64/older-system execution. Both preview branches now package all four required platforms.
 2. **Consistent application workflow:** directory/file selection, Home/Settings, per-address QR, permissions, tools, tray/notification controls and bounded records across supported clients.
 3. **Compatibility:** restricted Windows offline use, basic graphics, old-glibc Linux packages, Android minimum/current OS and signing continuity.
 4. **Transfer reliability:** real two-device70+GiB endurance, interruption recovery and durable resume/history contracts.

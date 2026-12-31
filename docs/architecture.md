@@ -46,7 +46,7 @@ Files prefer7100; opt-in tools prefer7200. Actual ServiceLinks drive URLs. Tools
 
 Tauri desktop restricts host IPC to the main window and the isolated manager to its exact loopback origin. Tray state follows service transitions. Android fixes validated private resources before external selection, rechecks grants and owns foreground sharing/notification/tile lifecycle. iOS is foreground/private-storage only.
 
-Slint/egui native desktop widgets serve embedded pages to receiving browsers without bundling a browser engine. Fonts, graphics and dialogs remain system dependencies. The egui Android adapter retains the host across Activity recreation, checks external-path grants and owns a foreground service with generation-checked Open/Stop notification actions. Shared-text and key editing use native Android input dialogs; direct egui IME composition is not yet accepted.
+Slint/egui native desktop widgets serve embedded pages to receiving browsers without bundling a browser engine. Fonts, graphics and dialogs remain system dependencies. Both native Android adapters retain the host across Activity recreation, check external-path grants and own a foreground service with generation-checked Open/Stop notification actions. Slint uses NativeActivity/Skia and egui uses GameActivity/Glow. Shared-text and key editing use native Android input dialogs; direct egui IME composition is not yet accepted.
 
 ## Packaging and identity
 

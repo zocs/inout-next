@@ -2,20 +2,20 @@
 
 ## Unreleased
 
-- Emit Android shared libraries only in the Android builder; desktop native clients use Rust libraries and portable application executables.
+## 0.1.2 preview.5 — egui native application
 
-- Route Android directory/file enumeration through a private host/storage interface, with bounded pages and symlink exclusion. Add native Quick Settings Stop/setup tiles and the shared notification icon.
+- Add ARM64 Android GameActivity, native input/storage dialogs, foreground notifications and Quick Settings Stop/setup.
+- Add desktop status controls, persisted preferences/system fonts, preferred and per-address QR, tools text and private records.
+- Provide Windows x86/x64 portable, modern/Ubuntu18 Linux AppImage, macOS x64/ARM64 application ZIP and Android APK without WebView2.
+- Keep device, Windows execution, older macOS and signing limits explicit. [Details](docs/distribution/0.1.2-preview.5.md).
 
-- Add native desktop service status with event wakeups, Open/Stop/Quit menus and persisted closing-to-background. Validate Intel egui isolated-root transfers and tray controls. Isolate native menu classes while preserving dependency licenses.
+## 0.1.2 preview.4 — Slint native application
 
-- Add egui ARM64 Android GameActivity, external-path grants/selection, foreground Open/Stop notifications and native input dialogs. Add native tools text/QR, private access records and persisted English/Chinese preferences. No new release is published until each renderer has the required four-platform package set.
-
-- Develop separate Slint/egui preview branches against the Tauri layout and FileInfra functional baseline. Share read-only selected-file commands, private activity snapshots and revision-checked native tools text; retain four-platform publication gates.
-
-- Remove BUILD-INFO.json release attachments. Keep detailed build metadata local; release notes and SHA256SUMS.txt describe distributed files.
-
-- Standardize README, public documentation and release notes around usage, packages, validation and limitations.
-- Require Android, Windows, Linux and macOS application packages in every new release, including previews. Missing platforms block publication.
+- Add ARM64 NativeActivity/Skia with Cupertino controls, bottom navigation, checked storage selection and native input dialogs.
+- Add foreground Open/Stop notifications, Quick Settings Stop/setup, desktop status controls, tools text and private records.
+- Fix the mobile scroll viewport to fill available height; verify bottom navigation and usable actions at three phone sizes.
+- Provide Windows x86/x64 portable, modern/Ubuntu18 Linux AppImage, macOS x64/ARM64 application ZIP and Android APK without WebView2.
+- Preserve native identities, existing preview signing and dependency licenses. [Details](docs/distribution/0.1.2-preview.4.md).
 
 ## 0.1.2 preview.3 — egui desktop evaluation
 

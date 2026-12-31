@@ -12,13 +12,13 @@ The product name is inout; distribution slug is inout-next. Stable native values
 
 ## Packaging
 
-Tauri uses its stable installation identity. Slint and egui use explicit native-slint-trial/native-egui-trial suffixes and internal executables. macOS egui wraps share-native-egui in Inout Next.app with the stable identifier. Keep unsigned trials separate from installed Tauri editions.
+Tauri uses its stable installation identity. Slint and egui use explicit native-slint-trial/native-egui-trial suffixes and internal executables. macOS native packages wrap their renderer executable in Inout Next.app with the stable identifier. Keep unsigned trials separate from installed Tauri editions.
 
 Android native comparison candidates retain the existing preview application ID and development certificate; installing another renderer replaces that preview rather than creating a new identity. Preserve Android preview suffix/certificate continuity. No framework or icon change silently alters application IDs, upgrade values or signing keys.
 
 ## Visual assets
 
-The dot-matrix wordmark retains accessible text/no-script fallback. Names may vary; long/custom names must fit layouts. The0.1.2 icon uses a paper/two-arrow mark inspired by FileInfra, with shared SVG/PNG/ICO/ICNS and Android adaptive/monochrome geometry.
+The dot-matrix wordmark retains accessible text/no-script fallback. Names may vary; long/custom names must fit layouts. The0.1.2 icon uses a paper/two-arrow mark inspired by FileInfra, with shared SVG/PNG/ICO/ICNS and Android adaptive/monochrome geometry. Both native previews retain these resources and notification/tile identity.
 
 Use restrained Fluent desktop and Apple mobile/web hierarchy, with opaque contrast/transparency fallbacks. Verify small icons, typography and accessibility on target devices. See [design](../DESIGN.md) and [signing](distribution/signing.md).
 

@@ -46,3 +46,5 @@ Desktop background controls appear only after native status creation succeeds. O
 Native comparison controls use system UI typography, legible selected-navigation contrast and separate error colors for light/dark surfaces. Mobile controls follow the system bars and use44px targets; Slint standard mobile widgets use Cupertino styling. Long desktop branding wraps navigation and truncates visible text while retaining the full accessible name.
 
 Mobile Home/Settings use centered icon tabs with a56px navigation area and explicit light/dark contrast. The sharing and settings pages keep their own scroll area above the navigation and system gesture region.
+
+Mobile scroll regions fill the space between the fixed header and bottom navigation. Verify actual navigation/action geometry at short and tall phone sizes; content-sized root layouts must not collapse the viewport or move navigation above the task.
