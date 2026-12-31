@@ -23,10 +23,11 @@ FileInfra is the minimum functional reference for native clients: real notificat
 
 - First launch prefers an available system Downloads directory; a remembered explicit choice takes precedence. Starting is always explicit.
 - Offer detected common directories and platform-specific authorization on selection. Selected files form a flat read-only namespace without sibling access.
-- Home groups selection, permissions, Start/Stop and connection. Settings contains appearance, language, supported lifecycle options and About.
+- egui Share groups selection, permissions and connection. Start/Stop stays visible in a fixed action area. Activity contains transfer and access records; Settings contains appearance, language, closing behavior and About.
 - Every address can display its own QR. Preferred address selection changes presentation without restarting the listener; alternatives fold by default.
 - Files prefer7100 and tools7200. Bounded occupied-port fallback must report actual ports in links and QR.
-- Stop interrupts unfinished work and owns cleanup. Native confirmation and background behavior must match the selected client.
+- Stop interrupts unfinished work and owns cleanup. Desktop closing offers background or stop-and-quit with an optional remembered choice; no separate background toolbar action. Background requires a reachable native status control.
+- Copy/browser/QR icon buttons retain accessible names, hover help, keyboard focus and at least44px mobile targets; no filesystem or authorization behavior belongs to the presentation.
 
 ## Permissions and storage
 
@@ -46,4 +47,4 @@ Optional tools provide session text and local QR generation. Shared text is boun
 
 Compilation, package inspection, actual execution, installation/upgrades, signing and physical-device validation are separate results. Framework adoption requires usable adapters on Android/Windows/Linux/macOS plus input/accessibility, dependency and performance acceptance.
 
-Android must recheck selected-storage grants and own sharing lifecycle. Native key/text dialogs are an acceptable input adapter when toolkit IME composition fails; cancellation must preserve drafts and empty confirmation must remain distinct from cancellation. A toolkit Android target does not provide those adapters. Mobile scroll content must fill the space between the header and bottom navigation; verify actual action geometry across phone sizes. macOS requires explicit architecture and runtime checks; unsigned compilation is not notarized delivery. See [platforms](platforms.md) and [framework evaluation](native-gui.md).
+Android must recheck selected-storage grants and own sharing lifecycle. Back/gesture keeps the native event loop alive while moving the task to background; returning must remain responsive. Native key/text dialogs are an acceptable input adapter when toolkit IME composition fails; cancellation must preserve drafts and empty confirmation must remain distinct from cancellation. A toolkit Android target does not provide those adapters. Mobile scroll content must fill the space between the header and bottom navigation; verify actual action geometry across phone sizes. macOS requires explicit architecture and runtime checks; unsigned compilation is not notarized delivery. See [platforms](platforms.md) and [framework evaluation](native-gui.md).

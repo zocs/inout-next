@@ -37,9 +37,9 @@ Use the local dot-matrix wordmark and shared icon geometry with accessible text.
 
 Compare Slint/egui under the same service contracts, workflow and device conditions. Current trial layouts have explicit feature gaps. Record packages, input, rendering, resources and performance separately. See [branding](docs/branding.md) and [native evaluation](docs/native-gui.md).
 
-## Native comparison branches
+## Prior native comparison layout
 
-Slint and egui share the Home/Settings task structure. Desktop uses compact upper navigation; Android uses bottom navigation and touch-sized controls. Selection precedes access flags and the single primary Start/Stop action; running state adds the preferred QR, folded alternatives, tools and bounded records. Keep technical evaluation copy in documentation, not About. egui Android uses native dialogs for input and a paged folder/file picker; every listed path is checked again at host admission.
+Slint preview.4 and egui preview.5 share the prior Home/Settings task structure. Desktop uses compact upper navigation; Android uses bottom navigation and touch-sized controls. Selection precedes access flags and the single primary Start/Stop action; running state adds the preferred QR, folded alternatives, tools and bounded records. Keep technical evaluation copy in documentation, not About. egui Android uses native dialogs for input and a paged folder/file picker; every listed path is checked again at host admission.
 
 Desktop background controls appear only after native status creation succeeds. Open restores the window; Stop reveals the shared interruption confirmation. Android uses bottom navigation and native input dialogs, with Slint Cupertino widgets and shared Apple-oriented semantic colors. Avoid stretching touch controls to fill empty pages.
 
@@ -48,3 +48,11 @@ Native comparison controls use system UI typography, legible selected-navigation
 Mobile Home/Settings use centered icon tabs with a56px navigation area and explicit light/dark contrast. The sharing and settings pages keep their own scroll area above the navigation and system gesture region.
 
 Mobile scroll regions fill the space between the fixed header and bottom navigation. Verify actual navigation/action geometry at short and tall phone sizes; content-sized root layouts must not collapse the viewport or move navigation above the task.
+
+## Current egui direction
+
+Use Apple HIG for [layout](https://developer.apple.com/design/human-interface-guidelines/layout), [sidebars](https://developer.apple.com/design/human-interface-guidelines/sidebars) and [tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars). Desktop uses a compact sidebar and toolbar, collapses navigation for narrow windows and bounds readable content width. Mobile keeps three stable labelled tabs. Share actions stay above navigation while content scrolls; Activity and Settings retain distinct tasks.
+
+Grouped surfaces encode related selection/access/settings rows, with system UI fonts and separators. The connection QR is the active share’s focal point. Browser/clipboard/QR actions use custom scalable glyphs, hover help and accessibility names. Dialogs dim and block the base view. Closing offers background or stop-and-quit and may remember the choice; there is no standalone background button. White primary text uses a system-blue variant with at least4.5:1 contrast. Tests inspect real drawing geometry and input events across phone/small/large desktop sizes.
+
+Slint preview.4 remains available for comparison; interface iteration currently prioritizes egui. This is an egui-rendered interface, not native SwiftUI/AppKit controls or a claim of full Apple platform acceptance.

@@ -10,7 +10,7 @@ The independent Rust service and static React manager support permissions, strea
 
 ## Next priorities
 
-Native functionality must meet the FileInfra baseline: notification/tray status and controls, tools workspace, first-launch Downloads, system shortcuts, checked directory grants, and access/transfer records. Tauri remains the layout/feature reference while Slint is the selected direction and egui Android is developed as a comparison.
+Native functionality must meet the FileInfra baseline: notification/tray status and controls, tools workspace, first-launch Downloads, system shortcuts, checked directory grants, and access/transfer records. Tauri remains the layout/feature reference while egui with Apple Human Interface Guidelines is the current UI focus; Slint interface work is paused after preview.4.
 
 1. **Native platform acceptance:** physical Android storage/input/accessibility/power checks, exact Windows runtime, Linux FUSE/Wayland and macOS ARM64/older-system execution. Both preview branches now package all four required platforms.
 2. **Consistent application workflow:** directory/file selection, Home/Settings, per-address QR, permissions, tools, tray/notification controls and bounded records across supported clients.
@@ -20,7 +20,7 @@ Native functionality must meet the FileInfra baseline: notification/tray status 
 
 ## Framework decision
 
-Evaluate Slint first and actively compare egui/eframe using the same host/storage contracts and core workflow. Neither is adopted. Package sizes/screenshots/cross-compilation alone do not determine a winner. Iced and other candidates remain research options, not validated replacements.
+Prioritize egui/eframe UI refinement and compare the retained Slint preview using the same host/storage contracts and core workflow. Neither has completed production/platform acceptance. Package sizes/screenshots/cross-compilation alone do not determine a winner. Iced and other candidates remain research options, not validated replacements.
 
 ## Later capabilities
 

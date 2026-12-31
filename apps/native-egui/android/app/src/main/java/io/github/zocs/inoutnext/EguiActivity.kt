@@ -20,6 +20,25 @@ class EguiActivity : GameActivity() {
         @Volatile var sessionGeneration = 0L
     }
     private val worker = Executors.newSingleThreadExecutor()
+    private var backCallback: android.window.OnBackInvokedCallback? = null
+    override fun onCreate(savedInstanceState: android.os.Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (Build.VERSION.SDK_INT >= 33) {
+            val callback = android.window.OnBackInvokedCallback { moveTaskToBack(true) }
+            backCallback = callback
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback)
+        }
+    }
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() { moveTaskToBack(true) }
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        if (event.keyCode == android.view.KeyEvent.KEYCODE_BACK) {
+            if (event.action == android.view.KeyEvent.ACTION_UP) moveTaskToBack(true)
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+    fun backgroundTask(): String { runOnUiThread { moveTaskToBack(true) }; return "" }
     @Volatile private var selection = ""
     @Volatile private var selectedFiles: String? = null
     @Volatile private var editedText: String? = null
@@ -133,5 +152,8 @@ class EguiActivity : GameActivity() {
         if (address.isEmpty()) stopService(Intent(this, EguiSharingService::class.java))
         else startService(Intent(this, EguiSharingService::class.java).putExtra("address", address).putExtra("generation", sessionGeneration))
     }; return "" }
-    override fun onDestroy() { worker.shutdownNow(); super.onDestroy() }
+    override fun onDestroy() {
+        if (Build.VERSION.SDK_INT >= 33) backCallback?.let { onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it) }
+        worker.shutdownNow(); super.onDestroy()
+    }
 }

@@ -1,20 +1,20 @@
 # egui native comparison
 
-This opt-in egui/eframe0.38.1 Glow client uses the independent Rust file service without WebView2. It is developed alongside Slint against the Tauri layout and FileInfra workflow. Historical preview.3 remains a desktop-only release; [preview.5](../../docs/distribution/0.1.2-preview.5.md) provides the four-platform native comparison.
+This opt-in egui/eframe0.38.1 Glow client uses the independent Rust file service without WebView2. It is developed alongside Slint against the Tauri layout and FileInfra workflow. Historical preview.3 remains a desktop-only release; [preview.5](../../docs/distribution/0.1.2-preview.5.md) provides the previous four-platform comparison. The current Apple-oriented interface is described in [preview.6](../../docs/distribution/0.1.2-preview.6.md).
 
 ## Workflow
 
-Home provides folder/file selection, system Downloads and detected common directories, independent permissions, an optional masked key and explicit Start/Stop. Selected files form a read-only namespace. Running sharing shows a preferred address/QR, expandable alternatives with per-address QR, a tools link, transfer receipts and private access records. Tools supports revision-checked text, Refresh/Send/Copy and local QR. Disabled tools have no action or routes. Stop clears session text and requires confirmation in the app.
+Share provides folder/file selection, system Downloads and detected common directories, independent permissions, an optional masked key and explicit Start/Stop. Selected files form a read-only namespace. Running sharing shows a preferred address/QR, expandable alternatives with per-address QR, a tools link, transfer receipts and private access records. Tools supports revision-checked text, Refresh/Send/Copy and local QR. Disabled tools have no action or routes. Stop clears session text and requires confirmation in the app.
 
 Settings persists English/Simplified/Traditional Chinese, appearance, folder, permissions and the next-start file port. Keys are never saved. Files prefer7100 and optional tools7200; links use actual bound ports.
 
 ## Android
 
-ARM64 GameActivity supports external-path grants, paged directory/file selection, retained host ownership and foreground Open/Stop notifications. Sharing survives Home/background; task removal and timeout stop it. Text/key editing uses native Android dialogs because direct egui IME composition is not accepted. Android currently selects one file per picker operation; desktop supports multiple files. The ARM64 development candidate has run on API36 with ARM64 emulator translation; physical ARM64 hardware, old Android, accessibility and power behavior remain open. A Quick Settings tile stops active sharing; inactive/cold use opens explicit setup.
+ARM64 GameActivity supports external-path grants, paged directory/file selection, retained host ownership and foreground Open/Stop notifications. Sharing survives Home/Back/background; Back gestures move the task to the background without terminating the native event loop. Task removal and timeout stop sharing. Text/key editing uses native Android dialogs because direct egui IME composition is not accepted. Android currently selects one file per picker operation; desktop supports multiple files. The ARM64 development candidate has run on API36 with ARM64 emulator translation; physical ARM64 hardware, old Android, accessibility and power behavior remain open. A Quick Settings tile stops active sharing; inactive/cold use opens explicit setup.
 
 ## Desktop and limitations
 
-Desktop uses native widgets/system fonts, compact upper Home/Settings tabs and system pickers. Glow requires working OpenGL; no software renderer fallback is supplied. Native status menus provide Open/Stop/Quit and persisted closing-to-background. Intel macOS isolated-root sharing, ranges, background retention and tray controls pass. Linux AppImage extraction-mode transfers pass in modern/Ubuntu18 containers; Windows execution, physical shell support, older macOS and ARM64 execution remain open. Bundles are unsigned/not notarized; preserve existing native identity and signing channels. Retain [notices](THIRD_PARTY.md) and LICENSES.
+Desktop uses native widgets/system fonts, compact upper Share/Activity/Settings tabs and system pickers. Glow requires working OpenGL; no software renderer fallback is supplied. Native status menus provide Open/Stop/Quit and persisted closing-to-background. Intel macOS isolated-root sharing, ranges, background retention and tray controls pass. Linux AppImage extraction-mode transfers pass in modern/Ubuntu18 containers; Windows execution, physical shell support, older macOS and ARM64 execution remain open. Bundles are unsigned/not notarized; preserve existing native identity and signing channels. Retain [notices](THIRD_PARTY.md) and LICENSES.
 
 ## Build
 

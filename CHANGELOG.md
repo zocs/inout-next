@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 0.1.2 preview.6 — egui Apple-oriented interface
+
+- Replace the stacked layout with a desktop sidebar/toolbar, mobile Share/Activity/Settings tabs and grouped views.
+- Pin Start/Stop outside scrolling content; move transfer/access records to Activity and settings to labelled grouped rows.
+- Use accessible browser/clipboard/QR icons and modal QR/key/path editing with keyboard focus.
+- Replace the background toolbar button with close-time Ask/Background/Exit choices and optional persistence, following FileInfra’s operation flow.
+- Keep Android Back/gesture from ending the native event loop and leaving a black unresponsive Activity; verify repeated background/reopen.
+- Validate layout/input, modal guards, link actions, remembered close choices and text contrast; keep four-platform packages and target limits explicit. [Details](docs/distribution/0.1.2-preview.6.md).
+
 ## 0.1.2 preview.5 — egui native application
 
 - Add ARM64 Android GameActivity, native input/storage dialogs, foreground notifications and Quick Settings Stop/setup.

@@ -18,10 +18,12 @@ path = "src/main.rs"
 [dependencies]
 eframe = { version = "=0.38.1", default-features = false, features = ["glow", "default_fonts", "system_fonts", "clipboard", "links"] }
 share-host = { path = "../../crates/host" }
+share-http = { path = "../../crates/http" }
 # Temporary evaluation support: bridge/resources/QR only, with no Slint renderer.
 share-native-slint = { path = "../native-slint", default-features = false, features = ["desktop-status"] }
 serde_json = "1"
 fontique = "=0.13.0"
+tempfile = "3"
 
 [target.'cfg(not(target_os = "android"))'.dependencies]
 eframe = { version = "=0.38.1", default-features = false, features = ["accesskit", "x11", "wayland"] }
