@@ -11,7 +11,7 @@ Every new release, including previews and framework trials, must contain applica
 | Linux | AppImage with explicit glibc/runtime requirements |
 | macOS | Application package with declared architecture/signing status |
 
-Historical partial releases remain available with their original scope and must not be presented as meeting the rule. A new renderer also needs usable platform adapters before adoption.
+Historical partial releases remain available with their original scope and must not be presented as meeting the rule. A new renderer also needs usable platform adapters before adoption. Slint preview.4 and egui preview.5 provide separate complete platform sets; their target/device/signing limits remain explicit.
 
 ## Publication workflow
 

@@ -191,23 +191,21 @@ impl Controller {
             .into(),
         );
         ui.set_tools_available(state.shared_text.is_some());
-        if state.shared_text.is_none() {
-            self.revision = None;
-            self.text.clear();
-            if ui.get_page() == 2 {
-                ui.set_page(0);
-            }
-        } else if self.revision.is_none() {
-            let text = state.shared_text.as_ref().unwrap();
-            self.text = text.text.clone();
-            self.revision = Some(text.revision);
-        }
         if let Some(text) = &state.shared_text {
+            if self.revision.is_none() {
+                self.text = text.text.clone();
+                self.revision = Some(text.revision);
+            }
             if self.text == text.text {
                 self.revision = Some(text.revision);
             }
             ui.set_text_conflict(self.revision != Some(text.revision));
         } else {
+            self.revision = None;
+            self.text.clear();
+            if ui.get_page() == 2 {
+                ui.set_page(0);
+            }
             ui.set_text_conflict(false);
         }
         ui.set_shared_text(self.text.clone().into());

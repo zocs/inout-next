@@ -26,7 +26,7 @@ Build an unsigned ARM64 candidate with python3 scripts/build_native_android.py -
 
 [Preview.2](../../docs/distribution/0.1.2-preview.2.md) contains older Windows x86/x64 ZIPs and an Ubuntu18 AppImage. Those packages do not include these newer branch changes and lack Android/macOS. They remain historical partial trials.
 
-All new releases must contain Android, Windows, Linux and macOS applications. Current source has an ARM64 Android adapter; native status menus and persisted closing-to-background are implemented; full target validation and four-platform packages remain required before publication.
+All new releases must contain Android, Windows, Linux and macOS applications. Current source has an ARM64 Android adapter; native status menus and persisted closing-to-background are implemented; [preview.4](../../docs/distribution/0.1.2-preview.4.md) provides the four-platform packages; target/device/signing limits remain explicit.
 
 ## Build and verify
 

@@ -607,7 +607,12 @@ fn long_fallback_name_wraps_header_and_keeps_settings_usable() {
     activate(&ui, "Settings");
     settle();
     let language = control(&ui, AccessibleRole::Combobox, "Language");
-    assert!(language.map_to_native_window(language.geometry().center()).y > p.y);
+    assert!(
+        language
+            .map_to_native_window(language.geometry().center())
+            .y
+            > p.y
+    );
     assert_eq!(language.geometry().size.height, 40.);
     activate(&ui, "Sharing");
     settle();

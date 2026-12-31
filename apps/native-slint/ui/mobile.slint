@@ -99,7 +99,7 @@ export component MobileWindow inherits Window {
     callback copy-text;
     callback cancel-stop;
     callback confirm-stop;
-    VerticalLayout { alignment: start;
+    VerticalLayout { alignment: stretch;
         padding-left: 16px; padding-right: 16px; padding-top: 16px; padding-bottom: 20px; spacing: 12px;
         SectionLabel { text: root.product-name; font-size: 24px; }
         ScrollView { vertical-stretch: 1;
@@ -120,11 +120,11 @@ export component MobileWindow inherits Window {
                     }
                     if !root.running : SectionLabel { text: root.labels[6]; }
                     if root.running && !root.read-only-files : MobileButton { text: root.labels[6]; clicked => { root.permissions-open = !root.permissions-open; } }
-                    if !root.read-only-files && (!root.running || root.permissions-open) : HorizontalLayout {
+                    if !root.read-only-files && (!root.running || root.permissions-open) : HorizontalLayout { spacing: 12px;
                         CheckBox { text: root.labels[7]; checked <=> root.upload; enabled: !root.busy && !root.read-only-files; }
                         CheckBox { text: root.labels[8]; checked <=> root.manage; enabled: !root.busy && !root.read-only-files; }
                     }
-                    if !root.read-only-files && (!root.running || root.permissions-open) : HorizontalLayout {
+                    if !root.read-only-files && (!root.running || root.permissions-open) : HorizontalLayout { spacing: 12px;
                         CheckBox { text: root.labels[9]; checked <=> root.rename; enabled: !root.busy && !root.read-only-files; }
                         CheckBox { text: root.labels[10]; checked <=> root.delete; enabled: !root.busy && !root.read-only-files; }
                     }
