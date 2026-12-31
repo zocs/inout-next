@@ -40,6 +40,19 @@ impl App {
         let ctx = ui.ctx().clone();
         self.dark = self.appearance == 2
             || self.appearance == 0 && ctx.system_theme() == Some(egui::Theme::Dark);
+        #[cfg(target_os = "android")]
+        {
+            if self.appearance == 0 {
+                self.dark = super::android::call_text("systemAppearance", None)
+                    .ok()
+                    .as_deref()
+                    == Some("dark");
+            }
+            let _ = super::android::call_text(
+                "setAppearance",
+                Some(if self.dark { "dark" } else { "light" }),
+            );
+        }
         design::configure(&ctx, self.dark, mobile);
         *ui.style_mut() = (*ctx.style_of(if self.dark {
             egui::Theme::Dark
@@ -976,91 +989,114 @@ impl App {
 
     fn modals(&mut self, ctx: &egui::Context, p: Palette) {
         if self.close_prompt {
-            let response = egui::Modal::new(egui::Id::unique("close-choice")).show(ctx, |ui| {
-                ui.set_width((ctx.content_rect().width() - 64.).clamp(220., 360.));
-                ui.heading(tr("Close window?"));
-                ui.add_space(12.);
-                if self.running() {
-                    ui.label(tr(
-                        "Keep sharing in the background, or stop the service and quit.",
-                    ));
+            let response = egui::Modal::new(egui::Id::unique("close-choice"))
+                .frame(
+                    egui::Frame::new()
+                        .fill(p.surface)
+                        .corner_radius(16)
+                        .inner_margin(24),
+                )
+                .show(ctx, |ui| {
+                    ui.set_width((ctx.content_rect().width() - 64.).clamp(220., 360.));
+                    ui.heading(tr("Close window?"));
                     ui.add_space(12.);
-                }
-                ui.checkbox(&mut self.remember_close, tr("Remember my choice"));
-                ui.add_space(12.);
-                ui.horizontal_wrapped(|ui| {
-                    if ui.button(tr("Cancel")).clicked() {
-                        self.close_prompt = false;
+                    if self.running() {
+                        ui.label(tr(
+                            "Keep sharing in the background, or stop the service and quit.",
+                        ));
+                        ui.add_space(12.);
                     }
-                    if design::action(ui, tr("Keep running in background"), true, false).clicked() {
-                        self.keep_background(ctx);
-                    }
-                    if ui.button(tr("Stop and quit")).clicked() {
-                        if self.remember_close {
-                            self.close_action = super::settings::CloseAction::Exit;
-                            self.save_preferences();
+                    ui.checkbox(&mut self.remember_close, tr("Remember my choice"));
+                    ui.add_space(12.);
+                    ui.horizontal_wrapped(|ui| {
+                        if ui.button(tr("Cancel")).clicked() {
+                            self.close_prompt = false;
                         }
-                        self.request_quit();
-                    }
+                        if design::action(ui, tr("Keep running in background"), true, false)
+                            .clicked()
+                        {
+                            self.keep_background(ctx);
+                        }
+                        if ui.button(tr("Stop and quit")).clicked() {
+                            if self.remember_close {
+                                self.close_action = super::settings::CloseAction::Exit;
+                                self.save_preferences();
+                            }
+                            self.request_quit();
+                        }
+                    });
                 });
-            });
             if response.should_close() {
                 self.close_prompt = false;
             }
             return;
         }
         if let Some(confirmation) = self.state.as_ref().and_then(|s| s.confirmation) {
-            let response = egui::Modal::new(egui::Id::unique("interrupt")).show(ctx, |ui| {
-                ui.set_width((ctx.content_rect().width() - 64.).clamp(200., 340.));
-                ui.heading(tr("Stop sharing?"));
-                ui.add_space(8.);
-                ui.label(tr("Unfinished transfers will be interrupted."));
-                ui.add_space(16.);
-                ui.add_enabled_ui(self.pending.is_none(), |ui| {
-                    ui.horizontal_wrapped(|ui| {
-                        if design::action(ui, tr("Keep sharing"), false, false).clicked() {
-                            self.send(SessionCommand::CancelInterrupt);
-                        }
-                        if design::action(
-                            ui,
-                            tr(if confirmation == share_host::Interrupt::Close {
-                                "Close app"
-                            } else {
-                                "Stop now"
-                            }),
-                            true,
-                            true,
-                        )
-                        .clicked()
-                        {
-                            self.send(SessionCommand::ConfirmInterrupt);
-                        }
+            let response = egui::Modal::new(egui::Id::unique("interrupt"))
+                .frame(
+                    egui::Frame::new()
+                        .fill(p.surface)
+                        .corner_radius(16)
+                        .inner_margin(24),
+                )
+                .show(ctx, |ui| {
+                    ui.set_width((ctx.content_rect().width() - 64.).clamp(200., 340.));
+                    ui.heading(tr("Stop sharing?"));
+                    ui.add_space(8.);
+                    ui.label(tr("Unfinished transfers will be interrupted."));
+                    ui.add_space(16.);
+                    ui.add_enabled_ui(self.pending.is_none(), |ui| {
+                        ui.horizontal_wrapped(|ui| {
+                            if design::action(ui, tr("Keep sharing"), false, false).clicked() {
+                                self.send(SessionCommand::CancelInterrupt);
+                            }
+                            if design::action(
+                                ui,
+                                tr(if confirmation == share_host::Interrupt::Close {
+                                    "Close app"
+                                } else {
+                                    "Stop now"
+                                }),
+                                true,
+                                true,
+                            )
+                            .clicked()
+                            {
+                                self.send(SessionCommand::ConfirmInterrupt);
+                            }
+                        });
                     });
                 });
-            });
             if response.should_close() && self.pending.is_none() {
                 self.send(SessionCommand::CancelInterrupt);
             }
             return;
         }
         if let Some(url) = self.qr.clone() {
-            let response = egui::Modal::new(egui::Id::unique("qr")).show(ctx, |ui| {
-                let width = (ctx.content_rect().width() - 80.).clamp(200., 300.);
-                ui.set_width(width);
-                ui.heading(tr("QR code"));
-                ui.add_space(12.);
-                draw_qr(ui, &url, width);
-                ui.add(egui::Label::new(&url).wrap());
-                ui.add_space(12.);
-                ui.horizontal(|ui| {
-                    if design::icon_button(ui, Icon::Clipboard, tr("Copy link"), p).clicked() {
-                        self.copy(ui, url.clone());
-                    }
-                    if ui.button(tr("Done")).clicked() {
-                        self.qr = None;
-                    }
+            let response = egui::Modal::new(egui::Id::unique("qr"))
+                .frame(
+                    egui::Frame::new()
+                        .fill(p.surface)
+                        .corner_radius(16)
+                        .inner_margin(24),
+                )
+                .show(ctx, |ui| {
+                    let width = (ctx.content_rect().width() - 80.).clamp(200., 300.);
+                    ui.set_width(width);
+                    ui.heading(tr("QR code"));
+                    ui.add_space(12.);
+                    draw_qr(ui, &url, width);
+                    ui.add(egui::Label::new(&url).wrap());
+                    ui.add_space(12.);
+                    ui.horizontal(|ui| {
+                        if design::icon_button(ui, Icon::Clipboard, tr("Copy link"), p).clicked() {
+                            self.copy(ui, url.clone());
+                        }
+                        if ui.button(tr("Done")).clicked() {
+                            self.qr = None;
+                        }
+                    });
                 });
-            });
             if response.should_close() {
                 self.qr = None;
             }
@@ -1070,34 +1106,41 @@ impl App {
             let mut done = false;
             let mut accepted = false;
             let key = matches!(editor, Editor::Key(_));
-            let response = egui::Modal::new(egui::Id::unique("editor")).show(ctx, |ui| {
-                ui.set_width((ctx.content_rect().width() - 80.).clamp(200., 400.));
-                ui.heading(tr(if key { "Access key" } else { "Edit path" }));
-                ui.add_space(12.);
-                let text = match &mut editor {
-                    Editor::Folder(s) | Editor::Key(s) => s,
-                };
-                let response = ui.add(
-                    egui::TextEdit::singleline(text)
-                        .password(key)
-                        .hint_text(tr("Optional"))
-                        .desired_width(f32::INFINITY),
-                );
-                if self.editor_focus {
-                    response.request_focus();
-                    self.editor_focus = false;
-                }
-                ui.add_space(12.);
-                ui.horizontal(|ui| {
-                    if ui.button(tr("Cancel")).clicked() {
-                        done = true;
+            let response = egui::Modal::new(egui::Id::unique("editor"))
+                .frame(
+                    egui::Frame::new()
+                        .fill(p.surface)
+                        .corner_radius(16)
+                        .inner_margin(24),
+                )
+                .show(ctx, |ui| {
+                    ui.set_width((ctx.content_rect().width() - 80.).clamp(200., 400.));
+                    ui.heading(tr(if key { "Access key" } else { "Edit path" }));
+                    ui.add_space(12.);
+                    let text = match &mut editor {
+                        Editor::Folder(s) | Editor::Key(s) => s,
+                    };
+                    let response = ui.add(
+                        egui::TextEdit::singleline(text)
+                            .password(key)
+                            .hint_text(tr("Optional"))
+                            .desired_width(f32::INFINITY),
+                    );
+                    if self.editor_focus {
+                        response.request_focus();
+                        self.editor_focus = false;
                     }
-                    if design::action(ui, tr("Done"), true, false).clicked() {
-                        accepted = true;
-                        done = true;
-                    }
+                    ui.add_space(12.);
+                    ui.horizontal(|ui| {
+                        if ui.button(tr("Cancel")).clicked() {
+                            done = true;
+                        }
+                        if design::action(ui, tr("Done"), true, false).clicked() {
+                            accepted = true;
+                            done = true;
+                        }
+                    });
                 });
-            });
             if accepted {
                 match &editor {
                     Editor::Folder(s) => {

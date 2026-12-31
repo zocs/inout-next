@@ -82,6 +82,11 @@ impl Palette {
 }
 
 pub fn configure(ctx: &egui::Context, dark: bool, mobile: bool) {
+    ctx.set_theme(if dark {
+        egui::Theme::Dark
+    } else {
+        egui::Theme::Light
+    });
     let p = Palette::new(dark);
     let mut visuals = if dark {
         egui::Visuals::dark()

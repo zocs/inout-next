@@ -351,3 +351,26 @@ fn text_roles_and_primary_buttons_keep_readable_contrast() {
     }
     assert!(ratio(Color32::WHITE, design::BLUE) >= 4.5);
 }
+
+#[test]
+fn modal_uses_the_same_effective_theme_and_font_scale_as_mobile_content() {
+    let ctx = egui::Context::default();
+    ctx.set_theme(egui::Theme::Dark);
+    let mut app = fixture();
+    app.appearance = 1;
+    app.editor = Some(views::Editor::Key(String::new()));
+    let size = Vec2::new(390., 844.);
+    frame(&mut app, &ctx, size, true, vec![]);
+    let output = frame(&mut app, &ctx, size, true, vec![]);
+    label(&output, "Cancel");
+    label(&output, "Done");
+    assert_eq!(ctx.theme(), egui::Theme::Light);
+    assert_eq!(
+        ctx.global_style().text_styles[&egui::TextStyle::Body].size,
+        17.
+    );
+    assert_eq!(
+        ctx.global_style().visuals.window_fill,
+        design::Palette::new(false).surface
+    );
+}
