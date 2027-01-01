@@ -369,6 +369,8 @@ fn failed_settings_are_not_retried_each_frame_and_can_be_retried_explicitly() {
     app.save_preferences();
     assert!(app.error.is_none());
     let ctx = egui::Context::default();
+    app.page = Page::Activity;
+    frame(&mut app, &ctx, Vec2::new(1000., 740.), false, vec![]);
     let output = frame(&mut app, &ctx, Vec2::new(1000., 740.), false, vec![]);
     label(&output, "Retry saving settings");
     std::fs::remove_file(&blocker).unwrap();
