@@ -2,30 +2,6 @@
 
 ## Unreleased
 
-- Use compiled application resources in the iOS private-storage host, avoiding sandbox ancestor traversal during Start. Update simulator controls to the current interface.
-
-- Allow unsigned ARM64 iOS IPA distribution with self-signing instructions and explicit simulator validation scope. Add a bounded manual Windows egui CI check.
-
-- Place desktop sharing actions beside selection and permissions; expand the QR into that column on Start while retaining mobile fixed actions.
-- Label and outline quick-folder controls with icons and selected states. Add short page/QR transitions, Fluent-style blue outlined switches, Reduce motion and a rounded desktop runtime icon.
-
-- Put © 2027 Zachary Jiang first in Settings About, followed by the brief introduction, @zocs profile link and application version.
-
-- Keep browser tools drafts and QR input across sidebar page switches; pause hidden-page text polling.
-- Deduplicate failed native settings writes and offer explicit retry. Tighten Windows manifest validation and make startup-probe cleanup independent of diagnostic failures.
-- Reorganize README downloads and release history; standardize release titles and CI notes while preserving historical tags/assets. Use alpha/beta/rc for future versions and make full packaging CI manual.
-
-- Expand future release requirements to include macOS Intel, macOS Apple Silicon and iOS ARM64 device distribution; preserve historical package scope and distinguish simulator/unsigned builds from installable applications.
-- Require initial local verification, batched commits before push and selective use of limited CI; check local and host RAM/pressure/swap before iOS simulator use.
-
-- Embed Common Controls v6 in native Windows application manifests to fix preview.6's TaskDialogIndirect loader failure; reject egui Windows packages without that manifest.
-- Add a Windows startup/idle-close probe. On Windows 10 22H2, both rebuilt architectures pass the DLL loading stage; a basic display adapter still fails egui's OpenGL 2.0 requirement.
-
-- Place egui Copy/Open in browser/QR actions to the right of addresses with spacing and hover help.
-- Load the shared Tauri application icon for the egui desktop window while preserving package and signing identities.
-- Rename the egui switch to Enable tools page, default it on and persist explicit disablement.
-- Move browser Tools below Shared folder in the shared navigation rail, retain both entries on the tools page and support history and narrow layouts.
-
 ## 0.1.2-alpha.1
 
 - Move desktop sharing actions beside selection, improve quick folders and add Fluent switches, brief transitions and About attribution.
