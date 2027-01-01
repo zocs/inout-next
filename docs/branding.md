@@ -25,3 +25,5 @@ Current egui uses Apple-oriented desktop/mobile hierarchy; Slint preview.4 retai
 Native Windows executable resources embed the shared icon, displayed name and stable product/resource identity. Android notifications and Quick Settings use the shared monochrome sharing mark.
 
 The egui window uses the product name without a framework suffix. Distribution filenames still distinguish the renderer. Browser, clipboard and QR icons are custom vector geometry with semantic names; no SF Symbols font or Apple asset is redistributed.
+
+The development egui window also loads the shared Tauri PNG as its runtime icon. Windows resources, macOS bundles and Android launcher resources retain the established ICO/ICNS/adaptive assets and installation identities.

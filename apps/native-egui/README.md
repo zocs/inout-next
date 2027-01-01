@@ -8,6 +8,8 @@ Share provides folder/file selection, system Downloads and detected common direc
 
 Settings persists English/Simplified/Traditional Chinese, appearance, folder, permissions and the next-start file port. Keys are never saved. Files prefer7100 and optional tools7200; links use actual bound ports.
 
+Development refinements enable the tools page by default, persist explicit disablement and place Copy/Open in browser/QR buttons beside addresses with hover help. The desktop window uses the shared Tauri icon. These changes are not in preview.6.
+
 ## Android
 
 ARM64 GameActivity supports external-path grants, paged directory/file selection, retained host ownership and foreground Open/Stop notifications. Sharing survives Home/Back/background; Back gestures move the task to the background without terminating the native event loop. Task removal and timeout stop sharing. Text/key editing uses native Android dialogs because direct egui IME composition is not accepted. Android currently selects one file per picker operation; desktop supports multiple files. The ARM64 development candidate has run on API36 with ARM64 emulator translation; physical ARM64 hardware, old Android, accessibility and power behavior remain open. A Quick Settings tile stops active sharing; inactive/cold use opens explicit setup.

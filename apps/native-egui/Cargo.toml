@@ -24,6 +24,7 @@ share-native-slint = { path = "../native-slint", default-features = false, featu
 serde_json = "1"
 fontique = "=0.13.0"
 tempfile = "3"
+png = "=0.18.1"
 
 [target.'cfg(not(target_os = "android"))'.dependencies]
 eframe = { version = "=0.38.1", default-features = false, features = ["accesskit", "x11", "wayland"] }

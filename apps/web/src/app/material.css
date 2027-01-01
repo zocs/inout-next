@@ -231,6 +231,13 @@ dialog::backdrop { background: rgb(30 40 60 / 30%); }
 .web-app .side-rail { background: var(--material-paper); padding-top: 20px; border-right: 1px solid var(--color-border); }
 .web-app .rail-link { border-radius: 6px; min-height: 40px; }
 .web-app .rail-link.current { box-shadow: none; }
+.web-app .side-rail nav { display: flex; flex-direction: column; gap: 6px; }
+.web-app .side-rail a.rail-link { text-decoration: none; }
+@media (max-width: 760px) {
+  .web-app .side-rail { display: flex; padding: 12px 16px; border-right: 0; border-bottom: 1px solid var(--color-border); }
+  .web-app .side-rail nav { flex-direction: row; }
+  .web-app .side-rail .rail-link { width: auto; flex: 1; }
+}
 .web-app .manager-main { padding-top: 20px; }
 .web-app .folder-heading { align-items: center; gap: 16px; margin-block: 16px; }
 .web-app .folder-heading h2 { font-size: 22px; font-weight: 600; }

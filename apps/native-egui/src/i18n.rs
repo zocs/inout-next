@@ -93,7 +93,7 @@ pub fn text(key: &'static str) -> &'static str {
         "Apply permissions" => ("应用权限", "套用權限"),
         "Access key" => ("访问密钥", "存取金鑰"),
         "Optional" => ("可选", "選填"),
-        "Enable tools" => ("启用工具", "啟用工具"),
+        "Enable tools page" => ("启用工具页", "啟用工具頁"),
         "Tools" => ("工具", "工具"),
         "Working…" => ("处理中…", "處理中…"),
         "Stop sharing" => ("停止服务", "停止服務"),

@@ -38,13 +38,30 @@ impl CloseAction {
     }
 }
 
-pub fn save(preferences: &Preferences, action: CloseAction, path: &Path) -> io::Result<()> {
+pub fn load_tools(path: Option<&Path>) -> bool {
+    let text = path
+        .filter(|p| std::fs::metadata(p).is_ok_and(|m| m.is_file() && m.len() <= 16384))
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .unwrap_or_default();
+    text.lines()
+        .find_map(|line| line.strip_prefix("tools_enabled="))
+        .and_then(|value| value.parse::<bool>().ok())
+        .unwrap_or(true)
+}
+
+pub fn save(
+    preferences: &Preferences,
+    action: CloseAction,
+    tools: bool,
+    path: &Path,
+) -> io::Result<()> {
     let directory = path
         .parent()
         .ok_or_else(|| io::Error::other("Settings need a directory"))?;
     std::fs::create_dir_all(directory)?;
     let mut file = tempfile::NamedTempFile::new_in(directory)?;
     file.write_all(preferences.serialize().as_bytes())?;
+    writeln!(file, "tools_enabled={tools}")?;
     writeln!(
         file,
         "close_action={}",

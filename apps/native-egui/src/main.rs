@@ -45,6 +45,7 @@ struct App {
     key: String,
     permissions: SharingPermissions,
     tools: bool,
+    saved_tools: bool,
     page: Page,
     activity_access: bool,
     editor: Option<views::Editor>,
@@ -92,6 +93,7 @@ impl App {
             .unwrap_or_default();
         let close_action =
             settings::CloseAction::load(preference_path.as_deref(), saved.close_to_background);
+        let tools = settings::load_tools(preference_path.as_deref());
         i18n::set_language(
             saved
                 .locale
@@ -174,7 +176,8 @@ impl App {
             folder,
             key: String::new(),
             permissions: saved.permissions.unwrap_or_default(),
-            tools: false,
+            tools,
+            saved_tools: tools,
             page: Page::Share,
             activity_access: false,
             editor: None,
@@ -231,15 +234,19 @@ impl App {
             permissions: Some(self.permissions),
             close_to_background: self.close_action == settings::CloseAction::Background,
         };
-        if desired != self.saved_preferences || self.saved_close_action != self.close_action {
+        if desired != self.saved_preferences
+            || self.saved_close_action != self.close_action
+            || self.saved_tools != self.tools
+        {
             if let Some(path) = &self.preference_path {
-                if settings::save(&desired, self.close_action, path).is_err() {
+                if settings::save(&desired, self.close_action, self.tools, path).is_err() {
                     self.error = Some("Settings could not be saved.".into());
                     return;
                 }
             }
             self.saved_preferences = desired;
             self.saved_close_action = self.close_action;
+            self.saved_tools = self.tools;
         }
     }
 
@@ -486,9 +493,39 @@ impl eframe::App for App {
 }
 
 #[cfg(not(target_os = "android"))]
+fn app_icon() -> egui::IconData {
+    let mut decoder = png::Decoder::new(std::io::Cursor::new(include_bytes!(
+        "../../desktop/src-tauri/icons/icon.png"
+    )));
+    decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
+    let mut reader = decoder.read_info().expect("shared Tauri application icon");
+    let mut buffer = vec![0; reader.output_buffer_size().expect("icon size")];
+    let frame = reader
+        .next_frame(&mut buffer)
+        .expect("decode application icon");
+    buffer.truncate(frame.buffer_size());
+    let rgba = match frame.color_type {
+        png::ColorType::Rgba => buffer,
+        png::ColorType::Rgb => buffer
+            .as_chunks::<3>()
+            .0
+            .iter()
+            .flat_map(|pixel| [pixel[0], pixel[1], pixel[2], 255])
+            .collect(),
+        _ => panic!("Application icon must use RGB or RGBA"),
+    };
+    egui::IconData {
+        rgba,
+        width: frame.width,
+        height: frame.height,
+    }
+}
+
+#[cfg(not(target_os = "android"))]
 fn main() -> eframe::Result {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
+            .with_icon(app_icon())
             .with_inner_size([1000.0, 740.0])
             .with_min_inner_size([560.0, 520.0]),
         renderer: eframe::Renderer::Glow,

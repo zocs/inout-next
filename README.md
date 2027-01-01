@@ -31,6 +31,8 @@ The latest stable version is [0.1.1](https://github.com/zocs/inout-next/releases
 
 Files prefer port **7100**; optional tools prefer **7200**. Occupied ports may trigger bounded fallback. Use the actual displayed address and allow its port through the firewall.
 
+On the current development branch, egui enables the tools page by default and remembers an explicit disabled choice. Copy, browser and QR actions sit to the right of each address with hover help. The browser manager keeps Shared folder and Tools in the same navigation rail; on phones these entries appear above the page. These refinements are not included in preview.6.
+
 ## Features
 
 - Browse/download and stream uploads through a permission-aware browser manager.

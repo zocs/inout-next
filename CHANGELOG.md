@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Place egui Copy/Open in browser/QR actions to the right of addresses with spacing and hover help.
+- Load the shared Tauri application icon for the egui desktop window while preserving package and signing identities.
+- Rename the egui switch to Enable tools page, default it on and persist explicit disablement.
+- Move browser Tools below Shared folder in the shared navigation rail, retain both entries on the tools page and support history and narrow layouts.
+
 ## 0.1.2 preview.6 — egui Apple-oriented interface
 
 - Replace the stacked layout with a desktop sidebar/toolbar, mobile Share/Activity/Settings tabs and grouped views.

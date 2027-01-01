@@ -16,7 +16,8 @@ fn fixture() -> App {
         folder: "/Users/example/Downloads".into(),
         key: String::new(),
         permissions: SharingPermissions::default(),
-        tools: false,
+        tools: true,
+        saved_tools: true,
         page: Page::Share,
         activity_access: false,
         editor: None,
@@ -227,6 +228,17 @@ fn active_share_puts_connection_first_and_stop_above_mobile_navigation() {
     let output = frame(&mut app, &ctx, size, true, vec![]);
     label(&output, "Connect a device");
     assert!(label(&output, "Stop sharing").bottom() < label(&output, "Settings").top());
+    let address = label(&output, "http://192.168.1.2:7100");
+    let mut previous_right = address.right();
+    for name in ["Copy link", "Open in browser", "QR code"] {
+        let rect = ctx
+            .data(|data| data.get_temp::<Rect>(egui::Id::unique(name)))
+            .unwrap();
+        assert!(rect.left() > previous_right);
+        assert!((rect.center().y - address.center().y).abs() < 3.);
+        assert!(rect.right() <= size.x);
+        previous_right = rect.right();
+    }
     click(
         &mut app,
         &ctx,
@@ -258,6 +270,12 @@ fn icon_actions_keep_actual_urls_and_accessibility_names() {
     let copy = ctx
         .data(|d| d.get_temp::<Rect>(egui::Id::unique("Copy link")))
         .unwrap();
+    let address = label(
+        &frame(&mut app, &ctx, size, false, vec![]),
+        "http://192.168.1.2:7100",
+    );
+    assert!(copy.left() > address.right());
+    assert!((copy.center().y - address.center().y).abs() < 3.);
     click(&mut app, &ctx, size, false, copy.center());
     assert!(app.notice.is_some());
     assert!(app.pending.is_none());
@@ -296,6 +314,46 @@ fn icon_actions_keep_actual_urls_and_accessibility_names() {
 }
 
 #[test]
+fn tools_page_defaults_on_and_an_explicit_disabled_choice_survives_restart() {
+    assert!(settings::load_tools(None));
+    let directory = tempfile::tempdir().unwrap();
+    let path = directory.path().join("settings.conf");
+    std::fs::write(&path, "locale=en\n").unwrap();
+    assert!(settings::load_tools(Some(&path)));
+    let ctx = egui::Context::default();
+    let mut app = fixture();
+    app.preference_path = Some(path.clone());
+    let size = Vec2::new(1000., 740.);
+    frame(&mut app, &ctx, size, false, vec![]);
+    frame(&mut app, &ctx, size, false, vec![]);
+    let control = ctx
+        .data(|data| data.get_temp::<Rect>(egui::Id::unique("Enable tools page")))
+        .unwrap();
+    click(&mut app, &ctx, size, false, control.center());
+    assert!(!app.tools);
+    assert!(!settings::load_tools(Some(&path)));
+    click(&mut app, &ctx, size, false, control.center());
+    assert!(app.tools);
+    assert!(settings::load_tools(Some(&path)));
+}
+
+#[test]
+fn runtime_icon_uses_the_shared_tauri_resource() {
+    let icon = app_icon();
+    assert_eq!(
+        icon.rgba.len(),
+        icon.width as usize * icon.height as usize * 4
+    );
+    assert!(icon.width >= 128 && icon.height >= 128);
+    assert!(icon
+        .rgba
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .any(|pixel| pixel[3] > 0));
+}
+
+#[test]
 fn close_choice_cancel_keeps_service_and_remembered_modes_roundtrip_without_keys() {
     let ctx = egui::Context::default();
     let mut app = fixture();
@@ -319,7 +377,7 @@ fn close_choice_cancel_keeps_service_and_remembered_modes_roundtrip_without_keys
         settings::CloseAction::Background,
         settings::CloseAction::Exit,
     ] {
-        settings::save(&Preferences::default(), action, &path).unwrap();
+        settings::save(&Preferences::default(), action, true, &path).unwrap();
         assert_eq!(settings::CloseAction::load(Some(&path), false), action);
         assert!(!std::fs::read_to_string(&path).unwrap().contains("key="));
     }

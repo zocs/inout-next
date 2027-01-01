@@ -247,6 +247,7 @@ impl App {
                 });
         });
         self.modals(&ctx, p);
+        self.save_preferences();
         if let Some((text, started)) = &self.notice {
             if started.elapsed() < Duration::from_secs(2) {
                 egui::Area::new(egui::Id::unique("notice"))
@@ -416,7 +417,7 @@ impl App {
             ui.add_space(12.);
             design::group(ui, p, |ui| {
                 ui.add_enabled_ui(!busy, |ui| {
-                    toggle_row(ui, tr("Enable tools"), &mut self.tools, p);
+                    toggle_row(ui, tr("Enable tools page"), &mut self.tools, p);
                 });
             });
         }
@@ -645,8 +646,15 @@ impl App {
                 draw_qr(ui, &primary, 184.);
             });
             ui.add_space(10.);
-            ui.add(egui::Label::new(RichText::new(&primary).color(p.text)).wrap());
-            ui.horizontal_wrapped(|ui| {
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 6.;
+                let action_width = ui.spacing().interact_size.y.max(36.) * 3. + 6. * 3.;
+                let address_width = (ui.available_width() - action_width).max(24.);
+                ui.add_sized(
+                    egui::vec2(address_width, ui.spacing().interact_size.y),
+                    egui::Label::new(RichText::new(&primary).color(p.text)).truncate(),
+                )
+                .on_hover_text(&primary);
                 if design::icon_button(ui, Icon::Clipboard, tr("Copy link"), p).clicked() {
                     self.copy(ui, primary.clone());
                 }
@@ -667,13 +675,34 @@ impl App {
                 ))
                 .show(ui, |ui| {
                     for e in endpoints.iter().filter(|e| e.url != primary) {
-                        ui.add(egui::Label::new(&e.url).wrap());
-                        ui.horizontal_wrapped(|ui| {
-                            if ui.button(tr("Prefer")).clicked() {
-                                self.primary = e.url.clone();
+                        ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = 6.;
+                            let action_width = ui.spacing().interact_size.y.max(36.) * 3. + 6. * 3.;
+                            ui.add_sized(
+                                egui::vec2(
+                                    (ui.available_width() - action_width).max(24.),
+                                    ui.spacing().interact_size.y,
+                                ),
+                                egui::Label::new(&e.url).truncate(),
+                            )
+                            .on_hover_text(&e.url);
+                            if design::icon_button(ui, Icon::Clipboard, tr("Copy link"), p)
+                                .clicked()
+                            {
+                                self.copy(ui, e.url.clone());
+                            }
+                            if design::icon_button(ui, Icon::Browser, tr("Open in browser"), p)
+                                .clicked()
+                            {
+                                ui.ctx().open_url(egui::OpenUrl::new_tab(e.url.clone()));
                             }
                             if design::icon_button(ui, Icon::Qr, tr("QR code"), p).clicked() {
                                 self.qr = Some(e.url.clone());
+                            }
+                        });
+                        ui.horizontal(|ui| {
+                            if ui.button(tr("Prefer")).clicked() {
+                                self.primary = e.url.clone();
                             }
                         });
                         ui.add_space(6.);

@@ -27,6 +27,8 @@ Disabled modules have no mounted routes or available UI actions. Mounted availab
 
 Tools text GET/PUT /api/v1/tools/text requires the module, shared session authority, valid origin and expected revision. Text is at most32KiB and clears at Stop. QR generation bounds each input to1KiB/eight rows. The tools listener exposes no file routes.
 
+The development egui client defaults its tools-page setting to enabled and remembers explicit disablement. CLI and Tauri retain their own defaults. Browser Tools navigation belongs below Shared folder in the shared rail, follows actual service ports and disappears when the module is disabled; the tools-only listener offers the advertised file-listener link without exposing file APIs locally.
+
 PDF preview loads at most32MiB in a local worker. HTML/SVG stay attachments; Office/archive/HEIC are unavailable. Image/media codecs depend on the browser.
 
 ## Client coverage

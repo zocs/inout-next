@@ -424,6 +424,9 @@ pub fn navigation(
 pub fn switch(ui: &mut egui::Ui, value: &mut bool, label: &str, p: Palette) -> egui::Response {
     let size = egui::vec2(44., ui.spacing().interact_size.y.max(32.));
     let (rect, mut response) = ui.allocate_exact_size(size, egui::Sense::click());
+    #[cfg(test)]
+    ui.ctx()
+        .data_mut(|data| data.insert_temp(egui::Id::unique(label), rect));
     if response.clicked() {
         *value = !*value;
         response.mark_changed();

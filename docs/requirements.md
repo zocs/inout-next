@@ -39,6 +39,8 @@ Default upload ceiling is1TiB, configurable in CLI. Filesystem limits and free s
 
 ## Browser and tools
 
+Egui enables the tools page on first use and when older preferences contain no choice. Persist an explicit disabled choice. Address rows keep Copy, Open in browser and QR to the right with spacing, accessible names and hover help. The web manager keeps Shared folder and Tools as adjacent navigation entries across both pages; narrow layouts retain both available entries above the content. Use actual listener ports for cross-port navigation and hide unavailable modules.
+
 The static React manager supports browsing, streaming, capability-aware management and bounded previews through the authorized content API. Validate listings and mutation receipts against requested destinations. Uncertain outcomes require recovery rather than a false success message.
 
 Optional tools provide session text and local QR generation. Shared text is bounded to32KiB, uses revision/origin/auth checks and clears at Stop. PDF preview is bounded to32MiB. Office/archive/HEIC previews are unavailable; image/media depend on browser codecs.

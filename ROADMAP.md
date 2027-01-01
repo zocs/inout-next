@@ -8,6 +8,8 @@ Every future release must provide Android, Windows, Linux and macOS application 
 
 The independent Rust service and static React manager support permissions, streaming, safe publication, bounded previews and optional tools. Tauri supplies transitional desktop/Android delivery. Slint and egui are optional native evaluations with different feature coverage.
 
+Development egui refinements place address actions inline, reuse the shared runtime icon and persist a tools-page choice that defaults on. The browser manager retains Shared folder/Tools navigation across pages. These changes await a future complete four-platform release; preview.6 retains its published behavior.
+
 ## Next priorities
 
 Native functionality must meet the FileInfra baseline: notification/tray status and controls, tools workspace, first-launch Downloads, system shortcuts, checked directory grants, and access/transfer records. Tauri remains the layout/feature reference while egui with Apple Human Interface Guidelines is the current UI focus; Slint interface work is paused after preview.4.

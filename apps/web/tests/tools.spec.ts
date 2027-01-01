@@ -4,6 +4,30 @@ import { installNativeBoundary } from "./native-boundary";
 
 test.describe("tools on the real service", () => {
   test.use({ serviceOptions: { writable: false, keyed: false, modules: "files,tools" } });
+  test("files and tools stay in the same sidebar and browser history restores the page", async ({page,service}) => {
+    await page.goto(service.url);
+    const rail=page.getByRole("navigation",{name:"Places",exact:true});
+    await expect(rail.getByRole("link",{name:"Go to shared folder",exact:true})).toHaveAttribute("aria-current","page");
+    await expect(page.getByRole("toolbar").getByRole("link",{name:"Tools",exact:true})).toHaveCount(0);
+    const tools=rail.getByRole("link",{name:"Tools",exact:true});
+    const folderBox=await rail.getByRole("link",{name:"Go to shared folder",exact:true}).boundingBox();
+    const toolsBox=await tools.boundingBox();
+    expect(toolsBox!.y).toBeGreaterThan(folderBox!.y+folderBox!.height);
+    await tools.click();
+    await expect(page.getByRole("heading",{name:"Tools",exact:true})).toBeVisible();
+    await expect(tools).toHaveAttribute("aria-current","page");
+    await expect(rail.getByRole("link",{name:"Go to shared folder",exact:true})).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("table",{name:"Shared files",exact:true})).toBeVisible();
+    await page.goForward();
+    await expect(page.getByRole("heading",{name:"Tools",exact:true})).toBeVisible();
+    await rail.getByRole("link",{name:"Go to shared folder",exact:true}).click();
+    await expect(page.getByRole("table",{name:"Shared files",exact:true})).toBeVisible();
+    await page.setViewportSize({width:390,height:844});
+    await expect(tools).toBeVisible();await tools.click();
+    await expect(page.getByRole("heading",{name:"Tools",exact:true})).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  });
   test("shared clipboard updates across two visitors and markup stays inert", async ({ page, service, browser }) => {
     await page.goto(service.url + "/?view=tools");
     await expect(page.getByRole("heading", { name: "Tools", exact: true })).toBeVisible();

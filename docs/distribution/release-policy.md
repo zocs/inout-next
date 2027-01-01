@@ -24,6 +24,8 @@ Historical partial releases remain available with their original scope and must 
 
 Compilation, runtime, installation/upgrades, device acceptance and signing/notarization are separate results. Never describe an unexecuted target as validated.
 
+Development UI refinements must be labelled as unreleased until the complete platform set is rebuilt and inspected. Local tests and CI artifacts do not update existing release attachments or establish production-machine compatibility. Use GitHub Actions selectively for missing target checks; keep runs bounded and avoid redundant full-platform rebuilds.
+
 ## Release-note structure
 
 Use: purpose/status; changes; package table; launch steps; verified scope; known limitations. Put download decisions before development details. Link detailed guides instead of repeating logs or work chronology. CLI must be labelled as command-line/no-window; source/license archives must not appear as app downloads.

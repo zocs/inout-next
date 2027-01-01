@@ -42,6 +42,8 @@ Listings and operation/upload receipts are checked against requested destination
 
 Files prefer7100; opt-in tools prefer7200. Actual ServiceLinks drive URLs. Tools share the file authority, expose no file routes, bound text to32KiB and clear it at Stop.
 
+Egui's current development preferences default tools_enabled to true when absent and save explicit choices atomically with other settings. This client default does not change CLI/Tauri defaults or server authorization. The browser navigation uses advertised listener ports, preserves native browser navigation across origins and uses history state for same-origin page switches. Both pages retain the navigation rail.
+
 ## Platform adapters
 
 Tauri desktop restricts host IPC to the main window and the isolated manager to its exact loopback origin. Tray state follows service transitions. Android fixes validated private resources before external selection, rechecks grants and owns foreground sharing/notification/tile lifecycle. iOS is foreground/private-storage only.

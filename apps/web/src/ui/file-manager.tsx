@@ -4,8 +4,8 @@ import { useI18n } from "@/i18n/provider";
 
 import appIcon from "@/generated/app-icon.svg";
 import diagnosticStyles from "@/features/diagnostics/activation.module.css";
-import { Ban, Check, ChevronRight, Download, Folder, LockKeyhole, LogOut, RefreshCw, X } from "lucide-react";
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { Ban, Check, ChevronRight, Download, Folder, LockKeyhole, LogOut, RefreshCw, Wrench, X } from "lucide-react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import productDefaults from "@/generated/product.json";
 import { featureRegistry } from "@/features/registry";
 import { ApiError, FileApi } from "@/lib/api";
@@ -90,7 +90,7 @@ export default function FileManager({ onReady }: { onReady?: (product: Product) 
   useEffect(() => {
     setPath(new URLSearchParams(window.location.search).get("path") ?? "");
     void connect();
-    const onBack = () => { setPath(new URLSearchParams(window.location.search).get("path") ?? ""); select(null); };
+    const onBack = () => { setToolsView(new URLSearchParams(window.location.search).get("view") === "tools"); setPath(new URLSearchParams(window.location.search).get("path") ?? ""); select(null); };
     window.addEventListener("popstate", onBack);
     return () => window.removeEventListener("popstate", onBack);
   }, [connect, select]);
@@ -117,7 +117,7 @@ export default function FileManager({ onReady }: { onReady?: (product: Product) 
   }, [api, context, path, phase, refreshToken, notify]);
 
   const navigate = useCallback((nextPath: string) => {
-    select(null); setMessage(null); setPath(nextPath);
+    select(null); setMessage(null); setToolsView(false); setPath(nextPath);
     const query = nextPath ? "?path=" + encodeURIComponent(nextPath) : "";
     window.history.pushState(null, "", window.location.pathname + query);
     refresh();
@@ -130,22 +130,37 @@ export default function FileManager({ onReady }: { onReady?: (product: Product) 
 
   const modules = useMemo(() => context ? activeModules(featureRegistry, context) : [], [context]);
   const runtime: ModuleRuntime | null = context ? { context, api, path, entries, contentRevision, selected, select,
-    loading: loading || (!folderReady && !folderError && context.permissions.list && context.modules.includes("files")),
+    loading: loading || (!folderReady && !folderError && context.permissions.list && context?.modules.includes("files")),
     navigate, refresh, notify, focusCurrentFolder } : null;
-  const showTools = !!context?.modules.includes("tools") && (toolsView || !context.modules.includes("files"));
+  const showTools = !!context?.modules.includes("tools") && (toolsView || !context?.modules.includes("files"));
   const filesUrl = context?.ports?.files ? new URL("/", window.location.href) : null;
   if (filesUrl && context?.ports?.files) filesUrl.port = String(context.ports.files);
+  const toolsUrl = context?.modules.includes("tools") ? new URL("/?view=tools", window.location.href) : null;
+  if (toolsUrl && context?.ports?.tools) toolsUrl.port = String(context.ports.tools);
+  const showLocalTools = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (toolsUrl?.origin !== window.location.origin || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault(); setToolsView(true); setMessage(null);
+    window.history.pushState(null, "", toolsUrl.pathname + toolsUrl.search);
+  };
+
   return <div className="web-app">
     <Header product={product} context={!showTools && context?.modules.includes("files") ? context : null} lockLabel={showTools ? t("Lock sharing") : undefined} canLock={phase === "ready" && !!status?.auth_required} lock={() => void logout()} />
     {phase === "unlock" ? <Unlock api={api} product={product} unlocked={(next) => { setContext(next); setPhase("ready"); setMessage(null); }} />
       : phase !== "ready" || !runtime ? <main className="connection-state"><h2>{phase === "error" ? t("Cannot connect") : t("Opening shared files")}</h2>
         {message && <p role="alert" className="error-text">{renderMessage(message.text)}</p>}
         {phase === "error" ? <button className="button button-primary" onClick={() => void connect()}>{t("Try again")}</button> : <div className="loading-rows" aria-hidden="true"><div /><div /><div /></div>}
-      </main> : showTools ? <main className="host-main"><h2>{t("Tools")}</h2><ToolsPanel load={loadText} publish={publishText} />{filesUrl || context?.modules.includes("files") ? <a href={filesUrl?.href ?? "/"} className="button button-secondary">{t("Shared files")}</a> : null}</main> : <ModuleProviders modules={modules} runtime={runtime}>
+      </main> : <ModuleProviders modules={modules} runtime={runtime}>
         <div className="workspace">
-          <aside className="side-rail"><nav aria-label={t("Places")}><button className="rail-link current" aria-label={t("Go to shared folder")} onClick={() => navigate("")}><Folder size={19} aria-hidden="true" />{t("Shared folder")}</button></nav>
-          </aside>
+          <aside className="side-rail"><nav aria-label={t("Places")}>
+            {(context?.modules.includes("files") || filesUrl) && <a className={"rail-link" + (!showTools ? " current" : "")} href={filesUrl?.href ?? "/"} aria-current={!showTools ? "page" : undefined} aria-label={t("Go to shared folder")} onClick={event => {
+              if (!context?.modules.includes("files") || (filesUrl && filesUrl.origin !== window.location.origin) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault(); navigate("");
+            }}><Folder size={19} aria-hidden="true" />{t("Shared folder")}</a>}
+            {toolsUrl && <a className={"rail-link" + (showTools ? " current" : "")} href={toolsUrl.href} aria-current={showTools ? "page" : undefined} onClick={showLocalTools}><Wrench size={19} aria-hidden="true" />{t("Tools")}</a>}
+          </nav></aside>
           <main className="manager-main">
+            {showTools ? <><div className="folder-heading"><h2 ref={folderHeading} tabIndex={-1}>{t("Tools")}</h2></div><ToolsPanel load={loadText} publish={publishText} /></> : <>
+
             <nav className="breadcrumbs" aria-label={t("Folder path")}><button ref={path ? undefined : currentFolderControl} aria-label={t("Shared folder")} onClick={() => navigate("")}><Folder size={16} aria-hidden="true" /><span>{t("Shared folder")}</span></button>
               {path.split("/").filter(Boolean).map((part, index, parts) => <span key={index}><ChevronRight size={14} aria-hidden="true" /><button ref={index === parts.length - 1 ? currentFolderControl : undefined} aria-current={index === parts.length - 1 ? "page" : undefined} onClick={() => navigate(parts.slice(0, index + 1).join("/"))} title={part}>{part}</button></span>)}
             </nav>
@@ -166,6 +181,7 @@ export default function FileManager({ onReady }: { onReady?: (product: Product) 
                 <ModuleSlot modules={modules} slot="Panel" runtime={runtime} />
               </aside>
             </div>
+            </>}
           </main>
         </div>
       </ModuleProviders>}
