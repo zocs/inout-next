@@ -6,7 +6,7 @@ import struct
 import zipfile
 
 
-def package_ios(app, output):
+def package_ios(app, output, notice_root=None):
     app, output = Path(app), Path(output)
     if app.is_symlink() or not app.is_dir() or app.suffix != ".app":
         raise ValueError("Expected a regular iOS application bundle")
@@ -27,11 +27,25 @@ def package_ios(app, output):
     if output.suffix != ".ipa" or output.exists():
         raise ValueError("Use a fresh .ipa output path")
     output.parent.mkdir(parents=True, exist_ok=True)
+    notices = []
+    if notice_root is not None:
+        notice_root = Path(notice_root)
+        for name in ("LICENSE", "THIRD_PARTY.md"):
+            source = notice_root / name
+            if source.is_symlink() or not source.is_file():
+                raise ValueError("Missing regular application notice: " + name)
+            notices.append((source, name))
+        for source in sorted((notice_root / "LICENSES").rglob("*")):
+            if source.is_symlink():
+                raise ValueError("Application notices must not contain symlinks")
+            if source.is_file(): notices.append((source, source.relative_to(notice_root).as_posix()))
     try:
         with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_DEFLATED) as archive:
             for path in members:
                 if path.is_file():
                     archive.write(path, "Payload/" + app.name + "/" + path.relative_to(app).as_posix())
+            for source, name in notices:
+                archive.write(source, "Payload/" + app.name + "/" + name)
         return output
     except Exception:
         output.unlink(missing_ok=True)
@@ -42,8 +56,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--app", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--notice-root", type=Path, default=Path(__file__).resolve().parents[1])
     args = parser.parse_args()
     try:
-        print(package_ios(args.app, args.output))
+        print(package_ios(args.app, args.output, args.notice_root))
     except (OSError, ValueError, plistlib.InvalidFileException) as error:
         parser.exit(1, "iOS packaging error: " + str(error) + "\n")
