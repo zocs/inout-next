@@ -16,6 +16,8 @@ ARM64 GameActivity supports external-path grants, paged directory/file selection
 
 ## Desktop and limitations
 
+Published preview.6 Windows x86/x64 packages lack Common Controls v6 activation and fail to load TaskDialogIndirect on Windows 10 22H2. The development resource build embeds config/windows-native.manifest; Windows packaging checks the actual PE manifest. Both rebuilt architectures clear that loader failure in the VM, whose basic display adapter then fails OpenGL 2.0+ initialization. Run scripts/verify_native_egui_windows.ps1 with BinaryPath and a fresh ReportPath for target startup/idle-close evidence. This fix is unreleased.
+
 Desktop uses native widgets/system fonts, compact upper Share/Activity/Settings tabs and system pickers. Glow requires working OpenGL; no software renderer fallback is supplied. Native status menus provide Open/Stop/Quit and persisted closing-to-background. Intel macOS isolated-root sharing, ranges, background retention and tray controls pass. Linux AppImage extraction-mode transfers pass in modern/Ubuntu18 containers; Windows execution, physical shell support, older macOS and ARM64 execution remain open. Bundles are unsigned/not notarized; preserve existing native identity and signing channels. Retain [notices](THIRD_PARTY.md) and LICENSES.
 
 ## Build

@@ -16,6 +16,8 @@ Use a4px spacing ramp, left-aligned labels, restrained surfaces and one primary 
 
 ## Interaction and accessibility
 
+Native Windows dialogs require Common Controls v6 activation in the executable manifest. Keep loader acceptance distinct from graphics readiness; egui's Glow interface requires working OpenGL 2.0+.
+
 - Keep keyboard focus visible; controls have complete labels and state words.
 - Dialogs block background interaction and return focus to their trigger.
 - Long names/URLs remain accessible and fit narrow/wide viewports.

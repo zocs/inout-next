@@ -21,6 +21,8 @@ The latest stable version is [0.1.1](https://github.com/zocs/inout-next/releases
 
 **Release policy:** every new release, including previews, must contain Android, Windows, Linux and macOS application packages in that release. A missing platform blocks publication. Historical partial framework trials do not satisfy this rule.
 
+**Windows egui preview.6:** the published x86/x64 packages fail to load TaskDialogIndirect on Windows 10 22H2 because their Common Controls v6 manifest is missing. The development fix has been rebuilt and checked in a Windows VM; it is not yet released. Working OpenGL 2.0+ remains required.
+
 ## Quick start
 
 1. Install the Android APK or extract/open your desktop application.

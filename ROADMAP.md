@@ -12,6 +12,8 @@ Development egui refinements place address actions inline, reuse the shared runt
 
 ## Next priorities
 
+Ship the Windows Common Controls v6 manifest fix in the next complete platform release and validate egui on representative OpenGL 2.0+ hardware. A Windows 10 VM confirms the published loader failure and its removal, while its basic display adapter remains a renderer acceptance blocker.
+
 Native functionality must meet the FileInfra baseline: notification/tray status and controls, tools workspace, first-launch Downloads, system shortcuts, checked directory grants, and access/transfer records. Tauri remains the layout/feature reference while egui with Apple Human Interface Guidelines is the current UI focus; Slint interface work is paused after preview.4.
 
 1. **Native platform acceptance:** physical Android storage/input/accessibility/power checks, exact Windows runtime, Linux FUSE/Wayland and macOS ARM64/older-system execution. Both preview branches now package all four required platforms.

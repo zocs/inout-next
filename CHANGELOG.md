@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Embed Common Controls v6 in native Windows application manifests to fix preview.6's TaskDialogIndirect loader failure; reject egui Windows packages without that manifest.
+- Add a Windows startup/idle-close probe. On Windows 10 22H2, both rebuilt architectures pass the DLL loading stage; a basic display adapter still fails egui's OpenGL 2.0 requirement.
+
 - Place egui Copy/Open in browser/QR actions to the right of addresses with spacing and hover help.
 - Load the shared Tauri application icon for the egui desktop window while preserving package and signing identities.
 - Rename the egui switch to Enable tools page, default it on and persist explicit disablement.

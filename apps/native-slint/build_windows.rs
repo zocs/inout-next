@@ -14,10 +14,15 @@ pub fn embed(client: &str) {
         .join("apps/desktop/src-tauri/icons/icon.ico")
         .canonicalize()
         .unwrap();
+    let application_manifest = root
+        .join("config/windows-native.manifest")
+        .canonicalize()
+        .unwrap();
     for path in [
         root.join("product.json"),
         root.join("config/native-identity.json"),
         icon.clone(),
+        application_manifest.clone(),
     ] {
         println!("cargo:rerun-if-changed={}", path.display());
     }
@@ -37,6 +42,7 @@ pub fn embed(client: &str) {
     let source = format!(
         r#"#pragma code_page(65001)
 1 ICON "{}"
+1 24 "{}"
 1 VERSIONINFO
 FILEVERSION {}
 PRODUCTVERSION {}
@@ -62,6 +68,7 @@ BEGIN
 END
 "#,
         quoted(icon.to_str().unwrap()),
+        quoted(application_manifest.to_str().unwrap()),
         numeric,
         numeric,
         quoted(identity["product_name"].as_str().unwrap()),

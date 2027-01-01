@@ -12,6 +12,8 @@ Native preview branches share host-only selected-file Start commands, bounded ac
 
 Disabled modules have no mounted routes or available UI actions. Mounted availability stays fixed for a listener; checked live permission updates change admissions without replacing it.
 
+Native Windows dialog dependencies belong to application resources: Common Controls v6 must be activated by the embedded manifest before TaskDialogIndirect can load. This packaging requirement does not enable service modules or change their authorization.
+
 ## Features
 
 | Feature | Contract |

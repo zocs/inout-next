@@ -47,6 +47,8 @@ Optional tools provide session text and local QR generation. Shared text is boun
 
 ## Platform acceptance
 
+Native Windows executables must embed an application manifest activating Microsoft.Windows.Common-Controls v6 for TaskDialogIndirect. Packaging validates the actual PE manifest; compilation alone does not prove Windows loader or renderer readiness. Egui requires OpenGL 2.0+; a Microsoft Basic Display Adapter is not accepted as a tested graphics configuration.
+
 Compilation, package inspection, actual execution, installation/upgrades, signing and physical-device validation are separate results. Framework adoption requires usable adapters on Android/Windows/Linux/macOS plus input/accessibility, dependency and performance acceptance.
 
 Android must recheck selected-storage grants and own sharing lifecycle. Back/gesture keeps the native event loop alive while moving the task to background; returning must remain responsive. Native key/text dialogs are an acceptable input adapter when toolkit IME composition fails; cancellation must preserve drafts and empty confirmation must remain distinct from cancellation. A toolkit Android target does not provide those adapters. Mobile scroll content must fill the space between the header and bottom navigation; verify actual action geometry across phone sizes. macOS requires explicit architecture and runtime checks; unsigned compilation is not notarized delivery. See [platforms](platforms.md) and [framework evaluation](native-gui.md).

@@ -21,6 +21,8 @@ inout 是局域网文件分享工具。在一台设备选择目录并开启服�
 
 **每次新发布，包括预览版，必须在同一发布中提供 Android、Windows、Linux、macOS 应用包；缺少任一平台不得发布。** 历史桌面框架试验保留原记录，不符合这项新规则。
 
+**Windows egui preview.6 已知问题：**已发布的 x86/x64 包缺少 Common Controls v6 应用清单，在 Windows 10 22H2 上启动时报 TaskDialogIndirect 入口点错误。开发分支已修复并在 Windows 虚拟机中确认通过 DLL 加载阶段，修复尚未发布；界面仍要求可用的 OpenGL 2.0+。
+
 ## 快速使用
 
 1. 安装 Android APK，或解压/打开对应系统的桌面应用。

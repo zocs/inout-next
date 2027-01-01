@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 from package_portable import TARGETS, public_asset_notices, write_archive
 from sync_product import load_product
+from inspect_native_windows import inspect_native_windows
 
 def macos_app_inputs(root, inputs, product, client="egui"):
     executable_name = "share-native-" + client
@@ -91,6 +92,8 @@ def main():
     args = parser.parse_args()
     try:
         product = load_product(args.root)
+        if args.target.startswith('windows-'):
+            inspect_native_windows(args.binary, args.target)
         inputs = egui_inputs(args.root, args.binary, args.target)
         inputs['product.json'] = ((json.dumps(product, indent=2) + '\n').encode(), 0o644)
         if args.target.startswith('macos-'):

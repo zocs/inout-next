@@ -42,6 +42,8 @@ Exact Windows runtime, restricted accounts, physical input/accessibility, instal
 
 ## Platform work remaining
 
+Published egui preview.6 x86/x64 binaries reproduce TaskDialogIndirect loader failure (0xC0000139) on Windows 10 22H2 build19045.6466. Development binaries with an embedded Common Controls v6 manifest clear that loader failure on both architectures. The same VM's Microsoft Basic Display Adapter then fails the OpenGL 2.0+ check, so GUI startup, transfers and normal close remain unverified there. The fix is not a new published platform set.
+
 1. Complete physical-device/storage/input/accessibility acceptance for both native Android clients. Both ARM64 APKs run in API 36 with ARM64 translation; this does not establish physical ARM64 or old Android acceptance.
 2. Validate macOS ARM64 and older macOS. Current Intel egui isolated-root Start/upload/download/range, background sharing, tray Open/Stop and confirmed Stop pass; this does not validate old preview.3 artifacts.
 3. Validate exact Windows portable packages, software/basic graphics, IME and restricted accounts.
