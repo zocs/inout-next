@@ -20,7 +20,7 @@ Run inout on one device and open its address on another. Files stay on your loca
 
 [Choose an asset and verify its checksum](https://github.com/zocs/inout-next/releases/tag/v0.1.1). Desktop apps contain the service. Archives ending in server.zip or cli.zip have no application window. Unsigned iOS archives are development artifacts, not installable iPhone packages.
 
-For the native interface, see [egui preview.6](https://github.com/zocs/inout-next/releases/tag/v0.1.2-preview.6). **Its published Windows packages have a TaskDialogIndirect startup defect; the fix is unreleased.** See [release history](docs/releases.md) for other editions and historical coverage.
+**Native preview: [0.1.2-alpha.1](https://github.com/zocs/inout-next/releases/tag/v0.1.2-alpha.1).** It provides egui desktop/Android packages and the transitional iOS unsigned IPA for self-signing. Windows Common Controls activation is fixed; OpenGL 2.0+ remains required. See [release history](docs/releases.md) for package and runtime limits.
 
 ## Quick start
 
@@ -47,7 +47,7 @@ Default upload ceiling: **1 TiB**, configurable in CLI. Filesystem limits and fr
 
 | Platform | Current limits |
 | --- | --- |
-| Windows | Tauri needs WebView2; egui needs OpenGL 2.0+. Preview.6 has the loader defect above. |
+| Windows | Tauri needs WebView2; egui needs OpenGL 2.0+. The historical preview.6 loader defect is fixed in alpha.1. |
 | Linux | Native ubuntu18 AppImages require GLIBC 2.27; modern packages require 2.39. Try --appimage-extract-and-run if FUSE is unavailable. |
 | macOS | Select Intel or Apple Silicon. Native previews are unsigned/not notarized; Apple Silicon execution and older systems remain unverified. |
 | Android | Native ARM64 packages ran in an API 36 emulator with ARM64 translation; physical devices, old Android and power behavior remain separate. |
@@ -57,7 +57,7 @@ HTTP access keys authorize requests; they do not encrypt files or credentials. U
 
 ## Development
 
-Development egui now places desktop Start/Stop beside selection, labels folder shortcuts and adds brief QR/page transitions with Reduce motion. The runtime icon uses rounded desktop corners. These refinements are not included in existing downloads.
+Development egui now places desktop Start/Stop beside selection, labels folder shortcuts and adds brief QR/page transitions with Reduce motion. The runtime icon uses rounded desktop corners. These refinements are included in alpha.1.
 
 Use Rust **1.99.1**, Node **26.13.1** and Python **3.14**. Released apps do not need Node or Python.
 

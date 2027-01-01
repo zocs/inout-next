@@ -2,12 +2,14 @@
 
 ## Packages
 
+[0.1.2-alpha.1](0.1.2-alpha.1.md) includes Intel and Apple Silicon macOS application ZIPs and an unsigned ARM64 iOS IPA. Three iOS simulator integration tests pass; physical signing/installation remain unverified.
+
 | Edition | macOS | iOS |
 | --- | --- | --- |
 | [Tauri preview.1](0.1.2-preview.md) | Intel/Apple Silicon DMG | Unsigned ARM64 app ZIP; build evidence |
 | [egui preview.3](0.1.2-preview.3.md) | Intel/Apple Silicon application ZIP | Absent |
 
-macOS trial packages are not notarized. Future releases require both Intel and Apple Silicon macOS applications (or an inspected universal app) and an iOS ARM64 device application with an unsigned IPA with self-signing installation instructions. Simulator apps do not meet the device-package gate. An unsigned ARM64 IPA is accepted with self-signing instructions. Egui has no iOS adapter or device package; new publication is blocked until the expanded package set is ready. Historical releases retain their original scope.
+macOS trial packages are not notarized. Future releases require both Intel and Apple Silicon macOS applications (or an inspected universal app) and an iOS ARM64 device IPA, unsigned with explicit self-signing installation instructions. Simulator apps do not meet the device-package gate. An unsigned ARM64 IPA is accepted with self-signing instructions. Egui has no iOS adapter; the transitional iOS host supplies the device IPA with distinct foreground/private-storage scope. Historical releases retain their original scope.
 
 ## macOS usage
 
@@ -21,7 +23,7 @@ The Tauri iOS host shares private storage in the foreground. Leaving the foregro
 
 ## Validation and distribution
 
-Complete initial validation locally and accumulate a coherent batch of commits before pushing. Limited CI should address specific target gaps; simulator tests do not produce unsigned IPA distribution with self-signing instructions. Before launching an iOS simulator, inspect available RAM, memory pressure, swap and existing VM/build workloads on both local Mac and build host. Recheck immediately before launch, keep one simulator/build workload active and defer when headroom is insufficient or pressure is rising. Do not stop unrelated workloads without authorization.
+Complete initial validation locally and accumulate a coherent batch of commits before pushing. Limited CI should address specific target gaps; simulator tests do not produce an ARM64 device IPA. Before launching an iOS simulator, inspect available RAM, memory pressure, swap and existing VM/build workloads on both local Mac and build host. Recheck immediately before launch, keep one simulator/build workload active and defer when headroom is insufficient or pressure is rising. Do not stop unrelated workloads without authorization.
 
 Native builds use the existing Mac/Xcode SDK when no Docker cross-toolchain is available; no VM is required. Separate compilation, package/resource/architecture inspection, actual interaction, installation, signing/notarization and stores.
 

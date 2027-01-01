@@ -21,6 +21,8 @@
 
 ## Distribution
 
+- [Native alpha.1 and unsigned iOS IPA](distribution/0.1.2-alpha.1.md)
+
 - [Release history and version channels](releases.md)
 - [Current egui preview.6](distribution/0.1.2-preview.6.md) · [Retained Slint preview.4](distribution/0.1.2-preview.4.md)
 

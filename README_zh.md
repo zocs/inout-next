@@ -20,7 +20,7 @@
 
 [选择附件并核对校验和](https://github.com/zocs/inout-next/releases/tag/v0.1.1)。桌面应用已内置服务；server.zip 或 cli.zip 没有应用窗口。未签名 iOS 归档仅供开发，不能直接安装到 iPhone。
 
-原生界面可参考 [egui preview.6](https://github.com/zocs/inout-next/releases/tag/v0.1.2-preview.6)。**其已发布 Windows 包存在 TaskDialogIndirect 启动缺陷，修复尚未发布。** 其他版本及历史平台覆盖见[版本记录](docs/releases.md)。
+**原生预览：[0.1.2-alpha.1](https://github.com/zocs/inout-next/releases/tag/v0.1.2-alpha.1)。** 提供 egui 桌面/Android 包，以及供自行签名的过渡 iOS 未签名 IPA。Windows 入口点问题已修复，仍要求 OpenGL 2.0+。各版本的包与运行限制见[版本记录](docs/releases.md)。
 
 ## 快速使用
 
@@ -47,7 +47,7 @@
 
 | 平台 | 当前限制 |
 | --- | --- |
-| Windows | Tauri 需要 WebView2；egui 需要 OpenGL 2.0+，preview.6 有上文所述入口点缺陷。 |
+| Windows | Tauri 需要 WebView2；egui 需要 OpenGL 2.0+，历史 preview.6 的入口点问题在 alpha.1 中修复。 |
 | Linux | ubuntu18 原生 AppImage 要求 GLIBC 2.27，现代包要求 2.39。没有 FUSE 时可尝试 --appimage-extract-and-run。 |
 | macOS | 按 Intel / Apple Silicon 选择。原生预览未签名、未公证，Apple Silicon 运行及旧系统待验收。 |
 | Android | 原生 ARM64 包在 API 36 的 ARM64 转译模拟器运行；真机、旧系统和省电行为另行检查。 |
@@ -57,7 +57,7 @@ HTTP 密钥用于授权，不加密文件和凭据，请使用可信局域网或
 
 ## 开发
 
-开发版 egui 将桌面启停移到目录旁，强化预置目录入口，加入简短二维码/页面动画和减少动态效果选项。运行图标使用桌面圆角外框；现有下载包尚未包含这些调整。
+开发版 egui 将桌面启停移到目录旁，强化预置目录入口，加入简短二维码/页面动画和减少动态效果选项。运行图标使用桌面圆角外框；alpha.1 已包含这些调整。
 
 工具链：Rust **1.99.1**、Node **26.13.1**、Python **3.14**。发布应用无需 Node/Python。
 

@@ -4,9 +4,11 @@
 
 Every new release, including previews/framework trials, must contain Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS application packages in the same release. Missing platforms block publication. Older-release links, CLI archives and build evidence are not substitutes. Historical partial trials keep their original status.
 
-Windows requires separate x86/x64 portable applications, Linux an AppImage, Android arm64-v8a, macOS Intel/Apple Silicon packages or an inspected universal app, and iOS an ARM64 device application with an unsigned IPA with self-signing installation instructions. See [release checklist](distribution/release-policy.md).
+Windows requires separate x86/x64 portable applications, Linux an AppImage, Android arm64-v8a, macOS Intel/Apple Silicon packages or an inspected universal app, and iOS an ARM64 device IPA, unsigned with explicit self-signing installation instructions. See [release checklist](distribution/release-policy.md).
 
 ## Available editions
+
+[Alpha.1](distribution/0.1.2-alpha.1.md) provides Android ARM64, Windows x86/x64, modern/Ubuntu18 Linux AppImages, Intel/Apple Silicon macOS apps and an unsigned iOS ARM64 IPA for self-signing. iOS uses the transitional foreground/private-storage client; simulator tests passed, physical installation/signing remain unverified.
 
 [Release history](releases.md) lists the stable service and retained native previews. GitHub release pages separate application downloads, CLI archives and unsigned iOS developer artifacts; their CI note does not substitute for target-device verification.
 
