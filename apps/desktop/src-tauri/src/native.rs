@@ -1030,9 +1030,18 @@ pub(crate) fn run() {
             };
             #[cfg(target_os = "ios")]
             let host = {
-                let resources = app.path().resource_dir()?;
                 let data_dir = app.path().app_data_dir()?;
-                crate::mobile::initialize_ios_host(&resources, &data_dir)
+                let assets = app
+                    .asset_resolver()
+                    .iter()
+                    .map(|(path, bytes)| share_storage::WebAsset {
+                        path: path.trim_start_matches('/').to_owned(),
+                        bytes: bytes.to_vec(),
+                    })
+                    .collect();
+                let bundle = share_http::WebBundle::from_snapshot(assets)
+                    .map_err(|_| std::io::Error::other("The packaged web assets are invalid"))?;
+                crate::mobile::initialize_ios_embedded_host(bundle, &data_dir)
                     .map_err(std::io::Error::other)?
             };
             #[cfg(not(any(target_os = "android", target_os = "ios")))]

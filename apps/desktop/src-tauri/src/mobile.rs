@@ -15,7 +15,7 @@ pub(crate) fn initialize_private_host(data_dir: &Path) -> Result<HostController,
 
 /// iOS serves immutable resources from its bundle and keeps user files in the
 /// app's private Application Support directory. No document grant is implied.
-#[cfg(any(target_os = "ios", test))]
+#[cfg(test)]
 pub(crate) fn initialize_ios_host(
     resources: &Path,
     data_dir: &Path,
@@ -26,9 +26,40 @@ pub(crate) fn initialize_ios_host(
     HostController::new_app_private(web, shared)
 }
 
+#[cfg(any(target_os = "ios", test))]
+pub(crate) fn initialize_ios_embedded_host(
+    bundle: share_http::WebBundle,
+    data_dir: &Path,
+) -> Result<HostController, String> {
+    let shared = data_dir.join("shared");
+    std::fs::create_dir_all(&shared).map_err(|_| "App storage could not be prepared")?;
+    HostController::new_app_private_embedded(bundle, shared)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn ios_embedded_resources_start_without_ambient_bundle_access() {
+        let temporary = tempfile::tempdir().unwrap();
+        let bundle = share_http::WebBundle::from_static(&[(
+            "index.html",
+            b"<!doctype html><title>iOS</title>",
+        )])
+        .unwrap();
+        let host = initialize_ios_embedded_host(bundle, temporary.path()).unwrap();
+        assert!(host.capabilities().foreground_only);
+        let state = host
+            .start(crate::StartOptions {
+                port: 0,
+                ..Default::default()
+            })
+            .await
+            .unwrap();
+        assert!(state.running);
+        host.stop().await.unwrap();
+    }
 
     #[tokio::test]
     async fn ios_bundle_and_private_data_stay_separate_across_host_recreation() {

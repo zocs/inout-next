@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use compiled application resources in the iOS private-storage host, avoiding sandbox ancestor traversal during Start. Update simulator controls to the current interface.
+
 - Allow unsigned ARM64 iOS IPA distribution with self-signing instructions and explicit simulator validation scope. Add a bounded manual Windows egui CI check.
 
 - Place desktop sharing actions beside selection and permissions; expand the QR into that column on Start while retaining mobile fixed actions.

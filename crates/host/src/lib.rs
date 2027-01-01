@@ -195,6 +195,16 @@ impl HostController {
         Self::with_source(WebSource::Bundle(bundle))
     }
 
+    /// A private-storage mobile host with immutable compiled resources. No
+    /// ambient bundle directory or sandbox ancestor needs to be enumerated.
+    pub fn new_app_private_embedded(bundle: WebBundle, root: PathBuf) -> Result<Self, String> {
+        let root = checked_root(root)?;
+        let mut host = Self::new_embedded(bundle);
+        host.capabilities = HostCapabilities::app_private();
+        host.state.get_mut().root = Some(root);
+        Ok(host)
+    }
+
     fn with_source(web: WebSource) -> Self {
         Self {
             web,

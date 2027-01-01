@@ -4,7 +4,7 @@
 
 Every new release, including previews/framework trials, must contain Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS application packages in the same release. Missing platforms block publication. Older-release links, CLI archives and build evidence are not substitutes. Historical partial trials keep their original status.
 
-Windows requires separate x86/x64 portable applications, Linux an AppImage, Android arm64-v8a, macOS Intel/Apple Silicon packages or an inspected universal app, and iOS an ARM64 device application with an unsigned IPA with self-signing installation instructions. See [release checklist](distribution/release-policy.md).
+Windows requires separate x86/x64 portable applications, Linux an AppImage, Android arm64-v8a, macOS Intel/Apple Silicon packages or an inspected universal app, and iOS an ARM64 device IPA, unsigned with explicit self-signing installation instructions. See [release checklist](distribution/release-policy.md).
 
 ## Available editions
 

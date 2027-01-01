@@ -64,10 +64,12 @@ final class HostUITests: XCTestCase {
         networkSession = URLSession(configuration: .ephemeral)
         activate("Start sharing")
         XCTAssertTrue(control("Stop sharing").waitForExistence(timeout: 20))
-        let field = app.textFields.matching(NSPredicate(format: "label == %@", "Port")).firstMatch
-        let value = field.value as? String ?? ""
-        XCTAssertNotNil(UInt16(value), "The running host must display its actual bound port")
-        activePort = value
+        let qr = app.images.matching(NSPredicate(format: "label BEGINSWITH %@", "QR code for http://")).firstMatch
+        XCTAssertTrue(qr.waitForExistence(timeout: 10))
+        let address = String(qr.label.dropFirst("QR code for ".count))
+        let port = URLComponents(string: address)?.port
+        XCTAssertNotNil(port, "The running host must display its actual bound port")
+        activePort = port.map(String.init)
     }
 
     private func request(_ method: String, _ path: String, body: Data? = nil,
@@ -104,7 +106,7 @@ final class HostUITests: XCTestCase {
         app.typeKey(.return, modifierFlags: [])
         activate("Open")
         #else
-        XCTAssertTrue(control("App storage").waitForExistence(timeout: 20))
+        XCTAssertTrue(control("Share files").waitForExistence(timeout: 20))
         XCTAssertFalse(control("Choose folder").exists)
         XCTAssertFalse(control("Open file manager").exists)
         #endif
@@ -119,7 +121,7 @@ final class HostUITests: XCTestCase {
         #else
         // Exercise the product default. The running address is discovered after
         // Start, so an occupied port can advance without keyboard configuration.
-        XCTAssertEqual(port.value as? String, "5050")
+        XCTAssertEqual(port.value as? String, "7100")
         #endif
     }
 
