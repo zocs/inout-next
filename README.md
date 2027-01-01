@@ -51,11 +51,13 @@ Default upload ceiling: **1 TiB**, configurable in CLI. Filesystem limits and fr
 | Linux | Native ubuntu18 AppImages require GLIBC 2.27; modern packages require 2.39. Try --appimage-extract-and-run if FUSE is unavailable. |
 | macOS | Select Intel or Apple Silicon. Native previews are unsigned/not notarized; Apple Silicon execution and older systems remain unverified. |
 | Android | Native ARM64 packages ran in an API 36 emulator with ARM64 translation; physical devices, old Android and power behavior remain separate. |
-| iOS | Transitional foreground/private-storage host; no signed device distribution or egui adapter. |
+| iOS | Transitional foreground/private-storage host; no unsigned IPA distribution with self-signing instructions or egui adapter. |
 
 HTTP access keys authorize requests; they do not encrypt files or credentials. Use a trusted LAN or VPN. [Platform details](docs/platforms.md) distinguish compilation, runtime, installation and signing.
 
 ## Development
+
+Development egui now places desktop Start/Stop beside selection, labels folder shortcuts and adds brief QR/page transitions with Reduce motion. The runtime icon uses rounded desktop corners. These refinements are not included in existing downloads.
 
 Use Rust **1.99.1**, Node **26.13.1** and Python **3.14**. Released apps do not need Node or Python.
 
@@ -72,7 +74,7 @@ The folder must exist. CLI defaults to read-only and loopback; add --listen 0.0.
 
 **CI note:** validate locally first, accumulate coherent commits before pushing and use limited Actions for target gaps. The full package workflow is manual; a green build is not device/signing acceptance. Before iOS simulator use, check local and host RAM, pressure, swap and workloads, then serialize work or defer.
 
-Future releases use alpha, beta, rc, then stable labels and require Android, Windows x86/x64, Linux AppImage, macOS Intel/Apple Silicon and installable iOS device distribution. Existing tags retain their scope. See [release policy](docs/distribution/release-policy.md).
+Future releases use alpha, beta, rc, then stable labels and require Android, Windows x86/x64, Linux AppImage, macOS Intel/Apple Silicon and iOS ARM64 unsigned IPA with self-signing instructions. Existing tags retain their scope. See [release policy](docs/distribution/release-policy.md).
 
 [Documentation](docs/README.md) · [Architecture](docs/architecture.md) · [API](contracts/api-v1.md) · [Design](DESIGN.md) · [Changelog](CHANGELOG.md)
 

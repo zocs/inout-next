@@ -58,7 +58,7 @@ Display branding comes from product.json. Stable application/resource/upgrade va
 
 Native Windows resource compilation embeds config/windows-native.manifest as RT_MANIFEST/1 alongside shared icon/version resources. Its Common Controls v6 dependency activates system TaskDialogIndirect and runs as the invoking user. Egui packaging inspects the PE architecture, GUI subsystem and manifest dependency before creating a Windows archive.
 
-All future releases require Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS device applications in the same release. An inspected universal macOS app can cover both desktop architectures. Existing iOS support is a transitional foreground/private-storage Tauri host, with no egui adapter or signed device distribution. See [release policy](distribution/release-policy.md), [modules](modules.md), [API](../contracts/api-v1.md) and [platforms](platforms.md).
+All future releases require Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS device applications in the same release. An inspected universal macOS app can cover both desktop architectures. Existing iOS support is a transitional foreground/private-storage Tauri host, with no egui adapter or unsigned IPA distribution with self-signing instructions. See [release policy](distribution/release-policy.md), [modules](modules.md), [API](../contracts/api-v1.md) and [platforms](platforms.md).
 
 Native desktop status menus use event wakeups so Open/Stop works while the window is minimized. Closing to background is an explicit persisted preference; Quit remains available. Linux uses session D-Bus/StatusNotifier. The vendored muda0.20 macOS class-name patch isolates tray classes from Slint’s muda0.19 native menus; upstream licenses are retained.
 
@@ -67,3 +67,5 @@ Android directory/file dialogs call a private JNI host operation backed by the s
 Native views retain only the latest private snapshot while backgrounded. State updates do not form an unbounded queue during long transfers; command completion and confirmation remain serialized by the host.
 
 The egui presentation separates design tokens/widgets, views and closing preferences. Desktop uses a width-adaptive sidebar and toolbar; mobile retains bottom navigation. Share actions are pinned outside the content scroll area. Activity owns record presentation, tools is session-only and dialogs block the base interface. Closing choice remains local presentation state; exit and transfer interruption are serialized host commands.
+
+Egui presentation animations follow actual host running state and local page changes. Desktop connection/actions use a width-adaptive column beside selection; mobile ownership and fixed actions remain unchanged. Reduce motion disables visual transitions; host commands never await animation completion.

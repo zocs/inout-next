@@ -22,6 +22,8 @@ Android native comparison candidates retain the existing preview application ID 
 
 ## Visual assets
 
+Settings About displays © 2027 Zachary Jiang first, followed by a localized one-sentence introduction, the @zocs GitHub profile link and the application name/version. Keep this attribution separate from native installation and signing identities.
+
 The dot-matrix wordmark retains accessible text/no-script fallback. Names may vary; long/custom names must fit layouts. The0.1.2 icon uses a paper/two-arrow mark inspired by FileInfra, with shared SVG/PNG/ICO/ICNS and Android adaptive/monochrome geometry. Both native previews retain these resources and notification/tile identity.
 
 Current egui uses Apple-oriented desktop/mobile hierarchy; Slint preview.4 retains its prior Fluent/Cupertino evaluation. Use restrained materials with opaque contrast/transparency fallbacks. Verify small icons, typography and accessibility on target devices. See [design](../DESIGN.md) and [signing](distribution/signing.md).
@@ -33,3 +35,5 @@ The native Windows Common Controls v6 activation manifest is independent of disp
 The egui window uses the product name without a framework suffix. Distribution filenames still distinguish the renderer. Browser, clipboard and QR icons are custom vector geometry with semantic names; no SF Symbols font or Apple asset is redistributed.
 
 The development egui window also loads the shared Tauri PNG as its runtime icon. Windows resources, macOS bundles and Android launcher resources retain the established ICO/ICNS/adaptive assets and installation identities.
+
+Egui uses the rounded, transparent desktop PNG generated from the same document/arrow geometry as ICO/ICNS. Mobile uses its separate opaque icon. Native identity and signing are unchanged.
