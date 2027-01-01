@@ -36,6 +36,8 @@ Egui Windows packaging rejects the wrong PE architecture/subsystem or a missing 
 
 Use GitHub's tag archives for application source; do not upload a separate application source tarball. Retain local source/export records. AppImage runtime corresponding source and required license material remain separate distribution obligations. SHA256SUMS covers distributed attachments only.
 
+Windows egui CI caches dependencies and debug compilation by toolchain/profile/product version and lockfile. Debug symbols and incremental state are disabled for CI; tests, strict Clippy and PE inspection remain required. In measured runs, the job took321s before optimization,246s with a cold cache and106s with a cache hit (about436MiB restored). These are CI timings, not release-build or target-device measurements. Keep at most two product cache versions and avoid commit-specific cache keys.
+
 Use future tags vMAJOR.MINOR.PATCH-alpha.N, -beta.N, -rc.N, then the stable version. Alpha marks active development; beta has the intended feature set; rc is the final candidate. All channels still require the complete package set. Keep existing preview tags and assets unchanged. Release titles start with the version and a short edition/status; notes put changes, download links, installation, verification/limits and CI note in that order. Separate app downloads, headless CLI, unsigned iOS developer artifacts and source/checksum files.
 
 Use: purpose/status; changes; package table; launch steps; verified scope; known limitations. Put download decisions before development details. Link detailed guides instead of repeating logs or work chronology. CLI must be labelled as command-line/no-window; source/license archives must not appear as app downloads.
