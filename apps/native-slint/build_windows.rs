@@ -27,6 +27,9 @@ pub fn embed(client: &str) {
         println!("cargo:rerun-if-changed={}", path.display());
     }
     let version = product["version"].as_str().unwrap();
+    let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
+    std::fs::copy(&icon, out.join("native.ico")).unwrap();
+    std::fs::copy(&application_manifest, out.join("native.manifest")).unwrap();
     let mut parts = version
         .split('.')
         .take(3)
@@ -67,8 +70,8 @@ BEGIN
  END
 END
 "#,
-        quoted(icon.to_str().unwrap()),
-        quoted(application_manifest.to_str().unwrap()),
+        "native.ico",
+        "native.manifest",
         numeric,
         numeric,
         quoted(identity["product_name"].as_str().unwrap()),
@@ -78,7 +81,6 @@ END
         client,
         client
     );
-    let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
     let rc = out.join("native.rc");
     let res = out.join("native.res");
     std::fs::write(&rc, source).unwrap();
@@ -94,9 +96,10 @@ END
     );
     for compiler in compilers {
         match std::process::Command::new(&compiler)
+            .current_dir(&out)
             .arg("/fo")
-            .arg(&res)
-            .arg(&rc)
+            .arg("native.res")
+            .arg("native.rc")
             .status()
         {
             Ok(status) => {
