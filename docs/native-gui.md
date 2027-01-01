@@ -32,6 +32,6 @@ Iced, GPUI, Floem, Freya and Relm4 are additional research candidates. None has 
 
 ## Build and distribution
 
-Build the static manager before native release targets. See [Slint](../apps/native-slint/README.md), [egui](../apps/native-egui/README.md), [release policy](distribution/release-policy.md) and [design](../DESIGN.md). All new releases require the complete four-platform application set.
+Build the static manager before native release targets. See [Slint](../apps/native-slint/README.md), [egui](../apps/native-egui/README.md), [release policy](distribution/release-policy.md) and [design](../DESIGN.md). Future releases require Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS device application packages. Egui iOS adaptation and signed device distribution remain unimplemented.
 
 Both branches implement native status menus. Egui preview.6 offers Ask/Background/Exit on closing with optional persistence; its toolbar has no background button. Intel egui tray Open/Stop and isolated-root transfers run successfully; Linux StatusNotifier host support and physical Windows/macOS ARM64 checks remain required.

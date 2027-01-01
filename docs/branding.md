@@ -2,6 +2,8 @@
 
 ## Sources of truth
 
+Release titles begin with the version and a short edition/status. Future alpha/beta/rc labels describe maturity; they do not change product display names, native identity or historical tags.
+
 | Value | Source |
 | --- | --- |
 | Display name, description, version and distribution slug | product.json |
@@ -11,6 +13,8 @@
 The product name is inout; distribution slug is inout-next. Stable native values include io.github.zocs.inoutnext, Inout Next and the existing WiX upgrade code. Display changes must not create a new install/signing channel.
 
 ## Packaging
+
+Future releases must identify both Intel and Apple Silicon macOS coverage and the iOS ARM64 device distribution channel. Renderer or architecture expansion preserves config/native-identity.json and established signing identities; do not create a new application ID or signing key to satisfy a package gate.
 
 Tauri uses its stable installation identity. Slint and egui use explicit native-slint-trial/native-egui-trial suffixes and internal executables. macOS native packages wrap their renderer executable in Inout Next.app with the stable identifier. Keep unsigned trials separate from installed Tauri editions.
 
@@ -24,4 +28,8 @@ Current egui uses Apple-oriented desktop/mobile hierarchy; Slint preview.4 retai
 
 Native Windows executable resources embed the shared icon, displayed name and stable product/resource identity. Android notifications and Quick Settings use the shared monochrome sharing mark.
 
+The native Windows Common Controls v6 activation manifest is independent of display branding and signing identity. Adding it preserves existing application/package/resource names.
+
 The egui window uses the product name without a framework suffix. Distribution filenames still distinguish the renderer. Browser, clipboard and QR icons are custom vector geometry with semantic names; no SF Symbols font or Apple asset is redistributed.
+
+The development egui window also loads the shared Tauri PNG as its runtime icon. Windows resources, macOS bundles and Android launcher resources retain the established ICO/ICNS/adaptive assets and installation identities.

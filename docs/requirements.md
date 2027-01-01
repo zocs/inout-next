@@ -6,14 +6,15 @@ Share a selected folder or supported file selection over a local network. Receiv
 
 ## Release requirements
 
-Every new release, including previews and framework trials, must contain Android, Windows, Linux and macOS application packages in the same release. Missing a platform blocks publication. An older-release link, CLI package or compilation record cannot substitute for an application package.
+Every new release, including previews and framework trials, must contain Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS application packages in the same release. Missing a platform blocks publication. An older-release link, CLI package or compilation record cannot substitute for an application package.
 
 | Platform | Required distribution |
 | --- | --- |
 | Android | arm64-v8a APK, with signing status stated |
 | Windows | Separate x86/x64 portable application packages |
 | Linux | AppImage, with glibc/runtime requirements stated |
-| macOS | Application package, with architecture and signing/notarization status stated |
+| macOS | Intel and Apple Silicon packages, or an inspected universal app; signing/notarization status stated |
+| iOS | ARM64 device application with usable signing/provisioning and installation instructions |
 
 Keep modern Linux and old-glibc compatibility packages distinct for both native previews. Preserve stable native identities and signing channels. Build exact source/resources, prefer queued Docker builds, and retain at most two project cache versions. Historical partial trials retain their original scope.
 
@@ -39,12 +40,20 @@ Default upload ceiling is1TiB, configurable in CLI. Filesystem limits and free s
 
 ## Browser and tools
 
+Local page switches preserve unsent tools text and QR input. Hidden tools do not poll shared text; leaving the authorized session clears mounted state. Failed settings persistence must not retry every frame; show a recoverable error and explicit retry.
+
+Egui enables the tools page on first use and when older preferences contain no choice. Persist an explicit disabled choice. Address rows keep Copy, Open in browser and QR to the right with spacing, accessible names and hover help. The web manager keeps Shared folder and Tools as adjacent navigation entries across both pages; narrow layouts retain both available entries above the content. Use actual listener ports for cross-port navigation and hide unavailable modules.
+
 The static React manager supports browsing, streaming, capability-aware management and bounded previews through the authorized content API. Validate listings and mutation receipts against requested destinations. Uncertain outcomes require recovery rather than a false success message.
 
 Optional tools provide session text and local QR generation. Shared text is bounded to32KiB, uses revision/origin/auth checks and clears at Stop. PDF preview is bounded to32MiB. Office/archive/HEIC previews are unavailable; image/media depend on browser codecs.
 
 ## Platform acceptance
 
-Compilation, package inspection, actual execution, installation/upgrades, signing and physical-device validation are separate results. Framework adoption requires usable adapters on Android/Windows/Linux/macOS plus input/accessibility, dependency and performance acceptance.
+Native Windows executables must embed an application manifest activating Microsoft.Windows.Common-Controls v6 for TaskDialogIndirect. Packaging validates the actual PE manifest; compilation alone does not prove Windows loader or renderer readiness. Egui requires OpenGL 2.0+; a Microsoft Basic Display Adapter is not accepted as a tested graphics configuration.
+
+Compilation, package inspection, actual execution, installation/upgrades, signing and physical-device validation are separate results. Framework adoption requires usable adapters on Android/Windows/Linux/macOS/iOS plus input/accessibility, dependency and performance acceptance.
 
 Android must recheck selected-storage grants and own sharing lifecycle. Back/gesture keeps the native event loop alive while moving the task to background; returning must remain responsive. Native key/text dialogs are an acceptable input adapter when toolkit IME composition fails; cancellation must preserve drafts and empty confirmation must remain distinct from cancellation. A toolkit Android target does not provide those adapters. Mobile scroll content must fill the space between the header and bottom navigation; verify actual action geometry across phone sizes. macOS requires explicit architecture and runtime checks; unsigned compilation is not notarized delivery. See [platforms](platforms.md) and [framework evaluation](native-gui.md).
+
+A universal macOS application may cover both desktop architectures after inspection. Simulator packages and unsigned iOS app ZIPs do not replace usable device distribution. Current egui has no iOS adapter or installable device package, so new publication is blocked until the expanded set is available. Historical releases retain their original scope.

@@ -2,7 +2,7 @@
 
 ## Distribution status
 
-The latest stable release is0.1.1;0.1.2 previews retain separate package/runtime scopes. Android preview APKs use development signing; native desktop trials are unsigned/not notarized. Future releases require Android, Windows, Linux and macOS application packages in the same release. Direct distribution is not store acceptance. See [platforms](../platforms.md) and [release policy](release-policy.md).
+The latest stable release is0.1.1;0.1.2 previews retain separate package/runtime scopes. Android preview APKs use development signing; native desktop trials are unsigned/not notarized. Future releases require Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS application packages in the same release. Direct distribution is not store acceptance. See [platforms](../platforms.md) and [release policy](release-policy.md).
 
 政策核查日期：**2026-11-14**；实现状态更新：**2026-12-28**。正式服务版本为 **0.1.1**，原生宿主与商店候选验收分别记录；以下政策核查日期仍属于历史核查，提交前需要重新确认。已有 Android 应用私有存储前台 APK 和模拟器验证，尚无移动商店候选包或审核结果。本报告记录官方政策、早期设计要求和当前平台差距。官方来源清单见 [store-sources.json](store-sources.json)，政策变动及正式候选版前须重新核查。
 

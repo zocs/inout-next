@@ -4,9 +4,11 @@
 
 Use [Fluent2](https://fluent2.microsoft.design/layout) for desktop hierarchy and [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/layout) for mobile/web interaction. Desktop uses compact top navigation; mobile uses bottom navigation. Borrow useful patterns without replacing platform conventions indiscriminately.
 
-The minimum release platforms are Android, Windows, Linux and macOS. A toolkit theme alone does not provide mature application behavior or accessibility.
+The minimum release platforms are Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS. A toolkit theme alone does not provide mature application behavior or accessibility.
 
 ## Information hierarchy
+
+Repository documentation opens with purpose, stable downloads and quick start. Release notes put changes and app downloads before developer artifacts, then installation, verification/limits and CI note. Retained previews have explicit status and platform scope.
 
 Home contains selection, access settings, Start/Stop and connection. Settings contains language, appearance, supported background behavior and a brief About sentence. Do not show marketing introductions, redundant storage explanations or an App storage block on Home.
 
@@ -15,6 +17,8 @@ Idle sharing shows directory/files and detected shortcuts. Active sharing emphas
 Use a4px spacing ramp, left-aligned labels, restrained surfaces and one primary action. Touch controls target48px. Materials need opaque contrast/transparency fallbacks; QR and file content remain sharp.
 
 ## Interaction and accessibility
+
+Native Windows dialogs require Common Controls v6 activation in the executable manifest. Keep loader acceptance distinct from graphics readiness; egui's Glow interface requires working OpenGL 2.0+.
 
 - Keep keyboard focus visible; controls have complete labels and state words.
 - Dialogs block background interaction and return focus to their trigger.
@@ -56,3 +60,5 @@ Use Apple HIG for [layout](https://developer.apple.com/design/human-interface-gu
 Grouped surfaces encode related selection/access/settings rows, with system UI fonts and separators. The connection QR is the active share’s focal point. Browser/clipboard/QR actions use custom scalable glyphs, hover help and accessibility names. Dialogs dim and block the base view. Closing offers background or stop-and-quit and may remember the choice; there is no standalone background button. White primary text uses a system-blue variant with at least4.5:1 contrast. Tests inspect real drawing geometry and input events across phone/small/large desktop sizes.
 
 Slint preview.4 remains available for comparison; interface iteration currently prioritizes egui. This is an egui-rendered interface, not native SwiftUI/AppKit controls or a claim of full Apple platform acceptance.
+
+Development address rows reserve space for three trailing Copy/Open in browser/QR controls with 6px spacing. Truncate long visible addresses while retaining the full value in hover help and action payloads. The tools-page switch defaults on and remembers user disablement. Browser Shared folder and Tools remain in one rail on both pages, with current-page semantics and browser history; narrow screens place the available entries above the page. The egui runtime window uses the shared Tauri application icon.

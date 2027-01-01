@@ -1,9 +1,6 @@
 name: Verify and package
 
 on:
-  push:
-    branches: [main]
-    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -70,8 +67,8 @@ jobs:
               stream.write('slug=' + product['slug'] + '\n')
           if os.environ.get('GITHUB_REF_TYPE') == 'tag':
               version = product['version']
-              if not re.fullmatch(r'v' + re.escape(version) + r'(?:-preview\.[1-9][0-9]*)?', os.environ['GITHUB_REF_NAME']):
-                  raise SystemExit('Tag must match product.json version or its numbered preview')
+              if not re.fullmatch(r'v' + re.escape(version) + r'(?:-(?:alpha|beta|rc|preview)\.[1-9][0-9]*)?', os.environ['GITHUB_REF_NAME']):
+                  raise SystemExit('Tag must match product.json version or a numbered alpha/beta/rc channel')
           PY
       - name: Build local web assets
         run: |

@@ -2,7 +2,7 @@
 
 ## Distribution status
 
-The latest stable release is0.1.1;0.1.2 previews retain separate package/runtime scopes. Android preview APKs use development signing; native desktop trials are unsigned/not notarized. Future releases require Android, Windows, Linux and macOS application packages in the same release. Direct distribution is not store acceptance. See [platforms](../platforms.md) and [release policy](release-policy.md).
+The latest stable release is0.1.1;0.1.2 previews retain separate package/runtime scopes. Android preview APKs use development signing; native desktop trials are unsigned/not notarized. Future releases require Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS application packages in the same release. Direct distribution is not store acceptance. See [platforms](../platforms.md) and [release policy](release-policy.md).
 
 Checked against the linked official guidance on 2026-11-15. The repository is `inout-next`; the application's display name is **inout**. Display names, installation IDs and signing identities have separate roles.
 

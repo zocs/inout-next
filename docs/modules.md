@@ -12,6 +12,8 @@ Native preview branches share host-only selected-file Start commands, bounded ac
 
 Disabled modules have no mounted routes or available UI actions. Mounted availability stays fixed for a listener; checked live permission updates change admissions without replacing it.
 
+Native Windows dialog dependencies belong to application resources: Common Controls v6 must be activated by the embedded manifest before TaskDialogIndirect can load. This packaging requirement does not enable service modules or change their authorization.
+
 ## Features
 
 | Feature | Contract |
@@ -27,13 +29,19 @@ Disabled modules have no mounted routes or available UI actions. Mounted availab
 
 Tools text GET/PUT /api/v1/tools/text requires the module, shared session authority, valid origin and expected revision. Text is at most32KiB and clears at Stop. QR generation bounds each input to1KiB/eight rows. The tools listener exposes no file routes.
 
+The development egui client defaults its tools-page setting to enabled and remembers explicit disablement. CLI and Tauri retain their own defaults. Browser Tools navigation belongs below Shared folder in the shared rail, follows actual service ports and disappears when the module is disabled; the tools-only listener offers the advertised file-listener link without exposing file APIs locally.
+
 PDF preview loads at most32MiB in a local worker. HTML/SVG stay attachments; Office/archive/HEIC are unavailable. Image/media codecs depend on the browser.
 
 ## Client coverage
 
+The browser tools panel retains drafts during local sidebar switches and pauses text polling while hidden. Native settings persistence deduplicates identical failed attempts and supports explicit retry without persisting access keys.
+
 Tauri supplies tools enablement, selected-file mode, tray/mobile lifecycle and host activity. Selected-file mode is read-only and mounts no upload/manage routes. Both native preview branches add file selection, tools text, access records, Android directory/file selection, foreground notification ownership and persisted language/theme/folder/port preferences. Trial clients do not advertise missing tools, selected-file or background actions.
 
 Android external-path grants adapt the filesystem provider, not SAF URIs. iOS scoped documents and archives/editor/search remain future modules. No dynamic third-party plugin ABI is promised.
+
+The iOS release requirement does not imply an implemented egui adapter. Existing Tauri iOS support shares private storage in the foreground and stops outside the foreground. Native input/rendering, scoped selection and usable signed ARM64 device distribution remain separate work; simulator evidence does not fulfill the device-package gate.
 
 See [API](../contracts/api-v1.md), [architecture](architecture.md), [requirements](requirements.md) and [roadmap](../ROADMAP.md).
 

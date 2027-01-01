@@ -1,7 +1,5 @@
 # Architecture
 
-Native client implementation below refers to preview/egui-app and the retained preview/slint-app. Release guides identify source and validation scope.
-
 ## Components
 
 | Component | Responsibility |
@@ -38,11 +36,15 @@ SelectedFilesStore maps exact names to retained parent capabilities, rejects dup
 
 ## HTTP and browser boundary
 
+The browser retains its tools panel while switching local sidebar pages, preserving unsent drafts and QR input. Hidden tools pause text polling; leaving the authorized session unmounts the panel. Native preference writes suppress repeat attempts for the same failed snapshot and offer explicit retry.
+
 Vite exports index.html and _next resources; no Node request server runs. The Rust service hosts the static manager and API. Native controls load only at recognized native/development origins; HTTP clients do not obtain host privileges from injected IPC.
 
 Listings and operation/upload receipts are checked against requested destinations. Preview reads use download authorization. Focus restoration belongs to the initiating task and preserves intentional outside focus.
 
 Files prefer7100; opt-in tools prefer7200. Actual ServiceLinks drive URLs. Tools share the file authority, expose no file routes, bound text to32KiB and clear it at Stop.
+
+Egui's current development preferences default tools_enabled to true when absent and save explicit choices atomically with other settings. This client default does not change CLI/Tauri defaults or server authorization. The browser navigation uses advertised listener ports, preserves native browser navigation across origins and uses history state for same-origin page switches. Both pages retain the navigation rail.
 
 ## Platform adapters
 
@@ -54,7 +56,9 @@ Slint/egui native desktop widgets serve embedded pages to receiving browsers wit
 
 Display branding comes from product.json. Stable application/resource/upgrade values come from config/native-identity.json. macOS trial bundles preserve Inout Next.app and the existing identifier; keep trials separate from installed Tauri editions. No renderer change silently changes installation/signing identity.
 
-All future releases require Android, Windows, Linux and macOS applications in the same release. See [release policy](distribution/release-policy.md), [modules](modules.md), [API](../contracts/api-v1.md) and [platforms](platforms.md).
+Native Windows resource compilation embeds config/windows-native.manifest as RT_MANIFEST/1 alongside shared icon/version resources. Its Common Controls v6 dependency activates system TaskDialogIndirect and runs as the invoking user. Egui packaging inspects the PE architecture, GUI subsystem and manifest dependency before creating a Windows archive.
+
+All future releases require Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS device applications in the same release. An inspected universal macOS app can cover both desktop architectures. Existing iOS support is a transitional foreground/private-storage Tauri host, with no egui adapter or signed device distribution. See [release policy](distribution/release-policy.md), [modules](modules.md), [API](../contracts/api-v1.md) and [platforms](platforms.md).
 
 Native desktop status menus use event wakeups so Open/Stop works while the window is minimized. Closing to background is an explicit persisted preference; Quit remains available. Linux uses session D-Bus/StatusNotifier. The vendored muda0.20 macOS class-name patch isolates tray classes from Slint’s muda0.19 native menus; upstream licenses are retained.
 

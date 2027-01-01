@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- Keep browser tools drafts and QR input across sidebar page switches; pause hidden-page text polling.
+- Deduplicate failed native settings writes and offer explicit retry. Tighten Windows manifest validation and make startup-probe cleanup independent of diagnostic failures.
+- Reorganize README downloads and release history; standardize release titles and CI notes while preserving historical tags/assets. Use alpha/beta/rc for future versions and make full packaging CI manual.
+
+- Expand future release requirements to include macOS Intel, macOS Apple Silicon and iOS ARM64 device distribution; preserve historical package scope and distinguish simulator/unsigned builds from installable applications.
+- Require initial local verification, batched commits before push and selective use of limited CI; check local and host RAM/pressure/swap before iOS simulator use.
+
+- Embed Common Controls v6 in native Windows application manifests to fix preview.6's TaskDialogIndirect loader failure; reject egui Windows packages without that manifest.
+- Add a Windows startup/idle-close probe. On Windows 10 22H2, both rebuilt architectures pass the DLL loading stage; a basic display adapter still fails egui's OpenGL 2.0 requirement.
+
+- Place egui Copy/Open in browser/QR actions to the right of addresses with spacing and hover help.
+- Load the shared Tauri application icon for the egui desktop window while preserving package and signing identities.
+- Rename the egui switch to Enable tools page, default it on and persist explicit disablement.
+- Move browser Tools below Shared folder in the shared navigation rail, retain both entries on the tools page and support history and narrow layouts.
+
 ## 0.1.2 preview.6 — egui Apple-oriented interface
 
 - Replace the stacked layout with a desktop sidebar/toolbar, mobile Share/Activity/Settings tabs and grouped views.

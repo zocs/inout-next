@@ -2,11 +2,13 @@
 
 ## Release policy
 
-Every new release, including previews/framework trials, must contain Android, Windows, Linux and macOS application packages in the same release. Missing platforms block publication. Older-release links, CLI archives and build evidence are not substitutes. Historical partial trials keep their original status.
+Every new release, including previews/framework trials, must contain Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS application packages in the same release. Missing platforms block publication. Older-release links, CLI archives and build evidence are not substitutes. Historical partial trials keep their original status.
 
-Windows requires separate x86/x64 portable applications, Linux an AppImage, Android arm64-v8a, and macOS declared architectures. See [release checklist](distribution/release-policy.md).
+Windows requires separate x86/x64 portable applications, Linux an AppImage, Android arm64-v8a, macOS Intel/Apple Silicon packages or an inspected universal app, and iOS an ARM64 device application with usable signing/provisioning and installation instructions. See [release checklist](distribution/release-policy.md).
 
 ## Available editions
+
+[Release history](releases.md) lists the stable service and retained native previews. GitHub release pages separate application downloads, CLI archives and unsigned iOS developer artifacts; their CI note does not substitute for target-device verification.
 
 | Edition | Android | Windows | Linux | macOS |
 | --- | --- | --- | --- | --- |
@@ -42,13 +44,15 @@ Exact Windows runtime, restricted accounts, physical input/accessibility, instal
 
 ## Platform work remaining
 
+Published egui preview.6 x86/x64 binaries reproduce TaskDialogIndirect loader failure (0xC0000139) on Windows 10 22H2 build19045.6466. Development binaries with an embedded Common Controls v6 manifest clear that loader failure on both architectures. The same VM's Microsoft Basic Display Adapter then fails the OpenGL 2.0+ check, so GUI startup, transfers and normal close remain unverified there. The fix is not a new published platform set.
+
 1. Complete physical-device/storage/input/accessibility acceptance for both native Android clients. Both ARM64 APKs run in API 36 with ARM64 translation; this does not establish physical ARM64 or old Android acceptance.
 2. Validate macOS ARM64 and older macOS. Current Intel egui isolated-root Start/upload/download/range, background sharing, tray Open/Stop and confirmed Stop pass; this does not validate old preview.3 artifacts.
 3. Validate exact Windows portable packages, software/basic graphics, IME and restricted accounts.
 4. Validate FUSE/Wayland and representative physical Linux desktops; both native clients now have modern and Ubuntu 18.04 AppImages.
 5. Complete signing/upgrade/device gates before framework adoption.
 
-[iOS](distribution/apple-preview.md) is an additional foreground/unsigned build target, not part of the four-platform minimum. [CLI](../README.md) suits headless/script use and does not replace an application package.
+[iOS](distribution/apple-preview.md) is required for future publication. Tauri currently has foreground/private-storage simulator tests and unsigned ARM64 device compilation; no installable signed device distribution is established. Egui has no iOS adapter/package. Historical releases retain their original scope. [CLI](../README.md) suits headless/script use and does not replace an application package.
 
 The current egui Intel macOS development build validates isolated-root sharing, upload/download/range, background retention, native tray Open/Stop and confirmed cleanup. Older macOS, ARM64 execution and installation/signing remain separate.
 
@@ -57,3 +61,5 @@ Native Android directory/file selection now delegates to the private storage bro
 The native preview AppImages passed Start/upload/full download/suffix Range/collision checks in Xvfb/Mesa extraction containers. Legacy packages require GLIBC 2.27; modern packages require GLIBC 2.39. Both Intel native clients passed isolated-root transfers and native status controls. Windows execution, macOS ARM64/older systems, signing and physical devices remain open.
 
 Egui preview.6 applies Apple-oriented layout across desktop and Android. The final UI has geometry/input tests and emulator/Intel macOS/Linux extraction evidence. Android Back/reopen uses retained native state and repeated cycles pass; a prior black-window/ANR regression was corrected. Windows target execution, physical Android, macOS ARM64/old systems and signing acceptance remain open.
+
+Current development refinements have ten native geometry/input/preference tests, strict Intel macOS Clippy and a local desktop build. Targeted browser regression covers file operations, shared navigation, history and phone layouts. This evidence does not validate new Windows/Android/Linux/macOS ARM64 packages or installation/signing. Preview.6 remains the published download.
