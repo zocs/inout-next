@@ -19,7 +19,7 @@ The project combines an independent Rust service, a static React manager and nat
 
 The latest stable version is [0.1.1](https://github.com/zocs/inout-next/releases/tag/v0.1.1). Desktop applications include the service and need no extra CLI package. CLI archives have no desktop window; their executable is share-server.
 
-**Release policy:** every new release, including previews, must contain Android, Windows, Linux and macOS application packages in that release. A missing platform blocks publication. Historical partial framework trials do not satisfy this rule.
+**Release policy:** every new release, including previews, must contain Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS application packages in that release. A missing platform blocks publication. Historical partial framework trials do not satisfy this rule.
 
 **Windows egui preview.6:** the published x86/x64 packages fail to load TaskDialogIndirect on Windows 10 22H2 because their Common Controls v6 manifest is missing. The development fix has been rebuilt and checked in a Windows VM; it is not yet released. Working OpenGL 2.0+ remains required.
 
@@ -82,6 +82,8 @@ Check out preview/slint-app for Slint or preview/egui-app for egui. Use a separa
 Use sequential, resource-limited Docker builds where supported. macOS SDK builds use Mac/Xcode when no Docker cross-toolchain is available. Keep at most two project build-cache versions.
 
 ## Development
+
+Initial validation runs locally. Accumulate coherent batches of commits before pushing; reserve limited GitHub Actions for target gaps. Before iOS simulator use, check memory pressure, RAM, swap and existing workloads on both local Mac and build host, then serialize work or defer. iOS device signing/distribution and the egui adapter remain unavailable; simulator/unsigned archives do not satisfy the new release gate.
 
     cargo test --workspace --locked
     python3 -m unittest discover -s tests

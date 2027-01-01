@@ -2,9 +2,9 @@
 
 ## Release policy
 
-Every new release, including previews/framework trials, must contain Android, Windows, Linux and macOS application packages in the same release. Missing platforms block publication. Older-release links, CLI archives and build evidence are not substitutes. Historical partial trials keep their original status.
+Every new release, including previews/framework trials, must contain Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS application packages in the same release. Missing platforms block publication. Older-release links, CLI archives and build evidence are not substitutes. Historical partial trials keep their original status.
 
-Windows requires separate x86/x64 portable applications, Linux an AppImage, Android arm64-v8a, and macOS declared architectures. See [release checklist](distribution/release-policy.md).
+Windows requires separate x86/x64 portable applications, Linux an AppImage, Android arm64-v8a, macOS Intel/Apple Silicon packages or an inspected universal app, and iOS an ARM64 device application with usable signing/provisioning and installation instructions. See [release checklist](distribution/release-policy.md).
 
 ## Available editions
 
@@ -50,7 +50,7 @@ Published egui preview.6 x86/x64 binaries reproduce TaskDialogIndirect loader fa
 4. Validate FUSE/Wayland and representative physical Linux desktops; both native clients now have modern and Ubuntu 18.04 AppImages.
 5. Complete signing/upgrade/device gates before framework adoption.
 
-[iOS](distribution/apple-preview.md) is an additional foreground/unsigned build target, not part of the four-platform minimum. [CLI](../README.md) suits headless/script use and does not replace an application package.
+[iOS](distribution/apple-preview.md) is required for future publication. Tauri currently has foreground/private-storage simulator tests and unsigned ARM64 device compilation; no installable signed device distribution is established. Egui has no iOS adapter/package. Historical releases retain their original scope. [CLI](../README.md) suits headless/script use and does not replace an application package.
 
 The current egui Intel macOS development build validates isolated-root sharing, upload/download/range, background retention, native tray Open/Stop and confirmed cleanup. Older macOS, ARM64 execution and installation/signing remain separate.
 

@@ -19,7 +19,7 @@ inout 是局域网文件分享工具。在一台设备选择目录并开启服�
 
 最新稳定版为 [0.1.1](https://github.com/zocs/inout-next/releases/tag/v0.1.1)。桌面应用已内置服务，无需另下 CLI。CLI 没有应用窗口，内部程序名为 share-server，适合服务器和脚本。
 
-**每次新发布，包括预览版，必须在同一发布中提供 Android、Windows、Linux、macOS 应用包；缺少任一平台不得发布。** 历史桌面框架试验保留原记录，不符合这项新规则。
+**每次新发布，包括预览版，必须在同一发布中提供 Android、Windows、Linux、macOS Intel、macOS Apple Silicon 和 iOS 真机应用包；缺少任一平台不得发布。** 历史桌面框架试验保留原记录，不符合这项新规则。
 
 **Windows egui preview.6 已知问题：**已发布的 x86/x64 包缺少 Common Controls v6 应用清单，在 Windows 10 22H2 上启动时报 TaskDialogIndirect 入口点错误。开发分支已修复并在 Windows 虚拟机中确认通过 DLL 加载阶段，修复尚未发布；界面仍要求可用的 OpenGL 2.0+。
 
@@ -82,6 +82,8 @@ Slint 使用 preview/slint-app 分支，egui 使用 preview/egui-app 分支；�
 构建优先在受限资源的 Docker 容器中顺序执行；缺少交叉工具链时，macOS SDK 构建使用 Mac/Xcode。项目编译缓存最多保留两个版本。
 
 ## 开发
+
+先在本地完成初步验证，积累一批完整改动后再 push，有限使用 GitHub Actions 补齐目标平台验证。启动 iOS 模拟器前检查本机及宿主机的 RAM、内存压力、交换空间和现有负载，串行执行或暂缓。iOS 真机签名分发及 egui 适配尚未完成；模拟器包和未签名归档不能满足新增发布要求。
 
     cargo test --workspace --locked
     python3 -m unittest discover -s tests

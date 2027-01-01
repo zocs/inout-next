@@ -2,18 +2,22 @@
 
 ## Minimum package set
 
-Every new release, including previews and framework trials, must contain applications for **Android, Windows, Linux and macOS** in that release. Missing any platform blocks publication. Older-release links, CLI packages and build-only evidence do not replace applications.
+Every new release, including previews and framework trials, must contain applications for **Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS** in that release. Missing any platform blocks publication. Older-release links, CLI packages and build-only evidence do not replace applications.
 
 | Platform | Minimum artifact |
 | --- | --- |
 | Android | arm64-v8a APK with signing status |
 | Windows | Separate x86/x64 portable applications |
 | Linux | AppImage with explicit glibc/runtime requirements |
-| macOS | Application package with declared architecture/signing status |
+| macOS Intel | x86_64 application package with signing/notarization status |
+| macOS Apple Silicon | ARM64 application package with signing/notarization status |
+| iOS | ARM64 device application with usable signing/provisioning and installation instructions |
 
-Historical partial releases remain available with their original scope and must not be presented as meeting the rule. A new renderer also needs usable platform adapters before adoption. Slint preview.4 and egui preview.5 provide separate complete platform sets; their target/device/signing limits remain explicit.
+Historical releases remain available with their original scope. Slint preview.4 and egui preview.5/preview.6 provide their historical four-platform sets; none establishes the new iOS device-package requirement. A new renderer also needs usable platform adapters before adoption.
 
 ## Publication workflow
+
+Validate initially locally and accumulate a coherent batch of commits before pushing. Reserve limited GitHub Actions minutes for remaining target gaps; avoid per-commit pushes, duplicate full-platform runs and blind retries. Before iOS simulator use, inspect RAM, memory pressure, swap and existing workloads on both local Mac and build host. Recheck immediately before launch, serialize simulator/build work and defer when headroom is insufficient or pressure is worsening.
 
 1. Freeze the source/version, resource export and stable native identity.
 2. Build the full platform set sequentially, using resource-limited Docker where supported. Use Mac/Xcode for SDK builds when no Docker cross-toolchain exists; do not start a VM for routine builds.
@@ -35,3 +39,5 @@ Use: purpose/status; changes; package table; launch steps; verified scope; known
 ## Documentation boundaries
 
 README contains product purpose, downloads, quick start, features, compatibility, development and license. Requirements define behavior/acceptance, architecture defines boundaries, platforms define support, roadmap contains future work and changelog records versions. Keep handoff, screenshots, raw logs and review plans ignored/local.
+
+A universal macOS application may cover both desktop architectures after inspection. Simulator packages and unsigned iOS app ZIPs do not replace usable device distribution. Current egui has no iOS adapter or installable device package, so new publication is blocked until the expanded set is available. Historical releases retain their original scope.

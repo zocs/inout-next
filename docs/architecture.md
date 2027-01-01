@@ -56,7 +56,7 @@ Display branding comes from product.json. Stable application/resource/upgrade va
 
 Native Windows resource compilation embeds config/windows-native.manifest as RT_MANIFEST/1 alongside shared icon/version resources. Its Common Controls v6 dependency activates system TaskDialogIndirect and runs as the invoking user. Egui packaging inspects the PE architecture, GUI subsystem and manifest dependency before creating a Windows archive.
 
-All future releases require Android, Windows, Linux and macOS applications in the same release. See [release policy](distribution/release-policy.md), [modules](modules.md), [API](../contracts/api-v1.md) and [platforms](platforms.md).
+All future releases require Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS device applications in the same release. An inspected universal macOS app can cover both desktop architectures. Existing iOS support is a transitional foreground/private-storage Tauri host, with no egui adapter or signed device distribution. See [release policy](distribution/release-policy.md), [modules](modules.md), [API](../contracts/api-v1.md) and [platforms](platforms.md).
 
 Native desktop status menus use event wakeups so Open/Stop works while the window is minimized. Closing to background is an explicit persisted preference; Quit remains available. Linux uses session D-Bus/StatusNotifier. The vendored muda0.20 macOS class-name patch isolates tray classes from Slint’s muda0.19 native menus; upstream licenses are retained.
 

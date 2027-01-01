@@ -4,7 +4,7 @@
 
 Use [Fluent2](https://fluent2.microsoft.design/layout) for desktop hierarchy and [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/layout) for mobile/web interaction. Desktop uses compact top navigation; mobile uses bottom navigation. Borrow useful patterns without replacing platform conventions indiscriminately.
 
-The minimum release platforms are Android, Windows, Linux and macOS. A toolkit theme alone does not provide mature application behavior or accessibility.
+The minimum release platforms are Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS. A toolkit theme alone does not provide mature application behavior or accessibility.
 
 ## Information hierarchy
 

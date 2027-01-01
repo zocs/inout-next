@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Expand future release requirements to include macOS Intel, macOS Apple Silicon and iOS ARM64 device distribution; preserve historical package scope and distinguish simulator/unsigned builds from installable applications.
+- Require initial local verification, batched commits before push and selective use of limited CI; check local and host RAM/pressure/swap before iOS simulator use.
+
 - Embed Common Controls v6 in native Windows application manifests to fix preview.6's TaskDialogIndirect loader failure; reject egui Windows packages without that manifest.
 - Add a Windows startup/idle-close probe. On Windows 10 22H2, both rebuilt architectures pass the DLL loading stage; a basic display adapter still fails egui's OpenGL 2.0 requirement.
 
