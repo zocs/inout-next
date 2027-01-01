@@ -14,6 +14,9 @@ jobs:
       CARGO_BUILD_JOBS: "2"
       CARGO_TARGET_DIR: ${{ github.workspace }}/target
       RUSTFLAGS: "-C target-feature=+crt-static"
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+      CARGO_PROFILE_TEST_DEBUG: "0"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec
@@ -23,21 +26,39 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.14"
+      - name: Restore Rust dependencies and compilation cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target/debug
+          key: egui-windows-x64-rust1.99.1-dev0-v0.1.2-${{ hashFiles('apps/native-egui/Cargo.lock') }}
+      - name: Check native formatting
+        shell: bash
+        run: cargo fmt --manifest-path apps/native-egui/Cargo.toml --check
       - name: Build browser resources
         shell: bash
         run: |
           npm ci --prefix apps/web
           npm run typecheck --prefix apps/web
           npm run build --prefix apps/web
-      - name: Check native application
+      - name: Test native application
         shell: bash
         run: |
-          cargo fmt --manifest-path apps/native-egui/Cargo.toml --check
           cargo test --manifest-path apps/native-egui/Cargo.toml --locked
+      - name: Check native warnings
+        shell: bash
+        run: |
           cargo clippy --manifest-path apps/native-egui/Cargo.toml --all-targets --locked -- -D warnings
+      - name: Build and inspect native candidate
+        shell: bash
+        run: |
           cargo build --manifest-path apps/native-egui/Cargo.toml --locked
           python scripts/inspect_native_windows.py --binary target/debug/share-native-egui.exe --target windows-x64
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
