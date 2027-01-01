@@ -4,6 +4,20 @@ use std::{
     path::Path,
 };
 
+pub fn system_reduce_motion() -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("defaults")
+            .args(["read", "com.apple.universalaccess", "reduceMotion"])
+            .output()
+            .is_ok_and(|output| output.status.success() && output.stdout.starts_with(b"1"))
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        false
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CloseAction {
     #[default]

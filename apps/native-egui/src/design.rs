@@ -81,7 +81,8 @@ impl Palette {
     }
 }
 
-pub fn configure(ctx: &egui::Context, dark: bool, mobile: bool) {
+pub fn configure(ctx: &egui::Context, dark: bool, mobile: bool, reduce_motion: bool) {
+    ctx.data_mut(|data| data.insert_temp(egui::Id::unique("reduce-motion"), reduce_motion));
     ctx.set_theme(if dark {
         egui::Theme::Dark
     } else {
@@ -149,6 +150,7 @@ pub fn configure(ctx: &egui::Context, dark: bool, mobile: bool) {
             style.spacing.button_padding = egui::vec2(12., 6.);
             style.spacing.interact_size.y = if mobile { 44. } else { 32. };
             style.spacing.combo_height = 240.;
+            style.animation_time = if reduce_motion { 0. } else { 0.16 };
         },
     );
 }
@@ -435,36 +437,50 @@ pub fn switch(ui: &mut egui::Ui, value: &mut bool, label: &str, p: Palette) -> e
     response.widget_info(|| {
         egui::WidgetInfo::selected(egui::Role::CheckBox, ui.is_enabled(), *value, label)
     });
-    let track = egui::Rect::from_center_size(rect.center(), egui::vec2(40., 24.));
-    let fill = if *value {
-        Color32::from_rgb(36, 151, 77)
-    } else {
-        if p.background == Palette::new(false).background {
-            Color32::from_rgb(174, 174, 178)
-        } else {
-            Color32::from_rgb(99, 99, 102)
-        }
-    };
+    let track = egui::Rect::from_center_size(rect.center(), egui::vec2(40., 20.));
+    let reduced = ui
+        .ctx()
+        .data(|data| data.get_temp::<bool>(egui::Id::unique("reduce-motion")))
+        .unwrap_or(false);
+    let position = ui.ctx().animate_bool_with_time_and_easing(
+        response.id,
+        *value,
+        if reduced { 0. } else { 0.16 },
+        egui::emath::easing::cubic_out,
+    );
+    let fill = if *value { p.accent } else { p.surface };
     ui.painter().rect_filled(
         track,
-        12.,
+        10.,
         if ui.is_enabled() {
             fill
         } else {
             fill.gamma_multiply(0.35)
         },
     );
+    if !*value {
+        ui.painter().rect_stroke(
+            track,
+            10.,
+            Stroke::new(1., p.secondary),
+            egui::StrokeKind::Inside,
+        );
+    }
     ui.painter().circle_filled(
         egui::pos2(
-            if *value {
-                track.right() - 12.
-            } else {
-                track.left() + 12.
-            },
+            track.left() + 10. + (track.width() - 20.) * position,
             track.center().y,
         ),
-        10.,
-        Color32::WHITE,
+        6.,
+        if *value {
+            if p.background == Palette::new(false).background {
+                Color32::WHITE
+            } else {
+                p.background
+            }
+        } else {
+            p.secondary
+        },
     );
     if response.has_focus() {
         ui.painter().rect_stroke(

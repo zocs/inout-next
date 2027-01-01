@@ -18,7 +18,7 @@ Ship the Windows Common Controls v6 manifest fix in the next complete platform r
 
 Native functionality must meet the FileInfra baseline: notification/tray status and controls, tools workspace, first-launch Downloads, system shortcuts, checked directory grants, and access/transfer records. Tauri remains the layout/feature reference while egui with Apple Human Interface Guidelines is the current UI focus; Slint interface work is paused after preview.4.
 
-1. **Native platform acceptance:** physical Android storage/input/accessibility/power checks, exact Windows runtime, Linux FUSE/Wayland and macOS ARM64/older-system execution. Existing previews cover their historical four-platform scope; egui iOS adaptation and signed device distribution remain release blockers.
+1. **Native platform acceptance:** physical Android storage/input/accessibility/power checks, exact Windows runtime, Linux FUSE/Wayland and macOS ARM64/older-system execution. Existing previews cover their historical four-platform scope; egui iOS adaptation and unsigned IPA distribution with self-signing instructions remain release blockers.
 2. **Consistent application workflow:** directory/file selection, Home/Settings, per-address QR, permissions, tools, tray/notification controls and bounded records across supported clients.
 3. **Compatibility:** restricted Windows offline use, basic graphics, old-glibc Linux packages, Android minimum/current OS and signing continuity.
 4. **Transfer reliability:** real two-device70+GiB endurance, interruption recovery and durable resume/history contracts.
@@ -37,3 +37,5 @@ SAF/scoped/alternate providers; network events/hotspots; durable native history 
 Use alpha/beta/rc for future version channels, preserve historical tags and package scope, and keep stable downloads prominent. Full packaging CI is manual after local verification and batched commits; release notes identify actual verification rather than imply a green all-platform CI run.
 
 Keep exact source/export/resources matched, stable identity/signatures preserved and build-cache retention bounded. Complete [release policy](docs/distribution/release-policy.md), [platform gates](docs/platforms.md), [signing](docs/distribution/signing.md) and [store readiness](docs/distribution/store-readiness.md). Store delivery is separate from direct download packages.
+
+Validate the refined desktop action/QR transition and directory shortcuts with physical keyboard, screen reader and graphics drivers. Keep reduced-motion behavior and mobile fixed actions in the platform acceptance scope.

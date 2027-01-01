@@ -290,7 +290,7 @@ export default function NativeHost({ onReady }: { onReady?: () => void }) {
         {background !== null && <fieldset className="preferences-group"><legend>{t("Background mode")}</legend><label className="checkbox-field"><input type="checkbox" checked={background} disabled={busy} onChange={event => { const enabled = event.target.checked; const previous = background; setBackground(enabled); void act(async () => { try { await invoke("set_background_mode", { enabled }); } catch (error) { if (mounted.current) setBackground(previous); throw error; } }); }} />{t("Keep sharing when the window closes")}</label></fieldset>}
         {capabilities.foregroundOnly && <p>{t("Keep this app open while sharing.")}</p>}
         {capabilities.backgroundSharing && <p>{t("Android uses a sharing notification while the service runs.")}</p>}
-        <section className="host-about"><h3>{t("About")}</h3><p>{t("Perhaps a friendlier file transfer tool that puts you in control.")}</p><span>{product.name} {product.version}</span></section>
+        <section className="host-about"><h3>{t("About")}</h3><p>© 2027 Zachary Jiang</p><p>{t("Perhaps a friendlier file transfer tool that puts you in control.")}</p><p><a href="https://github.com/zocs" target="_blank" rel="noopener noreferrer">@zocs</a></p><span>{product.name} {product.version}</span></section>
         <button type="button" className="button button-secondary" onClick={() => setPage("home")}>{t("Close")}</button>
       </section>
       {status?.running && settings?.tools && <section hidden={page !== "tools"}><ToolsPanel load={loadText} publish={publishText} /><button type="button" className="button button-secondary" onClick={() => setPage("home")}>{t("Home")}</button></section>}

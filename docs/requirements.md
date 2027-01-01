@@ -14,7 +14,7 @@ Every new release, including previews and framework trials, must contain Android
 | Windows | Separate x86/x64 portable application packages |
 | Linux | AppImage, with glibc/runtime requirements stated |
 | macOS | Intel and Apple Silicon packages, or an inspected universal app; signing/notarization status stated |
-| iOS | ARM64 device application with usable signing/provisioning and installation instructions |
+| iOS | ARM64 device application with an unsigned IPA with self-signing installation instructions |
 
 Keep modern Linux and old-glibc compatibility packages distinct for both native previews. Preserve stable native identities and signing channels. Build exact source/resources, prefer queued Docker builds, and retain at most two project cache versions. Historical partial trials retain their original scope.
 
@@ -56,4 +56,6 @@ Compilation, package inspection, actual execution, installation/upgrades, signin
 
 Android must recheck selected-storage grants and own sharing lifecycle. Back/gesture keeps the native event loop alive while moving the task to background; returning must remain responsive. Native key/text dialogs are an acceptable input adapter when toolkit IME composition fails; cancellation must preserve drafts and empty confirmation must remain distinct from cancellation. A toolkit Android target does not provide those adapters. Mobile scroll content must fill the space between the header and bottom navigation; verify actual action geometry across phone sizes. macOS requires explicit architecture and runtime checks; unsigned compilation is not notarized delivery. See [platforms](platforms.md) and [framework evaluation](native-gui.md).
 
-A universal macOS application may cover both desktop architectures after inspection. Simulator packages and unsigned iOS app ZIPs do not replace usable device distribution. Current egui has no iOS adapter or installable device package, so new publication is blocked until the expanded set is available. Historical releases retain their original scope.
+A universal macOS application may cover both desktop architectures after inspection. Simulator packages do not replace an ARM64 device IPA. An unsigned IPA is accepted with explicit self-signing instructions. Current egui has no iOS adapter or installable device package, so new publication is blocked until the expanded set is available. Historical releases retain their original scope.
+
+Desktop sharing actions stay adjacent to source selection and permissions. Wide layouts reserve the right column for QR/actions, compact desktop stacks them near selection, and mobile keeps fixed bottom actions. Predefined paths use explicit labels, icons and selected states. State-driven transitions honor Reduce motion without delaying service ownership changes.

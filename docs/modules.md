@@ -48,3 +48,5 @@ See [API](../contracts/api-v1.md), [architecture](architecture.md), [requirement
 Native picker enumeration is a private host/storage contract, with100 rows per page and a100000-entry scan ceiling. It does not expose an ambient HTTP browse route. Android dialogs display provider metadata; host admission revalidates selected paths. Native Quick Settings tiles stop active sharing or open explicit setup when inactive.
 
 Egui Activity presents private transfer/access observations outside Share. Browser/clipboard/QR icons perform the same enabled-module actions; tools navigation exists only during an enabled tools session. Desktop closing preferences offer Ask, Background or Exit; actual lifecycle changes still pass through the retained host.
+
+Egui quick-folder controls only update the selection draft; actual Start still validates through host/storage admission. QR expansion and action placement do not enable disabled modules or bypass permissions.

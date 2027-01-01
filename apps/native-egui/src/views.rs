@@ -53,7 +53,7 @@ impl App {
                 Some(if self.dark { "dark" } else { "light" }),
             );
         }
-        design::configure(&ctx, self.dark, mobile);
+        design::configure(&ctx, self.dark, mobile, self.reduce_motion);
         *ui.style_mut() = (*ctx.style_of(if self.dark {
             egui::Theme::Dark
         } else {
@@ -142,7 +142,7 @@ impl App {
                         }
                     });
             }
-            if self.page == Page::Share {
+            if self.page == Page::Share && mobile {
                 egui::Panel::bottom("sharing-actions")
                     .frame(
                         egui::Frame::new()
@@ -220,11 +220,30 @@ impl App {
                         }),
                 )
                 .show(ui, |ui| {
+                    if self.visible_page != self.page {
+                        self.visible_page = self.page;
+                        self.page_changed_at = std::time::Instant::now();
+                    }
+                    let progress = if self.reduce_motion {
+                        1.
+                    } else {
+                        (self.page_changed_at.elapsed().as_secs_f32() / 0.18).min(1.)
+                    };
+                    if progress < 1. {
+                        ui.ctx().request_repaint();
+                    }
+                    ui.multiply_opacity(0.65 + progress * 0.35);
                     egui::ScrollArea::vertical()
                         .id_salt(self.page.title())
                         .auto_shrink([false, false])
                         .show(ui, |ui| {
-                            let width = ui.available_width().min(620.);
+                            let width =
+                                ui.available_width()
+                                    .min(if !mobile && self.page == Page::Share {
+                                        900.
+                                    } else {
+                                        620.
+                                    });
                             let inset = (ui.available_width() - width) * 0.5;
                             ui.horizontal_top(|ui| {
                                 ui.add_space(inset);
@@ -234,7 +253,7 @@ impl App {
                                     |ui| {
                                         ui.set_width(width);
                                         match self.page {
-                                            Page::Share => self.share_view(ui, p),
+                                            Page::Share => self.share_view(ui, p, mobile),
                                             Page::Activity => self.activity_view(ui, p),
                                             Page::Settings => self.settings_view(ui, p),
                                             Page::Tools => self.tools_view(ui, p, mobile),
@@ -286,12 +305,66 @@ impl App {
         self.notice = Some((tr("Copied").into(), std::time::Instant::now()));
     }
 
-    fn share_view(&mut self, ui: &mut egui::Ui, p: Palette) {
+    fn share_view(&mut self, ui: &mut egui::Ui, p: Palette, mobile: bool) {
+        if mobile {
+            self.share_details(ui, p, true);
+        } else if ui.available_width() >= 640. {
+            let right = (ui.available_width() / 3.).max(300.);
+            let left = ui.available_width() - right - 20.;
+            ui.horizontal_top(|ui| {
+                ui.allocate_ui_with_layout(
+                    egui::vec2(left, 0.),
+                    egui::Layout::top_down(egui::Align::Min),
+                    |ui| {
+                        ui.set_width(left);
+                        self.share_details(ui, p, false);
+                    },
+                );
+                ui.add_space(12.);
+                ui.allocate_ui_with_layout(
+                    egui::vec2(right, 0.),
+                    egui::Layout::top_down(egui::Align::Min),
+                    |ui| {
+                        ui.set_width(right);
+                        self.desktop_share_action(ui, p);
+                    },
+                );
+            });
+        } else {
+            self.desktop_share_action(ui, p);
+            ui.add_space(12.);
+            self.share_details(ui, p, false);
+        }
+    }
+
+    fn desktop_share_action(&mut self, ui: &mut egui::Ui, p: Palette) {
+        let duration = if self.reduce_motion { 0. } else { 0.28 };
+        let running = self.running();
+        let progress = ui.ctx().animate_bool_with_time_and_easing(
+            egui::Id::unique("share-qr-reveal"),
+            running,
+            duration,
+            egui::emath::easing::cubic_out,
+        );
+        if running {
+            self.connection_view_animated(ui, p, progress);
+            ui.add_space(12.);
+        } else {
+            design::section(ui, tr("Share"), p);
+        }
+        design::group(ui, p, |ui| {
+            self.sharing_actions(ui, p, true);
+        });
+    }
+
+    fn share_details(&mut self, ui: &mut egui::Ui, p: Palette, show_connection: bool) {
         let running = self.running();
         let busy = self.busy();
         if running {
-            self.connection_view(ui, p);
-            ui.add_space(12.);
+            if show_connection {
+                self.connection_view(ui, p);
+                ui.add_space(12.);
+            }
             design::group(ui, p, |ui| {
                 self.source_summary(ui, p);
             });
@@ -353,6 +426,8 @@ impl App {
                     });
                     ui.add_space(6.);
                     design::separator(ui, p);
+                    ui.add_space(6.);
+                    ui.label(RichText::new(tr("Quick folders")).strong());
                     ui.horizontal_wrapped(|ui| {
                         for (kind, path) in &self.common_folders {
                             let label = match kind.as_str() {
@@ -363,11 +438,27 @@ impl App {
                                 "Desktop" => tr("Desktop"),
                                 _ => kind.as_str(),
                             };
-                            if ui
-                                .add(
-                                    egui::Button::new(RichText::new(label).color(p.accent))
-                                        .frame(false),
-                                )
+                            let selected = self.selected_files.is_empty()
+                                && self.folder == path.to_string_lossy();
+                            if egui::Frame::new()
+                                .fill(if selected { p.sidebar } else { p.surface })
+                                .stroke(egui::Stroke::new(
+                                    1.,
+                                    if selected { p.accent } else { p.separator },
+                                ))
+                                .corner_radius(8)
+                                .show(ui, |ui| {
+                                    ui.horizontal(|ui| {
+                                        design::icon(ui, Icon::Folder, p.accent, 18.);
+                                        ui.add(
+                                            egui::Button::new(RichText::new(label).color(p.accent))
+                                                .frame(false),
+                                        )
+                                        .on_hover_text(path.to_string_lossy())
+                                    })
+                                    .inner
+                                })
+                                .inner
                                 .clicked()
                             {
                                 self.folder = path.to_string_lossy().into_owned();
@@ -624,6 +715,9 @@ impl App {
     }
 
     fn connection_view(&mut self, ui: &mut egui::Ui, p: Palette) {
+        self.connection_view_animated(ui, p, 1.);
+    }
+    fn connection_view_animated(&mut self, ui: &mut egui::Ui, p: Palette, progress: f32) {
         let endpoints = self
             .state
             .as_ref()
@@ -642,8 +736,10 @@ impl App {
             }
             let width = ui.available_width();
             ui.horizontal(|ui| {
-                ui.add_space(((width - 184.) / 2.).max(0.));
-                draw_qr(ui, &primary, 184.);
+                let maximum = width.min(214.);
+                let qr_size = (80. + (maximum - 80.) * progress).min(maximum);
+                ui.add_space(((width - qr_size) / 2.).max(0.));
+                draw_qr(ui, &primary, qr_size);
             });
             ui.add_space(10.);
             ui.horizontal(|ui| {
@@ -727,6 +823,8 @@ impl App {
     fn settings_view(&mut self, ui: &mut egui::Ui, p: Palette) {
         design::section(ui, tr("Appearance"), p);
         design::group(ui, p, |ui| {
+            toggle_row(ui, tr("Reduce motion"), &mut self.reduce_motion, p);
+            design::separator(ui, p);
             ui.horizontal_wrapped(|ui| {
                 for (index, label) in ["System", "Light", "Dark"].iter().enumerate() {
                     ui.selectable_value(&mut self.appearance, index as i32, tr(label));
@@ -802,15 +900,20 @@ impl App {
         });
         design::section(ui, tr("About"), p);
         design::group(ui, p, |ui| {
-            ui.label(RichText::new(self.product["name"].as_str().unwrap_or("inout")).strong());
+            ui.label(RichText::new("© 2027 Zachary Jiang").strong());
             ui.label(
                 RichText::new(tr("A friendlier file transfer tool you control."))
                     .color(p.secondary),
             );
+            ui.hyperlink_to("@zocs", "https://github.com/zocs");
             ui.label(
-                RichText::new(self.product["version"].as_str().unwrap_or(""))
-                    .small()
-                    .color(p.secondary),
+                RichText::new(format!(
+                    "{} {}",
+                    self.product["name"].as_str().unwrap_or("inout"),
+                    self.product["version"].as_str().unwrap_or("")
+                ))
+                .small()
+                .color(p.secondary),
             );
         });
         self.save_preferences();

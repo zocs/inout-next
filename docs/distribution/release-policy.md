@@ -11,7 +11,7 @@ Every new release, including previews and framework trials, must contain applica
 | Linux | AppImage with explicit glibc/runtime requirements |
 | macOS Intel | x86_64 application package with signing/notarization status |
 | macOS Apple Silicon | ARM64 application package with signing/notarization status |
-| iOS | ARM64 device application with usable signing/provisioning and installation instructions |
+| iOS | ARM64 device application with an unsigned IPA with self-signing installation instructions |
 
 Historical releases remain available with their original scope. Slint preview.4 and egui preview.5/preview.6 provide their historical four-platform sets; none establishes the new iOS device-package requirement. A new renderer also needs usable platform adapters before adoption.
 
@@ -42,4 +42,4 @@ Use: purpose/status; changes; package table; launch steps; verified scope; known
 
 README contains product purpose, downloads, quick start, features, compatibility, development and license. Requirements define behavior/acceptance, architecture defines boundaries, platforms define support, roadmap contains future work and changelog records versions. Keep handoff, screenshots, raw logs and review plans ignored/local.
 
-A universal macOS application may cover both desktop architectures after inspection. Simulator packages and unsigned iOS app ZIPs do not replace usable device distribution. Current egui has no iOS adapter or installable device package, so new publication is blocked until the expanded set is available. Historical releases retain their original scope.
+A universal macOS application may cover both desktop architectures after inspection. Simulator packages do not replace an ARM64 device IPA. An unsigned IPA is accepted with explicit self-signing instructions. Current egui has no iOS adapter or installable device package, so new publication is blocked until the expanded set is available. Historical releases retain their original scope.

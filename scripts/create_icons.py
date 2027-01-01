@@ -63,6 +63,7 @@ def main():
     mono='<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#00000000" android:strokeColor="#ffffffff" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M6,2H15L20,7V21H4V2zM15,2V7H20M9,16V10M7,12L9,10L11,12M15,10V16M13,14L15,16L17,14"/></vector>'
     (resource/'drawable/ic_sharing.xml').write_text(mono)
     (directory/'icon.png').write_bytes(png(1024))
+    (directory/'icon-desktop.png').write_bytes(png(256, True))
     sizes=(16,24,32,48,64,128,256)
     images=[png(size,True) for size in sizes]
     offset=6+16*len(images); entries=[]

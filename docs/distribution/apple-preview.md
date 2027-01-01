@@ -7,7 +7,7 @@
 | [Tauri preview.1](0.1.2-preview.md) | Intel/Apple Silicon DMG | Unsigned ARM64 app ZIP; build evidence |
 | [egui preview.3](0.1.2-preview.3.md) | Intel/Apple Silicon application ZIP | Absent |
 
-macOS trial packages are not notarized. Future releases require both Intel and Apple Silicon macOS applications (or an inspected universal app) and an iOS ARM64 device application with usable signing/provisioning and installation instructions. Unsigned iOS archives and simulator apps do not meet that gate. Egui has no iOS adapter or device package; new publication is blocked until the expanded package set is ready. Historical releases retain their original scope.
+macOS trial packages are not notarized. Future releases require both Intel and Apple Silicon macOS applications (or an inspected universal app) and an iOS ARM64 device application with an unsigned IPA with self-signing installation instructions. Simulator apps do not meet the device-package gate. An unsigned ARM64 IPA is accepted with self-signing instructions. Egui has no iOS adapter or device package; new publication is blocked until the expanded package set is ready. Historical releases retain their original scope.
 
 ## macOS usage
 
@@ -21,10 +21,14 @@ The Tauri iOS host shares private storage in the foreground. Leaving the foregro
 
 ## Validation and distribution
 
-Complete initial validation locally and accumulate a coherent batch of commits before pushing. Limited CI should address specific target gaps; simulator tests do not produce signed device distribution. Before launching an iOS simulator, inspect available RAM, memory pressure, swap and existing VM/build workloads on both local Mac and build host. Recheck immediately before launch, keep one simulator/build workload active and defer when headroom is insufficient or pressure is rising. Do not stop unrelated workloads without authorization.
+Complete initial validation locally and accumulate a coherent batch of commits before pushing. Limited CI should address specific target gaps; simulator tests do not produce unsigned IPA distribution with self-signing instructions. Before launching an iOS simulator, inspect available RAM, memory pressure, swap and existing VM/build workloads on both local Mac and build host. Recheck immediately before launch, keep one simulator/build workload active and defer when headroom is insufficient or pressure is rising. Do not stop unrelated workloads without authorization.
 
 Native builds use the existing Mac/Xcode SDK when no Docker cross-toolchain is available; no VM is required. Separate compilation, package/resource/architecture inspection, actual interaction, installation, signing/notarization and stores.
 
 Keep product display data separate from stable native identity. Preserve signing continuity rather than creating new keys during renderer evaluation. See [platforms](../platforms.md), [signing](signing.md) and [release policy](release-policy.md).
 
 Historical Apple preview results belong to their original release guides, not current platform acceptance.
+
+## Unsigned IPA installation
+
+An unsigned ARM64 IPA may be distributed for self-signing with Sideloadly or AltStore. It cannot be installed directly. Use your own Apple ID and a tool compatible with your device/iOS version; signing validity, renewal and account/device restrictions apply. Simulator testing does not establish physical-device installation or runtime acceptance. The iOS client remains the transitional foreground/private-storage host, separate from egui.

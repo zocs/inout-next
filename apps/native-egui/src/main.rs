@@ -73,6 +73,9 @@ struct App {
     preference_path: Option<PathBuf>,
     saved_preferences: Preferences,
     failed_preferences: Option<(Preferences, settings::CloseAction, bool)>,
+    reduce_motion: bool,
+    visible_page: Page,
+    page_changed_at: std::time::Instant,
 }
 
 impl App {
@@ -206,6 +209,9 @@ impl App {
             preference_path,
             saved_preferences: saved,
             failed_preferences: None,
+            reduce_motion: settings::system_reduce_motion(),
+            visible_page: Page::Share,
+            page_changed_at: std::time::Instant::now(),
         }
     }
 
@@ -388,6 +394,9 @@ fn draw_qr(ui: &mut egui::Ui, url: &str, width: f32) {
         return;
     };
     let (rect, _) = ui.allocate_exact_size(egui::vec2(width, width), egui::Sense::hover());
+    #[cfg(test)]
+    ui.ctx()
+        .data_mut(|data| data.insert_temp(egui::Id::unique("connection-qr"), rect));
     let step = width / (symbol.size() + 8) as f32;
     ui.painter().rect_filled(rect, 0.0, Color32::WHITE);
     for y in 0..symbol.size() {
@@ -506,7 +515,7 @@ impl eframe::App for App {
 #[cfg(not(target_os = "android"))]
 fn app_icon() -> egui::IconData {
     let mut decoder = png::Decoder::new(std::io::Cursor::new(include_bytes!(
-        "../../desktop/src-tauri/icons/icon.png"
+        "../../desktop/src-tauri/icons/icon-desktop.png"
     )));
     decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
     let mut reader = decoder.read_info().expect("shared Tauri application icon");

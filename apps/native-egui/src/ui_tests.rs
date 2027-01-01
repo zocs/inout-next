@@ -48,6 +48,9 @@ fn fixture() -> App {
         preference_path: None,
         saved_preferences: Preferences::default(),
         failed_preferences: None,
+        reduce_motion: true,
+        visible_page: Page::Share,
+        page_changed_at: std::time::Instant::now(),
     }
 }
 fn frame(
@@ -341,6 +344,7 @@ fn tools_page_defaults_on_and_an_explicit_disabled_choice_survives_restart() {
 #[test]
 fn runtime_icon_uses_the_shared_tauri_resource() {
     let icon = app_icon();
+    assert_eq!(icon.rgba[3], 0, "desktop icon corners must be transparent");
     assert_eq!(
         icon.rgba.len(),
         icon.width as usize * icon.height as usize * 4
@@ -352,6 +356,65 @@ fn runtime_icon_uses_the_shared_tauri_resource() {
         .0
         .iter()
         .any(|pixel| pixel[3] > 0));
+}
+
+#[test]
+fn desktop_start_sits_beside_selection_and_quick_folders_are_labelled_controls() {
+    let ctx = egui::Context::default();
+    let mut app = fixture();
+    app.common_folders
+        .push(("Pictures".into(), PathBuf::from("/Users/example/Pictures")));
+    let size = Vec2::new(1100., 800.);
+    frame(&mut app, &ctx, size, false, vec![]);
+    let output = frame(&mut app, &ctx, size, false, vec![]);
+    let selection = label(&output, "Selection");
+    let start = label(&output, "Start sharing");
+    assert!(start.left() > selection.right());
+    assert!(start.top() < selection.top() + 100.);
+    label(&output, "Quick folders");
+    click(
+        &mut app,
+        &ctx,
+        size,
+        false,
+        label(&output, "Pictures").center(),
+    );
+    assert_eq!(app.folder, "/Users/example/Pictures");
+    assert!(app.pending.is_none());
+}
+
+#[test]
+fn desktop_qr_expands_and_moves_stop_down_without_blocking_host_state() {
+    let ctx = egui::Context::default();
+    let mut app = fixture();
+    app.reduce_motion = false;
+    let size = Vec2::new(1100., 800.);
+    frame(&mut app, &ctx, size, false, vec![]);
+    frame(&mut app, &ctx, size, false, vec![]);
+    let state = app.state.as_mut().unwrap();
+    state.host.running = true;
+    state.host.root = Some(app.folder.clone());
+    state.endpoints = vec![share_host::ShareEndpoint {
+        url: "http://192.168.1.2:7100".into(),
+        interface: "wlan0".into(),
+        kind: share_host::LinkKind::Wifi,
+    }];
+    let first = frame(&mut app, &ctx, size, false, vec![]);
+    let first_qr = ctx
+        .data(|data| data.get_temp::<Rect>(egui::Id::unique("connection-qr")))
+        .unwrap();
+    let first_stop = label(&first, "Stop sharing");
+    for _ in 0..30 {
+        frame(&mut app, &ctx, size, false, vec![]);
+    }
+    let settled = frame(&mut app, &ctx, size, false, vec![]);
+    let final_qr = ctx
+        .data(|data| data.get_temp::<Rect>(egui::Id::unique("connection-qr")))
+        .unwrap();
+    assert!(final_qr.width() > first_qr.width());
+    assert!(label(&settled, "Stop sharing").top() > first_stop.top());
+    assert!(app.state.as_ref().unwrap().host.running);
+    assert!(app.pending.is_none());
 }
 
 #[test]

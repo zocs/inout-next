@@ -94,6 +94,8 @@ pub fn text(key: &'static str) -> &'static str {
         "Access key" => ("访问密钥", "存取金鑰"),
         "Optional" => ("可选", "選填"),
         "Enable tools page" => ("启用工具页", "啟用工具頁"),
+        "Quick folders" => ("预置目录", "預設資料夾"),
+        "Reduce motion" => ("减少动态效果", "減少動態效果"),
         "Retry saving settings" => ("重试保存设置", "重試儲存設定"),
         "Tools" => ("工具", "工具"),
         "Working…" => ("处理中…", "處理中…"),

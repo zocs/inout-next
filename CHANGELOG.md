@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Allow unsigned ARM64 iOS IPA distribution with self-signing instructions and explicit simulator validation scope. Add a bounded manual Windows egui CI check.
+
+- Place desktop sharing actions beside selection and permissions; expand the QR into that column on Start while retaining mobile fixed actions.
+- Label and outline quick-folder controls with icons and selected states. Add short page/QR transitions, Fluent-style blue outlined switches, Reduce motion and a rounded desktop runtime icon.
+
+- Put © 2027 Zachary Jiang first in Settings About, followed by the brief introduction, @zocs profile link and application version.
+
 - Keep browser tools drafts and QR input across sidebar page switches; pause hidden-page text polling.
 - Deduplicate failed native settings writes and offer explicit retry. Tighten Windows manifest validation and make startup-probe cleanup independent of diagnostic failures.
 - Reorganize README downloads and release history; standardize release titles and CI notes while preserving historical tags/assets. Use alpha/beta/rc for future versions and make full packaging CI manual.
