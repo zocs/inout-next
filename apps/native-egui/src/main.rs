@@ -72,6 +72,7 @@ struct App {
     common_folders: Vec<(String, PathBuf)>,
     preference_path: Option<PathBuf>,
     saved_preferences: Preferences,
+    failed_preferences: Option<(Preferences, settings::CloseAction, bool)>,
 }
 
 impl App {
@@ -204,6 +205,7 @@ impl App {
             common_folders,
             preference_path,
             saved_preferences: saved,
+            failed_preferences: None,
         }
     }
 
@@ -238,8 +240,13 @@ impl App {
             || self.saved_close_action != self.close_action
             || self.saved_tools != self.tools
         {
+            let attempt = (desired.clone(), self.close_action, self.tools);
+            if self.failed_preferences.as_ref() == Some(&attempt) {
+                return;
+            }
             if let Some(path) = &self.preference_path {
                 if settings::save(&desired, self.close_action, self.tools, path).is_err() {
+                    self.failed_preferences = Some(attempt);
                     self.error = Some("Settings could not be saved.".into());
                     return;
                 }
@@ -247,6 +254,10 @@ impl App {
             self.saved_preferences = desired;
             self.saved_close_action = self.close_action;
             self.saved_tools = self.tools;
+            self.failed_preferences = None;
+            if self.error.as_deref() == Some("Settings could not be saved.") {
+                self.error = None;
+            }
         }
     }
 

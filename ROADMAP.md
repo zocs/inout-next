@@ -34,4 +34,6 @@ SAF/scoped/alternate providers; network events/hotspots; durable native history 
 
 ## Distribution
 
+Use alpha/beta/rc for future version channels, preserve historical tags and package scope, and keep stable downloads prominent. Full packaging CI is manual after local verification and batched commits; release notes identify actual verification rather than imply a green all-platform CI run.
+
 Keep exact source/export/resources matched, stable identity/signatures preserved and build-cache retention bounded. Complete [release policy](docs/distribution/release-policy.md), [platform gates](docs/platforms.md), [signing](docs/distribution/signing.md) and [store readiness](docs/distribution/store-readiness.md). Store delivery is separate from direct download packages.

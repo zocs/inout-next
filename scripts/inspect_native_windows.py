@@ -80,9 +80,12 @@ def inspect_native_windows(binary, target):
         manifest = ET.fromstring(data[offset:offset + length])
     except ET.ParseError as error:
         raise ValueError('Invalid Windows application manifest XML') from error
+    if manifest.tag != '{urn:schemas-microsoft-com:asm.v1}assembly' or manifest.get('manifestVersion') != '1.0':
+        raise ValueError('Expected a version 1.0 Windows assembly manifest')
     identities = manifest.findall('{urn:schemas-microsoft-com:asm.v1}dependency/{urn:schemas-microsoft-com:asm.v1}dependentAssembly/{urn:schemas-microsoft-com:asm.v1}assemblyIdentity')
     architecture = 'x86' if target == 'windows-x86' else 'amd64'
     if not any(identity.get('name') == 'Microsoft.Windows.Common-Controls'
+               and identity.get('type') == 'win32'
                and identity.get('version') == '6.0.0.0'
                and identity.get('publicKeyToken') == '6595b64144ccf1df'
                and identity.get('processorArchitecture') in ('*', architecture)

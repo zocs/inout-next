@@ -8,6 +8,8 @@ The minimum release platforms are Android, Windows, Linux, macOS Intel, macOS Ap
 
 ## Information hierarchy
 
+Repository documentation opens with purpose, stable downloads and quick start. Release notes put changes and app downloads before developer artifacts, then installation, verification/limits and CI note. Retained previews have explicit status and platform scope.
+
 Home contains selection, access settings, Start/Stop and connection. Settings contains language, appearance, supported background behavior and a brief About sentence. Do not show marketing introductions, redundant storage explanations or an App storage block on Home.
 
 Idle sharing shows directory/files and detected shortcuts. Active sharing emphasizes the actual address/QR and Stop; secondary addresses fold. Each address can open its own QR without changing the preferred address. Optional tools appear only when enabled.

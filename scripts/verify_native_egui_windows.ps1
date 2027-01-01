@@ -17,16 +17,9 @@ foreach ($Path in @($Report, ($Report + '.stdout.log'), ($Report + '.stderr.log'
 $Working = Join-Path ([IO.Path]::GetTempPath()) ('inout-egui-check-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory $Working | Out-Null
 $OldPreferences = $env:INOUT_NATIVE_PREFERENCES
-$env:INOUT_NATIVE_PREFERENCES = Join-Path $Working 'preferences.conf'
 $Native = $null
 $Failure = $null
-$OS = Get-CimInstance Win32_OperatingSystem
-$Result = [ordered]@{
-    result='failed'; binarySha256=(Get-FileHash -LiteralPath $Binary).Hash.ToLowerInvariant();
-    os=$OS.Caption; version=$OS.Version; osArchitecture=$OS.OSArchitecture;
-    graphics=@(Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion);
-    scope='interactive Windows startup and normal idle close'; startedAt=[DateTime]::UtcNow.ToString('o')
-}
+$Result = [ordered]@{result='failed'; scope='interactive Windows startup and normal idle close'; startedAt=[DateTime]::UtcNow.ToString('o')}
 function Read-SharedLog([string]$Path) {
     if (-not (Test-Path -LiteralPath $Path)) { return '' }
     $Stream = New-Object IO.FileStream($Path,[IO.FileMode]::Open,[IO.FileAccess]::Read,([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
@@ -34,6 +27,13 @@ function Read-SharedLog([string]$Path) {
     try { return $Reader.ReadToEnd() } finally { $Reader.Dispose(); $Stream.Dispose() }
 }
 try {
+    $OS = Get-CimInstance Win32_OperatingSystem
+    $Result.os = $OS.Caption
+    $Result.version = $OS.Version
+    $Result.osArchitecture = $OS.OSArchitecture
+    $Result.binarySha256 = (Get-FileHash -LiteralPath $Binary).Hash.ToLowerInvariant()
+    $Result.graphics = @(Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion)
+    $env:INOUT_NATIVE_PREFERENCES = Join-Path $Working 'preferences.conf'
     $Native = Start-Process -FilePath $Binary -WorkingDirectory $Working -PassThru -RedirectStandardOutput ($Report + '.stdout.log') -RedirectStandardError ($Report + '.stderr.log')
     # Retain the handle so PowerShell 5 can report a fast loader failure's exit code.
     [void]$Native.Handle
@@ -62,12 +62,20 @@ try {
 } catch {
     $Failure = $_.Exception.Message
     $Result.failure = $Failure
-} finally {
-    $Result.stdout = [string](Read-SharedLog ($Report + '.stdout.log'))
-    $Result.stderr = [string](Read-SharedLog ($Report + '.stderr.log'))
+ } finally {
+    $Finalization = [ordered]@{}
+    try { $Result.stdout = [string](Read-SharedLog ($Report + '.stdout.log')) } catch { $Finalization.stdout=$_.Exception.Message }
+    try { $Result.stderr = [string](Read-SharedLog ($Report + '.stderr.log')) } catch { $Finalization.stderr=$_.Exception.Message }
+    try { $env:INOUT_NATIVE_PREFERENCES = $OldPreferences } catch { $Finalization.preferences=$_.Exception.Message }
+    if ($null -ne $Native) {
+        try { $Native.Dispose() } catch { $Finalization.process=$_.Exception.Message }
+    }
     $Result.completedAt = [DateTime]::UtcNow.ToString('o')
-    $env:INOUT_NATIVE_PREFERENCES = $OldPreferences
-    if ($null -ne $Native) { $Native.Dispose() }
+    if ($Finalization.Count -gt 0) {
+        $Result.result='failed'
+        $Result.finalizationFailures=$Finalization
+        if ($null -eq $Failure) { $Failure='Startup verification finalization failed' }
+    }
     $Json = $Result | ConvertTo-Json -Depth 6
     [IO.File]::WriteAllText($Report,$Json,(New-Object Text.UTF8Encoding($false)))
     Write-Output $Json

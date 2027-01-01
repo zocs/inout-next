@@ -36,6 +36,8 @@ SelectedFilesStore maps exact names to retained parent capabilities, rejects dup
 
 ## HTTP and browser boundary
 
+The browser retains its tools panel while switching local sidebar pages, preserving unsent drafts and QR input. Hidden tools pause text polling; leaving the authorized session unmounts the panel. Native preference writes suppress repeat attempts for the same failed snapshot and offer explicit retry.
+
 Vite exports index.html and _next resources; no Node request server runs. The Rust service hosts the static manager and API. Native controls load only at recognized native/development origins; HTTP clients do not obtain host privileges from injected IPC.
 
 Listings and operation/upload receipts are checked against requested destinations. Preview reads use download authorization. Focus restoration belongs to the initiating task and preserves intentional outside focus.

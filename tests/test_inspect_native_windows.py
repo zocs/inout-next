@@ -58,6 +58,14 @@ class WindowsManifestTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'architecture'):
             self.inspect(executable(b'', arch='x86'))
 
+    def test_wrong_root_or_dependency_type_is_rejected(self):
+        manifest = (PROJECT / 'config/windows-native.manifest').read_bytes()
+        for invalid in [manifest.replace(b'<assembly ', b'<notassembly ').replace(b'</assembly>', b'</notassembly>'),
+                        manifest.replace(b'manifestVersion="1.0"', b'manifestVersion="2.0"'),
+                        manifest.replace(b'type="win32"', b'type="other"')]:
+            with self.assertRaises(ValueError):
+                self.inspect(executable(invalid))
+
     def test_invalid_xml_and_truncated_resources_are_rejected(self):
         with self.assertRaisesRegex(ValueError, 'manifest XML'):
             self.inspect(executable(b'<assembly>'))

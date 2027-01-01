@@ -2,6 +2,8 @@
 
 ## Sources of truth
 
+Release titles begin with the version and a short edition/status. Future alpha/beta/rc labels describe maturity; they do not change product display names, native identity or historical tags.
+
 | Value | Source |
 | --- | --- |
 | Display name, description, version and distribution slug | product.json |

@@ -159,12 +159,13 @@ export default function FileManager({ onReady }: { onReady?: (product: Product) 
             {toolsUrl && <a className={"rail-link" + (showTools ? " current" : "")} href={toolsUrl.href} aria-current={showTools ? "page" : undefined} onClick={showLocalTools}><Wrench size={19} aria-hidden="true" />{t("Tools")}</a>}
           </nav></aside>
           <main className="manager-main">
-            {showTools ? <><div className="folder-heading"><h2 ref={folderHeading} tabIndex={-1}>{t("Tools")}</h2></div><ToolsPanel load={loadText} publish={publishText} /></> : <>
+            {context?.modules.includes("tools") && <div hidden={!showTools}><div className="folder-heading"><h2 ref={showTools ? folderHeading : undefined} tabIndex={-1}>{t("Tools")}</h2></div><ToolsPanel load={loadText} publish={publishText} active={showTools} /></div>}
+            <div hidden={showTools}>
 
             <nav className="breadcrumbs" aria-label={t("Folder path")}><button ref={path ? undefined : currentFolderControl} aria-label={t("Shared folder")} onClick={() => navigate("")}><Folder size={16} aria-hidden="true" /><span>{t("Shared folder")}</span></button>
               {path.split("/").filter(Boolean).map((part, index, parts) => <span key={index}><ChevronRight size={14} aria-hidden="true" /><button ref={index === parts.length - 1 ? currentFolderControl : undefined} aria-current={index === parts.length - 1 ? "page" : undefined} onClick={() => navigate(parts.slice(0, index + 1).join("/"))} title={part}>{part}</button></span>)}
             </nav>
-            <div className="folder-heading"><div><h2 ref={folderHeading} tabIndex={-1}>{path.split("/").at(-1) || context?.root_label || t("Shared files")}</h2></div>
+            <div className="folder-heading"><div><h2 ref={!showTools ? folderHeading : undefined} tabIndex={-1}>{path.split("/").at(-1) || context?.root_label || t("Shared files")}</h2></div>
               <div className="toolbar" role="toolbar" aria-label={t("Folder actions")}>{folderReady && <ModuleSlot modules={modules} slot="Toolbar" runtime={runtime} />}<button className="icon-button refresh-button" aria-label={t("Refresh folder")} title={t("Refresh folder")} onClick={refresh} disabled={loading}><RefreshCw size={18} aria-hidden="true" /></button></div>
             </div>
             {message && <div className={`notice ${message.kind}`} role={message.kind === "error" ? "alert" : "status"}><span>{renderMessage(message.text)}</span><button className="icon-button" aria-label={t("Dismiss message")} onClick={(event) => { const finishFocus = captureTaskFocus(event.currentTarget); setMessage(null); finishFocus(focusCurrentFolder); }}><X size={16} aria-hidden="true" /></button></div>}
@@ -181,7 +182,7 @@ export default function FileManager({ onReady }: { onReady?: (product: Product) 
                 <ModuleSlot modules={modules} slot="Panel" runtime={runtime} />
               </aside>
             </div>
-            </>}
+            </div>
           </main>
         </div>
       </ModuleProviders>}

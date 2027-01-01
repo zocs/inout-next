@@ -34,6 +34,8 @@ Egui Windows packaging rejects the wrong PE architecture/subsystem or a missing 
 
 ## Release-note structure
 
+Use future tags vMAJOR.MINOR.PATCH-alpha.N, -beta.N, -rc.N, then the stable version. Alpha marks active development; beta has the intended feature set; rc is the final candidate. All channels still require the complete package set. Keep existing preview tags and assets unchanged. Release titles start with the version and a short edition/status; notes put changes, download links, installation, verification/limits and CI note in that order. Separate app downloads, headless CLI, unsigned iOS developer artifacts and source/checksum files.
+
 Use: purpose/status; changes; package table; launch steps; verified scope; known limitations. Put download decisions before development details. Link detailed guides instead of repeating logs or work chronology. CLI must be labelled as command-line/no-window; source/license archives must not appear as app downloads.
 
 ## Documentation boundaries

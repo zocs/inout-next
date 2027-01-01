@@ -3,7 +3,7 @@ import { useI18n } from "@/i18n/provider";
 import type { SharedText } from "@/lib/contracts";
 import { QrTools } from "./qr";
 
-export function ToolsPanel({ load, publish }: { load: () => Promise<SharedText>; publish: (text: string, revision: number) => Promise<SharedText> }) {
+export function ToolsPanel({ load, publish, active = true }: { load: () => Promise<SharedText>; publish: (text: string, revision: number) => Promise<SharedText>; active?: boolean }) {
   const { t } = useI18n();
   const [view, setView] = useState<"clipboard" | "qr">("clipboard");
   const [shared, setShared] = useState<SharedText | null>(null), [draft, setDraft] = useState("");
@@ -14,12 +14,12 @@ export function ToolsPanel({ load, publish }: { load: () => Promise<SharedText>;
   const copyArea = useRef<HTMLTextAreaElement>(null);
   const pending = useRef(false), epoch = useRef(0), mounted = useRef(true);
   const refresh = useCallback(async () => {
-    if (pending.current || sending.current || document.visibilityState === "hidden") return;
+    if (!active || pending.current || sending.current || document.visibilityState === "hidden") return;
     pending.current = true; const current = epoch.current;
     try { const value = await load(); if (mounted.current && current === epoch.current) { if (latestRevision.current !== value.revision) { setCopied(false); setSent(false); } latestRevision.current = value.revision; setShared(value); setProblem(false); } }
     catch { if (mounted.current && current === epoch.current) setProblem(true); }
     finally { pending.current = false; }
-  }, [load]);
+  }, [load, active]);
   useEffect(() => {
     mounted.current = true; void refresh();
     const timer = window.setInterval(() => void refresh(), 2000);

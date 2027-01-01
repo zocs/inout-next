@@ -1000,10 +1000,25 @@ impl App {
             .and_then(|s| s.problem.as_ref())
             .map(|p| p.detail.clone())
             .or_else(|| self.error.clone());
+        if self.failed_preferences.is_some() && problem.is_none() {
+            ui.add_space(12.);
+            design::group(ui, p, |ui| {
+                if ui.button(tr("Retry saving settings")).clicked() {
+                    self.failed_preferences = None;
+                    self.save_preferences();
+                }
+            });
+        }
         if let Some(problem) = problem {
             ui.add_space(12.);
             design::group(ui, p, |ui| {
                 ui.add(egui::Label::new(RichText::new(problem).color(p.error)).wrap());
+                if self.failed_preferences.is_some()
+                    && ui.button(tr("Retry saving settings")).clicked()
+                {
+                    self.failed_preferences = None;
+                    self.save_preferences();
+                }
                 if self.error.is_some() && ui.button(tr("Dismiss")).clicked() {
                     self.error = None;
                 }

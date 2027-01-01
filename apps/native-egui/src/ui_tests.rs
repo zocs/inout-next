@@ -47,6 +47,7 @@ fn fixture() -> App {
         )],
         preference_path: None,
         saved_preferences: Preferences::default(),
+        failed_preferences: None,
     }
 }
 fn frame(
@@ -351,6 +352,33 @@ fn runtime_icon_uses_the_shared_tauri_resource() {
         .0
         .iter()
         .any(|pixel| pixel[3] > 0));
+}
+
+#[test]
+fn failed_settings_are_not_retried_each_frame_and_can_be_retried_explicitly() {
+    let directory = tempfile::tempdir().unwrap();
+    let blocker = directory.path().join("blocked");
+    std::fs::write(&blocker, "file").unwrap();
+    let path = blocker.join("settings.conf");
+    let mut app = fixture();
+    app.preference_path = Some(path.clone());
+    app.tools = false;
+    app.save_preferences();
+    assert!(app.failed_preferences.is_some());
+    app.error = None;
+    app.save_preferences();
+    assert!(app.error.is_none());
+    let ctx = egui::Context::default();
+    let output = frame(&mut app, &ctx, Vec2::new(1000., 740.), false, vec![]);
+    label(&output, "Retry saving settings");
+    std::fs::remove_file(&blocker).unwrap();
+    std::fs::create_dir(&blocker).unwrap();
+    app.error = Some("Settings could not be saved.".into());
+    app.failed_preferences = None;
+    app.save_preferences();
+    assert!(app.failed_preferences.is_none());
+    assert!(app.error.is_none());
+    assert!(!settings::load_tools(Some(&path)));
 }
 
 #[test]

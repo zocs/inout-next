@@ -41,6 +41,19 @@ test.describe("tools on the real service", () => {
       expect(await other.evaluate(() => "toolExecuted" in window)).toBe(false);
     } finally { await other.close(); }
   });
+  test("switching sidebar pages preserves unsent text and QR input", async ({ page, service }) => {
+    await page.goto(service.url + "/?view=tools");
+    await page.getByLabel("Text to share", { exact: true }).fill("unsent draft");
+    await page.getByRole("button", { name: "QR generator", exact: true }).click();
+    await page.getByLabel("Text or URL", { exact: true }).fill("https://example.com/draft");
+    const rail = page.getByRole("navigation", { name: "Places", exact: true });
+    await rail.getByRole("link", { name: "Go to shared folder", exact: true }).click();
+    await expect(page.getByRole("table", { name: "Shared files", exact: true })).toBeVisible();
+    await rail.getByRole("link", { name: "Tools", exact: true }).click();
+    await expect(page.getByLabel("Text or URL", { exact: true })).toHaveValue("https://example.com/draft");
+    await page.getByRole("button", { name: "Shared clipboard", exact: true }).click();
+    await expect(page.getByLabel("Text to share", { exact: true })).toHaveValue("unsent draft");
+  });
   test("QR generator supports multiple entries, styles and an offline SVG download", async ({ page, service }) => {
     await page.goto(service.url + "/?view=tools");
     await page.getByRole("button", { name: "QR generator", exact: true }).click();

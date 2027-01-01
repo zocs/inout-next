@@ -8,6 +8,8 @@ Windows requires separate x86/x64 portable applications, Linux an AppImage, Andr
 
 ## Available editions
 
+[Release history](releases.md) lists the stable service and retained native previews. GitHub release pages separate application downloads, CLI archives and unsigned iOS developer artifacts; their CI note does not substitute for target-device verification.
+
 | Edition | Android | Windows | Linux | macOS |
 | --- | --- | --- | --- | --- |
 | [Slint preview.4](distribution/0.1.2-preview.4.md) | ARM64 development-signed APK | x86/x64 portable ZIP | Modern/Ubuntu18 x64 AppImage | x64/ARM64 application ZIP |

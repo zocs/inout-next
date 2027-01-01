@@ -1,104 +1,81 @@
 # inout
 
-[English](README.md)
+**选择目录，浏览器连接，开始传输。**
 
-inout 是局域网文件分享工具。在一台设备选择目录并开启服务，另一台设备通过浏览器打开链接或扫描二维码，按权限访问文件。
+[下载](https://github.com/zocs/inout-next/releases/latest) · [English](README.md) · [版本记录](docs/releases.md) · [路线图](ROADMAP.md)
 
-项目由独立 Rust 服务、React 静态管理界面和原生客户端组成，不依赖 dufs。Tauri 是过渡桌面/Android 客户端；当前优先完善遵循 Apple 设计规范的 egui 界面，Slint preview.4 保留作对比。
+在一台设备运行 inout，其他设备通过浏览器访问。文件留在局域网中，接收端无需安装客户端。项目使用独立 Rust 服务和 React 静态管理界面，不依赖 dufs 或云端中转。
 
 ## 下载
 
-[GitHub Releases](https://github.com/zocs/inout-next/releases)
+**稳定版：[0.1.1](https://github.com/zocs/inout-next/releases/tag/v0.1.1)。** 使用过渡 Tauri 客户端。原生开发优先推进 egui，Slint 保留作历史对比。
 
-| 版本 | 安装包 | 说明 |
+| 平台 | 稳定版 0.1.1 安装包 | 使用要求 |
 | --- | --- | --- |
-| Tauri 预览 | Android ARM64 APK；Windows x86/x64 portable ZIP；Linux x64 AppImage/DEB；macOS x64/ARM64 DMG | [preview.1](docs/distribution/0.1.2-preview.md) |
-| Slint 预览.4 | Android ARM64；Windows x86/x64 portable；现代/Ubuntu 18.04 Linux AppImage；macOS x64/ARM64 | [preview.4](docs/distribution/0.1.2-preview.4.md) |
-| egui 预览.6 | Android ARM64；Windows x86/x64 portable；现代/Ubuntu 18.04 Linux AppImage；macOS x64/ARM64 | [preview.6](docs/distribution/0.1.2-preview.6.md) |
-| CLI 命令行 | Windows、Linux、macOS；文件名以 -cli.zip 结尾 | [preview.1](docs/distribution/0.1.2-preview.md) |
+| Windows x64 | EXE 安装程序 | 需要已安装的 WebView2 |
+| Android ARM64 | APK | 开发签名；真机验收仍有限 |
+| Linux x64 | AppImage / DEB | 需要系统图形与桌面库 |
+| macOS Intel | DMG | 未签名、未公证 |
+| Apple Silicon / iOS | 暂无可安装稳定包 | [Apple 平台进度](docs/distribution/apple-preview.md) |
 
-最新稳定版为 [0.1.1](https://github.com/zocs/inout-next/releases/tag/v0.1.1)。桌面应用已内置服务，无需另下 CLI。CLI 没有应用窗口，内部程序名为 share-server，适合服务器和脚本。
+[选择附件并核对校验和](https://github.com/zocs/inout-next/releases/tag/v0.1.1)。桌面应用已内置服务；server.zip 或 cli.zip 没有应用窗口。未签名 iOS 归档仅供开发，不能直接安装到 iPhone。
 
-**每次新发布，包括预览版，必须在同一发布中提供 Android、Windows、Linux、macOS Intel、macOS Apple Silicon 和 iOS 真机应用包；缺少任一平台不得发布。** 历史桌面框架试验保留原记录，不符合这项新规则。
-
-**Windows egui preview.6 已知问题：**已发布的 x86/x64 包缺少 Common Controls v6 应用清单，在 Windows 10 22H2 上启动时报 TaskDialogIndirect 入口点错误。开发分支已修复并在 Windows 虚拟机中确认通过 DLL 加载阶段，修复尚未发布；界面仍要求可用的 OpenGL 2.0+。
+原生界面可参考 [egui preview.6](https://github.com/zocs/inout-next/releases/tag/v0.1.2-preview.6)。**其已发布 Windows 包存在 TaskDialogIndirect 启动缺陷，修复尚未发布。** 其他版本及历史平台覆盖见[版本记录](docs/releases.md)。
 
 ## 快速使用
 
-1. 安装 Android APK，或解压/打开对应系统的桌面应用。
-2. 选择共享目录。支持的客户端首次优先选择系统 Downloads 目录。
-3. 设置权限和可选密钥，开启服务。
-4. 在同一网络的另一台设备扫描二维码或打开显示的地址。
-5. 使用结束后停止服务；停止会中断未完成传输。
+1. 安装或解压对应设备的应用。
+2. 选择目录或客户端支持的文件选集。
+3. 设置权限和可选访问密钥，开启分享。
+4. 另一台设备打开显示地址或扫描二维码。
+5. 结束后停止服务；停止会中断未完成传输。
 
-文件默认端口 **7100**，可选工具服务 **7200**。端口占用时可能在限定范围内顺延，请使用实际显示的地址并允许相应端口通过防火墙。
+使用相同网络或自己的 VPN。文件通常使用 **7100**，可选工具页使用 **7200**。端口占用时以应用实际显示为准，并允许相应端口通过防火墙。
 
 ## 功能
 
-- 通过遵循服务端鉴权和权限的浏览器界面浏览、下载和流式上传文件。
-- 上传先写暂存文件，成功后才发布到共享目录。
-- 独立控制上传、管理、重命名和删除；删除需要配置密钥并完成鉴权。
-- 选择首选网络地址，为各个地址显示二维码。
-- 在规定范围内预览常见文本、图片、音视频和 PDF。
-- egui 提供桌面侧栏、移动端分享/活动/设置标签栏、固定启停操作、图标按钮和原生状态控制；关闭时可选择后台运行或停止并退出，并记住选择。
-- Tauri 预览提供首页/设置、指定文件共享、服务记录、托盘和可选共享文本/二维码工具。
-- 原生试验使用原生控件，不附带浏览器引擎；功能范围与 Tauri 不同。
+- 在浏览器中浏览、下载和流式上传。
+- 独立控制上传、管理、重命名和删除权限。
+- 上传暂存成功后才发布；服务端检查授权和根目录边界。
+- 启用工具模块后交换受限文本和生成二维码。
+- 在规定范围内预览文本、图片、音视频和 PDF。
+- 原生预览提供文件选集、各地址二维码、活动及托盘/通知控制。
 
-默认上传上限 **1 TiB**，可通过 CLI 调整；磁盘空间和文件系统限制仍适用。已通过 3 GiB 完整性与范围读取测试，尚未验证 70+ GiB 持续传输和持久断点续传。
+默认上传上限 **1 TiB**，CLI 可调整；磁盘空间和文件系统限制仍适用。3 GiB 完整性及范围读取测试通过，70+ GiB 持续传输和持久断点续传尚未验证。Office、压缩包和 HEIC 暂无内置预览。
 
 ## 兼容性
 
-当前开发分支的 egui 默认开启“启用工具页”，用户主动关闭后会保存关闭状态。复制、浏览器打开和二维码按钮位于访问地址右侧，并提供悬停提示。Web 的“共享文件夹 / 工具”共用侧栏，手机宽度下入口位于页面上方。这些调整尚未包含在 preview.6 中。
-
-| 平台或版本 | 当前要求与限制 |
+| 平台 | 当前限制 |
 | --- | --- |
-| Windows Tauri | 需要已安装的 WebView2，不提供自带完整浏览器引擎的离线包。 |
-| Windows 原生试验 | 无需 WebView2；精确发布包的 Windows 运行验收未完成。 |
-| 现代 Linux | 当前 Tauri/egui 构建引用 GLIBC 2.39。 |
-| Ubuntu 18.04 | 两个原生预览均提供独立 GLIBC 2.27 AppImage；已在匹配容器中以解压模式验证传输。 |
-| macOS | 两个原生客户端的 Intel 分享、后台保活和托盘控制通过；未公证，旧版 macOS 和 ARM64 执行待验证。 |
-| Android | Slint/egui 提供 ARM64 开发签名 APK；已在 API 36 的 ARM64 转译模拟器中验证，真机、旧版系统和省电行为另行验收。 |
+| Windows | Tauri 需要 WebView2；egui 需要 OpenGL 2.0+，preview.6 有上文所述入口点缺陷。 |
+| Linux | ubuntu18 原生 AppImage 要求 GLIBC 2.27，现代包要求 2.39。没有 FUSE 时可尝试 --appimage-extract-and-run。 |
+| macOS | 按 Intel / Apple Silicon 选择。原生预览未签名、未公证，Apple Silicon 运行及旧系统待验收。 |
+| Android | 原生 ARM64 包在 API 36 的 ARM64 转译模拟器运行；真机、旧系统和省电行为另行检查。 |
+| iOS | 过渡宿主仅支持私有目录前台分享，没有签名真机分发和 egui 适配。 |
 
-HTTP 密钥用于授权，不加密文件和凭据，请在可信网络使用。Office、压缩包、HEIC 暂无内置预览，其他格式取决于浏览器解码器。详见[平台说明](docs/platforms.md)。
-
-## 从源码构建
-
-工具链：Rust **1.99.1**、Node **26.13.1**、Python **3.14**。运行发布包不需要 Node/Python。
-
-    npm ci --prefix apps/web
-    npm run build --prefix apps/web
-    cargo run -p share-cli --locked -- --root /path/to/shared-folder --web-dir apps/web/out --listen 127.0.0.1:7100
-
-目录必须存在，并与从目录加载的公开网页资源隔离。局域网可监听 0.0.0.0:7100。CLI 默认只读，配置见 share-server --help。
-
-Slint 使用 preview/slint-app 分支，egui 使用 preview/egui-app 分支；每个分支设置独立 CARGO_TARGET_DIR。
-
-| 客户端 | 网页导出完成后的构建命令 |
-| --- | --- |
-| Tauri | npm ci --prefix apps/desktop，然后 npm run tauri --prefix apps/desktop -- build |
-| Slint | cargo build --manifest-path apps/native-slint/Cargo.toml --release --locked |
-| egui | cargo build --manifest-path apps/native-egui/Cargo.toml --release --locked |
-
-构建优先在受限资源的 Docker 容器中顺序执行；缺少交叉工具链时，macOS SDK 构建使用 Mac/Xcode。项目编译缓存最多保留两个版本。
+HTTP 密钥用于授权，不加密文件和凭据，请使用可信局域网或 VPN。[平台说明](docs/platforms.md)区分编译、运行、安装与签名。
 
 ## 开发
 
-先在本地完成初步验证，积累一批完整改动后再 push，有限使用 GitHub Actions 补齐目标平台验证。启动 iOS 模拟器前检查本机及宿主机的 RAM、内存压力、交换空间和现有负载，串行执行或暂缓。iOS 真机签名分发及 egui 适配尚未完成；模拟器包和未签名归档不能满足新增发布要求。
+工具链：Rust **1.99.1**、Node **26.13.1**、Python **3.14**。发布应用无需 Node/Python。
+
+    npm ci --prefix apps/web
+    npm run build --prefix apps/web
+    cargo run -p share-cli --locked -- --root /path/to/folder --web-dir apps/web/out
+
+目录必须存在。CLI 默认只读、仅监听回环；局域网添加 --listen 0.0.0.0:7100。原生开发使用 preview/egui-app，历史对比使用 preview/slint-app，分别设置 CARGO_TARGET_DIR。
 
     cargo test --workspace --locked
-    python3 -m unittest discover -s tests
+    python3.14 -m unittest discover -s tests
     npm run typecheck --prefix apps/web
     npm run test:e2e --prefix apps/web
 
-浏览器测试使用 Rust HTTP 服务，原生 IPC 夹具明确模拟对应边界。编译、运行、安装和签名是独立检查。
+**CI note：**先本地验证，积累一批完整 commit 后再 push，有限使用 Actions 补齐平台缺口。完整打包流水线手动触发；构建通过不等于真机或签名验收。启动 iOS 模拟器前检查本机及宿主机 RAM、内存压力、交换空间和负载，串行执行或暂缓。
 
-## 文档
+未来版本使用 alpha、beta、rc 到稳定版命名，必须包含 Android、Windows x86/x64、Linux AppImage、macOS Intel/Apple Silicon 和可安装 iOS 真机分发。历史标签保留原有范围，详见[发布规则](docs/distribution/release-policy.md)。
 
-- [索引](docs/README.md) · [需求](docs/requirements.md) · [路线图](ROADMAP.md)
-- [架构](docs/architecture.md) · [API](contracts/api-v1.md) · [模块](docs/modules.md)
-- [设计](DESIGN.md) · [框架评估](docs/native-gui_zh.md) · [更新日志](CHANGELOG.md)
-- [签名](docs/distribution/signing.md) · [隐私](docs/distribution/privacy-data-inventory.md)
+[文档](docs/README.md) · [架构](docs/architecture.md) · [API](contracts/api-v1.md) · [设计](DESIGN.md) · [更新日志](CHANGELOG.md)
 
 ## 许可
 
-应用源码采用 [MIT](LICENSE)。依赖保留各自许可，分发时保留[第三方声明](THIRD_PARTY.md)及各版本附带的许可证。
+[MIT](LICENSE) © zocs。依赖保留各自许可，分发时保留[第三方声明](THIRD_PARTY.md)。

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Keep browser tools drafts and QR input across sidebar page switches; pause hidden-page text polling.
+- Deduplicate failed native settings writes and offer explicit retry. Tighten Windows manifest validation and make startup-probe cleanup independent of diagnostic failures.
+- Reorganize README downloads and release history; standardize release titles and CI notes while preserving historical tags/assets. Use alpha/beta/rc for future versions and make full packaging CI manual.
+
 - Expand future release requirements to include macOS Intel, macOS Apple Silicon and iOS ARM64 device distribution; preserve historical package scope and distinguish simulator/unsigned builds from installable applications.
 - Require initial local verification, batched commits before push and selective use of limited CI; check local and host RAM/pressure/swap before iOS simulator use.
 
