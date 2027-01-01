@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Cache Windows egui dependencies and compilation; disable CI debug symbols and incremental state while retaining tests, strict Clippy and PE inspection.
+- Use GitHub tag archives for application source; retain required AppImage runtime source and attachment checksums.
+
 ## 0.1.2-alpha.1
 
 - Move desktop sharing actions beside selection, improve quick folders and add Fluent switches, brief transitions and About attribution.
