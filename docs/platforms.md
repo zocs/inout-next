@@ -8,6 +8,8 @@ Windows requires separate x86/x64 portable applications, Linux an AppImage, Andr
 
 ## Available editions
 
+[Alpha.1](distribution/0.1.2-alpha.1.md) provides Android ARM64, Windows x86/x64, modern/Ubuntu18 Linux AppImages, Intel/Apple Silicon macOS apps and an unsigned iOS ARM64 IPA for self-signing. iOS uses the transitional foreground/private-storage client; simulator tests passed, physical installation/signing remain unverified.
+
 [Release history](releases.md) lists the stable service and retained native previews. GitHub release pages separate application downloads, CLI archives and unsigned iOS developer artifacts; their CI note does not substitute for target-device verification.
 
 | Edition | Android | Windows | Linux | macOS |

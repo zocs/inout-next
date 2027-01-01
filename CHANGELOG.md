@@ -26,6 +26,14 @@
 - Rename the egui switch to Enable tools page, default it on and persist explicit disablement.
 - Move browser Tools below Shared folder in the shared navigation rail, retain both entries on the tools page and support history and narrow layouts.
 
+## 0.1.2-alpha.1
+
+- Move desktop sharing actions beside selection, improve quick folders and add Fluent switches, brief transitions and About attribution.
+- Fix Windows Common Controls activation and resource compilation paths.
+- Preserve browser tools drafts and provide retry for failed native preference writes.
+- Add unsigned ARM64 iOS IPA distribution with self-signing instructions; use embedded resources for foreground/private-storage sharing.
+- Package Android, Windows x86/x64, Linux AppImages, Intel/Apple Silicon macOS and iOS. [Verification and limits](docs/distribution/0.1.2-alpha.1.md).
+
 ## 0.1.2 preview.6 — egui Apple-oriented interface
 
 - Replace the stacked layout with a desktop sidebar/toolbar, mobile Share/Activity/Settings tabs and grouped views.

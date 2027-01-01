@@ -6,6 +6,7 @@ Stable is the service channel. Native previews are separate evaluations. Histori
 
 | Version | Status | Edition |
 | --- | --- | --- |
+| [0.1.2-alpha.1](https://github.com/zocs/inout-next/releases/tag/v0.1.2-alpha.1) | Alpha | egui desktop/Android; transitional iOS IPA |
 | [0.1.2-preview.6](https://github.com/zocs/inout-next/releases/tag/v0.1.2-preview.6) | Native preview | egui |
 | [0.1.2-preview.5](https://github.com/zocs/inout-next/releases/tag/v0.1.2-preview.5) | Historical preview | egui |
 | [0.1.2-preview.4](https://github.com/zocs/inout-next/releases/tag/v0.1.2-preview.4) | Historical preview | Slint |
@@ -31,6 +32,6 @@ Stable is the service channel. Native previews are separate evaluations. Histori
 | Release candidate | v0.1.2-rc.1 | Package set complete; final acceptance and signing checks |
 | Stable | v0.1.2 | Required checks complete for the declared distribution scope |
 
-Channel labels do not waive the required package set. No new tag is created by this documentation change. Historical preview tags stay unchanged to preserve source, asset and checksum traceability.
+Channel labels do not waive the required package set. Historical preview tags stay unchanged to preserve source, asset and checksum traceability.
 
 See [release policy](distribution/release-policy.md).

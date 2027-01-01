@@ -2,6 +2,8 @@
 
 ## Packages
 
+[0.1.2-alpha.1](0.1.2-alpha.1.md) includes Intel and Apple Silicon macOS application ZIPs and an unsigned ARM64 iOS IPA. Three iOS simulator integration tests pass; physical signing/installation remain unverified.
+
 | Edition | macOS | iOS |
 | --- | --- | --- |
 | [Tauri preview.1](0.1.2-preview.md) | Intel/Apple Silicon DMG | Unsigned ARM64 app ZIP; build evidence |
