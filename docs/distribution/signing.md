@@ -2,7 +2,7 @@
 
 ## Distribution status
 
-The latest stable release is0.1.1;0.1.2 previews retain separate package/runtime scopes. Android preview APKs use development signing; native desktop trials are unsigned/not notarized. Future releases require Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS application packages in the same release. Direct distribution is not store acceptance. See [platforms](../platforms.md) and [release policy](release-policy.md).
+The latest stable release is0.1.1;0.1.2 previews retain separate package/runtime scopes. Alpha.1's Android APK uses FileInfra's certificate; older preview APKs retain their historical signing scope. Native desktop trials are unsigned/not notarized. Future releases require Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS application packages in the same release. Direct distribution is not store acceptance. See [platforms](../platforms.md) and [release policy](release-policy.md).
 
 Checked against the linked official guidance on 2026-11-15. The repository is `inout-next`; the application's display name is **inout**. Display names, installation IDs and signing identities have separate roles.
 
@@ -23,6 +23,8 @@ FileInfra's Gradle configuration selects the `KEY_ALIAS` environment value, fall
 The [0.1.1-preview.4 direct APK](preview-0.1.1-4.md) verifies against FileInfra's actual 0.5.16 certificate. The owning repository uses its existing Secrets to sign; no private keystore was exported. The build100006 direct APK preserves the previous build100004 package/certificate and original unsigned package content and uses the canonical independent ID. Installed upgrades, Play app-signing enrollment, rotation and recovery arrangements remain separate from this verified certificate relationship. No FileInfra key was imported for the older `.preview` channel.
 
 ## Direct Android preview
+
+The re-signed [0.1.2-alpha.1 APK](0.1.2-alpha.1.md) uses the same certificate as FileInfra 0.5.17: SHA-256 `e4db9054ff7070e4bee3387e928e1388facfec0526da10e4510282e9d26aed6a`. Its `.preview` package ID, version name `0.1.2`, version code `100011` and non-signature ZIP content are unchanged. Signature and 16 KiB alignment verification passed; the owning repository signed without exporting private key material. This certificate differs from the earlier alpha.1 Android Debug signer, so that installation cannot be updated directly. Back up files before uninstalling; uninstalling removes app-private data. Physical installation and upgrade remain unverified. Future updates to this channel must preserve the new certificate and advance the version code.
 
 The [v0.1.0-preview.2 foreground APK](android-preview.md) uses the independent `io.github.zocs.inoutnext.preview` package, explicit `versionCode=100001` and a retained private RSA3072 preview certificate. Its certificate SHA-256 fingerprint is:
 

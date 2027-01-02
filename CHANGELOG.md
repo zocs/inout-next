@@ -7,6 +7,7 @@
 
 ## 0.1.2-alpha.1
 
+- Re-sign the Android attachment with FileInfra's verified certificate; retain package/version and application content, update checksums and document migration from the earlier Debug signature.
 - Move desktop sharing actions beside selection, improve quick folders and add Fluent switches, brief transitions and About attribution.
 - Fix Windows Common Controls activation and resource compilation paths.
 - Preserve browser tools drafts and provide retry for failed native preference writes.
