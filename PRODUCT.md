@@ -14,4 +14,4 @@ The browser offers downloads, optional uploads/management and bounded previews. 
 
 Use independent Rust domain/storage/HTTP/host contracts and a static React manager. Tauri supplies transitional desktop/Android delivery. Slint and egui are evaluations, with no adopted replacement renderer.
 
-Every new release must supply Android, Windows, Linux and macOS application packages in the same release. Partial trials remain historical; platform/runtime/signing limits stay explicit. See [requirements](docs/requirements.md), [platforms](docs/platforms.md) and [roadmap](ROADMAP.md).
+The current native release is [0.1.2-alpha.1](docs/distribution/0.1.2-alpha.1.md), using egui on desktop/Android and a transitional foreground iOS host. Every new release must supply Android, Windows x86/x64, Linux AppImage, macOS Intel/Apple Silicon and iOS ARM64 application packages in the same release. Unsigned iOS IPAs require self-signing instructions. Partial trials remain historical; runtime/signing limits stay explicit. See [requirements](docs/requirements.md), [platforms](docs/platforms.md) and [roadmap](ROADMAP.md).

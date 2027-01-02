@@ -48,7 +48,7 @@ Exact Windows runtime, restricted accounts, physical input/accessibility, instal
 
 ## Platform work remaining
 
-Published egui preview.6 x86/x64 binaries reproduce TaskDialogIndirect loader failure (0xC0000139) on Windows 10 22H2 build19045.6466. Development binaries with an embedded Common Controls v6 manifest clear that loader failure on both architectures. The same VM's Microsoft Basic Display Adapter then fails the OpenGL 2.0+ check, so GUI startup, transfers and normal close remain unverified there. The fix is not a new published platform set.
+Published egui preview.6 x86/x64 binaries reproduce TaskDialogIndirect loader failure (0xC0000139) on Windows 10 22H2 build19045.6466. Rebuilt binaries with an embedded Common Controls v6 manifest clear that loader failure on both architectures. The same VM's Microsoft Basic Display Adapter then fails the OpenGL 2.0+ check, so GUI startup, transfers and normal close remain unverified there. Alpha.1 includes this manifest fix, inspected in both portable packages. Exact alpha.1 GUI execution remains unverified.
 
 1. Complete physical-device/storage/input/accessibility acceptance for both native Android clients. Both ARM64 APKs run in API 36 with ARM64 translation; this does not establish physical ARM64 or old Android acceptance.
 2. Validate macOS ARM64 and older macOS. Current Intel egui isolated-root Start/upload/download/range, background sharing, tray Open/Stop and confirmed Stop pass; this does not validate old preview.3 artifacts.
@@ -56,7 +56,7 @@ Published egui preview.6 x86/x64 binaries reproduce TaskDialogIndirect loader fa
 4. Validate FUSE/Wayland and representative physical Linux desktops; both native clients now have modern and Ubuntu 18.04 AppImages.
 5. Complete signing/upgrade/device gates before framework adoption.
 
-[iOS](distribution/apple-preview.md) is required for future publication. Tauri currently has foreground/private-storage simulator tests and unsigned ARM64 device compilation; no installable unsigned IPA distribution with self-signing instructions is established. Egui has no iOS adapter/package. Historical releases retain their original scope. [CLI](../README.md) suits headless/script use and does not replace an application package.
+[iOS](distribution/apple-preview.md) is required for future publication. Alpha.1 provides a transitional foreground/private-storage ARM64 IPA with Sideloadly/AltStore self-signing instructions. Three simulator tests and package inspection passed; physical installation, local networking and publisher signing remain unverified. Egui has no iOS adapter/package. Historical releases retain their original scope. [CLI](../README.md) suits headless/script use and does not replace an application package.
 
 The current egui Intel macOS development build validates isolated-root sharing, upload/download/range, background retention, native tray Open/Stop and confirmed cleanup. Older macOS, ARM64 execution and installation/signing remain separate.
 
@@ -66,6 +66,6 @@ The native preview AppImages passed Start/upload/full download/suffix Range/coll
 
 Egui preview.6 applies Apple-oriented layout across desktop and Android. The final UI has geometry/input tests and emulator/Intel macOS/Linux extraction evidence. Android Back/reopen uses retained native state and repeated cycles pass; a prior black-window/ANR regression was corrected. Windows target execution, physical Android, macOS ARM64/old systems and signing acceptance remain open.
 
-Current development refinements have ten native geometry/input/preference tests, strict Intel macOS Clippy and a local desktop build. Targeted browser regression covers file operations, shared navigation, history and phone layouts. This evidence does not validate new Windows/Android/Linux/macOS ARM64 packages or installation/signing. Preview.6 remains the published download.
+Alpha.1 passed thirteen native UI tests and eleven packaging tests locally. Windows x64 CI passed tests, strict Clippy, compilation and PE inspection. All required architectures compiled and packaged; Android signature/alignment passed after certificate migration. Targeted browser regression covers file operations, drafts, navigation/history and phone layouts. These checks do not establish installation, physical-device or all-platform runtime acceptance.
 
-Development egui desktop presentation adds nearby sharing actions, visible folder shortcuts and short transitions. The rounded runtime icon shares existing artwork. These changes await packaging; target-device and signing limits remain unchanged.
+Alpha.1 includes nearby desktop sharing actions, visible folder shortcuts, Fluent switches, short optional transitions and rounded runtime branding. Target-device acceptance remains separate. Android certificate migration is explicit; desktop publisher signing/notarization and iOS physical installation remain open.

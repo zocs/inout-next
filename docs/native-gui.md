@@ -16,7 +16,7 @@ Native trials embed browser resources, not a browser engine. Their different fea
 
 ## Adoption gates
 
-1. Usable Android, Windows, Linux and macOS application adapters and required release packages.
+1. Usable Android, Windows, Linux, macOS and iOS adapters, with both macOS architectures and the required packages. Transitional iOS distribution does not establish egui iOS adoption.
 2. Correct storage grants, lifecycle, permissions, publication and cleanup.
 3. Target keyboard/IME/screen-reader/focus/font/graphics validation.
 4. Dependency licensing, runtime compatibility, installation/signing continuity.
@@ -32,6 +32,6 @@ Iced, GPUI, Floem, Freya and Relm4 are additional research candidates. None has 
 
 ## Build and distribution
 
-Build the static manager before native release targets. See [Slint](../apps/native-slint/README.md), [egui](../apps/native-egui/README.md), [release policy](distribution/release-policy.md) and [design](../DESIGN.md). Future releases require Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS device application packages. Egui iOS adaptation and signed device distribution remain unimplemented.
+Build the static manager before native release targets. See [Slint](../apps/native-slint/README.md), [egui](../apps/native-egui/README.md), [release policy](distribution/release-policy.md) and [design](../DESIGN.md). Future releases require Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS device application packages. Alpha.1 supplies the complete package set, including a transitional unsigned iOS IPA with self-signing instructions. Egui iOS adaptation, publisher signing and physical installation remain open. Android alpha.1 uses FileInfra’s certificate; earlier Debug-signed installations require backup/uninstall.
 
-Both branches implement native status menus. Egui preview.6 offers Ask/Background/Exit on closing with optional persistence; its toolbar has no background button. Intel egui tray Open/Stop and isolated-root transfers run successfully; Linux StatusNotifier host support and physical Windows/macOS ARM64 checks remain required.
+Both branches implement native status menus. Egui alpha.1 offers Ask/Background/Exit on closing with optional persistence; its toolbar has no background button. Intel egui tray Open/Stop and isolated-root transfers run successfully; Linux StatusNotifier host support and physical Windows/macOS ARM64 checks remain required.

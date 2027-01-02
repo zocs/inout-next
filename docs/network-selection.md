@@ -19,3 +19,5 @@ Retain explicit user choice, confirmed hotspots, recent physical-network changes
 Validate classification/events separately on each platform, then real two-device Wi-Fi scanning/transfers, minimum/current OS and permission denial/revocation. Emulator/browser QR decoding does not establish physical scan quality or device performance. iOS local-network/IPv6 and physical Android background/energy remain independent gates.
 
 See [requirements](requirements.md), [modules](modules.md), [platforms](platforms.md) and [design](../DESIGN.md).
+
+Alpha.1’s native desktop layout places the preferred connection QR/actions beside selection when width permits; Start expands the QR with optional motion. Presentation follows actual host state and honors Reduce motion. Per-address QR and preferred-address selection do not restart the listener or bypass permissions. iOS physical local-network/IPv6 acceptance remains open.

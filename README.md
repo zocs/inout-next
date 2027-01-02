@@ -53,13 +53,13 @@ Default upload ceiling: **1 TiB**, configurable in CLI. Filesystem limits and fr
 | Linux | Native ubuntu18 AppImages require GLIBC 2.27; modern packages require 2.39. Try --appimage-extract-and-run if FUSE is unavailable. |
 | macOS | Select Intel or Apple Silicon. Native previews are unsigned/not notarized; Apple Silicon execution and older systems remain unverified. |
 | Android | Native ARM64 packages ran in an API 36 emulator with ARM64 translation; physical devices, old Android and power behavior remain separate. |
-| iOS | Transitional foreground/private-storage host; no unsigned IPA distribution with self-signing instructions or egui adapter. |
+| iOS | Transitional foreground/private-storage host; alpha.1 provides an unsigned IPA for self-signing; no egui iOS adapter. |
 
 HTTP access keys authorize requests; they do not encrypt files or credentials. Use a trusted LAN or VPN. [Platform details](docs/platforms.md) distinguish compilation, runtime, installation and signing.
 
 ## Development
 
-Development egui now places desktop Start/Stop beside selection, labels folder shortcuts and adds brief QR/page transitions with Reduce motion. The runtime icon uses rounded desktop corners. These refinements are included in alpha.1.
+Alpha.1 egui places desktop Start/Stop beside selection, labels folder shortcuts and adds brief QR/page transitions with Reduce motion. The runtime icon uses rounded desktop corners. These refinements are included in alpha.1.
 
 Use Rust **1.99.1**, Node **26.13.1** and Python **3.14**. Released apps do not need Node or Python.
 

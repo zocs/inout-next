@@ -18,7 +18,7 @@ Future releases must identify both Intel and Apple Silicon macOS coverage and th
 
 Tauri uses its stable installation identity. Slint and egui use explicit native-slint-trial/native-egui-trial suffixes and internal executables. macOS native packages wrap their renderer executable in Inout Next.app with the stable identifier. Keep unsigned trials separate from installed Tauri editions.
 
-Android native comparison candidates retain the existing preview application ID and development certificate; installing another renderer replaces that preview rather than creating a new identity. Preserve Android preview suffix/certificate continuity. No framework or icon change silently alters application IDs, upgrade values or signing keys.
+Android native comparisons retain the existing preview application ID. Alpha.1 explicitly changes its signer from Android Debug to FileInfra’s verified certificate while retaining version name0.1.2 and version code100011. Earlier Debug-signed installations cannot update directly; backup and uninstall are required. Historical releases retain their original certificates. Future preview updates preserve the new certificate and advance the version code. Framework/icon changes must not silently alter IDs or keys. See [signing](distribution/signing.md).
 
 ## Visual assets
 
@@ -34,6 +34,6 @@ The native Windows Common Controls v6 activation manifest is independent of disp
 
 The egui window uses the product name without a framework suffix. Distribution filenames still distinguish the renderer. Browser, clipboard and QR icons are custom vector geometry with semantic names; no SF Symbols font or Apple asset is redistributed.
 
-The development egui window also loads the shared Tauri PNG as its runtime icon. Windows resources, macOS bundles and Android launcher resources retain the established ICO/ICNS/adaptive assets and installation identities.
+The alpha.1 egui window loads the shared rounded desktop PNG as its runtime icon. Windows resources, macOS bundles and Android launcher resources retain the established ICO/ICNS/adaptive assets and installation identities.
 
-Egui uses the rounded, transparent desktop PNG generated from the same document/arrow geometry as ICO/ICNS. Mobile uses its separate opaque icon. Native identity and signing are unchanged.
+Egui uses the rounded, transparent desktop PNG generated from the same document/arrow geometry as ICO/ICNS. Mobile uses its separate opaque icon. Icon changes preserve native identity and do not control signing; the Android certificate migration is documented separately.

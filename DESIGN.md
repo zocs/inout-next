@@ -2,7 +2,7 @@
 
 ## Platform direction
 
-Use [Fluent2](https://fluent2.microsoft.design/layout) for desktop hierarchy and [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/layout) for mobile/web interaction. Desktop uses compact top navigation; mobile uses bottom navigation. Borrow useful patterns without replacing platform conventions indiscriminately.
+Current egui work follows [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/layout) for hierarchy and restrained motion, with [Fluent2](https://fluent2.microsoft.design/layout) switch styling. Desktop uses a responsive sidebar and toolbar; mobile uses bottom navigation. Slint’s earlier Fluent/Cupertino interface remains a historical comparison.
 
 The minimum release platforms are Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS. A toolkit theme alone does not provide mature application behavior or accessibility.
 
@@ -61,6 +61,6 @@ Grouped surfaces encode related selection/access/settings rows, with system UI f
 
 Slint preview.4 remains available for comparison; interface iteration currently prioritizes egui. This is an egui-rendered interface, not native SwiftUI/AppKit controls or a claim of full Apple platform acceptance.
 
-Development address rows reserve space for three trailing Copy/Open in browser/QR controls with 6px spacing. Truncate long visible addresses while retaining the full value in hover help and action payloads. The tools-page switch defaults on and remembers user disablement. Browser Shared folder and Tools remain in one rail on both pages, with current-page semantics and browser history; narrow screens place the available entries above the page. The egui runtime window uses the shared Tauri application icon.
+Alpha.1 address rows reserve space for three trailing Copy/Open in browser/QR controls with 6px spacing. Truncate long visible addresses while retaining the full value in hover help and action payloads. The tools-page switch defaults on and remembers user disablement. Browser Shared folder and Tools remain in one rail on both pages, with current-page semantics and browser history; narrow screens place the available entries above the page. The egui runtime window uses the shared Tauri application icon.
 
 Desktop Share uses two columns when width permits: selection/permissions occupy roughly two thirds, with a minimum300px connection/action column. Successful Start expands the QR from80px to at most214px over280ms, moving Stop below it. Compact desktop stacks actions near selection; mobile retains pinned actions. Quick folders use labels, outlined icon controls, selected states and path hover help. Page changes fade briefly (180ms); Fluent-style switches use20px outlined tracks,12px thumbs and theme-blue on state, easing out over160ms. Reduce motion disables transitions and initializes from macOS system preference. Motion never delays host commands.

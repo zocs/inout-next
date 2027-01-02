@@ -1,16 +1,18 @@
 # Privacy data inventory
 
-Checked for [0.1.1](0.1.1.md). This is an implementation inventory for product/distribution disclosures; channel policies and store forms require their own review. No application telemetry or relay is introduced by the current service.
+Current scope includes [0.1.2-alpha.1](0.1.2-alpha.1.md) and the retained [0.1.1](0.1.1.md) channel. This is an implementation inventory for product/distribution disclosures; channel policies and store forms require their own review. No application telemetry or relay is introduced by the current service.
 
 | Data | Use | Lifetime and boundary |
 | --- | --- | --- |
 | Shared names/metadata/files | Authorized browsing and transfer between receiving browser and sharing device | Selected provider root; saved files persist until user removal; host absolute root is not exposed by file API |
 | Access key | File/API authentication and authenticated local diagnostics | Runtime/private CLI key file; no native preference or browser-storage recovery; status returns only configured state |
 | Folder selection | Native picker and startup | Validated native last-folder preference; never auto-starts or exposes preferences as shared files |
-| Language/theme/sharing drafts | Local presentation/setup | Validated browser localStorage or Slint/native preferences; key and live policy revision excluded |
+| Language/theme/sharing drafts | Local presentation/setup | Validated browser localStorage or native preferences, including egui tools/reduced-motion/closing choices; key and live policy revision excluded |
 | Transfers/diagnostics | Progress, current-run receipts and owned loopback tests | Bounded process-local observations; no durable public history or telemetry; explicit Stop/close cleans diagnostic ownership |
 | Public-resource variants | Static UI delivery and validators | Bounded immutable startup snapshot/embedded data; not a user-file cache |
 | Preview bytes | Bounded text/image/media preview | Authorized download API and browser memory; no additional persistent preview store |
+
+Page switches retain unsent tools drafts and QR input while the authorized session is mounted; hidden tools pause polling. Leaving that session unmounts browser state, and Stop clears shared text. Android certificate migration requires backup before uninstalling the earlier Debug-signed app; uninstall removes app-private data. Application-signing keys are separate from shared files and diagnostics.
 
 ## Platform permissions and persistence
 

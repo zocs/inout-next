@@ -1,5 +1,7 @@
 # Emulator UI performance checks
 
+The named measurements below retain their original APK/build scope. They are not alpha.1 performance or physical-device acceptance. Use local checks first, inspect RAM/pressure and existing workloads before emulator use, and reserve bounded CI runs for unresolved target gaps.
+
 The Android runtime workflow can compare two inspected direct APKs on the same
 API36 x86_64 emulator. Set `verified_run` to the current completed build and
 `performance_baseline_run` to a prior completed main build. Production source
