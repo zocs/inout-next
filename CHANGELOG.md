@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Align product, platform, framework and distribution documentation with alpha.1; preserve historical package scope and clarify signing/device limits.
+
 - Cache Windows egui dependencies and compilation; disable CI debug symbols and incremental state while retaining tests, strict Clippy and PE inspection.
 - Use GitHub tag archives for application source; retain required AppImage runtime source and attachment checksums.
 

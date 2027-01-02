@@ -1,10 +1,12 @@
 # 应用商店前期准备：Google Play、Apple App Store、F-Droid
 
+Alpha.1 已提供完整直接分发包集合：Android、Windows x86/x64、Linux AppImage、macOS Intel/Apple Silicon 和未签名 iOS ARM64 IPA。Android 证书与 FileInfra0.5.17 一致，此前 Debug 签名安装需备份后卸载；真机升级未验收。iOS 需自行签名，三项模拟器测试通过，不代表真机或商店准入。下述有日期的政策研究与历史验证保留原范围，S1–S7 不因此清除。
+
 ## Distribution status
 
-The latest stable release is0.1.1;0.1.2 previews retain separate package/runtime scopes. Android preview APKs use development signing; native desktop trials are unsigned/not notarized. Future releases require Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS application packages in the same release. Direct distribution is not store acceptance. See [platforms](../platforms.md) and [release policy](release-policy.md).
+The latest stable release is0.1.1;0.1.2 previews retain separate package/runtime scopes. Alpha.1’s Android APK uses FileInfra’s verified certificate; earlier previews retain historical signing. Native desktop trials are unsigned/not notarized, and alpha.1’s unsigned iOS IPA requires self-signing. Future releases require Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS application packages in the same release. Direct distribution is not store acceptance. See [platforms](../platforms.md) and [release policy](release-policy.md).
 
-政策核查日期：**2026-11-14**；实现状态更新：**2026-12-28**。正式服务版本为 **0.1.1**，原生宿主与商店候选验收分别记录；以下政策核查日期仍属于历史核查，提交前需要重新确认。已有 Android 应用私有存储前台 APK 和模拟器验证，尚无移动商店候选包或审核结果。本报告记录官方政策、早期设计要求和当前平台差距。官方来源清单见 [store-sources.json](store-sources.json)，政策变动及正式候选版前须重新核查。
+政策核查日期：**2026-11-14**；实现状态更新：**2027-01-02**。正式服务版本为 **0.1.1**，原生宿主与商店候选验收分别记录；以下政策核查日期仍属于历史核查，提交前需要重新确认。已有 Android 应用私有存储前台 APK 和模拟器验证，尚无移动商店候选包或审核结果。本报告记录官方政策、早期设计要求和当前平台差距。官方来源清单见 [store-sources.json](store-sources.json)，政策变动及正式候选版前须重新核查。
 
 ## 结论与渠道划分
 
@@ -128,12 +130,12 @@ Rust GUI 选型另见[原生评估](../native-gui.md)，当前按用户选择先
 
 | Gate | 要交付的可核查结果 | 当前状态 |
 | --- | --- | --- |
-| S1 身份与渠道 | 所有渠道包名/Bundle ID、归属、版本递增、签名指纹/持有人/备份及迁移记录；密钥别名不随品牌同步 | 稳定桌面身份、独立 preview/direct 包名及签名连续性已有；direct100006签名通过，商店注册与真机升级/迁移未验收 |
+| S1 身份与渠道 | 所有渠道包名/Bundle ID、归属、版本递增、签名指纹/持有人/备份及迁移记录；密钥别名不随品牌同步 | 稳定桌面身份与独立 preview/direct 包名已有；direct100006及alpha.1 FileInfra证书已核验，alpha.1从Debug证书迁移需备份/卸载，商店注册与真机升级未验收 |
 | S2 原生存储与服务 | SAF/security-scoped 提供者、真实权限、失败/撤销处理、后台/超时/停止与清理，按能力隐藏无法安全实现的操作 | Android app-private dataSync/通知停止/重建/后台模拟器通过；iOS 私有前台模拟器通过；SAF、Android 真机/权限拒绝/超时、iOS 目录授权与 Apple 沙盒仍待完成 |
 | S3 原生产物与兼容 | 实际 target/manifest/ABI/16 KB/IPv6/WebView、签名/沙盒/资源检查以及最低与当前系统设备记录 | 桌面 target CI、Android 直接 APK 包检查与 x86_64/4 KiB 模拟器已有；arm64/16 KiB/最低 OS/双设备与商店产物未验收 |
 | S4 隐私与安全 | 最终依赖/数据流、公开隐私政策/联系入口、应用内访问、两家表单、必要 manifest/SDK、传输加密/配对/撤销设计与测试 | 当前数据清单已建立；HTTP 明文、政策发布/原生隐私清单及商店表单未完成 |
 | S5 自由软件/源码构建 | 依赖和资产许可/SBOM、干净 checkout 的 web/Rust/Gradle 源码构建、实际 fdroidserver recipe、可复现尝试/差异记录 | 根项目 MIT、锁文件和 Android 文本骨架已有；完整许可清单、F-Droid recipe/构建/可复现未通过 |
 | S6 审核资料与测试 | 真实功能描述、分级、联系/支持、必要截图/演示、适用的 closed testing/TestFlight、审核者操作步骤 | 商店截图/演示、适用的 closed testing/TestFlight 和提交材料待准备 |
-| S7 发布运维 | 单队列 CI、受保护的发布凭据、签名产物/来源/checksums、商店/直接渠道分开验收与回滚/升级记录 | 桌面preview.1与Android preview.2有各自来源、串行CI、指南/checksums；Android预览签名已核验。商店发布配置与实际升级验收待独立实现 |
+| S7 发布运维 | 单队列 CI、受保护的发布凭据、签名产物/来源/checksums、商店/直接渠道分开验收与回滚/升级记录 | alpha.1完整包集合、指南/checksums与有限Windows CI已发布；Android重签名及保留附件摘要已核验。商店发布配置、回滚与实际升级验收待独立实现 |
 
 正式候选版前重新检查官方政策及控制台当时的提示。SDK/政策日期放在这份分发研究与平台构建配置，避免耦合到 Rust domain/API 模块。各 Gate 有实际结果后才改为通过；框架教程、源码 review 或另一渠道 CI 不自动清除关卡。

@@ -1,8 +1,10 @@
 # Android preview
 
-## Available package
+## Available packages
 
-[0.1.2 preview.1](0.1.2-preview.md) provides a Tauri arm64-v8a development-signed APK. Install it through the device's permitted APK source. It is direct distribution, not a Google Play/F-Droid candidate.
+[Alpha.1](0.1.2-alpha.1.md) provides the current egui ARM64 APK, re-signed with FileInfra’s certificate. Earlier Debug-signed installations require backup/uninstall; uninstall removes app-private data. Signature/alignment checks passed, but physical installation/upgrade remain unverified.
+
+Historical [0.1.2 preview.1](0.1.2-preview.md) provides a Tauri arm64-v8a development-signed APK. Install it through the device's permitted APK source. It is direct distribution, not a Google Play/F-Droid candidate.
 
 ## Use
 

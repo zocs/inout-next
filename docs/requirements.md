@@ -16,7 +16,7 @@ Every new release, including previews and framework trials, must contain Android
 | macOS | Intel and Apple Silicon packages, or an inspected universal app; signing/notarization status stated |
 | iOS | ARM64 device IPA, unsigned with explicit self-signing installation instructions |
 
-Keep modern Linux and old-glibc compatibility packages distinct for both native previews. Preserve stable native identities and signing channels. Build exact source/resources, prefer queued Docker builds, and retain at most two project cache versions. Historical partial trials retain their original scope.
+Keep modern Linux and old-glibc compatibility packages distinct for both native previews. Preserve stable native identities and signing channels. An authorized certificate migration must state the actual signer, package/version values, upgrade incompatibility and backup requirements; alpha.1’s migration is recorded in [signing](distribution/signing.md). Build exact source/resources, prefer queued Docker builds, and retain at most two project cache versions. Historical partial trials retain their original scope.
 
 ## Sharing workflow
 
@@ -24,7 +24,7 @@ FileInfra is the minimum functional reference for native clients: real notificat
 
 - First launch prefers an available system Downloads directory; a remembered explicit choice takes precedence. Starting is always explicit.
 - Offer detected common directories and platform-specific authorization on selection. Selected files form a flat read-only namespace without sibling access.
-- egui Share groups selection, permissions and connection. Start/Stop stays visible in a fixed action area. Activity contains transfer and access records; Settings contains appearance, language, closing behavior and About.
+- egui Share groups selection, permissions and connection. Desktop Start/Stop stays beside selection and permissions; mobile keeps a fixed action area. Activity contains transfer and access records; Settings contains appearance, language, closing behavior and About.
 - Every address can display its own QR. Preferred address selection changes presentation without restarting the listener; alternatives fold by default.
 - Files prefer7100 and tools7200. Bounded occupied-port fallback must report actual ports in links and QR.
 - Stop interrupts unfinished work and owns cleanup. Desktop closing offers background or stop-and-quit with an optional remembered choice; no separate background toolbar action. Background requires a reachable native status control.

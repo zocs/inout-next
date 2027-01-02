@@ -44,7 +44,7 @@ Listings and operation/upload receipts are checked against requested destination
 
 Files prefer7100; opt-in tools prefer7200. Actual ServiceLinks drive URLs. Tools share the file authority, expose no file routes, bound text to32KiB and clear it at Stop.
 
-Egui's current development preferences default tools_enabled to true when absent and save explicit choices atomically with other settings. This client default does not change CLI/Tauri defaults or server authorization. The browser navigation uses advertised listener ports, preserves native browser navigation across origins and uses history state for same-origin page switches. Both pages retain the navigation rail.
+Egui's alpha.1 preferences default tools_enabled to true when absent and save explicit choices atomically with other settings. This client default does not change CLI/Tauri defaults or server authorization. The browser navigation uses advertised listener ports, preserves native browser navigation across origins and uses history state for same-origin page switches. Both pages retain the navigation rail.
 
 ## Platform adapters
 
@@ -58,7 +58,7 @@ Display branding comes from product.json. Stable application/resource/upgrade va
 
 Native Windows resource compilation embeds config/windows-native.manifest as RT_MANIFEST/1 alongside shared icon/version resources. Its Common Controls v6 dependency activates system TaskDialogIndirect and runs as the invoking user. Egui packaging inspects the PE architecture, GUI subsystem and manifest dependency before creating a Windows archive.
 
-All future releases require Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS device applications in the same release. An inspected universal macOS app can cover both desktop architectures. Existing iOS support is a transitional foreground/private-storage Tauri host, with no egui adapter or unsigned IPA distribution with self-signing instructions. See [release policy](distribution/release-policy.md), [modules](modules.md), [API](../contracts/api-v1.md) and [platforms](platforms.md).
+All future releases require Android, Windows, Linux, macOS Intel, macOS Apple Silicon and iOS device applications in the same release. An inspected universal macOS app can cover both desktop architectures. Alpha.1 includes an unsigned ARM64 IPA from the transitional foreground/private-storage Tauri host, with Sideloadly/AltStore self-signing instructions. There is no egui iOS adapter; physical installation and publisher signing remain unverified. Android alpha.1 explicitly migrates from Debug to FileInfra’s certificate while preserving its preview ID/version; incompatible installations require backup/uninstall. See [release policy](distribution/release-policy.md), [modules](modules.md), [API](../contracts/api-v1.md) and [platforms](platforms.md).
 
 Native desktop status menus use event wakeups so Open/Stop works while the window is minimized. Closing to background is an explicit persisted preference; Quit remains available. Linux uses session D-Bus/StatusNotifier. The vendored muda0.20 macOS class-name patch isolates tray classes from Slint’s muda0.19 native menus; upstream licenses are retained.
 

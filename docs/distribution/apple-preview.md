@@ -6,6 +6,7 @@
 
 | Edition | macOS | iOS |
 | --- | --- | --- |
+| [Alpha.1](0.1.2-alpha.1.md) | Intel/Apple Silicon application ZIP | Unsigned ARM64 IPA; self-signing required |
 | [Tauri preview.1](0.1.2-preview.md) | Intel/Apple Silicon DMG | Unsigned ARM64 app ZIP; build evidence |
 | [egui preview.3](0.1.2-preview.3.md) | Intel/Apple Silicon application ZIP | Absent |
 
@@ -15,7 +16,7 @@ macOS trial packages are not notarized. Future releases require both Intel and A
 
 Open the application matching your architecture. egui ZIPs contain Inout Next.app; keep trials separate from installed Tauri editions sharing the stable identity. Select a directory and start sharing explicitly.
 
-Current Intel egui development builds have isolated-root sharing, transfer/range and native status-control evidence on a modern Mac. Historical preview.3 had only window launch/quit evidence. ARM64 compilation/inspection is not Apple Silicon execution. A declared minimum11.0 does not establish runtime acceptance there.
+Intel egui source builds have isolated-root sharing, transfer/range and native status-control evidence on a modern Mac. Historical preview.3 had only window launch/quit evidence. ARM64 compilation/inspection is not Apple Silicon execution. A declared minimum11.0 does not establish runtime acceptance there.
 
 ## iOS lifecycle
 
@@ -33,4 +34,4 @@ Historical Apple preview results belong to their original release guides, not cu
 
 ## Unsigned IPA installation
 
-An unsigned ARM64 IPA may be distributed for self-signing with Sideloadly or AltStore. It cannot be installed directly. Use your own Apple ID and a tool compatible with your device/iOS version; signing validity, renewal and account/device restrictions apply. Simulator testing does not establish physical-device installation or runtime acceptance. The iOS client remains the transitional foreground/private-storage host, separate from egui.
+An unsigned ARM64 IPA may be distributed for self-signing with [Sideloadly](https://sideloadly.io/) or [AltStore](https://altstore.io/). It cannot be installed directly. Use your own Apple ID and a tool compatible with your device/iOS version; signing validity, renewal and account/device restrictions apply. Simulator testing does not establish physical-device installation or runtime acceptance. The iOS client remains the transitional foreground/private-storage host, separate from egui.

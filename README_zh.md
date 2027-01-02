@@ -53,13 +53,13 @@ Alpha.1 的 Android APK 已改用 FileInfra 证书。此前 Debug 签名的安�
 | Linux | ubuntu18 原生 AppImage 要求 GLIBC 2.27，现代包要求 2.39。没有 FUSE 时可尝试 --appimage-extract-and-run。 |
 | macOS | 按 Intel / Apple Silicon 选择。原生预览未签名、未公证，Apple Silicon 运行及旧系统待验收。 |
 | Android | 原生 ARM64 包在 API 36 的 ARM64 转译模拟器运行；真机、旧系统和省电行为另行检查。 |
-| iOS | 过渡宿主仅支持私有目录前台分享，没有签名真机分发和 egui 适配。 |
+| iOS | 过渡宿主仅支持私有目录前台分享；alpha.1 提供需自行签名的 IPA，真机安装未验收，没有 egui 适配。 |
 
 HTTP 密钥用于授权，不加密文件和凭据，请使用可信局域网或 VPN。[平台说明](docs/platforms.md)区分编译、运行、安装与签名。
 
 ## 开发
 
-开发版 egui 将桌面启停移到目录旁，强化预置目录入口，加入简短二维码/页面动画和减少动态效果选项。运行图标使用桌面圆角外框；alpha.1 已包含这些调整。
+Alpha.1 egui 将桌面启停移到目录旁，强化预置目录入口，加入简短二维码/页面动画和减少动态效果选项。运行图标使用桌面圆角外框；alpha.1 已包含这些调整。
 
 工具链：Rust **1.99.1**、Node **26.13.1**、Python **3.14**。发布应用无需 Node/Python。
 
@@ -76,7 +76,7 @@ HTTP 密钥用于授权，不加密文件和凭据，请使用可信局域网或
 
 **CI note：**先本地验证，积累一批完整 commit 后再 push，有限使用 Actions 补齐平台缺口。完整打包流水线手动触发；构建通过不等于真机或签名验收。启动 iOS 模拟器前检查本机及宿主机 RAM、内存压力、交换空间和负载，串行执行或暂缓。
 
-未来版本使用 alpha、beta、rc 到稳定版命名，必须包含 Android、Windows x86/x64、Linux AppImage、macOS Intel/Apple Silicon 和可安装 iOS 真机分发。历史标签保留原有范围，详见[发布规则](docs/distribution/release-policy.md)。
+未来版本使用 alpha、beta、rc 到稳定版命名，必须包含 Android、Windows x86/x64、Linux AppImage、macOS Intel/Apple Silicon 和附自行签名说明的 iOS ARM64 IPA。历史标签保留原有范围，详见[发布规则](docs/distribution/release-policy.md)。
 
 [文档](docs/README.md) · [架构](docs/architecture.md) · [API](contracts/api-v1.md) · [设计](DESIGN.md) · [更新日志](CHANGELOG.md)
 
