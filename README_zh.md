@@ -22,6 +22,8 @@
 
 **原生预览：[0.1.2-alpha.1](https://github.com/zocs/inout-next/releases/tag/v0.1.2-alpha.1)。** 提供 egui 桌面/Android 包，以及供自行签名的过渡 iOS 未签名 IPA。Windows 入口点问题已修复，仍要求 OpenGL 2.0+。各版本的包与运行限制见[版本记录](docs/releases.md)。
 
+Alpha.1 的 Android APK 已改用 FileInfra 证书。此前 Debug 签名的安装需先备份文件并卸载，再安装新包；卸载会删除应用私有数据，详见[签名与安装限制](docs/distribution/0.1.2-alpha.1.md#known-limits)。
+
 ## 快速使用
 
 1. 安装或解压对应设备的应用。

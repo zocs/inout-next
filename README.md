@@ -22,6 +22,8 @@ Run inout on one device and open its address on another. Files stay on your loca
 
 **Native preview: [0.1.2-alpha.1](https://github.com/zocs/inout-next/releases/tag/v0.1.2-alpha.1).** It provides egui desktop/Android packages and the transitional iOS unsigned IPA for self-signing. Windows Common Controls activation is fixed; OpenGL 2.0+ remains required. See [release history](docs/releases.md) for package and runtime limits.
 
+Alpha.1's Android APK now uses FileInfra's certificate. Earlier Debug-signed installations require backup and uninstall before installation; see [signing and installation limits](docs/distribution/0.1.2-alpha.1.md#known-limits).
+
 ## Quick start
 
 1. Install or extract the application for your device.
